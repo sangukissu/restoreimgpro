@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { hreflangAlternates } from "@/lib/countrypages"
 import { Navbar } from "@/components/landing/Navbar"
 import Hero from "@/components/ai-photo-animation/hero"
 import { HowItWorks } from "@/components/ai-photo-animation/how-it-works"
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://bringback.pro/ai-photo-animation",
+    // Reciprocal hreflang with the localized animation pages (de, ru).
+    languages: hreflangAlternates("animation"),
   },
   openGraph: {
     title: "AI Photo Animation | BringBack",

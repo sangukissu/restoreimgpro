@@ -13,7 +13,7 @@ import { FAQ } from "@/components/old-photo-restoration/FAQ"
 import { CTA } from "@/components/old-photo-restoration/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
-import { restorationHreflangAlternates } from "@/lib/countrypages"
+import { hreflangAlternates } from "@/lib/countrypages"
 
 export const metadata: Metadata = {
   title: "AI Old Photo Restoration Online | Fix Scratches & Fading",
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://bringback.pro/old-photo-restoration",
-    // Reciprocal hreflang with the five localized restoration pages.
-    languages: restorationHreflangAlternates(),
+    // Reciprocal hreflang with the localized restoration pages (es, pt-BR).
+    languages: hreflangAlternates("restoration"),
   },
   openGraph: {
     title: "AI Old Photo Restoration | BringBack",

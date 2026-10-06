@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/landing/Navbar';
 import { Footer } from '@/components/landing/Footer';
 import type { Metadata } from "next"
+import { hreflangAlternates } from "@/lib/countrypages"
 
 import AIAnimationHero from "@/components/ai-family-portrait/hero"
 import { FamilyPortraitRealExamples } from "@/components/ai-family-portrait/real-examples"
@@ -36,6 +37,8 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://bringback.pro/ai-family-portrait",
+    // Reciprocal hreflang with the localized family portrait page (id).
+    languages: hreflangAlternates("familyPortrait"),
   },
   openGraph: {
     title: "AI Family Portrait Generator | BringBack",
