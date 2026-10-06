@@ -1,15 +1,23 @@
 import { MetadataRoute } from "next"
 
 // Paths that should never be crawlable by any user agent (dashboard, API,
-// share links, auth, internal Next assets, admin).
+// share links, auth, admin).
+//
+// "/dashboard" has no trailing slash so the bare /dashboard URL is covered too
+// (robots rules are prefix matches). "/api/" already covers the memory-book
+// share API.
+//
+// "/_next/" must NOT be listed here. It holds the CSS/JS Google needs to render
+// pages and every next/image URL (/_next/image?url=...), including blog
+// featured images. Blocking it (2026-06-22 → 2026-10-06) hid those images from
+// Google and degraded rendering. It has no effect on blog.bringback.pro, which
+// is a separate host with its own robots.txt and noindex rules.
 const PRIVATE_PATHS = [
   "/api/",
-  "/api/memory-books/share/",
-  "/dashboard/",
+  "/dashboard",
   "/m/",
   "/private/",
   "/auth/",
-  "/_next/",
   "/admin/",
 ]
 

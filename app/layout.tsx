@@ -124,7 +124,9 @@ const jsonLd = {
       },
       description: POSITIONING.supportingPromise,
       foundingDate: "2025",
-      sameAs: ["https://x.com/AINotSoSmart", "https://www.trustpilot.com/review/bringback.pro"],
+      // Only profiles that belong to this brand. Add the Play Store listing and
+      // brand-named social accounts here once they exist.
+      sameAs: ["https://www.trustpilot.com/review/bringback.pro"],
       contactPoint: {
         "@type": "ContactPoint",
         email: "support@bringback.pro",

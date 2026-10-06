@@ -6,7 +6,8 @@
     "build": "next build",
     "dev": "next dev",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "sitemap:lastmod": "node scripts/update-sitemap-lastmod.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.948.0",
