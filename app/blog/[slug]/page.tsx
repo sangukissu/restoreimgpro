@@ -6,7 +6,7 @@ import ShareButton from "@/components/share-button"
 import { Calendar, Clock, ArrowLeft, User, ChevronDown } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { getPostBySlug, getAllPostSlugs, formatDate, calculateReadingTime, type WordPressPost } from "@/lib/wordpress"
+import { getPostBySlug, getAllPostSlugs, formatDate, calculateReadingTime, toMetaDescription, type WordPressPost } from "@/lib/wordpress"
 import { notFound } from "next/navigation"
 import Image from "next/image"
 import { CTA } from '@/components/landing/CTA';
@@ -86,12 +86,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       }
     }
 
-    const seoTitle = post.title
-    const seoDescription = post.excerpt || "Read this article on BringBack Blog"
+    // WPGraphQL returns rendered HTML: titles carry entities (&#8217;) and the
+    // excerpt is "<p>… [&hellip;]</p>". Search snippets need plain text.
+    const seoTitle = decodeHtmlEntities(post.title)
+    const seoDescription =
+      toMetaDescription(post.excerpt) ||
+      toMetaDescription(post.content) ||
+      "Read this article on the BringBack blog."
     const ogImage = post.featuredImage?.node?.sourceUrl || "/placeholder.svg"
 
     return {
-      title: `${seoTitle} - BringBack Blog`,
+      // The root layout template appends " | BringBack" — adding the brand here
+      // too produced "… - BringBack Blog | BringBack" in search results.
+      title: seoTitle,
       description: seoDescription,
       openGraph: {
         title: seoTitle,
@@ -154,8 +161,8 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `https://bringback.pro/blog/${post.slug}`,
-    headline: post.title,
-    description: post.excerpt ? post.excerpt.replace(/<[^>]*>/g, '') : post.title,
+    headline: decodeHtmlEntities(post.title),
+    description: toMetaDescription(post.excerpt) || decodeHtmlEntities(post.title),
     image: post.featuredImage?.node?.sourceUrl || 'https://bringback.pro/placeholder.svg',
     datePublished: post.date,
     dateModified: post.modified,

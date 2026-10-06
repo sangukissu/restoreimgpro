@@ -228,7 +228,11 @@ export const HeroFilm = React.forwardRef<
         muted={muted}
         loop
         playsInline
-        preload="auto"
+        // "none": the poster image covers first paint, and play() (autoplay
+        // when in view, or a tap) fetches the 7 MB file on demand. "auto"
+        // made every visit download it up front, even with Save-Data on or
+        // reduced motion, where autoplay is deliberately skipped.
+        preload="none"
         onClick={handleVideoClick}
         onPlay={() => {
           setPlaying(true);

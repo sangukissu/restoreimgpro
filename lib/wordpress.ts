@@ -233,6 +233,32 @@ export async function getPostBySlug(slug: string): Promise<WordPressPost | null>
   return response.data.post
 }
 
+const GET_SITEMAP_POSTS_QUERY = `
+  query GetSitemapPosts {
+    posts(first: 1000, where: { status: PUBLISH }) {
+      nodes {
+        slug
+        modifiedGmt
+      }
+    }
+  }
+`
+
+/**
+ * Slugs plus their real last-modified time, for the sitemap. WordPress
+ * `modifiedGmt` has no timezone suffix, so "Z" is appended to read it as UTC.
+ */
+export async function getSitemapPosts(): Promise<{ slug: string; lastModified: Date | undefined }[]> {
+  const response = await fetchGraphQL(GET_SITEMAP_POSTS_QUERY)
+  return response.data.posts.nodes.map((post: { slug: string; modifiedGmt: string | null }) => {
+    const lastModified = post.modifiedGmt ? new Date(`${post.modifiedGmt}Z`) : undefined
+    return {
+      slug: post.slug,
+      lastModified: lastModified && !Number.isNaN(lastModified.getTime()) ? lastModified : undefined,
+    }
+  })
+}
+
 // Get all post slugs for static generation
 export async function getAllPostSlugs(): Promise<string[]> {
   const response = await fetchGraphQL(GET_ALL_SLUGS_QUERY)
@@ -257,6 +283,53 @@ export function calculateReadingTime(content: string): string {
   const wordCount = textContent.split(/\s+/).length
   const readingTime = Math.ceil(wordCount / wordsPerMinute)
   return `${readingTime} min read`
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  hellip: "…",
+  ndash: "–",
+  mdash: "—",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+}
+
+/** Decode the HTML entities WordPress emits (&hellip;, &#8217;, &#x2019;, …). */
+export function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === "#") {
+      const code =
+        entity[1] === "x" || entity[1] === "X"
+          ? parseInt(entity.slice(2), 16)
+          : parseInt(entity.slice(1), 10)
+      return Number.isFinite(code) ? String.fromCodePoint(code) : match
+    }
+    return NAMED_ENTITIES[entity.toLowerCase()] ?? match
+  })
+}
+
+/**
+ * Turn a WordPress excerpt (rendered HTML such as "<p>Text [&hellip;]</p>")
+ * into a plain-text meta description: tags stripped, entities decoded, the
+ * trailing "[…]" removed, and cut at a word boundary to fit a search snippet.
+ */
+export function toMetaDescription(html: string, maxLength: number = 155): string {
+  if (!html) return ""
+  const text = decodeHtmlEntities(html.replace(/<[^>]*>/g, " "))
+    .replace(/\s*\[(…|\.\.\.)\]\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (text.length <= maxLength) return text
+  const cut = text.slice(0, maxLength - 1)
+  const lastSpace = cut.lastIndexOf(" ")
+  return `${(lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.\-–—]+$/, "")}…`
 }
 
 // Helper function to extract excerpt from content if not provided

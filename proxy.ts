@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server"
 import { updateSession } from "@/utils/supabase/middleware"
+import urlPolicy from "@/config/url-policy.json"
 import { securityMiddleware, validateOrigin, detectSuspiciousActivity, isProtectedMemoryBookCrawler } from "@/middleware/security"
 
 /**
@@ -51,14 +52,12 @@ function resolveRestoreDestination(pathname: string): string {
   return '/old-photo-restoration'
 }
 
-const GONE_410_PATHS = new Set([
-  '/features/individual-photos-into-group',
-  '/features/black-and-white-composite',
-  '/features/father-and-child-portrait',
-  '/features/merge-images',
-  '/features/ai-image-combiner',
-  '/features/photo-joiner',
-])
+/**
+ * Pages removed on purpose with HTTP 410. The list lives in
+ * config/url-policy.json (`gone410Paths`) — the same file the sitemap reads —
+ * so a 410'd URL can never be advertised in the sitemap or drift out of sync.
+ */
+const GONE_410_PATHS = new Set<string>(urlPolicy.gone410Paths)
 
 export async function proxy(request: NextRequest) {
   const normalizedPath = request.nextUrl.pathname.replace(/\/+$/, '') || '/'

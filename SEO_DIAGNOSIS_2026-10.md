@@ -142,3 +142,24 @@ Major SEO restructures shipped on Jul 19, 21, 22 (×4), Aug 9 (×3), Aug 12, Sep
 | 10 | Then freeze and measure for 4 weeks | n/a | n/a | Let Google settle |
 
 Items 1–5 are mechanical code fixes with no content risk and can ship together.
+
+---
+
+## 8. Applied on 2026-10-06
+
+| # | Fix | Files |
+|---|---|---|
+| 1 | Removed `/_next/` from robots `PRIVATE_PATHS`. CSS, JS and `next/image` URLs are crawlable again. This has no effect on `blog.bringback.pro`, which is a separate host. | `app/robots.ts` |
+| 2 | `/dashboard/` changed to `/dashboard`, so the bare URL is covered too. The redundant `/api/memory-books/share/` entry was dropped because `/api/` already covers it. | `app/robots.ts` |
+| 3 | Blog `<title>` is now just the post title (entities decoded). The layout template adds "\| BringBack" once. | `app/blog/[slug]/page.tsx` |
+| 4 | Blog meta description: HTML stripped, entities decoded, "[…]" removed, cut to ≤155 characters at a word break. Falls back to the post content. JSON-LD uses the same text. | `lib/wordpress.ts` (`toMetaDescription`), `app/blog/[slug]/page.tsx` |
+| 5 | **Decision: the six 410s stay.** The owner confirmed they were duplicate-intent pages competing with the money pages, so §3.3's recommendation is withdrawn. | none |
+| 6 | `proxy.ts` now reads the 410 list from `config/url-policy.json` (`gone410Paths`) instead of a hand-copied set. | `proxy.ts` |
+| 7 | 301 `/blog/how-to-create-a-video-of-you-hugging-someone-you-lost` → `/blog/how-to-create-a-video-of-you-hugging-loved-ones`. | `config/url-policy.json` |
+| 8 | Sitemap `lastmod` is now true per page. Blog posts use WP `modifiedGmt`, the `/blog` index uses the newest post, compare pages use `lastUpdated`, and every other page comes from git history via `npm run sitemap:lastmod` → `config/sitemap-lastmod.json`. | `app/sitemap.ts`, `lib/wordpress.ts`, `scripts/update-sitemap-lastmod.mjs`, `config/sitemap-lastmod.json`, `package.json` |
+| 9 | Hero film changed to `preload="none"`. The poster covers first paint, and the 7 MB MP4 loads only when it plays. | `components/landing/HeroFilm.tsx` |
+| 10 | `Organization.sameAs` now lists only the brand's own Trustpilot page. The unrelated X handle was removed. | `app/layout.tsx` |
+
+**Keeping lastmod honest:** after changing a page's content, run `npm run sitemap:lastmod` and commit the updated JSON. The script needs full git history, so it refuses to run on a shallow clone.
+
+**WordPress side (manual, not in this repo):** on `blog.bringback.pro`, keep noindex on HTML pages, don't `Disallow: /`, allow `/wp-content/uploads/`, turn off the WP sitemap, and check that images don't carry an `X-Robots-Tag: noindex` header.

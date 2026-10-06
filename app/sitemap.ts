@@ -1,15 +1,29 @@
 import { MetadataRoute } from "next"
-import { getAllPostSlugs } from "@/lib/wordpress"
-import { listComparePages } from "@/lib/comparedata"
+import { getSitemapPosts } from "@/lib/wordpress"
+import { compareData, compareLastUpdated } from "@/lib/comparedata"
 import { featuresData } from "@/lib/featuresdata"
 import { appData } from "@/lib/appdata"
 import { countryPages } from "@/lib/countrypages"
 import urlPolicy from "@/config/url-policy.json"
+import sitemapLastmod from "@/config/sitemap-lastmod.json"
 
 const BASE = "https://bringback.pro"
 
-/** Stable lastModified so every crawl does not look like a full-site rewrite. */
-const SITE_LAST_MODIFIED = new Date("2026-08-09T00:00:00.000Z")
+/**
+ * lastModified must be TRUE per page — Google ignores lastmod on sites where it
+ * is constant or always "now". Sources, most to least specific:
+ *   - blog posts     → WordPress modifiedGmt
+ *   - compare pages  → lastUpdated in lib/comparedata.ts (also shown on page)
+ *   - everything else → config/sitemap-lastmod.json, generated from git history
+ *                       by `npm run sitemap:lastmod`
+ * FALLBACK_LAST_MODIFIED is only used for a path missing from that file.
+ */
+const PAGE_LAST_MODIFIED: Record<string, string> = sitemapLastmod.pages
+const FALLBACK_LAST_MODIFIED = "2026-08-09"
+
+function pageLastModified(key: string): Date {
+  return new Date(`${PAGE_LAST_MODIFIED[key] ?? FALLBACK_LAST_MODIFIED}T00:00:00.000Z`)
+}
 
 /**
  * Every retired URL — keyword pages AND deleted blog posts — read from the same
@@ -42,7 +56,7 @@ function keywordPageEntries(): MetadataRoute.Sitemap {
   return [...Object.values(featuresData), ...Object.values(appData)]
     .map((page) => page.slug)
     .filter((slug) => !isRetired(slug))
-    .map((slug) => entry(slug, 0.75))
+    .map((slug) => entry(slug, 0.75, "weekly", pageLastModified("@keyword-pages")))
 }
 
 /**
@@ -54,17 +68,20 @@ function keywordPageEntries(): MetadataRoute.Sitemap {
  * anywhere, leaving them fully orphaned.
  */
 function localizedPageEntries(): MetadataRoute.Sitemap {
-  return Object.values(countryPages).map((page) => entry(page.slug, 0.6))
+  return Object.values(countryPages).map((page) =>
+    entry(page.slug, 0.6, "weekly", pageLastModified("@localized-pages"))
+  )
 }
 
 function entry(
   path: string,
   priority: number,
-  changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "weekly"
+  changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "weekly",
+  lastModified: Date = pageLastModified(path)
 ): MetadataRoute.Sitemap[0] {
   return {
     url: path === "/" ? BASE : `${BASE}${path}`,
-    lastModified: SITE_LAST_MODIFIED,
+    lastModified,
     changeFrequency,
     priority,
   }
@@ -75,8 +92,6 @@ function entry(
  * Login, referral, dashboard, and genuinely redirected URLs stay out.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const comparePages = listComparePages()
-
   const staticPages: MetadataRoute.Sitemap = [
     entry("/", 1, "daily"),
     entry("/old-photo-restoration", 0.95),
@@ -102,12 +117,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/methodology", 0.55, "monthly"),
     entry("/about", 0.5, "monthly"),
     entry("/editorial-policy", 0.4, "monthly"),
-    entry("/blog", 0.7, "daily"),
     entry("/privacy", 0.3, "monthly"),
     entry("/terms", 0.3, "monthly"),
     entry("/refunds", 0.3, "monthly"),
     // All comparison tools (hub + every alternative page)
-    ...comparePages.map((p) => entry(p.href, 0.6, "monthly")),
+    ...Object.values(compareData).map((page) =>
+      entry(
+        `/compare/${page.slug}`,
+        0.6,
+        "monthly",
+        new Date(`${compareLastUpdated(page)}T00:00:00.000Z`)
+      )
+    ),
     // Feature/app keyword pages (restored 2026-08-09)
     ...keywordPageEntries(),
     // Localized landing pages (restored 2026-08-09)
@@ -117,17 +138,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let blogPages: MetadataRoute.Sitemap = []
 
   try {
-    const slugs = await getAllPostSlugs()
-    blogPages = slugs
-      .filter((slug) => !slug.includes("#") && !slug.includes("?") && slug.trim() === slug)
-      .filter((slug) => slug.length > 2)
+    const posts = await getSitemapPosts()
+    blogPages = posts
+      .filter(({ slug }) => !slug.includes("#") && !slug.includes("?") && slug.trim() === slug)
+      .filter(({ slug }) => slug.length > 2)
       // Deleted posts that are 301'd in next.config.js. The WP API does not
       // return these today, but if one is ever republished this stops the
       // sitemap from advertising a URL that redirects away.
-      .filter((slug) => !isRetired(`/blog/${slug}`))
-      .map((slug) => ({
+      .filter(({ slug }) => !isRetired(`/blog/${slug}`))
+      .map(({ slug, lastModified }) => ({
         url: `${BASE}/blog/${slug}`,
-        lastModified: SITE_LAST_MODIFIED,
+        lastModified,
         changeFrequency: "weekly" as const,
         priority: 0.55,
       }))
@@ -135,5 +156,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Error generating blog sitemap:", error)
   }
 
-  return [...staticPages, ...blogPages]
+  // The blog index changes whenever a post does, so it takes the newest post's
+  // date (falls back to the static default if WordPress is unreachable).
+  const newestPost = blogPages.reduce<Date | undefined>((newest, page) => {
+    const modified = page.lastModified instanceof Date ? page.lastModified : undefined
+    return modified && (!newest || modified > newest) ? modified : newest
+  }, undefined)
+  const blogIndex = entry("/blog", 0.7, "daily", newestPost ?? pageLastModified("/blog"))
+
+  return [...staticPages, blogIndex, ...blogPages]
 }
