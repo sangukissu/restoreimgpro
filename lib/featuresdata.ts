@@ -1,5 +1,5 @@
 
-import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
+import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing";
 import { DASHBOARD_CTA, PRIVACY_COPY } from "@/lib/site-copy";
 
 export interface FeaturePageData {
@@ -251,8 +251,9 @@ export const featuresData: Record<string, FeaturePageData> = {
       },
     ],
     howItWorks: {
-      heading: "Honor Their Memory in 3 Simple Steps",
-      subheading: "Creating a memorial keepsake is sensitive work. We ensure a respectful, natural composite in just a few clicks.",
+      // Question-intent H2 + 40–60 word direct answer: the passage AI Overviews quote.
+      heading: "How to Add a Deceased Loved One to a Photo",
+      subheading: `Upload the existing family, wedding, or group photo as the base scene, then one clear solo photo of your loved one. Choose where they should stand or sit, and BringBack matches their scale, lighting, color, and shadows to the scene. Review the likeness in your private dashboard before downloading. Each run uses ${FEATURE_CREDIT_COSTS.addPerson.credits} credits.`,
       steps: [
         {
           step: 1,
@@ -302,8 +303,12 @@ export const featuresData: Record<string, FeaturePageData> = {
         answer: "BringBack preserves facial structure from your reference photo, but compositing is an AI interpretation rather than an original photograph. Likeness is strongest from a clear, front-facing source. Compare the result carefully against your original in your private dashboard before printing or sharing.",
       },
       {
-        question: "What does it cost?",
-        answer: `${FEATURE_CREDIT_COSTS.addPerson.credits} credits per run. Credits are bought once and never expire, and there is no subscription. You can regenerate if a likeness or placement needs adjustment.`,
+        question: "Is it free to add a deceased loved one to a photo?",
+        answer: `No. BringBack has no free tier or free trial. Each run uses ${FEATURE_CREDIT_COSTS.addPerson.credits} credits, and the smallest pack is ${STARTER_PLAN.priceDisplay} for ${STARTER_PLAN.credits} credits, which covers ${Math.floor(STARTER_PLAN.credits / FEATURE_CREDIT_COSTS.addPerson.credits)} attempts. Credits are a one-time purchase that never expires, there is no subscription, and purchases are covered by a 30-day money-back guarantee.`,
+      },
+      {
+        question: "Is there an app for adding a deceased loved one to a photo?",
+        answer: "You don't need to install one. BringBack runs in the browser on iPhone, Android, and desktop: open it in Safari or Chrome, pick both photos from your camera roll, and save the finished image back to your phone. Nothing to download, and nothing keeps billing you afterwards.",
       },
       {
         question: "What if the old photo is low quality or blurry?",

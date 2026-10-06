@@ -34,6 +34,8 @@ export interface AppPageData {
       inputs: { src: string; label: string }[];
       output: { src: string; label: string };
     };
+    /** Contextual link to the page that owns the broader topic. */
+    relatedLink?: { lead: string; label: string; href: string };
   };
   showcaseCaptions: {
     beforeLabel: string;
@@ -116,6 +118,11 @@ export const appData: Record<string, AppPageData> = {
           { src: "/gentle-smile.webp", label: "Original Portrait" },
         ],
         output: { src: "/videos/gentle-smile.mp4", label: "Back to Life Animation" }
+      },
+      relatedLink: {
+        lead: "Want to see each movement before you choose?",
+        label: "Compare all nine AI photo animation styles",
+        href: "/ai-photo-animation#styles"
       }
     },
     showcaseCaptions: [

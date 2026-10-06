@@ -52,7 +52,7 @@ const LOCALIZED_SOURCES = [":(literal)app/[lang]", "lib/countrypages.ts"]
 const ROUTE_SOURCES = {
   "/": LANDING_HOME,
   "/old-photo-restoration": ["app/old-photo-restoration", "components/old-photo-restoration"],
-  "/ai-photo-animation": ["app/ai-photo-animation", "components/ai-photo-animation", "components/pages/animate-*"],
+  "/ai-photo-animation": ["app/ai-photo-animation", "components/ai-photo-animation", "components/pages/animate-*", "lib/animation-videos.ts", "public/videos/thumbs"],
   "/ai-family-portrait": ["app/ai-family-portrait", "components/ai-family-portrait"],
   "/add-person-to-photo": ["app/add-person-to-photo", "components/add-person"],
   "/remove-person-from-photo": ["app/remove-person-from-photo", "components/remove-person"],

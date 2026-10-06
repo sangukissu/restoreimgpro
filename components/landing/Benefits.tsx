@@ -372,6 +372,8 @@ const BENEFITS = [
     visual: <VisualEmotion />,
     link: '/add-person-to-photo',
     linkText: 'Explore Add Person →',
+    secondaryLink: '/features/add-deceased-loved-one-to-photo',
+    secondaryLinkText: 'Adding someone who has passed away? →',
   },
   {
     icon: <Lock size={24} />,
@@ -451,6 +453,14 @@ export const Benefits: React.FC = () => {
                       className="mt-2 text-xs font-bold text-brand-orange hover:text-brand-black transition-colors self-start"
                     >
                       {item.linkText}
+                    </a>
+                  )}
+                  {item.secondaryLink && (
+                    <a
+                      href={item.secondaryLink}
+                      className="text-xs font-bold text-gray-500 hover:text-brand-orange transition-colors self-start"
+                    >
+                      {item.secondaryLinkText}
                     </a>
                   )}
                 </div>

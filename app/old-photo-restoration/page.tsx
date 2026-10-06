@@ -3,6 +3,7 @@ import { Navbar } from "@/components/landing/Navbar"
 import { Hero } from "@/components/old-photo-restoration/Hero"
 import { DamageTypes } from "@/components/old-photo-restoration/DamageTypes"
 import { HowItWorks } from "@/components/old-photo-restoration/HowItWorks"
+import { RealResults } from "@/components/old-photo-restoration/RealResults"
 import { RestorationGuide } from "@/components/old-photo-restoration/RestorationGuide"
 import { Benefits } from "@/components/old-photo-restoration/Benefits"
 import { PhotoAnimation } from "@/components/landing/PhotoAnimation"
@@ -12,6 +13,7 @@ import { FAQ } from "@/components/old-photo-restoration/FAQ"
 import { CTA } from "@/components/old-photo-restoration/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
+import { restorationHreflangAlternates } from "@/lib/countrypages"
 
 export const metadata: Metadata = {
   title: "AI Old Photo Restoration Online | Fix Scratches & Fading",
@@ -26,6 +28,8 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://bringback.pro/old-photo-restoration",
+    // Reciprocal hreflang with the five localized restoration pages.
+    languages: restorationHreflangAlternates(),
   },
   openGraph: {
     title: "AI Old Photo Restoration | BringBack",
@@ -69,7 +73,7 @@ const webAppJsonLd = {
 const howToJsonLd = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "How to Restore Old Photos",
+  name: "How Do You Restore an Old Photo?",
   description: "Upload an old family photo, choose restore-only or restore and colorize, generate a repair, and compare it before downloading.",
   step: [
     {
@@ -126,6 +130,8 @@ export default function OldPhotoRestorationPage() {
         <DamageTypes />
         {/* 3. 4-Step How It Works (Snippet-Winning Architecture) */}
         <HowItWorks />
+        {/* 4. Real before/after case studies — what was repaired, what to check */}
+        <RealResults />
         {/* 4. Deep Technical Restoration Guide */}
         <RestorationGuide />
         {/* 5. Benefits Grid */}
