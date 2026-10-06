@@ -1,6 +1,6 @@
 # WordPress draft: Christmas family photo when someone can't be there
 
-**Status:** draft for WordPress. Publish by **November 1** so it has 4–6 weeks to be crawled and ranked before the mid-November to December peak.
+**Status:** in WordPress as a draft (post ID 508), created 2026-10-06. Only the hero image is missing. Publish by **November 1** so it has 4–6 weeks to be crawled and ranked before the mid-November to December peak.
 
 **Slug:** `christmas-family-photo-when-someone-is-missing`
 
@@ -23,7 +23,7 @@ Missing someone in this year's Christmas photo? How to bring separate photos tog
 
 **Images you need:**
 1. **Hero:** generate one real Christmas Holiday theme portrait in your dashboard (Family Portrait → theme "Christmas Holiday") from 3–4 separate photos. Use your own or team photos with permission. Show the inputs and the result.
-2. **Option 2:** the repo already has this pair: `public/fam-case3-inputA.jpg` (family by the tree), `public/fam-case3-inputB.jpg` (father, solo) and `public/fam-case3-combined.jpg`. Upload all three to WordPress.
+2. **Option 2:** `public/fam-case3-inputA.jpg` (family by the tree) and `public/fam-case3-combined.jpg` (same photo with a grandfather added). Don't use `fam-case3-inputB.jpg`: it's a crop of the father, who is already in the tree photo, so it isn't the added person's source photo. In the WordPress draft these are linked from bringback.pro, because the MCP's media upload by URL fails on this host.
 3. **Optional:** a "Winter Snow Day" theme result for the outdoor variation.
 
 Alt text is suggested under each image.
@@ -61,10 +61,10 @@ If you'd rather not go full Christmas, **Winter Snow Day** (an outdoor snowy par
 
 If the family photo you took on the day is good and only one person isn't in it, don't replace the whole picture. [Add one person to an existing photo](https://bringback.pro/add-person-to-photo) instead: you keep the real moment, and the AI only has to place one person with matching light, size and shadows.
 
-[IMAGE: fam-case3-inputA.jpg, family by the Christmas tree]
-[IMAGE: fam-case3-inputB.jpg, solo photo of the father]
-[IMAGE: fam-case3-combined.jpg, final photo with the father on the sofa]
-*Alt: A family photo by the Christmas tree and a separate portrait of the father, combined so he sits with the family*
+[IMAGE: fam-case3-inputA.jpg, caption "Before: the photo taken on the day."]
+*Alt: Family of six sitting by a decorated Christmas tree in a living room, before another person was added*
+[IMAGE: fam-case3-combined.jpg, caption "After: one more person added, with the room, the light and everyone else unchanged."]
+*Alt: The same Christmas tree family photo with a grandfather in glasses and a knit sweater added on the sofa, matching the room's warm light*
 
 Check the result for two things: whether the added person's height and seated position make sense next to everyone else, and whether the light on their face comes from the same direction as the tree lights.
 
