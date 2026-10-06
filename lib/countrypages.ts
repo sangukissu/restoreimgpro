@@ -20,7 +20,6 @@ export interface LocalizedPageData {
     showcase: string
     benefits: string
     howItWorks: string
-    testimonials: string
     faqs: string
     stepLabel: string
   }
@@ -71,11 +70,6 @@ export interface LocalizedPageData {
     turnaround: string
     summary: string
   }
-  testimonials: {
-    name: string
-    location: string
-    quote: string
-  }[]
   faq: {
     question: string
     answer: string
@@ -109,13 +103,12 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       h1: "Vuelve a recrear fotos antiguas y rescata la historia de tu familia",
       subheadline: "Arregla fotos antiguas borrosas, con rasgaduras o dañadas por la humedad al instante. Calidad de estudio profesional sin salir de casa.",
       ctaText: "Restaurar mi foto ahora",
-      trustBadge: "Más de 2.900 familias en España y LatAm ya confían en BringBack",
+      trustBadge: "Pago único · los créditos nunca caducan",
     },
     sectionTitles: {
       showcase: "Resultados reales de restauración",
       benefits: "Por qué digitalizar y restaurar hoy mismo",
       howItWorks: "Cómo funciona",
-      testimonials: "Historias de familias reales",
       faqs: "Preguntas frecuentes",
       stepLabel: "Paso",
     },
@@ -149,7 +142,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       {
         step: 3,
         title: "Descarga y emociona a tu familia",
-        description: "Guarda tu foto restaurada en alta resolución (1080p), lista para imprimir, enmarcar o enviar por el grupo familiar de WhatsApp.",
+        description: "Guarda tu foto restaurada en alta resolución, lista para imprimir, enmarcar o enviar por el grupo familiar de WhatsApp.",
       },
     ],
     trustAndPrivacy: {
@@ -203,7 +196,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
           details:[
             "4 créditos de restauración",
             "Resultados en alta resolución",
-            "Mejora y escalado de foto gratis",
+            "1 crédito por foto restaurada",
             "Los créditos nunca caducan",
             "Garantía de devolución de 30 días"
           ],
@@ -217,7 +210,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "20 créditos flexibles",
             "Úsalos para restaurar fotos",
             "O para crear animaciones de video",
-            "Salida en alta resolución 1080p",
+            "Salida en alta resolución",
             "Los créditos nunca caducan",
             "Garantía de devolución de 30 días"
           ],
@@ -232,7 +225,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "60 créditos flexibles",
             "Úsalos para restaurar fotos",
             "O para crear animaciones de video",
-            "Salida en alta resolución 1080p",
+            "Salida en alta resolución",
             "Los créditos nunca caducan",
             "Garantía de devolución de 30 días"
           ],
@@ -246,23 +239,6 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       turnaround: "Tiempo de entrega: Segundos en nuestra plataforma vs. Semanas de espera en tiendas.",
       summary: "Los estudios tradicionales cobran por horas de trabajo manual. Al usar nuestra tecnología para arreglar fotos dañadas, obtienes la misma calidad profesional por una fracción del precio, sin salir de casa y al instante.",
     },
-    testimonials:[
-      {
-        name: "Carmen L.",
-        location: "Valencia, España",
-        quote: "Quería recrear unas fotos de la boda de mis padres que estaban pegadas al vidrio y llenas de humedad. BringBack quitó todas las manchas en un par de clics. Mi madre lloró de emoción al verla.",
-      },
-      {
-        name: "Alejandro V.",
-        location: "Monterrey, México",
-        quote: "Tenía una foto antigua borrosa de mi abuelo que falleció hace años. La subí para arreglarla y ahora parece tomada ayer. ¡Incluso usé la opción de animarla y fue increíble verle sonreír!",
-      },
-      {
-        name: "Sofía M.",
-        location: "Buenos Aires, Argentina",
-        quote: "Llevé una foto rasgada a un estudio físico y me cobraban una fortuna. Aquí pude restaurar fotos antiguas de toda mi familia por el precio de un café. Excelente calidad en los rostros.",
-      },
-    ],
     faq:[
       {
         question: "¿Es seguro subir fotos privadas de mi familia?",
@@ -284,7 +260,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
     bottomCta: {
       title: "Rescata hoy los recuerdos que no quieres perder",
       subtitle: "Sube una foto antigua ahora y mira la diferencia en cuestión de segundos.",
-      buttonText: "Empezar mi restauración gratis",
+      buttonText: "Empezar mi restauración",
     },
   },
   "pt-br": {
@@ -308,13 +284,12 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       h1: "Como recuperar fotos antigas e resgatar a história da sua família",
       subheadline: "Transforme retratos desbotados, rasgados ou danificados pela umidade em imagens nítidas de alta qualidade. Resultados de estúdio profissional em questão de segundos.",
       ctaText: "Restaurar minha foto agora",
-      trustBadge: "Mais de 2.915 famílias no Brasil já confiam no BringBack",
+      trustBadge: "Pagamento único · os créditos nunca expiram",
     },
     sectionTitles: {
       showcase: "Resultados reais de restauração",
       benefits: "Por que digitalizar e restaurar hoje mesmo",
       howItWorks: "Como funciona",
-      testimonials: "Histórias de famílias reais",
       faqs: "Perguntas frequentes",
       stepLabel: "Passo",
     },
@@ -348,7 +323,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       {
         step: 3,
         title: "Baixe e emocione a família",
-        description: "Receba o arquivo em alta resolução (1080p), pronto para ser impresso, colocado em um porta-retratos ou enviado no grupo da família no WhatsApp.",
+        description: "Receba o arquivo em alta resolução, pronto para ser impresso, colocado em um porta-retratos ou enviado no grupo da família no WhatsApp.",
       },
     ],
     trustAndPrivacy: {
@@ -402,7 +377,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
           details:[
             "4 créditos de recuperação",
             "Saída em alta resolução",
-            "Melhoria/Upscale de imagem grátis",
+            "1 crédito por foto restaurada",
             "Os créditos nunca expiram",
             "Garantia de devolução de 30 dias"
           ],
@@ -416,7 +391,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "20 créditos flexíveis",
             "Use para restaurar fotos",
             "OU crie animações em vídeo",
-            "Saída em alta resolução 1080p",
+            "Saída em alta resolução",
             "Os créditos nunca expiram",
             "Garantia de devolução de 30 dias"
           ],
@@ -431,7 +406,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "60 créditos flexíveis",
             "Use para restaurar fotos",
             "OU crie animações em vídeo",
-            "Saída em alta resolução 1080p",
+            "Saída em alta resolução",
             "Os créditos nunca expiram",
             "Garantia de devolução de 30 dias"
           ],
@@ -445,23 +420,6 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       turnaround: "Tempo de entrega: Minutos na nossa plataforma online vs. Semanas de espera nas lojas físicas.",
       summary: "Estúdios tradicionais cobram por horas de trabalho manual no Photoshop. Ao utilizar nossa tecnologia focada em restauração, você obtém resultados profissionais por uma fração do preço, sem o risco de enviar seus originais raros pelo correio.",
     },
-    testimonials:[
-      {
-        name: "Ana Clara Souza",
-        location: "São Paulo, SP",
-        quote: "Tinha uma foto antiga desbotada dos meus bisavós que estava colada no plástico do álbum e cheia de manchas de umidade. O site limpou o rosto deles perfeitamente. Mandei no grupo da família e todos se emocionaram.",
-      },
-      {
-        name: "Carlos Eduardo Mendes",
-        location: "Recife, PE",
-        quote: "Consegui recuperar uma foto rasgada bem no meio do rosto do meu pai. O reparo ficou tão natural que nem parece que o papel estava partido. E o melhor: não precisei sair de casa.",
-      },
-      {
-        name: "Juliana Ferreira",
-        location: "Belo Horizonte, MG",
-        quote: "Fiz orçamento em três lojas aqui na cidade e queriam cobrar quase 300 reais por foto. Aqui eu restaurei mais de 10 fotos da minha infância pagando muito menos. A qualidade é excelente.",
-      },
-    ],
     faq:[
       {
         question: "É seguro enviar fotos íntimas e familiares para o site?",
@@ -493,13 +451,11 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
     country: "Indonesia",
     meta: {
       title: "AI Foto Keluarga | Restorasi & Edit Foto Keluarga Lama Menjadi Baru",
-      description: "Gunakan AI untuk foto keluarga agar kenangan lama yang pudar, robek, atau terkena air kembali tajam. Coba edit foto keluarga AI gratis resolusi tinggi sekarang.",
+      description: "Gunakan AI untuk foto keluarga agar kenangan lama yang pudar, robek, atau terkena air kembali tajam. Hasil resolusi tinggi, bayar sekali tanpa langganan.",
       keywords:[
         "ai untuk foto keluarga", 
-        "ai foto keluarga gratis", 
         "ai menggabungkan foto keluarga", 
         "gabungkan foto keluarga ai", 
-        "edit foto keluarga ai gratis",
         "restorasi foto lama"
       ],
     },
@@ -507,13 +463,12 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       h1: "Gunakan AI untuk foto keluarga dan selamatkan kenangan lama Anda",
       subheadline: "Perbaiki foto orang tua dan kakek-nenek yang pudar, robek, atau rusak karena kelembapan. Dapatkan hasil resolusi tinggi seketika tanpa harus pergi ke studio foto.",
       ctaText: "Restorasi foto saya sekarang",
-      trustBadge: "Dipercaya oleh lebih dari 1.188 keluarga di seluruh Indonesia",
+      trustBadge: "Bayar sekali · kredit tidak pernah kedaluwarsa",
     },
     sectionTitles: {
       showcase: "Hasil restorasi nyata",
       benefits: "Mengapa Anda harus digitalisasi foto sekarang",
       howItWorks: "Cara kerja",
-      testimonials: "Cerita keluarga Indonesia",
       faqs: "Pertanyaan yang sering diajukan",
       stepLabel: "Langkah",
     },
@@ -547,7 +502,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       {
         step: 3,
         title: "Unduh dan bagikan ke keluarga",
-        description: "Simpan hasil foto dalam resolusi tinggi (1080p). Sangat cocok untuk dicetak ulang, dibingkai, atau dikirimkan ke grup WhatsApp keluarga.",
+        description: "Simpan hasil foto dalam resolusi tinggi. Sangat cocok untuk dicetak ulang, dibingkai, atau dikirimkan ke grup WhatsApp keluarga.",
       },
     ],
     trustAndPrivacy: {
@@ -601,7 +556,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
           details:[
             "4 Kredit restorasi",
             "Hasil resolusi tinggi",
-            "Gratis fitur perjelas (Upscale)",
+            "1 kredit per foto yang direstorasi",
             "Kredit tidak pernah kedaluwarsa",
             "Garansi uang kembali 30 hari"
           ],
@@ -615,7 +570,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "20 Kredit fleksibel",
             "Gunakan untuk restorasi foto",
             "ATAU buat animasi video",
-            "Output resolusi tinggi 1080p",
+            "Output resolusi tinggi",
             "Kredit tidak pernah kedaluwarsa",
             "Garansi uang kembali 30 hari"
           ],
@@ -630,7 +585,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "60 Kredit fleksibel",
             "Gunakan untuk restorasi foto",
             "ATAU buat animasi video",
-            "Output resolusi tinggi 1080p",
+            "Output resolusi tinggi",
             "Kredit tidak pernah kedaluwarsa",
             "Garansi uang kembali 30 hari"
           ],
@@ -644,31 +599,14 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       turnaround: "Waktu pengerjaan: Hitungan detik di layar Anda vs. Berminggu-minggu di toko fisik.",
       summary: "Studio tradisional mengenakan biaya mahal untuk pengerjaan manual di Photoshop. Dengan teknologi kami, Anda mendapatkan kualitas profesional jauh lebih murah, instan, dan tanpa risiko kehilangan foto fisik di jalan.",
     },
-    testimonials:[
-      {
-        name: "Dewi Lestari",
-        location: "Jakarta Pusat",
-        quote: "Banyak foto keluarga saya rusak terkena air banjir tahun lalu dan warnanya memudar. Saya mencoba edit foto keluarga ai gratis di sini, dan ajaibnya detail wajah ayah saya kembali tajam sempurna.",
-      },
-      {
-        name: "Budi Santoso",
-        location: "Surabaya, Jawa Timur",
-        quote: "Saya punya satu-satunya foto kakek yang sobek parah di tengah. BringBack bisa gabungkan foto keluarga ai yang robek itu menjadi satu kesatuan utuh lagi. Hasil cetaknya sangat memuaskan.",
-      },
-      {
-        name: "Sari Wulandari",
-        location: "Bandung, Jawa Barat",
-        quote: "Dulu pernah tanya ke studio foto biayanya mahal sekali. Di website ini saya bisa restorasi foto masa kecil saya yang berjamur dengan harga sangat murah. Fitur AI untuk foto keluarga ini benar-benar membantu.",
-      },
-    ],
     faq:[
       {
         question: "Apakah aman mengunggah foto pribadi ke website ini?",
         answer: "Sangat aman. Foto Anda tetap menjadi privasi Anda. Semua file yang Anda unggah akan dihapus secara otomatis dan permanen dari server kami dalam waktu 30 menit setelah diproses.",
       },
       {
-        question: "Apakah saya bisa edit foto keluarga ai gratis di sini?",
-        answer: "Kami menyediakan fitur peningkatan resolusi (upscale) dasar secara gratis. Untuk perbaikan kerusakan parah (robek, jamur, noda air), Anda bisa menggunakan paket Starter kami yang sangat terjangkau.",
+        question: "Apakah ada versi gratis?",
+        answer: "Tidak. BringBack tidak memiliki paket gratis. Paket Starter seharga $4.99 berisi 4 kredit, dan setiap foto yang direstorasi menggunakan 1 kredit. Anda membayar sekali tanpa langganan, kredit tidak pernah kedaluwarsa, dan pembelian dilindungi garansi uang kembali 30 hari.",
       },
       {
         question: "Apakah sistem ini bisa ai menggabungkan foto keluarga yang robek terbelah?",
@@ -696,7 +634,6 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       keywords:[
         "alte fotos zum leben erwecken",
         "alte bilder zum leben erwecken",
-        "ki familienfoto erstellen kostenlos",
         "altes bild zum leben erwecken",
         "fotos restaurieren",
         "alte fotos reparieren"
@@ -706,13 +643,12 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       h1: "Alte Fotos zum Leben erwecken und die Familiengeschichte retten",
       subheadline: "Reparieren Sie verblasste, gerissene oder durch Feuchtigkeit beschädigte alte Bilder in Sekundenschnelle. Holen Sie sich professionelle Studioqualität direkt nach Hause.",
       ctaText: "Jetzt mein Foto restaurieren",
-      trustBadge: "Über 940 Familien in Deutschland vertrauen bereits BringBack",
+      trustBadge: "Einmal zahlen · Credits verfallen nie",
     },
     sectionTitles: {
       showcase: "Echte Restaurationsergebnisse",
       benefits: "Warum Sie Ihre Bilder noch heute digitalisieren sollten",
       howItWorks: "So funktioniert es",
-      testimonials: "Geschichten echter Familien",
       faqs: "Häufig gestellte Fragen",
       stepLabel: "Schritt",
     },
@@ -746,7 +682,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       {
         step: 3,
         title: "Herunterladen und Freude teilen",
-        description: "Speichern Sie Ihr restauriertes Bild in hoher Auflösung (1080p) ab – perfekt zum Ausdrucken, Einrahmen oder Teilen in der Familien-WhatsApp-Gruppe.",
+        description: "Speichern Sie Ihr restauriertes Bild in hoher Auflösung ab – perfekt zum Ausdrucken, Einrahmen oder Teilen in der Familien-WhatsApp-Gruppe.",
       },
     ],
     trustAndPrivacy: {
@@ -800,7 +736,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
           details:[
             "4 Restaurations-Credits",
             "Hochauflösendes Ergebnis",
-            "Kostenlose Bildverbesserung (Upscaling)",
+            "1 Credit pro restauriertem Foto",
             "Credits verfallen nie",
             "30-Tage-Geld-zurück-Garantie"
           ],
@@ -814,7 +750,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "20 flexible Credits",
             "Nutzen für Fotorestauration",
             "ODER für Video-Animationen",
-            "Hochauflösendes Ergebnis (1080p)",
+            "Hochauflösendes Ergebnis",
             "Credits verfallen nie",
             "30-Tage-Geld-zurück-Garantie"
           ],
@@ -829,7 +765,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "60 flexible Credits",
             "Nutzen für Fotorestauration",
             "ODER für Video-Animationen",
-            "Hochauflösendes Ergebnis (1080p)",
+            "Hochauflösendes Ergebnis",
             "Credits verfallen nie",
             "30-Tage-Geld-zurück-Garantie"
           ],
@@ -843,23 +779,6 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       turnaround: "Bearbeitungszeit: Wenige Sekunden auf Ihrem Bildschirm vs. Wochen im Fotoladen.",
       summary: "Traditionelle Studios berechnen teure Handarbeit in Photoshop. Mit unserer spezialisierten Technologie erhalten Sie professionelle Qualität zu einem Bruchteil des Preises – sofort und ohne das Risiko, Ihre wertvollen Originale per Post einsenden zu müssen.",
     },
-    testimonials:[
-      {
-        name: "Klaus M.",
-        location: "München, Bayern",
-        quote: "Ich wollte ein altes Bild zum Leben erwecken, das bei einem Wasserschaden im Keller stark gelitten hatte. Das System hat die Flecken entfernt und das Gesicht meines Vaters absolut scharf wiederhergestellt.",
-      },
-      {
-        name: "Sabine W.",
-        location: "Berlin",
-        quote: "Ich habe nach einer Möglichkeit gesucht, ein zerrissenes Bild meiner Eltern zu reparieren. Die Risse wurden nahtlos zusammengefügt. Wenn man testen will, wie man ein KI Familienfoto erstellen kostenlos oder günstig umsetzen kann, ist der Starter-Plan genial.",
-      },
-      {
-        name: "Thomas B.",
-        location: "Hamburg",
-        quote: "Die Fotos meiner Großeltern waren stark vergilbt und unscharf. Die Restaurierung hier dauerte keine Minute und das Ergebnis sieht aus, als wäre das Foto gestern aufgenommen worden. Sehr empfehlenswert!",
-      },
-    ],
     faq:[
       {
         question: "Ist es sicher, private Familienfotos auf diese Website hochzuladen?",
@@ -905,13 +824,12 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       h1: "Как оживить фото и сохранить историю вашей семьи навсегда",
       subheadline: "Восстановите выцветшие, порванные или поврежденные влагой старые снимки за несколько секунд. Качество профессионального фотосалона прямо у вас дома.",
       ctaText: "Оживить мое фото сейчас",
-      trustBadge: "Более 450 семей в России и СНГ уже доверяют BringBack",
+      trustBadge: "Разовая оплата · кредиты не сгорают",
     },
     sectionTitles: {
       showcase: "Реальные результаты реставрации",
       benefits: "Почему важно оцифровать старые альбомы именно сейчас",
       howItWorks: "Как это работает",
-      testimonials: "Истории реальных семей",
       faqs: "Частые вопросы",
       stepLabel: "Шаг",
     },
@@ -945,7 +863,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       {
         step: 3,
         title: "Скачайте и поделитесь с близкими",
-        description: "Сохраните готовое фото в высоком разрешении (1080p). Оно идеально подойдет для печати, семейного архива или отправки родственникам в мессенджерах.",
+        description: "Сохраните готовое фото в высоком разрешении. Оно идеально подойдет для печати, семейного архива или отправки родственникам в мессенджерах.",
       },
     ],
     trustAndPrivacy: {
@@ -999,7 +917,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
           details:[
             "4 кредитов на реставрацию",
             "Высокое разрешение на выходе",
-            "Бесплатное улучшение (Upscale)",
+            "1 кредит за одно восстановленное фото",
             "Кредиты не сгорают",
             "30-дневная гарантия возврата денег"
           ],
@@ -1013,7 +931,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "20 гибких кредитов",
             "Используйте для реставрации",
             "ИЛИ для видео-анимации лиц",
-            "Высокое разрешение 1080p",
+            "Высокое разрешение",
             "Кредиты не сгорают",
             "30-дневная гарантия возврата денег"
           ],
@@ -1028,7 +946,7 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
             "60 гибких кредитов",
             "Используйте для реставрации",
             "ИЛИ для видео-анимации лиц",
-            "Высокое разрешение 1080p",
+            "Высокое разрешение",
             "Кредиты не сгорают",
             "30-дневная гарантия возврата денег"
           ],
@@ -1042,23 +960,6 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
       turnaround: "Время выполнения: Секунды на вашем экране против недель в фотоателье.",
       summary: "Традиционные студии берут деньги за часы ручной работы в Photoshop. Используя наши технологии, вы получаете профессиональное качество в десятки раз дешевле, мгновенно и без риска потерять оригинал при доставке.",
     },
-    testimonials:[
-      {
-        name: "Елена С.",
-        location: "Москва",
-        quote: "Я давно искала способ оживить фото моего прадедушки. Снимок был сильно поцарапан и помят. Сайт убрал все дефекты, и теперь мы смогли распечатать большой портрет для семейного архива.",
-      },
-      {
-        name: "Дмитрий В.",
-        location: "Санкт-Петербург",
-        quote: "Моя мама собирала семейный портрет из разных фото онлайн, и некоторые старые вырезки были очень размытыми. Я прогнал их через BringBack — лица стали невероятно четкими! Коллаж получился идеальным.",
-      },
-      {
-        name: "Анна К.",
-        location: "Екатеринбург",
-        quote: "В фотосалоне за восстановление снимка с пятнами от воды запросили 3000 рублей. Здесь я сделала это почти бесплатно и за одну минуту. Просто оживи фото в один клик. Качество супер.",
-      },
-    ],
     faq:[
       {
         question: "Безопасно ли загружать сюда личные семейные снимки?",
@@ -1087,3 +988,28 @@ export const countryPages: Record<SupportedLang, LocalizedPageData> = {
 }
 
 export const supportedLanguages = Object.keys(countryPages) as SupportedLang[]
+
+/**
+ * hreflang cluster. Every localized page is a restoration landing page, so all
+ * five are alternates of /old-photo-restoration (English, also x-default).
+ * The SAME map is emitted on all six pages: hreflang only counts when it is
+ * reciprocal, which is why it lives here and both sides import it.
+ */
+export const HREFLANG_CODES: Record<SupportedLang, string> = {
+  es: "es",
+  "pt-br": "pt-BR",
+  id: "id",
+  de: "de",
+  ru: "ru",
+}
+
+export const RESTORATION_EN_URL = "https://bringback.pro/old-photo-restoration"
+
+export function restorationHreflangAlternates(): Record<string, string> {
+  const languages: Record<string, string> = { en: RESTORATION_EN_URL }
+  for (const lang of supportedLanguages) {
+    languages[HREFLANG_CODES[lang]] = `https://bringback.pro${countryPages[lang].slug}`
+  }
+  languages["x-default"] = RESTORATION_EN_URL
+  return languages
+}

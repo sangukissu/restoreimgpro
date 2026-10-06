@@ -4,69 +4,9 @@ import Link from "next/link";
 import { ArrowRight, Play, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-type StyleItem = {
-  name: string;
-  description: string;
-  src: string;
-  photoSrc: string;
-};
+import { ANIMATION_STYLE_VIDEOS } from "@/lib/animation-videos";
 
-const styles: StyleItem[] = [
-  {
-    name: "Gentle Smile",
-    description: "A gradual smile with restrained facial movement. Clear, front-facing portraits usually provide the best reference.",
-    src: "/videos/gentle-smile.mp4",
-    photoSrc: "/gentle-smile.webp",
-  },
-  {
-    name: "Smile + Wave",
-    description: "Adds a smile and attempts a short hand wave. Use a photo where the upper body and hands are visible for a more usable result.",
-    src: "/videos/video-animation1.mp4",
-    photoSrc: "/vintage-family-portraits-colorized.webp",
-  },
-  {
-    name: "Subtle Blink + Head Tilt",
-    description: "Adds a blink and small head tilt while keeping the rest of the frame relatively still.",
-    src: "/videos/head-tilt.mp4",
-    photoSrc: "/head-tilt.webp",
-  },
-  {
-    name: "Smile + Look Around",
-    description: "Adds a smile with eye and head movement. Review eye direction and facial details before using the clip.",
-    src: "/videos/smile-and-look.mp4",
-    photoSrc: "/look-around.webp",
-  },
-  {
-    name: "Warm Gaze",
-    description: "Uses restrained eye movement and a slight smile for a quieter portrait animation.",
-    src: "/videos/warm-gaze.mp4",
-    photoSrc: "/torn-restored.webp",
-  },
-  {
-    name: "Soft Nod",
-    description: "Adds a small nod with limited background movement, suited to formal or tightly framed portraits.",
-    src: "/videos/gentle-node.mp4",
-    photoSrc: "/after-noise-removal.webp",
-  },
-  {
-    name: "Peaceful Presence",
-    description: "Uses minimal breathing and facial movement when you want less change from the source image.",
-    src: "/videos/peaceful-presence.mp4",
-    photoSrc: "/water-damage-restored.webp",
-  },
-  {
-    name: "Loving Recognition",
-    description: "Adds soft eye movement and a small smile. Results are most predictable when faces are clear and similarly sized.",
-    src: "/videos/loving.mp4",
-    photoSrc: "/historical-wedding-photo-colorized.webp",
-  },
-  {
-    name: "Gentle Talking",
-    description: "Adds speech-like mouth and facial movement without generating audio. It does not recreate the person's real voice or mannerisms.",
-    src: "/videos/speaking.mp4",
-    photoSrc: "/fade-restored.webp",
-  },
-];
+const styles = ANIMATION_STYLE_VIDEOS;
 
 function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);

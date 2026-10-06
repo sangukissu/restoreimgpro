@@ -10,6 +10,7 @@ import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { CTA } from "@/components/old-photo-restoration/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, PRO_PLAN } from "@/lib/pricing"
+import { ANIMATION_HERO_VIDEO, ANIMATION_STYLE_VIDEOS } from "@/lib/animation-videos"
 
 export const metadata: Metadata = {
   title: "AI Photo Animation | Bring Old Photos to Life",
@@ -62,10 +63,36 @@ const webAppJsonLd = {
   },
 }
 
+// The sample clips this page plays. Declared here (not on the homepage) so
+// Google attributes the animation videos to the animation page.
+const PAGE_URL = "https://bringback.pro/ai-photo-animation"
+const videoJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { ...ANIMATION_HERO_VIDEO, id: "hero" },
+    ...ANIMATION_STYLE_VIDEOS.map((video) => ({
+      ...video,
+      id: video.src.replace(/^\/videos\/|\.mp4$/g, ""),
+      name: `${video.name} — AI photo animation example`,
+    })),
+  ].map((video) => ({
+    "@type": "VideoObject",
+    "@id": `${PAGE_URL}#video-${video.id}`,
+    name: video.name,
+    description: video.description,
+    thumbnailUrl: `https://bringback.pro${video.thumbnail}`,
+    contentUrl: `https://bringback.pro${video.src}`,
+    uploadDate: video.uploadDate,
+    duration: video.duration,
+    isFamilyFriendly: true,
+    publisher: { "@id": "https://bringback.pro/#organization" },
+  })),
+}
+
 const howToJsonLd = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "How to Animate Old Photos with AI",
+  name: "How Do You Animate an Old Photo with AI?",
   description: "Upload one portrait, choose a subtle motion preset, generate a five-second silent video, and review it before downloading.",
   step: [
     {
@@ -110,6 +137,10 @@ export default function AIPhotoAnimationPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
+      />
 
       <header className="fixed top-0 left-0 w-full z-50 bg-transparent">
         <Navbar />
@@ -118,7 +149,7 @@ export default function AIPhotoAnimationPage() {
       <main>
         {/* 1. Hero */}
         <Hero />
-        {/* 2. 4-Step How It Works (Snippet-Winning Architecture) */}
+        {/* 2. How It Works — question H2 + direct answer, directly under the hero */}
         <HowItWorks />
         {/* 3. Motion Styles Grid */}
         <StylesGrid />

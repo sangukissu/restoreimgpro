@@ -59,6 +59,15 @@ function resolveRestoreDestination(pathname: string): string {
  */
 const GONE_410_PATHS = new Set<string>(urlPolicy.gone410Paths)
 
+/** Localized landing pages: tell crawlers that ignore JS (Bing) the language. */
+const LOCALIZED_CONTENT_LANGUAGE: Record<string, string> = {
+  es: 'es',
+  'pt-br': 'pt-BR',
+  id: 'id',
+  de: 'de',
+  ru: 'ru',
+}
+
 export async function proxy(request: NextRequest) {
   const normalizedPath = request.nextUrl.pathname.replace(/\/+$/, '') || '/'
 
@@ -117,6 +126,11 @@ export async function proxy(request: NextRequest) {
       securityResponse.headers.set("Cache-Control", "private, no-store")
     }
     securityResponse.headers.set("Vary", "Cookie")
+  }
+
+  const contentLanguage = LOCALIZED_CONTENT_LANGUAGE[normalizedPath.split('/')[1] ?? '']
+  if (contentLanguage) {
+    securityResponse.headers.set('Content-Language', contentLanguage)
   }
 
   // Check for suspicious activity on sensitive routes

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { countryPages, supportedLanguages, type SupportedLang } from "@/lib/countrypages"
+import { countryPages, supportedLanguages, restorationHreflangAlternates, type SupportedLang } from "@/lib/countrypages"
 import { LocalizedPageClient } from "../localized-page-client"
 
 function parseUsdPrice(price: string): number | null {
@@ -40,15 +40,16 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     return {}
   }
 
-  // Incomplete hreflang cluster (missing en/x-default/de/ru reciprocity).
-  // Keep pages available but noindex until a fluent review + full reciprocal set exists.
+  // Indexable since 2026-10-06, with a full reciprocal hreflang cluster shared
+  // with /old-photo-restoration (see restorationHreflangAlternates).
   return {
     title: page.meta.title,
     description: page.meta.description,
     keywords: page.meta.keywords.join(", "),
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
     alternates: {
-      canonical: page.slug,
+      canonical: `https://bringback.pro${page.slug}`,
+      languages: restorationHreflangAlternates(),
     },
     openGraph: {
       title: page.meta.title,

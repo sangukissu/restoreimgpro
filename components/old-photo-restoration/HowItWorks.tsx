@@ -2,6 +2,7 @@
 
 import React from "react"
 import { Upload, Sparkles, Sliders, Download, CheckCircle2 } from "lucide-react"
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
 
 const RESTORE_STEPS = [
   {
@@ -45,15 +46,15 @@ export function HowItWorks() {
               <span className="text-brand-orange">//</span> 4 Simple Steps <span className="text-brand-orange">//</span>
             </div>
             
-            {/* Snippet-Winning H2 */}
+            {/* Question-shaped H2 + direct answer: the passage AI Overviews quote. */}
             <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              How to Restore Old Photos
+              How Do You Restore an Old Photo?
             </h2>
           </div>
 
-          <div className="max-w-sm">
+          <div className="max-w-md">
             <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Upload the clearest scan you have, choose whether to preserve its original tone, and compare the repaired version before downloading.
+              Scan or photograph the print flat and in even light, upload the clearest file, and choose restore-only to keep black-and-white or sepia, or restore and colorize. BringBack repairs scratches, tears, stains, and fading, then shows a side-by-side comparison so you can check every face before downloading. Each restoration uses {FEATURE_CREDIT_COSTS.restore.credits} credit.
             </p>
           </div>
         </div>

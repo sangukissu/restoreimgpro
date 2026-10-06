@@ -2,6 +2,7 @@
 
 import React from "react"
 import { Upload, Sparkles, Smile, Download, CheckCircle2 } from "lucide-react"
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
 
 const ANIMATION_STEPS = [
   {
@@ -45,15 +46,15 @@ export function HowItWorks() {
               <span className="text-brand-orange">//</span> 4 Simple Steps <span className="text-brand-orange">//</span>
             </div>
             
-            {/* Snippet-Winning H2 */}
+            {/* Question-shaped H2 + direct answer: the passage AI Overviews quote. */}
             <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              How to Animate Old Photos with AI
+              How Do You Animate an Old Photo with AI?
             </h2>
           </div>
 
-          <div className="max-w-sm">
+          <div className="max-w-md">
             <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Upload one portrait, choose the kind of movement you want, and review the generated five-second video before downloading it.
+              Upload one clear portrait, choose a motion preset such as a gentle smile, a blink and head tilt, or a soft nod, and BringBack turns that single still into a five-second silent video. Review the movement and likeness in your dashboard, then download the MP4. Each animation uses {FEATURE_CREDIT_COSTS.animate.credits} credits.
             </p>
           </div>
         </div>

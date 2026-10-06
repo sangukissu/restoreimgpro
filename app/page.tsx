@@ -15,7 +15,6 @@ import { FAQ } from '@/components/landing/FAQ';
 import { Footer } from '@/components/landing/Footer';
 import { CTA } from '@/components/landing/CTA';
 
-
 export const metadata: Metadata = {
   title: "AI Old Photo Restoration, Family Portraits & Photo Animation",
   description:
@@ -60,7 +59,6 @@ const homePageJsonLd = {
   ],
   screenshot: 'https://bringback.pro/screenshot.png'
 }
-
 
 const homeFAQPageJsonLd = {
   '@context': 'https://schema.org',
@@ -213,6 +211,8 @@ const homeFAQPageJsonLd = {
   ]
 }
 
+// Photo-animation sample clips are declared as VideoObjects on
+// /ai-photo-animation, the page that should rank for them — not here.
 const nostalgicHugVideoJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
@@ -234,111 +234,6 @@ const nostalgicHugVideoJsonLd = {
   }
 }
 
-const photoAnimationTalkingJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Photo Animation Demo — Gentle Talking',
-  description:
-    'Transform static portraits into realistic videos with gentle talking motions using BringBack AI.',
-  thumbnailUrl: 'https://bringback.pro/dashboard-compare.png',
-  uploadDate: '2025-11-05T00:00:00Z',
-  contentUrl: 'https://bringback.pro/videos/speaking.mp4',
-  embedUrl: 'https://bringback.pro/#photo-animation',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#photo-animation'
-  }
-}
-
-const photoAnimationWaveJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Photo Animation Demo — Smile + Wave',
-  description:
-    'The person in the image smiles warmly and waves their hand in a friendly greeting gesture.',
-  thumbnailUrl: 'https://bringback.pro/dashboard-compare.png',
-  uploadDate: '2025-11-05T00:00:00Z',
-  contentUrl: 'https://bringback.pro/videos/video-animation1.mp4',
-  embedUrl: 'https://bringback.pro/#photo-animation',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#photo-animation'
-  }
-}
-
-const photoAnimationLookAroundJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Photo Animation Demo — Smile + Look Around',
-  description:
-    'Curious movements, looking around naturally with eyes and head turning gently.',
-  thumbnailUrl: 'https://bringback.pro/dashboard-compare.png',
-  uploadDate: '2025-11-05T00:00:00Z',
-  contentUrl: 'https://bringback.pro/videos/smile-and-look.mp4',
-  embedUrl: 'https://bringback.pro/#photo-animation',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#photo-animation'
-  }
-}
-
-const photoAnimationWarmGazeJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Photo Animation Demo — Warm Gaze',
-  description:
-    'Steady, warm eye contact with a loving, subtle smile and peaceful expression.',
-  thumbnailUrl: 'https://bringback.pro/dashboard-compare.png',
-  uploadDate: '2025-11-05T00:00:00Z',
-  contentUrl: 'https://bringback.pro/videos/warm-gaze.mp4',
-  embedUrl: 'https://bringback.pro/#photo-animation',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#photo-animation'
-  }
-}
-
-const howItWorksVideoJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Photo Animation — Blink & Tilt',
-  description:
-    'Example of subtle, realistic motion added to a restored photo, showing blinking and head tilting.',
-  thumbnailUrl: 'https://bringback.pro/childhood-memories-colorized.webp',
-  uploadDate: '2025-11-05T00:00:00Z',
-  contentUrl: 'https://bringback.pro/videos/blink-tilt-animation.mp4',
-  embedUrl: 'https://bringback.pro/#how-it-works',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#how-it-works'
-  }
-}
-
 export default function Page() {
   return (
     <div className="min-h-screen bg-brand-bg text-brand-black font-sans selection:bg-brand-orange selection:text-white relative overflow-x-hidden">
@@ -353,26 +248,6 @@ export default function Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(nostalgicHugVideoJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(photoAnimationTalkingJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(photoAnimationWaveJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(photoAnimationLookAroundJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(photoAnimationWarmGazeJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howItWorksVideoJsonLd) }}
       />
       {/* Navbar - Fixed to stay at top during scroll */}
       <header className="fixed top-0 left-0 w-full z-50 bg-transparent">

@@ -267,6 +267,16 @@ const iconMap: Record<string, React.ElementType> = {
 // --- Main Client Component ---
 
 export function LocalizedPageClient({ page }: { page: LocalizedPageData }) {
+  // The root layout renders <html lang="en"> for every route; correct it for
+  // screen readers on localized pages and restore it when navigating away.
+  useEffect(() => {
+    const previous = document.documentElement.lang
+    document.documentElement.lang = page.locale
+    return () => {
+      document.documentElement.lang = previous
+    }
+  }, [page.locale])
+
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
 
   return (
@@ -562,36 +572,6 @@ export function LocalizedPageClient({ page }: { page: LocalizedPageData }) {
         </div>
       </section>
 
-      {/* --- TESTIMONIALS --- */}
-      <section id="testimonials" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="mb-16">
-             <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> Reviews <span className="text-brand-orange">//</span>
-              </div>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] tracking-tight text-brand-black leading-[0.95]">
-                {page.sectionTitles.testimonials}
-              </h2>
-          </div>
-
-          <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {page.testimonials.map((t, i) => (
-                  <div key={i} className="bg-white rounded-[1.5rem] p-8 flex flex-col gap-4">
-                     <div className="flex items-center gap-1 text-brand-orange">
-                        {[1,2,3,4,5].map(star => <Star key={star} size={16} fill="currentColor" />)}
-                     </div>
-                     <p className="text-lg font-medium text-brand-black leading-relaxed">"{t.quote}"</p>
-                     <div className="mt-auto pt-4 border-t border-gray-100">
-                        <div className="font-bold text-brand-black">{t.name}</div>
-                        <div className="text-sm text-gray-500">{t.location}</div>
-                     </div>
-                  </div>
-                ))}
-             </div>
-          </div>
-        </div>
-      </section>
 
       {/* --- FAQ --- */}
       <section id="faqs" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">

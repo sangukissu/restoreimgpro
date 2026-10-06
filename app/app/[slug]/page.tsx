@@ -340,6 +340,17 @@ export default async function AppPage({ params }: { params: Promise<{ slug: stri
                         </div>
                       ))}
                     </div>
+                    {page.qualityAnalysis.relatedLink && (
+                      <p className="mt-10 text-sm text-gray-400 leading-relaxed">
+                        {page.qualityAnalysis.relatedLink.lead}{" "}
+                        <Link
+                          href={page.qualityAnalysis.relatedLink.href}
+                          className="font-bold text-white underline decoration-[#FF4D00] underline-offset-4 hover:text-[#FF4D00] transition-colors"
+                        >
+                          {page.qualityAnalysis.relatedLink.label} →
+                        </Link>
+                      </p>
+                    )}
                   </div>
 
                   {/* Conversion Proof Side */}
