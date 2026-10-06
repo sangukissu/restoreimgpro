@@ -1,272 +1,113 @@
 "use client"
 
-import React, { useState, useRef, useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { motion } from "framer-motion"
-import {
-  ShieldCheck,
-  Droplets,
-  Sun,
-  Heart,
-  Landmark,
-  Users,
-  CheckCircle2,
-  ArrowRight,
-  Lock,
-  ScanLine,
-  Play,
-  Sparkles,
-  Zap,
-  Star,
-  Plus,
-  Minus,
-  Timer,
-  Info,
-  CloudRain,
-  History,
-  Archive,
-} from "lucide-react"
+import { ArrowRight, CheckCircle2, AlertTriangle, Lock, Plus, Minus, Sparkles, Zap } from "lucide-react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
-import type { LocalizedPageData } from "@/lib/countrypages"
+import type { LocalizedExample, LocalizedPageData } from "@/lib/countrypages"
 
-// --- Shared Framer Motion Variants ---
-const reveal = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.2 },
-  transition: { duration: 0.45, ease: "easeOut" as const },
+type UI = LocalizedPageData["ui"]
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
+      <span className="text-brand-orange">//</span> {children} <span className="text-brand-orange">//</span>
+    </div>
+  )
 }
 
-// --- Brand Components (Inlined to match Design System exactly) ---
+function Label({ children, accent = false }: { children: React.ReactNode; accent?: boolean }) {
+  return (
+    <span
+      className={`absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white ${
+        accent ? "bg-brand-orange/90" : "bg-black/60"
+      }`}
+    >
+      {children}
+    </span>
+  )
+}
 
-// 1. Comparison Slider (Matches Showcase.tsx)
-const ComparisonSlider: React.FC<{ before: string; after: string; label?: string }> = ({
-  before,
-  after,
-  label,
-}) => {
-  const [sliderPosition, setSliderPosition] = useState(50)
-  const containerRef = useRef<HTMLDivElement>(null)
+/**
+ * Renders a real example. Before/after images are shown exactly as they are —
+ * no CSS filters that would fake extra damage on the "before" side.
+ */
+function ExampleVisual({ example, ui, eager = false }: { example: LocalizedExample; ui: UI; eager?: boolean }) {
+  const loading = eager ? "eager" : "lazy"
 
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!containerRef.current) return
-    const { left, width } = containerRef.current.getBoundingClientRect()
-    let clientX
-    if ("touches" in e) {
-      clientX = e.touches[0].clientX
-    } else {
-      clientX = (e as React.MouseEvent).clientX
-    }
-    const relativeX = clientX - left
-    setSliderPosition(Math.min(Math.max((relativeX / width) * 100, 0), 100))
+  if (example.kind === "pair") {
+    return (
+      <div className="grid grid-cols-2 gap-2">
+        <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
+          <img src={example.before} alt={`${ui.before}: ${example.alt}`} loading={loading} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+          <Label>{ui.before}</Label>
+        </figure>
+        <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
+          <img src={example.after} alt={`${ui.after}: ${example.alt}`} loading={loading} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+          <Label accent>{ui.after}</Label>
+        </figure>
+      </div>
+    )
+  }
+
+  if (example.kind === "video") {
+    return (
+      <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-black">
+        <video
+          src={example.src}
+          poster={example.poster}
+          aria-label={example.alt}
+          controls
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      </figure>
+    )
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full h-full min-h-[400px] overflow-hidden rounded-[1.5rem] cursor-ew-resize select-none group border border-gray-100 shadow-sm"
-      onMouseMove={handleMove}
-      onTouchMove={handleMove}
-    >
-      {/* AFTER Image (Background) */}
-      <img src={after} alt="After" className="absolute inset-0 w-full h-full object-cover" />
-
-      {/* BEFORE Image (Foreground - Clipped) */}
-      <div
-        className="absolute inset-0 w-full h-full overflow-hidden border-r-[3px] border-white bg-gray-900"
-        style={{ width: `${sliderPosition}%` }}
-      >
-        <img
-          src={before}
-          alt="Before"
-          className="absolute inset-0 w-full h-full object-cover max-w-none grayscale sepia-[0.3] contrast-125 brightness-90 blur-[0.5px]"
-          style={{ width: containerRef.current ? containerRef.current.offsetWidth : "100%" }}
-        />
-        {/* Label Overlay */}
-        <div className="absolute bottom-6 left-6 bg-black/60 backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase">
-          Before
-        </div>
-      </div>
-
-      {/* Slider Handle */}
-      <div
-        className="absolute top-0 bottom-0 w-1 bg-transparent z-20"
-        style={{ left: `${sliderPosition}%` }}
-      >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex items-center justify-center text-brand-orange transform hover:scale-110 transition-transform">
-          <ScanLine size={18} strokeWidth={2.5} />
-        </div>
-      </div>
-
-      <div className="absolute bottom-6 right-6 bg-brand-orange/90 backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase z-10">
-        After
-      </div>
-
-      {label && (
-        <div className="absolute top-6 left-6 z-30 bg-white/90 backdrop-blur text-brand-black px-4 py-2 rounded-full text-xs font-bold shadow-lg">
-          {label}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// 2. Pricing Card (Matches Pricing.tsx)
-const LocalizedPricingCard: React.FC<{
-  title: string
-  price: string
-  description: string
-  badge: string
-  details: string[]
-  featured?: boolean
-  ctaText: string
-}> = ({ title, price, description, badge, details, featured, ctaText }) => {
-  return (
-    <div
-      className={`h-full rounded-[1.5rem] p-3 flex flex-col group hover:-translate-y-1 transition-transform duration-300 relative ${
-        featured ? "bg-[#111111] text-white shadow-2xl" : "bg-white text-brand-black shadow-sm border border-gray-100"
-      }`}
-    >
-      {/* Nested Header Card */}
-      <div
-        className={`rounded-[1.5rem] p-6 mb-4 flex flex-col relative overflow-hidden shrink-0 ${
-          featured ? "bg-white/10" : "bg-[#F5F5F7]"
-        }`}
-      >
-        <div className="flex justify-between items-start mb-4">
-          <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg ${
-              featured ? "bg-white text-brand-black" : "bg-brand-black text-white"
-            }`}
-          >
-            {featured ? <Zap size={24} /> : <Sparkles size={24} />}
-          </div>
-          <div
-            className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-sm ${
-              featured ? "bg-brand-orange text-white" : "bg-black/5 text-gray-500"
-            }`}
-          >
-            {badge}
-          </div>
-        </div>
-
-        <div className="mb-2">
-          <h3 className="text-2xl font-[850] tracking-tight">{title}</h3>
-          <p className={`font-black text-4xl mt-2 tracking-tighter ${featured ? "text-white" : "text-brand-black"}`}>
-            {price}
-          </p>
-          <p className={`font-medium text-sm mt-2 leading-relaxed ${featured ? "text-gray-400" : "text-gray-500"}`}>
-            {description}
-          </p>
-        </div>
-      </div>
-
-      {/* Features List */}
-      <div className="px-4 space-y-3 mb-6 flex-grow">
-        {details.map((detail, i) => (
-          <div key={i} className="flex items-start gap-3">
-            <div
-              className={`w-5 h-5 mt-0.5 rounded-full flex items-center justify-center shrink-0 ${
-                featured ? "bg-brand-orange/20 text-brand-orange" : "bg-brand-orange/10 text-brand-orange"
-              }`}
-            >
-              <CheckCircle2 size={14} />
-            </div>
-            <span
-              className={`font-medium text-sm leading-tight ${
-                featured ? "text-gray-300" : "text-brand-black/80"
-              }`}
-            >
-              {detail}
-            </span>
-          </div>
+    <div className="flex flex-col gap-2">
+      <div className={`grid gap-2 ${example.inputs.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
+        {example.inputs.map((src, i) => (
+          <figure key={src} className="relative aspect-square rounded-xl overflow-hidden bg-gray-100">
+            <img src={src} alt={`${ui.input} ${i + 1}`} loading={loading} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+          </figure>
         ))}
       </div>
-
-      {/* Button */}
-      <div className="px-2 pb-2 mt-auto">
-        <Link href="/dashboard">
-          <button
-            className={`group w-full flex items-center justify-between pl-6 pr-2 py-2 rounded-full transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-lg ${
-              featured ? "bg-white text-brand-black" : "bg-brand-black text-white"
-            }`}
-          >
-            <span className="font-bold text-base tracking-tight">{ctaText}</span>
-            <div
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-300 ${
-                featured
-                  ? "bg-brand-black text-white group-hover:bg-brand-orange"
-                  : "bg-white text-brand-black group-hover:bg-brand-orange group-hover:text-white"
-              }`}
-            >
-              {featured ? <Play size={18} fill="currentColor" /> : <ArrowRight size={18} />}
-            </div>
-          </button>
-        </Link>
-      </div>
+      <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
+        <img src={example.output} alt={example.alt} loading={loading} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+        <Label accent>{ui.result}</Label>
+      </figure>
     </div>
   )
 }
 
-// 3. FAQ Accordion Item (Matches FAQ.tsx)
-const LocalizedFAQItem: React.FC<{
-  question: string
-  answer: string
-  isOpen: boolean
-  toggle: () => void
-}> = ({ question, answer, isOpen, toggle }) => {
+function FaqItem({ question, answer, isOpen, toggle }: { question: string; answer: string; isOpen: boolean; toggle: () => void }) {
   return (
-    <div
-      onClick={toggle}
-      className={`bg-white rounded-[1.5rem] overflow-hidden transition-all duration-300 cursor-pointer group border border-gray-100 ${
-        isOpen ? "shadow-md ring-1 ring-black/5" : "hover:bg-gray-50"
-      }`}
-    >
-      <div className="p-6 flex justify-between items-center gap-4">
-        <h3 className="text-lg sm:text-xl font-bold text-brand-black leading-tight select-none">
-          {question}
-        </h3>
-        <div
-          className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 cursor-pointer ${
-            isOpen ? "bg-brand-orange text-white" : "bg-gray-100 text-brand-black group-hover:bg-gray-200"
-          }`}
-        >
-          {isOpen ? <Minus size={20} strokeWidth={2.5} /> : <Plus size={20} strokeWidth={2.5} />}
-        </div>
-      </div>
-      <div
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
+    <div className={`bg-white rounded-[1.5rem] border border-gray-100 transition-shadow ${isOpen ? "shadow-md" : ""}`}>
+      <button type="button" onClick={toggle} aria-expanded={isOpen} className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left">
+        <h3 className="text-base sm:text-lg font-bold text-brand-black leading-snug">{question}</h3>
+        <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isOpen ? "bg-brand-orange text-white" : "bg-gray-100 text-brand-black"}`}>
+          {isOpen ? <Minus size={18} strokeWidth={2.5} /> : <Plus size={18} strokeWidth={2.5} />}
+        </span>
+      </button>
+      {/* Answer stays in the DOM when collapsed so crawlers and FAQ schema match. */}
+      <div className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <p className="px-6 pb-8 text-gray-600 font-medium leading-relaxed text-base sm:text-lg max-w-3xl">
-            {answer}
-          </p>
+          <p className="px-5 sm:px-6 pb-6 text-gray-600 font-medium leading-relaxed">{answer}</p>
         </div>
       </div>
     </div>
   )
 }
-
-const iconMap: Record<string, React.ElementType> = {
-  Heart,
-  Landmark,
-  Users,
-  Sun,
-  CloudRain,
-  Droplets,  
-  Sparkles,
-  Zap,
-  History,
-  Archive,
-}
-
-// --- Main Client Component ---
 
 export function LocalizedPageClient({ page }: { page: LocalizedPageData }) {
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+
   // The root layout renders <html lang="en"> for every route; correct it for
   // screen readers on localized pages and restore it when navigating away.
   useEffect(() => {
@@ -277,362 +118,235 @@ export function LocalizedPageClient({ page }: { page: LocalizedPageData }) {
     }
   }, [page.locale])
 
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
+  const ctaButton = (label: string) => (
+    <Link
+      href={page.ctaHref}
+      className="group inline-flex items-center justify-between gap-4 bg-brand-orange text-white pl-6 pr-1.5 py-1.5 sm:pl-8 sm:pr-2 sm:py-2 rounded-full transition-transform duration-300 hover:scale-105 active:scale-95 shadow-[0_20px_40px_-12px_rgba(255,77,0,0.6)]"
+    >
+      <span className="font-bold text-base sm:text-lg tracking-tight">{label}</span>
+      <span className="w-9 h-9 sm:w-11 sm:h-11 bg-brand-black rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
+        <ArrowRight className="text-brand-orange w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
+      </span>
+    </Link>
+  )
 
   return (
     <div className="min-h-screen bg-brand-bg text-brand-black font-sans selection:bg-brand-orange/30">
-      <Navbar />
+      <header className="fixed top-0 left-0 w-full z-50 bg-transparent">
+        <Navbar />
+      </header>
 
-      {/* --- HERO SECTION --- */}
-      <section className="relative w-full max-w-[1320px] mx-auto px-4 sm:px-8 pt-32 pb-16 lg:pb-24 overflow-visible">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Content Column */}
-          <div className="lg:col-span-6 flex flex-col items-start z-10 justify-center relative">
-            <motion.div {...reveal}>
-              {/* Trust Badge */}
-              <div className="inline-flex items-center gap-2 bg-[#111111] text-white px-4 py-2 rounded-full mb-8 shadow-lg shadow-black/5 border border-white/10">
-                <div className="w-2.5 h-2.5 rounded-full bg-brand-orange animate-pulse shadow-[0_0_8px_rgba(255,77,0,0.6)]"></div>
-                <span className="text-sm font-semibold tracking-wide">{page.hero.trustBadge}</span>
-              </div>
-
-              {/* H1 Title */}
-              <h1 className="relative z-10 text-[3rem] sm:text-[3.5rem] lg:text-[4.5rem] font-[850] tracking-tighter leading-[0.95] text-[#111111] mb-6">
+      <main>
+        {/* Hero */}
+        <section className="w-full max-w-[1320px] mx-auto px-4 sm:px-8 pt-32 pb-16 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6">
+              <Eyebrow>{page.hero.eyebrow}</Eyebrow>
+              <h1 className="text-[2.6rem] sm:text-[3.5rem] lg:text-[4.25rem] font-[850] tracking-tighter leading-[0.98] text-brand-black mb-6">
                 {page.hero.h1}
               </h1>
-
-              {/* Subheadline */}
-              <p className="text-lg sm:text-xl text-gray-600 max-w-xl mb-10 font-medium leading-relaxed">
-                {page.hero.subheadline}
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-row items-center gap-3 sm:gap-4 mb-10 w-full">
-                <Link href="/dashboard">
-                  <button className="group relative flex items-center justify-between gap-3 sm:gap-6 bg-[#FF4D00] text-white pl-5 pr-1.5 py-1.5 sm:pl-8 sm:pr-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_20px_40px_-12px_rgba(255,77,0,0.6)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_25px_50px_-12px_rgba(255,77,0,0.7)] shrink-0">
-                    <span className="font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap">
-                      {page.hero.ctaText}
-                    </span>
-                    <div className="w-8 h-8 sm:w-11 sm:h-11 bg-[#111111] rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                      <ArrowRight className="text-[#FF4D00] w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
-                    </div>
-                  </button>
-                </Link>
+              <p className="text-lg sm:text-xl text-gray-600 font-medium leading-relaxed mb-8 max-w-xl">{page.hero.intro}</p>
+              <div className="flex flex-wrap items-center gap-4 mb-8">
+                {ctaButton(page.hero.cta)}
+                <a href="#examples" className="font-bold text-brand-black underline decoration-brand-orange underline-offset-4 hover:text-brand-orange transition-colors">
+                  {page.ui.seeExamples}
+                </a>
               </div>
-            </motion.div>
-          </div>
-
-          {/* Visual Column (Slider) */}
-          <div className="lg:col-span-6 relative z-0">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="relative"
-            >
-              {/* Decorative elements behind */}
-              <div className="absolute -top-10 -right-10 w-64 h-64 bg-brand-orange/10 rounded-full blur-3xl"></div>
-              
-              <ComparisonSlider
-                before={page.showcaseCaptions[0].beforeImage}
-                after={page.showcaseCaptions[0].afterImage}
-                label={page.showcaseCaptions[0].caption}
-              />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- SHOWCASE SECTION --- */}
-      <section id="showcase" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> Showcase <span className="text-brand-orange">//</span>
-              </div>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] tracking-tight text-brand-black leading-[0.95]">
-                {page.sectionTitles.showcase}
-              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {page.hero.facts.map((fact) => (
+                  <li key={fact} className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-full px-3 py-1.5 text-sm font-semibold text-gray-700">
+                    <CheckCircle2 size={14} className="text-brand-orange" />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Grid Layout - Brand Surface */}
-          <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {page.showcaseCaptions.map((item, idx) => (
-                <div key={idx} className="bg-white rounded-[1.5rem] p-3 overflow-hidden shadow-sm">
-                  <ComparisonSlider
-                    before={item.beforeImage}
-                    after={item.afterImage}
-                    label={item.caption}
-                  />
-                  <div className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="text-sm font-bold uppercase tracking-wider text-gray-400">Result</div>
-                      <div className="text-sm font-bold text-brand-black">{item.caption}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- BENEFITS (BENTO GRID) --- */}
-      <section id="benefits" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> {page.sectionTitles.benefits} <span className="text-brand-orange">//</span>
-              </div>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] tracking-tight text-brand-black leading-[0.95]">
-                {page.benefitsSection.title}
-              </h2>
-            </div>
-            <p className="text-lg text-gray-600 font-medium leading-relaxed max-w-sm">
-              {page.benefitsSection.subtitle}
-            </p>
-          </div>
-
-          {/* Bento Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-             {page.benefitsSection.cards.map((card, idx) => {
-                const Icon = iconMap[card.icon] || Star;
-                const isDark = card.variant === 'dark';
-                const isOrange = card.variant === 'orange';
-                
-                return (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.1 }}
-                    className={`
-                      relative p-8 rounded-[2rem] flex flex-col justify-between overflow-hidden group min-h-[320px]
-                      ${card.colSpan === 2 ? 'md:col-span-2' : ''}
-                      ${isDark ? 'bg-[#111111] text-white' : isOrange ? 'bg-brand-orange text-white' : 'bg-white text-brand-black shadow-sm'}
-                    `}
-                  >
-                     {/* Background Decor */}
-                     {isDark && <div className="absolute top-0 right-0 w-64 h-64 bg-brand-orange/20 blur-[80px] rounded-full pointer-events-none"></div>}
-                     {isOrange && <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 blur-[80px] rounded-full pointer-events-none"></div>}
-
-                     <div className="relative z-10">
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-lg transition-transform duration-300 group-hover:scale-110 ${
-                           isDark ? 'bg-white/10 text-brand-orange' : 
-                           isOrange ? 'bg-white/20 text-white' : 
-                           'bg-brand-surface text-brand-black'
-                        }`}>
-                           <Icon size={28} strokeWidth={1.5} />
-                        </div>
-                        
-                        <h3 className="text-2xl font-bold mb-4 tracking-tight leading-tight">{card.title}</h3>
-                        <p className={`text-lg font-medium leading-relaxed ${isDark ? 'text-gray-400' : isOrange ? 'text-white/90' : 'text-gray-500'}`}>
-                           {card.description}
-                        </p>
-                     </div>
-
-                     {/* Hover Effect Line */}
-                     <div className={`absolute bottom-0 left-0 h-1 bg-current opacity-0 group-hover:opacity-20 transition-opacity duration-300 w-full`}></div>
-                  </motion.div>
-                )
-             })}
-          </div>
-        </div>
-      </section>
-
-      {/* --- HOW IT WORKS --- */}
-      <section id="how-it-works" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="mb-16">
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Process <span className="text-brand-orange">//</span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] tracking-tight text-brand-black leading-[0.95]">
-              {page.sectionTitles.howItWorks}
-            </h2>
-          </div>
-
-          <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {page.howItWorks.map((step) => (
-                <div key={step.step} className="bg-white rounded-[1.5rem] p-8 flex flex-col group min-h-[300px]">
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-[#F2F2F0] flex items-center justify-center transition-colors group-hover:bg-brand-orange/10 group-hover:text-brand-orange">
-                      <span className="font-bold text-lg">0{step.step}</span>
-                    </div>
-                  </div>
-                  <h3 className="text-2xl font-bold text-brand-black mb-3">{step.title}</h3>
-                  <p className="text-gray-600 font-medium leading-relaxed">{step.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- TRUST & PRIVACY --- */}
-      <section className="w-full px-4 sm:px-8 py-12 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="bg-[#111111] rounded-[2.5rem] p-8 sm:p-12 relative overflow-hidden text-white shadow-2xl">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-orange/10 rounded-full blur-[100px] pointer-events-none -translate-y-1/2 translate-x-1/3"></div>
-            
-            <div className="relative z-10 grid lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/10 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-6 text-brand-orange">
-                  <ShieldCheck size={14} />
-                  Privacy First
-                </div>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-[850] tracking-tight mb-6">
-                  {page.trustAndPrivacy.title}
-                </h2>
-                <p className="text-gray-400 text-lg leading-relaxed mb-8">
-                  {page.trustAndPrivacy.description}
+            <div className="lg:col-span-6">
+              <div className="bg-white rounded-[2rem] p-3 sm:p-4 border border-gray-100 shadow-sm">
+                <ExampleVisual example={page.hero.visual} ui={page.ui} eager />
+                <p className="px-2 pt-3 pb-1 text-sm text-gray-500 font-medium">
+                  <strong className="text-brand-black">{page.hero.visual.title}.</strong> {page.hero.visual.note}
                 </p>
-                <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-4 max-w-lg">
-                  <Lock className="text-brand-orange shrink-0" />
-                  <p className="text-sm font-mono text-gray-300">{page.trustAndPrivacy.policy}</p>
-                </div>
-              </div>
-              <div className="relative h-64 sm:h-80 bg-white/5 rounded-[2rem] border border-white/10 flex items-center justify-center overflow-hidden">
-                <div className="text-center">
-                  <Timer className="w-16 h-16 text-brand-orange mx-auto mb-4 animate-pulse" />
-                  <div className="text-2xl font-bold">You control media</div>
-                  <div className="text-gray-500 font-mono mt-1">Delete anytime in My Media</div>
-                </div>
-                {/* Scan line effect */}
-                <div className="absolute top-0 left-0 w-full h-1 bg-brand-orange/50 shadow-[0_0_15px_rgba(255,77,0,0.5)] animate-[scan-line_3s_linear_infinite]"></div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* --- PRICING --- */}
-      <section id="pricing" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> Pricing <span className="text-brand-orange">//</span>
+        {/* Direct answer + steps */}
+        <section id="how-it-works" className="w-full px-4 sm:px-8 py-20 bg-brand-bg">
+          <div className="max-w-[1320px] mx-auto">
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-12">
+              <div className="max-w-3xl">
+                <Eyebrow>{page.steps.eyebrow}</Eyebrow>
+                <h2 className="text-[2.1rem] sm:text-[3rem] lg:text-[3.5rem] font-[850] tracking-tighter leading-[1.02] text-brand-black">
+                  {page.answer.question}
+                </h2>
               </div>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] tracking-tight text-brand-black leading-[0.95]">
-                {page.pricing.title}
-              </h2>
+              <p className="max-w-md text-lg text-gray-600 font-medium leading-relaxed">{page.answer.answer}</p>
             </div>
-            <p className="text-lg text-gray-600 font-medium leading-relaxed max-w-sm">
-              {page.pricing.subtitle}
-            </p>
+            <div className="bg-brand-surface p-3 sm:p-4 rounded-[2.2rem]">
+              <h3 className="sr-only">{page.steps.heading}</h3>
+              <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 list-none">
+                {page.steps.items.map((step, i) => (
+                  <li key={step.title} className="bg-white rounded-[1.8rem] p-6 sm:p-7 border border-gray-100">
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">
+                      {page.ui.step} {i + 1}
+                    </span>
+                    <h4 className="text-xl font-extrabold text-brand-black mt-2 mb-2 leading-snug">{step.title}</h4>
+                    <p className="text-gray-600 font-medium text-sm leading-relaxed">{step.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
+        </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {page.pricing.plans.map((plan, idx) => (
-              <LocalizedPricingCard
-                key={idx}
-                title={plan.name}
-                price={plan.price}
-                description={plan.description}
-                badge={plan.badge}
-                details={plan.details}
-                featured={plan.featured}
-                ctaText={page.hero.ctaText}
-              />
-            ))}
-          </div>
-
-          {/* Local Cost Comparison */}
-          <div className="mt-12 bg-white rounded-[1.5rem] border border-gray-100 p-8 max-w-4xl mx-auto shadow-sm">
-            <h3 className="text-xl font-bold text-brand-black mb-6 flex items-center gap-2">
-              <Landmark className="text-brand-orange" />
-              {page.localCostComparison.title}
-            </h3>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Studio</div>
-                <div className="font-bold text-gray-800">{page.localCostComparison.studioCost}</div>
+        {/* Real examples */}
+        <section id="examples" className="w-full px-4 sm:px-8 py-20 bg-brand-bg">
+          <div className="max-w-[1320px] mx-auto">
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-12">
+              <div className="max-w-3xl">
+                <Eyebrow>{page.examples.eyebrow}</Eyebrow>
+                <h2 className="text-[2.1rem] sm:text-[3rem] lg:text-[3.5rem] font-[850] tracking-tighter leading-[1.02] text-brand-black">
+                  {page.examples.heading}
+                </h2>
               </div>
-              <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                <div className="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">BringBack AI</div>
-                <div className="font-bold text-indigo-900">{page.localCostComparison.bringBackCost}</div>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-xl">
-                <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Time</div>
-                <div className="font-bold text-gray-800">{page.localCostComparison.turnaround}</div>
+              <p className="max-w-md text-lg text-gray-600 font-medium leading-relaxed">{page.examples.intro}</p>
+            </div>
+            <div className="bg-brand-surface p-3 sm:p-4 rounded-[2.2rem]">
+              <div className={`grid grid-cols-1 gap-3 ${page.examples.items.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
+                {page.examples.items.map((example) => (
+                  <article key={example.title} className="bg-white rounded-[1.8rem] p-4 sm:p-5 border border-gray-100 flex flex-col gap-4">
+                    <ExampleVisual example={example} ui={page.ui} />
+                    <div className="px-1">
+                      <h3 className="text-lg font-extrabold text-brand-black leading-snug mb-2">{example.title}</h3>
+                      <p className="text-sm text-gray-600 font-medium leading-relaxed">{example.note}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
-            <p className="mt-6 text-gray-500 text-sm font-medium text-center">
-              {page.localCostComparison.summary}
-            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-
-      {/* --- FAQ --- */}
-      <section id="faqs" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
-            <div className="lg:col-span-5 sm:sticky top-32">
-              <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> FAQs <span className="text-brand-orange">//</span>
-              </div>
-              <h2 className="text-[3.5rem] sm:text-[4rem] font-extrabold tracking-tight text-brand-black leading-[0.95] mb-8">
-                Questions <br />
-                <span className="text-gray-400">& answers.</span>
-              </h2>
-            </div>
-
+        {/* Guide + limits */}
+        <section id="guide" className="w-full px-4 sm:px-8 py-20 bg-brand-bg">
+          <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
             <div className="lg:col-span-7">
-              <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-                <div className="flex flex-col gap-3">
-                  {page.faq.map((item, index) => (
-                    <LocalizedFAQItem
-                      key={index}
-                      question={item.question}
-                      answer={item.answer}
-                      isOpen={openFaqIndex === index}
-                      toggle={() => setOpenFaqIndex(openFaqIndex === index ? null : index)}
-                    />
-                  ))}
-                </div>
+              <Eyebrow>{page.guide.eyebrow}</Eyebrow>
+              <h2 className="text-[2.1rem] sm:text-[3rem] font-[850] tracking-tighter leading-[1.02] text-brand-black mb-5">
+                {page.guide.heading}
+              </h2>
+              <p className="text-lg text-gray-600 font-medium leading-relaxed mb-10">{page.guide.intro}</p>
+              <div className="flex flex-col gap-10">
+                {page.guide.sections.map((section) => (
+                  <div key={section.heading}>
+                    <h3 className="text-2xl font-extrabold text-brand-black mb-4 leading-snug">{section.heading}</h3>
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph.slice(0, 40)} className="text-base sm:text-lg text-gray-700 leading-relaxed mb-4">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --- BOTTOM CTA --- */}
-      <section className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-        <div className="max-w-[1320px] mx-auto">
-           <div className="bg-brand-surface p-2 rounded-[2.5rem]">
-              <div className="relative bg-white rounded-[2rem] p-8 sm:p-16 overflow-hidden group shadow-sm text-center">
-                  <div className="max-w-3xl mx-auto relative z-10">
-                     <h2 className="text-4xl sm:text-5xl lg:text-6xl font-[850] text-brand-black tracking-tighter leading-[0.95] mb-6">
-                        {page.bottomCta.title}
-                     </h2>
-                     <p className="text-xl text-gray-600 font-medium mb-10">
-                        {page.bottomCta.subtitle}
-                     </p>
-                     <div className="flex justify-center">
-                        <Link href="/dashboard">
-                          <button className="group flex items-center justify-between gap-6 bg-brand-orange text-white pl-8 pr-2 py-2.5 rounded-full shadow-[0_20px_40px_-15px_rgba(255,77,0,0.4)] hover:shadow-[0_25px_50px_-15px_rgba(255,77,0,0.5)] transition-all hover:scale-105">
-                              <span className="font-bold text-lg tracking-tight">{page.bottomCta.buttonText}</span>
-                              <div className="w-12 h-12 bg-white text-brand-orange rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                                  <ArrowRight size={20} strokeWidth={3} />
-                              </div>
-                          </button>
-                        </Link>
-                     </div>
+            <aside className="lg:col-span-5">
+              <div className="lg:sticky lg:top-32 bg-white rounded-[2rem] p-6 sm:p-8 border border-gray-100 shadow-sm">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="w-10 h-10 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center">
+                    <AlertTriangle size={20} />
+                  </span>
+                  <h3 className="text-xl font-extrabold text-brand-black leading-snug">{page.limits.heading}</h3>
+                </div>
+                <p className="text-gray-600 font-medium mb-5">{page.limits.intro}</p>
+                <ul className="flex flex-col gap-3">
+                  {page.limits.items.map((item) => (
+                    <li key={item} className="flex gap-3 text-sm text-gray-700 font-medium leading-relaxed">
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 pt-6 border-t border-gray-100">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Lock size={16} className="text-brand-orange" />
+                    <h3 className="font-extrabold text-brand-black">{page.privacy.heading}</h3>
                   </div>
+                  <p className="text-sm text-gray-600 font-medium leading-relaxed">{page.privacy.text}</p>
+                </div>
               </div>
-           </div>
-        </div>
-      </section>
+            </aside>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="w-full px-4 sm:px-8 py-20 bg-brand-bg">
+          <div className="max-w-[1320px] mx-auto">
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-12">
+              <div className="max-w-3xl">
+                <Eyebrow>{page.pricing.eyebrow}</Eyebrow>
+                <h2 className="text-[2.1rem] sm:text-[3rem] font-[850] tracking-tighter leading-[1.02] text-brand-black">
+                  {page.pricing.heading}
+                </h2>
+              </div>
+              <p className="max-w-md text-lg text-gray-600 font-medium leading-relaxed">{page.pricing.intro}</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {page.pricing.plans.map((plan) => (
+                <div
+                  key={plan.name}
+                  className={`rounded-[1.8rem] p-7 flex flex-col gap-4 ${plan.featured ? "bg-brand-black text-white shadow-2xl" : "bg-white border border-gray-100"}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`w-11 h-11 rounded-2xl flex items-center justify-center ${plan.featured ? "bg-white text-brand-black" : "bg-brand-black text-white"}`}>
+                      {plan.featured ? <Zap size={20} /> : <Sparkles size={20} />}
+                    </span>
+                    {plan.featured && (
+                      <span className="px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-brand-orange text-white">{page.ui.popular}</span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold">{plan.name}</h3>
+                  <p className="text-4xl font-black tracking-tighter">{plan.price}</p>
+                  <p className={`font-semibold ${plan.featured ? "text-gray-300" : "text-gray-700"}`}>{plan.credits}</p>
+                  <p className={`text-sm font-medium ${plan.featured ? "text-gray-400" : "text-gray-500"}`}>{plan.covers}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-gray-500 font-medium max-w-3xl">{page.pricing.note}</p>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faqs" className="w-full px-4 sm:px-8 py-20 bg-brand-bg">
+          <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <div className="lg:col-span-4 lg:sticky lg:top-32">
+              <Eyebrow>{page.faq.eyebrow}</Eyebrow>
+              <h2 className="text-[2.1rem] sm:text-[3rem] font-[850] tracking-tighter leading-[1.02] text-brand-black">{page.faq.heading}</h2>
+            </div>
+            <div className="lg:col-span-8 flex flex-col gap-3">
+              {page.faq.items.map((item, i) => (
+                <FaqItem
+                  key={item.question}
+                  question={item.question}
+                  answer={item.answer}
+                  isOpen={openFaq === i}
+                  toggle={() => setOpenFaq(openFaq === i ? null : i)}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Closing CTA */}
+        <section className="w-full px-4 sm:px-8 pb-24">
+          <div className="max-w-[1320px] mx-auto bg-brand-black text-white rounded-[2.5rem] px-6 py-14 sm:px-12 sm:py-16 text-center">
+            <h2 className="text-[2rem] sm:text-[3rem] font-[850] tracking-tighter leading-[1.02] mb-4">{page.cta.heading}</h2>
+            <p className="text-lg text-gray-300 font-medium max-w-2xl mx-auto mb-8">{page.cta.text}</p>
+            {ctaButton(page.cta.button)}
+          </div>
+        </section>
+      </main>
 
       <Footer />
     </div>

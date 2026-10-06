@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { countryPages, supportedLanguages, restorationHreflangAlternates, type SupportedLang } from "@/lib/countrypages"
+import { countryPages, supportedLanguages, hreflangAlternates, type SupportedLang } from "@/lib/countrypages"
 import { LocalizedPageClient } from "../localized-page-client"
 
 function parseUsdPrice(price: string): number | null {
@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     return {}
   }
 
-  // Indexable since 2026-10-06, with a full reciprocal hreflang cluster shared
-  // with /old-photo-restoration (see restorationHreflangAlternates).
+  // Indexable since 2026-10-06. Each page sits in the reciprocal hreflang
+  // cluster of the English page with the same intent (see hreflangAlternates).
   return {
     title: page.meta.title,
     description: page.meta.description,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     robots: { index: true, follow: true },
     alternates: {
       canonical: `https://bringback.pro${page.slug}`,
-      languages: restorationHreflangAlternates(),
+      languages: hreflangAlternates(page.topic),
     },
     openGraph: {
       title: page.meta.title,
@@ -79,8 +79,8 @@ export default async function LocalizedCountryPage({ params }: { params: Promise
   }
 
   const pageUrl = `https://bringback.pro${page.slug}`
-  const prices = page.pricing?.plans
-    ?.map((p) => parseUsdPrice(p.price))
+  const prices = page.pricing.plans
+    .map((p) => parseUsdPrice(p.price))
     .filter((p): p is number => typeof p === "number")
 
   const lowPrice = prices?.length ? Math.min(...prices) : undefined
@@ -116,11 +116,12 @@ export default async function LocalizedCountryPage({ params }: { params: Promise
                 availability: "https://schema.org/OnlineOnly",
               },
       },
-      page.faq?.length
+      page.faq.items.length
         ? {
             "@type": "FAQPage",
             "@id": `${pageUrl}#faq`,
-            mainEntity: page.faq.map((item) => ({
+            inLanguage: page.locale,
+            mainEntity: page.faq.items.map((item) => ({
               "@type": "Question",
               name: item.question,
               acceptedAnswer: {

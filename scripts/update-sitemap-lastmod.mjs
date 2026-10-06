@@ -46,7 +46,7 @@ const KEYWORD_PAGE_SOURCES = [
   "lib/appdata.ts",
 ]
 
-const LOCALIZED_SOURCES = [":(literal)app/[lang]", "lib/countrypages.ts"]
+const LOCALIZED_SOURCES = [":(literal)app/[lang]", "lib/countrypages.ts", "lib/localized"]
 
 /** sitemap path → content source pathspecs (git wildcards allowed). */
 const ROUTE_SOURCES = {
