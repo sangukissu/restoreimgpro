@@ -7,9 +7,10 @@ interface Props {
   user: { email: string; id: string }
   initialCredits: number
   isPaymentSuccess: boolean
+  initialThemeId?: string
 }
 
-export default function FamilyPortraitDashboardClient({ user, initialCredits }: Props) {
+export default function FamilyPortraitDashboardClient({ user, initialCredits, initialThemeId }: Props) {
   const [userCredits] = useState(initialCredits)
 
   return (
@@ -44,7 +45,7 @@ export default function FamilyPortraitDashboardClient({ user, initialCredits }: 
 
           {/* Main Wizard Container */}
           <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 sm:p-5">
-            <FamilyPortraitClient userCredits={userCredits} user={user} />
+            <FamilyPortraitClient userCredits={userCredits} user={user} initialThemeId={initialThemeId} />
           </div>
 
 

@@ -21,10 +21,18 @@ export default function AIAnimationHero() {
           </h1>
 
           {/* Subheading */}
-          <p className="mb-10 max-w-xl text-lg font-medium leading-relaxed text-gray-600 sm:text-xl">
+          <p className="mb-4 max-w-xl text-lg font-medium leading-relaxed text-gray-600 sm:text-xl">
             Upload up to 8 family reference photos, choose from 24 curated portrait themes, and include
             the people and pets who belong in the scene. BringBack creates one new shared portrait
             rather than a pasted collage.
+          </p>
+
+          {/* Seasonal spoke: the Christmas page owns "christmas family photo" queries. */}
+          <p className="mb-10 max-w-xl text-base font-semibold text-gray-600">
+            Making this year&apos;s card?{" "}
+            <Link href="/ai-christmas-family-photo" className="text-brand-orange underline-offset-4 hover:underline">
+              Create a Christmas family photo from separate photos →
+            </Link>
           </p>
 
           {/* CTA Buttons - Exact Match */}

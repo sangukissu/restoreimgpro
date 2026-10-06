@@ -28,15 +28,17 @@ function fileIdentity(file: File) {
 export default function FamilyPortraitClient({
   userCredits,
   user,
+  initialThemeId = "studio-matte-black",
 }: {
   userCredits: number
   user: { email: string; id: string }
+  initialThemeId?: string
 }) {
   // Wizard state
   const [currentStep, setCurrentStep] = useState<number>(1)
 
   // Step 1: Scene & Theme
-  const [themeId, setThemeId] = useState<string>("studio-matte-black")
+  const [themeId, setThemeId] = useState<string>(initialThemeId)
 
   // Step 2: Upload Files
   const [files, setFiles] = useState<File[]>([])
@@ -44,7 +46,9 @@ export default function FamilyPortraitClient({
   // Step 3: Quantity & Clothing
   const [personCount, setPersonCount] = useState<number>(2)
   const [petCount, setPetCount] = useState<number>(0)
-  const [clothingMode, setClothingMode] = useState<ClothingMode>("preserve")
+  const [clothingMode, setClothingMode] = useState<ClothingMode>(
+    () => getThemeById(initialThemeId).defaultClothingMode
+  )
 
   // Step 4: Generation settings & execution
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("4:3")

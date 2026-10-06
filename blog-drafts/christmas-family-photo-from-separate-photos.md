@@ -1,4 +1,10 @@
-# WordPress draft: How to Create a Christmas Family Photo From Separate Photos
+# ⛔ SUPERSEDED: do not publish WordPress draft 516
+
+`/ai-christmas-family-photo` now owns this intent ("Christmas family photo from separate photos"). Publishing draft 516 would put two URLs on the same query. Its unique content has been moved onto the landing page. Delete or keep the draft unpublished.
+
+---
+
+# (Archived) WordPress draft: How to Create a Christmas Family Photo From Separate Photos
 
 - WordPress draft, post ID 516, slug `christmas-family-photo-from-separate-photos`. The body lives in WordPress.
 - Before publishing: replace the bold placeholder under "The short answer" with a real Christmas Holiday result (3–4 separate input photos plus the output).
