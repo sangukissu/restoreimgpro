@@ -52,6 +52,18 @@ For the "low volume but distinct query" case, ask: *does an existing page alread
 
 ## Decision log
 
+### 2026-10-06 · Added `/ai-christmas-family-photo` (seasonal, permanent URL)
+
+**Why a separate URL:** the SERP for "ai christmas family photo generator" is made of dedicated tool landing pages (Family Photo Maker, FamilyPortrait AI, Media.io, Mew Design, TogetherLens), so Google treats Christmas family photos as their own intent, not a section of a generic family-portrait page.
+
+**Cannibalization guardrails:**
+- This page owns only **Christmas-modified** queries. The angle is "Christmas family photo **from separate photos**", the scenario our family-portrait workflow already handles. Every title, heading, keyword and anchor on it includes "Christmas".
+- `/ai-family-portrait` keeps all generic terms ("ai family portrait generator", "family photo from individual photos"). It links to this page once (hero, Christmas anchor). This page links back with the generic anchor for year-round use.
+- One-person-missing goes to `/add-person-to-photo`, and memorial cases go to `/features/add-deceased-loved-one-to-photo`. One line each; this page doesn't compete for them.
+- WordPress draft 516 ("How to Create a Christmas Family Photo From Separate Photos") targets the same intent, so it must **not** be published. Its unique content (family photo request, card shapes, print pixels, timeline, review checklist) was moved onto this page.
+
+**Never** add a year to the slug. Refresh examples and copy each September and keep the URL. Off-season traffic decline is expected; compare year over year.
+
 ### 2026-08-09 · Final state — 3 keyword pages live
 
 After two rounds of review, only pages backed by a **distinct query cluster with real demand** survive. Decided by pulling the query cluster for each page from `Queries.csv`, not by page-level impressions (which credit a page for queries a money page actually owns).
@@ -184,6 +196,7 @@ Current mapping in `proxy.ts` (`RESTORE_SLUG_REDIRECTS`):
 | Group | Count | Notes |
 |---|---:|---|
 | Core money pages | 9 | `/`, restoration, animation, family portrait, add/remove person, memory book, colorize, denoise |
+| Seasonal landing pages | 1 | `/ai-christmas-family-photo` (added 2026-10-06, permanent URL) |
 | Pricing / examples / compare hub / features hub / guides hub | 5 | |
 | Guides | 6 | |
 | Compare — alternative pages | 14 | incl. `pixreunion-alternative`, `kinpict-alternative` |

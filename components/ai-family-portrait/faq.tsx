@@ -63,7 +63,13 @@ const AccordionItem: React.FC<{
   )
 }
 
-export default function FamilyPortraitFAQ() {
+export default function FamilyPortraitFAQ({
+  faqs = FAMILY_PORTRAIT_FAQS,
+  intro,
+}: {
+  faqs?: FAQItem[]
+  intro?: React.ReactNode
+} = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   const handleToggle = (index: number) => {
@@ -86,16 +92,20 @@ export default function FamilyPortraitFAQ() {
             </h2>
 
             <p className="max-w-md text-lg font-medium leading-relaxed text-gray-600">
-              Practical answers about our{" "}
-              <strong className="font-extrabold text-brand-black">AI family photo generator</strong>
-              {" "}— how references work, styles, pets, pricing, and privacy.
+              {intro ?? (
+                <>
+                  Practical answers about our{" "}
+                  <strong className="font-extrabold text-brand-black">AI family photo generator</strong>
+                  {" "}— how references work, styles, pets, pricing, and privacy.
+                </>
+              )}
             </p>
           </div>
 
           <div className="lg:col-span-7">
             <div className="rounded-[1.8rem] bg-brand-surface p-2">
               <div className="flex flex-col gap-3">
-                {FAMILY_PORTRAIT_FAQS.map((faq, index) => (
+                {faqs.map((faq, index) => (
                   <AccordionItem
                     key={faq.question}
                     item={faq}

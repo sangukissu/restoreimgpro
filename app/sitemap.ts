@@ -97,6 +97,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/old-photo-restoration", 0.95),
     entry("/ai-photo-animation", 0.9),
     entry("/ai-family-portrait", 0.9),
+    entry("/ai-christmas-family-photo", 0.8),
     entry("/add-person-to-photo", 0.85),
     entry("/remove-person-from-photo", 0.85),
     entry("/family-memory-book", 0.85),
