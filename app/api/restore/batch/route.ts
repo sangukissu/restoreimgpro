@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 import {
   buildRestorationInput,
   getWebhookBaseUrl,
@@ -38,7 +39,7 @@ function isValidItem(value: unknown): value is BatchRestoreItem {
 }
 
 async function refundFailedRestoration(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: typeof supabaseAdmin,
   restorationId: string,
   message: string,
 ) {
@@ -170,7 +171,7 @@ export async function POST(request: NextRequest) {
           }
         } catch (error) {
           const message = error instanceof Error ? error.message : "Failed to start restoration"
-          await refundFailedRestoration(supabase, row.id, message)
+          await refundFailedRestoration(supabaseAdmin, row.id, message)
 
           return {
             clientId: item.clientId,

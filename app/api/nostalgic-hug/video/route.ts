@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { fal } from '@fal-ai/client'
 import { createClient } from '@/utils/supabase/server'
+import { supabaseAdmin } from '@/utils/supabase/admin'
 import { uploadImageToR2 } from '@/lib/r2'
 
 fal.config({
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
                 .eq("id", generation.id)
 
             // Deduct full flow credits immediately (19)
-            await supabase
+            await supabaseAdmin
                 .from('user_profiles')
                 .update({ credits: (userProfile.credits ?? 0) - 19 })
                 .eq('user_id', user.id)

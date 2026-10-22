@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 import {
   buildRestorationInput,
   getWebhookBaseUrl,
@@ -53,7 +54,7 @@ function validateFile(file: File): { valid: boolean; error?: string } {
 }
 
 async function markFailedAndRefund(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: typeof supabaseAdmin,
   restorationId: string,
   message: string,
 ): Promise<number | null> {
@@ -235,7 +236,7 @@ export async function POST(request: NextRequest) {
       const rawMessage = falError instanceof Error ? falError.message : "Unknown error"
       // Refund the credit (best-effort) and capture the user's updated balance
       // so we can hand it back to the client in one round-trip.
-      const refundedBalance = await markFailedAndRefund(supabase, restoration.id, rawMessage)
+      const refundedBalance = await markFailedAndRefund(supabaseAdmin, restoration.id, rawMessage)
 
       if (falError instanceof Error) {
         if (rawMessage.includes("authentication") || rawMessage.includes("401")) {

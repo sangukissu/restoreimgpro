@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 import { VideoGenerationError, createError, logError, withErrorHandling } from "@/lib/error-handling"
 import { uploadImageToR2 } from "@/lib/r2"
 
@@ -215,7 +216,7 @@ export async function POST(request: NextRequest) {
         .eq("id", videoGeneration.id)
 
       // Deduct credits immediately after successful submission
-      await supabase
+      await supabaseAdmin
         .from("user_profiles")
         .update({ credits: userProfile.credits - 10 })
         .eq("user_id", user.id)

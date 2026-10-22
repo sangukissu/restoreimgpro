@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 
 export async function POST(request: NextRequest) {
   try {
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
     // Deduct logic:
     const newCredits = currentCredits - amount
 
-    const { error: updateError } = await supabase
+    const { error: updateError } = await supabaseAdmin
       .from("user_profiles")
       .update({ 
         credits: newCredits

@@ -4,6 +4,7 @@ import mime from "mime"
 import { GoogleGenAI, Part } from "@google/genai"
 import sharp from "sharp"
 import { createClient } from "@/utils/supabase/server"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
 import { uploadR2ObjectToFal, validateOwnedTempAddPersonKey } from "@/lib/restore-helpers"
 
@@ -479,7 +480,7 @@ export async function POST(req: NextRequest) {
     }
 
     const creditsRemaining = (userProfile.credits ?? 0) - 2
-    await supabase
+    await supabaseAdmin
       .from("user_profiles")
       .update({ credits: creditsRemaining })
       .eq("user_id", user.id)

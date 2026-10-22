@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { fal } from '@fal-ai/client'
 import mime from 'mime'
 import { createClient } from '@/utils/supabase/server'
+import { supabaseAdmin } from '@/utils/supabase/admin'
 import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
@@ -275,7 +276,7 @@ export async function POST(req: NextRequest) {
     const familyPortraitId = fpRows?.[0]?.id
 
     const remaining = (userProfile.credits ?? 0) - 2
-    await supabase
+    await supabaseAdmin
       .from('user_profiles')
       .update({ credits: remaining })
       .eq('user_id', user.id)

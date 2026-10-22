@@ -32,11 +32,12 @@ import {
 import { useCredits } from "@/hooks/use-credits"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { BRAND } from "@/lib/site-copy"
 
 const navSecondary = [
   {
     title: "Support",
-    url: "mailto:support@drawgle.com",
+    url: `mailto:${BRAND.supportEmail}`,
     icon: Send,
   },
 ]
