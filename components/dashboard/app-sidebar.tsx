@@ -108,7 +108,6 @@ export function AppSidebar({
     { title: "Remove Person", url: "/dashboard/remove-person", icon: Eraser },
     { title: "Nostalgic Hug", url: "/dashboard/nostalgic-hug", icon: ImageIcon },
     { title: "My Media", url: "/dashboard/my-media", icon: Upload },
-    { title: "Referrals", url: "/dashboard/referrals", icon: FolderOpen },
   ], [])
 
   return (

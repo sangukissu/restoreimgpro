@@ -61,7 +61,7 @@ function sessionCheckResponse(
   }
 
   const fallback = request.nextUrl.pathname.startsWith('/admin')
-    ? '/admin/users'
+    ? '/admin'
     : '/dashboard'
   const destination = sanitizeAuthDestination(
     `${request.nextUrl.pathname}${request.nextUrl.search}`,
@@ -138,7 +138,7 @@ export async function updateSession(request: NextRequest) {
 
     if (!isProtectedApi) {
       const fallback = pathname.startsWith('/admin')
-        ? '/admin/users'
+        ? '/admin'
         : '/dashboard'
       const destination = sanitizeAuthDestination(
         `${pathname}${request.nextUrl.search}`,
