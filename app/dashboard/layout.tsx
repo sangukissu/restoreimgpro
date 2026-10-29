@@ -7,6 +7,7 @@ import { DashboardSkeleton } from "@/components/ui/skeleton"
 import PaymentController from "@/components/dashboard/payment-controller"
 import { TrustpilotReviewPrompt } from "@/components/trustpilot-review-prompt"
 import { getDashboardIdentity } from "@/lib/auth/dashboard-identity"
+import { SignupTracker } from "@/components/analytics/signup-tracker"
 
 // Dashboard hosts interactive tool flows, chat/dialogue states and user sessions.
 // Keep these out of the index to prevent crawl leak / session indexing.
@@ -39,7 +40,7 @@ export default async function DashboardLayout({
   // Fetch initial credits from user_profiles for consistent display
   const { data: profile } = await supabase
     .from("user_profiles")
-    .select("credits")
+    .select("credits, created_at")
     .eq("user_id", user.id)
     .single()
 
@@ -61,6 +62,7 @@ export default async function DashboardLayout({
         {children}
       </Suspense>
       <TrustpilotReviewPrompt hasPurchased={hasPurchased} />
+      <SignupTracker userId={user.id} createdAt={profile?.created_at ?? null} />
     </PaymentController>
   )
 }

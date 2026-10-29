@@ -116,6 +116,8 @@ export async function POST(request: NextRequest) {
       feature_flags: { allow_discount_code: true, allow_customer_editing_email: true },
       metadata: {
         user_id: user.id,
+        // OpenAnalytics links the payment to the visitor who called identify() with this id.
+        oa_external_id: user.id,
         plan_id: plan.id,
         credits: String(plan.credits),
         amount_cents: String(plan.price_cents),
