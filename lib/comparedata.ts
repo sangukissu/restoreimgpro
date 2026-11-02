@@ -1158,7 +1158,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "No Strangers Downloading Your Photos",
-          "description": "When you use Phowd, independent freelancers around the world download your family photos to their personal hard drives. BringBack operates on BringBack processes photos to deliver the feature you request. Generated media stays in your account until you delete it. Memory Book keepsakes are stored only when you explicitly save them. We do not use family photos to train general-purpose AI models."
+          "description": "When you use Phowd, independent freelancers around the world download your family photos to their personal hard drives. BringBack operates on BringBack processes photos to deliver the feature you request. Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models."
         },
         {
           "title": "Consistent, Premium Quality",
@@ -2958,21 +2958,21 @@ export const compareData: Record<string, ComparePageData> = {
     "ctaLink2": "https://bringback.pro/pricing",
     "meta": {
       "title": "Kinpict Alternative for Family Memories | Restore, Hug & Save | BringBack",
-      "description": "Compare Kinpict’s family portraits, memorial tools, New Animate preview, and current plans with BringBack’s deep photo restoration, nostalgic hug videos, Memory Book, and $4.99 entry.",
-      "keywords": ["kinpict alternative", "kinpict family portrait alternative", "kinpict vs bringback", "kinpict animate alternative", "memorial photo restoration", "family memory book"]
+      "description": "Compare Kinpict’s family portraits, memorial tools, New Animate preview, and current plans with BringBack’s deep photo restoration, nostalgic hug videos, photo animation, and $4.99 entry.",
+      "keywords": ["kinpict alternative", "kinpict family portrait alternative", "kinpict vs bringback", "kinpict animate alternative", "memorial photo restoration"]
     },
     "hero": {
       "h1": "A Kinpict alternative for restoring and preserving family memories",
-      "subheadline": "Kinpict now spans family portraits, memorial edits, and a New Animate feature still in preview, alongside $15.90 and $29.90 credit packs and $19.90/month VIP. BringBack starts at $4.99 and links detailed old-photo restoration to reunion hugs, animation, and a private Family Memory Book.",
+      "subheadline": "Kinpict now spans family portraits, memorial edits, and a New Animate feature still in preview, alongside $15.90 and $29.90 credit packs and $19.90/month VIP. BringBack starts at $4.99 and links detailed old-photo restoration to reunion hugs and animation.",
       "visuals": {
         "inputImages": ["/family-photo1.png", "/family-photo2.jpg", "/family-photo3.png", "/family-photo4.png"],
         "outputImage": "/family-portrait.png"
       }
     },
     "verdict": {
-      "text": "Choose Kinpict for its broad family-photo generator, dedicated add-deceased memorial portrait workflow, pet and style options, and current 120-credit ($15.90), 280-credit ($29.90), or $19.90/month VIP plans. Its New Animate feature is marked as a preview, so check availability before planning around it. Choose BringBack when the job starts with repairing an old print: restore, colorize, or denoise first, then make a 19-credit Nostalgic Hug or 10-credit animation, and preserve the story in a Family Memory Book. BringBack’s one-time entry is $4.99 for 4 credits.",
+      "text": "Choose Kinpict for its broad family-photo generator, dedicated add-deceased memorial portrait workflow, pet and style options, and current 120-credit ($15.90), 280-credit ($29.90), or $19.90/month VIP plans. Its New Animate feature is marked as a preview, so check availability before planning around it. Choose BringBack when the job starts with repairing an old print: restore, colorize, or denoise first, then make a 19-credit Nostalgic Hug or 10-credit animation. BringBack’s one-time entry is $4.99 for 4 credits.",
       "ourPickTitle": "Choose BringBack AI",
-      "ourPickDesc": "for a complete heirloom workflow: detailed old-photo repair, reunion hugs, and a Family Memory Book, starting with a $4.99 one-time pack.",
+      "ourPickDesc": "for a complete heirloom workflow: detailed old-photo repair, reunion hugs, and animation, starting with a $4.99 one-time pack.",
       "altPickTitle": "Choose Kinpict",
       "altPickDesc": "for a family-photo creation suite with dedicated memorial composites, themed styles, and a New Animate feature currently presented as a preview."
     },
@@ -2983,7 +2983,7 @@ export const compareData: Record<string, ComparePageData> = {
         title: "Family-photo suite vs. restore-to-keepsake workflow",
         paragraphs: [
           "Kinpict has expanded beyond its family-photo generator: its menu now includes an add-deceased memorial portrait, family video and kiss tools, and New Animate, which is still presented as a preview. Kinpict’s editor lists standard generations at 4 credits and an enhanced mode at 8 credits; the live pricing page lists 120 credits for $15.90 and 280 for $29.90.",
-          "BringBack’s [old-photo restoration](/old-photo-restoration) is built for repairing scratches, tears, fading, stains, and other age-related damage, with restore-only or colorize choices and a before/after review. From there, [Nostalgic Hug](/dashboard/nostalgic-hug) creates a reunion video, while the [Family Memory Book](/family-memory-book) keeps restored images with names, dates, locations, and stories.",
+          "BringBack’s [old-photo restoration](/old-photo-restoration) is built for repairing scratches, tears, fading, stains, and other age-related damage, with restore-only or colorize choices and a before/after review. From there, [Nostalgic Hug](/dashboard/nostalgic-hug) creates a reunion video, and [photo animation](/ai-photo-animation) adds gentle motion to a restored portrait.",
           "Both services now address memorial keepsakes. Kinpict focuses on composing a deceased relative into a family portrait; BringBack adds an end-to-end archival path around the source image. Compare likeness, texture, scale, light, and shadow on the same photos before choosing."
         ],
         subsections: [
@@ -2998,8 +2998,7 @@ export const compareData: Record<string, ComparePageData> = {
         title: "Memorial portraits, animation previews, and reunion hugs",
         paragraphs: [
           "Kinpict’s memorial tool is a direct composition job: add a late relative to a family photo, with options described for colorizing old scans and matching light and shadows. It also lists a family-video maker, kiss generator, and New Animate. Since New Animate is still marked preview, treat the feature as emerging and confirm what is usable before buying credits for it.",
-          "BringBack offers two different motion outcomes: [photo animation](/ai-photo-animation) for an individual portrait (10 credits) and [Nostalgic Hug](/dashboard/nostalgic-hug) for a fuller reunion hug video (19 credits). The hug is a dedicated product flow, not just a short still-photo animation. Both work best after checking the restored still for recognizable features and consent from the family sharing it.",
-          "If you want the memories to remain organized after generating media, the [Family Memory Book](/family-memory-book) stores photos with names, dates, locations, and family stories. Editing is included once the Family Pack is unlocked."
+          "BringBack offers two different motion outcomes: [photo animation](/ai-photo-animation) for an individual portrait (10 credits) and [Nostalgic Hug](/dashboard/nostalgic-hug) for a fuller reunion hug video (19 credits). The hug is a dedicated product flow, not just a short still-photo animation. Both work best after checking the restored still for recognizable features and consent from the family sharing it."
         ]
       },
       {
@@ -3015,9 +3014,9 @@ export const compareData: Record<string, ComparePageData> = {
         id: "economics-finished-portrait",
         title: "Economics of a finished portrait (cost per result)",
         paragraphs: [
-          "Compare the upfront commitment as well as the cost per attempt. BringBack starts at $4.99 for 4 credits; one restoration costs 1 credit, a studio family portrait 2, animation 10, and a Nostalgic Hug 19. The $21.99 Family Pack has 60 credits and unlocks Memory Book editing.",
+          "Compare the upfront commitment as well as the cost per attempt. BringBack starts at $4.99 for 4 credits; one restoration costs 1 credit, a studio family portrait 2, animation 10, and a Nostalgic Hug 19. The $21.99 Family Pack has 60 credits.",
           "Kinpict lists 120 credits for $15.90 (~30 standard 4-credit generations), 280 for $29.90 (~70), and Pro Monthly VIP at $19.90/month. VIP advertises 160 credits in month one and 200 per month from month two. Its enhanced portrait mode uses 8 credits, so the count of results depends on which mode and workflow you choose.",
-          "Kinpict’s pack pricing is lower per credit at scale; BringBack’s strengths are the $4.99 low-commitment entry and the ability to spend across repair, portraits, animation, hugs, and a family archive. Count retries and the actual finished outcome, not just a single generation."
+          "Kinpict’s pack pricing is lower per credit at scale; BringBack’s strengths are the $4.99 low-commitment entry and the ability to spend across repair, portraits, animation, and hugs. Count retries and the actual finished outcome, not just a single generation."
         ]
       }
     ],
@@ -3026,7 +3025,7 @@ export const compareData: Record<string, ComparePageData> = {
       title: "1950s print + modern kids → one printable portrait",
       paragraphs: [
         "A parent has one precious standing portrait of a grandparent from the 1950s and clear iPhone photos of two children. Goal: one printable image for a hallway frame—not anime, not oil paint.",
-        "BringBack path: scan the print safely → restore or colorize it → verify face detail against the original → create a family portrait or reunion hug → save the photo and story in the Memory Book. Kinpict offers a dedicated deceased-relative composite and family-photo generator; New Animate is currently marked preview. Its $15.90/$29.90 packs and $19.90 monthly VIP suit people expecting to make more generations. For either product, budget for retries and review a print at full size."
+        "BringBack path: scan the print safely → restore or colorize it → verify face detail against the original → create a family portrait or reunion hug → download the finished files. Kinpict offers a dedicated deceased-relative composite and family-photo generator; New Animate is currently marked preview. Its $15.90/$29.90 packs and $19.90 monthly VIP suit people expecting to make more generations. For either product, budget for retries and review a print at full size."
       ]
     },
     matrix: {
@@ -3037,7 +3036,6 @@ export const compareData: Record<string, ComparePageData> = {
         { feature: "Add a deceased loved one", competitor: "Dedicated memorial portrait tool", bringBack: "Add-person workflow plus restoration-first prep", winner: "tie" },
         { feature: "New Animate", competitor: "Listed as New / preview; availability and price unclear", bringBack: "Photo animation available (10 credits)", winner: "bringBack" },
         { feature: "Reunion hug video", competitor: "Family video / kiss tools listed", bringBack: "Nostalgic Hug (19 credits)", winner: "bringBack" },
-        { feature: "Family archive", competitor: "My Records for saved generations", bringBack: "Memory Book with names, dates, locations, and stories", winner: "bringBack" },
         { feature: "Smallest one-time purchase", competitor: "$15.90 for 120 credits", bringBack: "$4.99 for 4 credits", winner: "bringBack" },
         { feature: "Larger credit options", competitor: "$29.90 for 280 credits; VIP $19.90/mo", bringBack: "$9.99/20 or $21.99/60, one time", winner: "tie" },
         { feature: "Credit policy", competitor: "Packs never expire; monthly VIP credits recur", bringBack: "One-time pack credits never expire", winner: "tie" },
@@ -3066,7 +3064,7 @@ export const compareData: Record<string, ComparePageData> = {
     whySwitch: {
       title: "Why people choose BringBack over Kinpict for heirlooms",
       intro: [
-        "They want to begin with a $4.99 one-time purchase, restore a damaged original in depth, or create a reunion hug and preserve context in a Memory Book.",
+        "They want to begin with a $4.99 one-time purchase, restore a damaged original in depth, or create a reunion hug.",
         "Kinpict may fit better for its dedicated static memorial composite, themed portrait workflows, or larger-volume credit packs and VIP subscription."
       ],
       points: [
@@ -3084,7 +3082,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           title: "A hug and a place for the story",
-          description: "Make a 19-credit Nostalgic Hug, then keep restored photos with names, dates, places, and family stories in the Memory Book."
+          description: "Make a 19-credit Nostalgic Hug or a 10-credit animation from the restored photo."
         }
       ]
     },
@@ -3094,7 +3092,7 @@ export const compareData: Record<string, ComparePageData> = {
         "You are printing or framing a photoreal portrait",
         "You mix vintage damaged prints with modern photos",
         "You want a detailed repair workflow before making a memorial keepsake",
-        "You want a reunion hug and a Memory Book alongside portraits and animation",
+        "You want a reunion hug alongside portraits and animation",
         "You want the lower $4.99 one-time entry and permanent credits",
         "You need likeness checklists and identity-aware guidance"
       ],
@@ -3110,7 +3108,7 @@ export const compareData: Record<string, ComparePageData> = {
     finalThoughts: {
       title: "Final thoughts",
       content: [
-        "Kinpict has grown into a family-photo and memorial suite, with a static add-deceased workflow, a range of themed tools, and New Animate still marked as preview. Its current offers are $15.90/120 credits, $29.90/280, or $19.90/month VIP. BringBack’s differentiator is the path around the image: repair the original, create a reunion hug or animation, then keep the family context in a Memory Book—with a $4.99 one-time starting pack.",
+        "Kinpict has grown into a family-photo and memorial suite, with a static add-deceased workflow, a range of themed tools, and New Animate still marked as preview. Its current offers are $15.90/120 credits, $29.90/280, or $19.90/month VIP. BringBack’s differentiator is the path around the image: repair the original, create a reunion hug or animation—with a $4.99 one-time starting pack.",
         "If your source is scratched, faded, torn, or stained, compare each tool on restoration before judging the memorial composite. If you mainly want family-scene creation at volume, compare Kinpict’s pack and VIP math to your expected usage."
       ]
     },
@@ -3130,33 +3128,32 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           stepNumber: 3,
-          title: "Save its story",
-          description: "Keep the restored photo with names, dates, places, and stories in the Family Memory Book. The Family Pack includes editing access."
+          title: "Download and share",
+          description: "Download the restored photo or the finished video from My Media, where results stay until you delete them."
         }
       ]
     },
     semanticCapabilities: {
       title: "A deeper family-memory workflow",
-      description: "From damaged source to moving keepsake and organized archive:",
+      description: "From damaged source to moving keepsake:",
       capabilities: [
         "Repair scratches, tears, stains, fading, and other old-photo damage",
         "Choose restore-only or colorize, then compare before downloading",
         "Create a 19-credit reunion hug or 10-credit portrait animation",
-        "Keep photos, names, dates, places, and stories in a Family Memory Book",
         "Start with a $4.99 one-time pack; unused credits do not expire"
       ]
     },
     uniqueAdvantage: {
       title: "Why BringBack may fit a memorial or family-history project",
-      description: "BringBack connects detailed still restoration to motion keepsakes and a lasting family archive.",
+      description: "BringBack connects detailed still restoration to motion keepsakes.",
       features: [
         {
           heading: "Start small, spend across tools",
           text: "The $4.99 Starter gives 4 credits for restoration or other still-photo work. Move up only if you need a longer project; one-time credits work across the suite and do not expire."
         },
         {
-          heading: "Restore, hug, remember",
-          text: "Clean the original before generating a hug or animation, then preserve the restored image and its family context in the Memory Book. The $21.99 Family Pack includes 60 credits and unlocks Memory Book editing."
+          heading: "Restore first, then add motion",
+          text: "Clean the original before generating a hug or animation, so the faces start sharp. The $21.99 Family Pack includes 60 credits."
         }
       ]
     },
@@ -3165,16 +3162,15 @@ export const compareData: Record<string, ComparePageData> = {
       content: "We reviewed Kinpict’s [family photo editor](https://kinpict.com/family-photo-editor/), [memorial portrait page](https://kinpict.com/add-deceased-loved-one-to-family-photo/), and [pricing](https://kinpict.com/pricing/) on September 29, 2026. Its public pricing lists 120 credits for $15.90, 280 for $29.90, and Pro Monthly VIP at $19.90/month (160 credits in month one and 200/month from month two). The editor lists standard generations at 4 credits and enhanced mode at 8. The navigation marks New Animate as a preview; its final availability and credit cost are not clear on the pages reviewed."
     },
     faqs: [
-      { q: "How do Kinpict and BringBack handle memorial photos?", a: "Kinpict has a dedicated static tool to add a deceased loved one to a family photo. BringBack is strongest when you need to repair an old scan first, then create a portrait, reunion hug, or animation and preserve the photo with names, dates, places, and stories in a Memory Book." },
+      { q: "How do Kinpict and BringBack handle memorial photos?", a: "Kinpict has a dedicated static tool to add a deceased loved one to a family photo. BringBack is strongest when you need to repair an old scan first, then create a portrait, reunion hug, or animation from the restored photo." },
       { q: "Is Kinpict New Animate available now?", a: "Kinpict currently labels Animate as New/preview in its navigation. Confirm current access and credit cost on Kinpict before relying on it for a finished project. BringBack photo animation is available at 10 credits; Nostalgic Hug costs 19 credits." },
       { q: "Is Kinpict good for realistic prints?", a: "Kinpict explicitly offers a realistic family-photo style and print-oriented output. As with BringBack, inspect faces, hands, scale, light, and edges at the intended print size before ordering." },
       { q: "Can I mix black and white with color?", a: "Yes. BringBack lets you choose restore-only or colorize for a vintage source before creating a portrait or video. Kinpict’s memorial page also describes colorizing old scans as part of its blending workflow." },
       { q: "Why do AI family portraits look fake?", a: "Mismatched light, missing contact shadows, scale errors, and identity drift. Better sources and photoreal-focused tools reduce—but do not eliminate—the risk." },
-      { q: "What does BringBack cost to get started?", a: "The one-time Starter is $4.99 for 4 credits. Restoration is 1 credit, studio portraits 2, photo animation 10, and Nostalgic Hug 19 credits. The $21.99 Family Pack includes 60 credits and Memory Book editing." },
+      { q: "What does BringBack cost to get started?", a: "The one-time Starter is $4.99 for 4 credits. Restoration is 1 credit, studio portraits 2, photo animation 10, and Nostalgic Hug 19 credits. The $21.99 Family Pack includes 60 credits." },
       { q: "Do you delete my photos automatically after generate?", a: "No. Generated media stays in My Media until you delete it so you can re-download. Temporary staging uploads are cleaned when processing completes. See Privacy Policy." },
       { q: "Is BringBack a subscription?", a: "No." },
       { q: "Can BringBack animate a portrait or make a hug?", a: "Yes. Photo animation is 10 credits. Nostalgic Hug is a separate reunion-video workflow and costs 19 credits." },
-      { q: "What is the BringBack Family Memory Book?", a: "It is a private keepsake for organizing restored family photos with names, dates, locations, and family stories. Editing access is included with the $21.99 Family Pack (60 credits)." },
       { q: "Does BringBack support pets?", a: "Family projects sometimes include pets depending on the flow and references—check the family portrait product UI for current subject guidance." },
       { q: "Kinpict vs PixReunion vs BringBack?", a: "All three can create family portraits from separate photos. Compare Kinpict’s current packs and VIP plan, PixReunion’s advertised group size and output limits, and BringBack’s $4.99 entry with restoration and keepsake tools. Test the same faces in the products that fit your project." },
       { q: "What sources should I upload?", a: "Front-facing, well-lit, large faces, minimal obstruction—see choose source photos for likeness." },

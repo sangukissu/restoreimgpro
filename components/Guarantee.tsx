@@ -1,79 +1,77 @@
+"use client";
 
-import React from 'react';
-import { RotateCcw, Zap, Lock, Infinity, ShieldCheck } from 'lucide-react';
+import React from "react";
+import { RotateCcw, Zap, Lock, Infinity } from "lucide-react";
 
 const GUARANTEES = [
   {
     title: "Satisfaction Guarantee",
     description: "Even after restoration, if we detect any damage (tears, stains, scratches) is still present which costed you one credit, we automatically offer one free re‑restoration.",
-    icon: <RotateCcw size={24} strokeWidth={2.5} />
+    icon: <RotateCcw size={20} strokeWidth={2} />,
   },
   {
     title: "Lightning Fast",
     description: "Professional results in under 30 seconds. No waiting weeks like traditional restoration services.",
-    icon: <Zap size={24} strokeWidth={2.5} />
+    icon: <Zap size={20} strokeWidth={2} />,
   },
   {
     title: "100% Secure",
     description: "Photos are processed securely for the feature you request. Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy.",
-    icon: <Lock size={24} strokeWidth={2.5} />
+    icon: <Lock size={20} strokeWidth={2} />,
   },
   {
     title: "No Expiration",
     description: "Your restoration credits never expire. Use them whenever you're ready to restore your memories.",
-    icon: <Infinity size={24} strokeWidth={2.5} />
-  }
+    icon: <Infinity size={20} strokeWidth={2} />,
+  },
 ];
 
 export default function Guarantees() {
   return (
-    <section id="guarantees" className="w-full  px-4 sm:px-8 py-24 bg-brand-bg">
-      
-      {/* Header */}
-      <div className="max-w-[1320px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-        <div className="max-w-2xl">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-            <span className="text-brand-orange">//</span> Our Promise <span className="text-brand-orange">//</span>
+    <section id="guarantees" className="w-full px-4 sm:px-6 lg:px-8 py-20 sm:py-28 bg-background transition-colors">
+      <div className="max-w-[1240px] mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-16">
+          <div className="max-w-2xl">
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-edge/[0.08] bg-surface px-3 py-1 text-xs font-medium text-ink-6 mb-4 shadow-[var(--plate-shadow)]">
+              <span className="size-1.5 rounded-full bg-primary" />
+              <span>Our Promise</span>
+            </div>
+
+            {/* Title */}
+            <h2 className="text-[28px] sm:text-[36px] font-medium tracking-[-0.63px] leading-[34px] sm:leading-[44px] text-ink">
+              Restoration without <br />
+              <span className="text-ink-5 font-normal">the risk.</span>
+            </h2>
           </div>
-          
-          {/* Title */}
-          <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-            Restoration without <br />
-            <span className="text-gray-400/80">the risk.</span>
-          </h2>
+
+          {/* Subtitle */}
+          <div className="max-w-sm">
+            <p className="text-pretty text-[15.5px] leading-[1.6] text-ink-5 font-normal">
+              We are committed to quality and privacy. Here is why you can trust us with your memories.
+            </p>
+          </div>
         </div>
 
-        {/* Subtitle */}
-        <div className="max-w-sm">
-          <p className="text-lg text-gray-600 font-medium leading-relaxed">
-            We are committed to quality and privacy. Here is why you can trust us with your memories.
-          </p>
-        </div>
-      </div>
-
-      {/* Guarantees Grid - Gray Surface */}
-      <div className="max-w-[1320px] mx-auto bg-brand-surface p-2 rounded-[1.8rem]">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Clean, Discrete Gray Cards Grid (No Nested Card Clutter) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {GUARANTEES.map((item, index) => (
             <div 
               key={index} 
-              className="bg-white rounded-[1.5rem] p-8 flex flex-col gap-6 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full relative overflow-hidden"
+              className="group relative isolate flex flex-col justify-between overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2 p-6 sm:p-7 transition-colors duration-200 hover:bg-surface-3"
             >
-              {/* Background Decoration */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-x-10 -translate-y-10"></div>
+              <div>
+                {/* Icon in white squircle chip */}
+                <div className="size-10 rounded-xl bg-surface text-primary flex items-center justify-center border border-edge/[0.06] shadow-xs mb-6">
+                  {item.icon}
+                </div>
 
-              {/* Icon */}
-              <div className="w-14 h-14 rounded-2xl bg-[#F5F5F7] flex items-center justify-center text-brand-black group-hover:bg-brand-orange group-hover:text-white transition-colors duration-300 relative z-10">
-                {item.icon}
-              </div>
-
-              {/* Content */}
-              <div className="relative z-10 flex flex-col h-full">
-                <h3 className="text-xl font-[850] text-brand-black mb-3 leading-tight tracking-tight">
+                <h3 className="tracking-[-0.015em] text-ink font-medium mb-2 leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-gray-500 font-medium leading-relaxed text-sm">
+
+                <p className="text-[14px] text-ink-5 leading-relaxed font-normal">
                   {item.description}
                 </p>
               </div>
@@ -81,7 +79,6 @@ export default function Guarantees() {
           ))}
         </div>
       </div>
-
     </section>
   );
-};
+}

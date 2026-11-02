@@ -126,8 +126,8 @@ export default function ReferralDashboard({ user, initialCredits }: ReferralDash
         <div className="max-w-5xl mx-auto space-y-8">
           {/* Header Section */}
           <div className="text-center">
-            <h1 className="  text-3xl font-bold text-gray-900 mb-4">Refer Friends & Earn Free Restorations</h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <h1 className="text-3xl font-medium text-ink mb-4 tracking-tight">Refer Friends & Earn Free Restorations</h1>
+            <p className="text-lg text-ink-5 font-normal max-w-2xl mx-auto">
               Share BringBack AI with friends and earn {settings?.referrer_credits_reward || 2} credits 
               for each friend who makes their first purchase. They get {settings?.referred_credits_reward || 1} credits too!
             </p>
@@ -135,56 +135,56 @@ export default function ReferralDashboard({ user, initialCredits }: ReferralDash
 
           {/* Statistics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <div className="plate-corners-sm bg-surface border border-edge/10 p-6 shadow-xs">
               <div className="flex items-center">
-                <div className="p-3 border border-blue-600 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
+                <div className="p-3 border border-primary/20 bg-primary/5 rounded-xl">
+                  <Users className="h-6 w-6 text-primary" />
                 </div>
                 <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Total Referrals</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-sm font-medium text-ink-6">Total Referrals</p>
+                  <p className="text-2xl font-medium text-ink tabular-nums">
                     {referralData?.statistics.totalReferrals || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 ">
+            <div className="plate-corners-sm bg-surface border border-edge/10 p-6 shadow-xs">
               <div className="flex items-center">
-                <div className="p-3 border border-green-600 rounded-lg">
-                  <TrendingUp className="h-6 w-6 text-green-600" />
+                <div className="p-3 border border-emerald-600/20 bg-emerald-600/5 rounded-xl">
+                  <TrendingUp className="h-6 w-6 text-emerald-600" />
                 </div>
                 <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Completed</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-sm font-medium text-ink-6">Completed</p>
+                  <p className="text-2xl font-medium text-ink tabular-nums">
                     {referralData?.statistics.completedReferrals || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 ">
+            <div className="plate-corners-sm bg-surface border border-edge/10 p-6 shadow-xs">
               <div className="flex items-center">
-                <div className="p-3 border border-yellow-600 rounded-lg">
-                  <Clock className="h-6 w-6 text-yellow-600" />
+                <div className="p-3 border border-amber-600/20 bg-amber-600/5 rounded-xl">
+                  <Clock className="h-6 w-6 text-amber-600" />
                 </div>
                 <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Pending</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-sm font-medium text-ink-6">Pending</p>
+                  <p className="text-2xl font-medium text-ink tabular-nums">
                     {referralData?.statistics.pendingReferrals || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 ">
+            <div className="plate-corners-sm bg-surface border border-edge/10 p-6 shadow-xs">
               <div className="flex items-center">
-                <div className="p-3 border border-purple-600 rounded-lg">
-                  <TrendingUp className="h-6 w-6 text-purple-600" />
+                <div className="p-3 border border-primary/20 bg-primary/5 rounded-xl">
+                  <TrendingUp className="h-6 w-6 text-primary" />
                 </div>
                 <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Credits Earned</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-sm font-medium text-ink-6">Credits Earned</p>
+                  <p className="text-2xl font-medium text-ink tabular-nums">
                     {referralData?.statistics.totalCreditsEarned || 0}
                   </p>
                 </div>
@@ -193,10 +193,10 @@ export default function ReferralDashboard({ user, initialCredits }: ReferralDash
           </div>
 
           {/* Referral Code Section */}
-          <div className="bg-white border border-gray-200 rounded-lg p-8">
+          <div className="plate-corners-sm bg-surface border border-edge/10 p-8 shadow-xs">
             <div className="mb-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">Your Referral Code</h2>
-              <p className="text-gray-600">
+              <h2 className="text-xl font-medium text-ink mb-2">Your Referral Code</h2>
+              <p className="text-ink-5 font-normal">
                 Share this code with friends to start earning credits
               </p>
             </div>
@@ -204,18 +204,18 @@ export default function ReferralDashboard({ user, initialCredits }: ReferralDash
             <div className="space-y-4">
               <div className="flex items-center space-x-3">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Referral Code</label>
+                  <label className="block text-sm font-medium text-ink mb-2">Referral Code</label>
                   <Input
                     value={referralData?.code || ''}
                     readOnly
-                    className="font-mono text-lg bg-gray-50"
+                    className="font-mono text-lg bg-surface-2 border-edge/15 rounded-xl"
                   />
                 </div>
                 <Button
                   onClick={() => copyToClipboard(referralData?.code || '')}
                   disabled={copying}
                   variant="outline"
-                  className="mt-7"
+                  className="mt-7 rounded-xl"
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
@@ -225,39 +225,39 @@ export default function ReferralDashboard({ user, initialCredits }: ReferralDash
           </div>
 
           {/* How It Works */}
-          <div className="bg-white border border-gray-200 rounded-lg p-8">
+          <div className="plate-corners-sm bg-surface border border-edge/10 p-8 shadow-xs">
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">How It Works</h2>
-              <p className="text-gray-600">Simple steps to start earning credits with your referrals</p>
+              <h2 className="text-xl font-medium text-ink mb-2">How It Works</h2>
+              <p className="text-ink-5 font-normal">Simple steps to start earning credits with your referrals</p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="text-center">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Copy className="h-8 w-8 text-blue-600" />
+                <div className="size-16 bg-surface-3 rounded-full flex items-center justify-center mx-auto mb-4 border border-edge/10">
+                  <Copy className="h-8 w-8 text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-900">1. Share Your Code</h3>
-                <p className="text-gray-600">
+                <h3 className="text-lg font-medium mb-3 text-ink">1. Share Your Code</h3>
+                <p className="text-ink-5 font-normal">
                   Share your unique referral code with friends and family
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="h-8 w-8 text-green-600" />
+                <div className="size-16 bg-emerald-100/50 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-600/20">
+                  <Users className="h-8 w-8 text-emerald-600" />
                 </div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-900">2. Friend Signs Up</h3>
-                <p className="text-gray-600">
+                <h3 className="text-lg font-medium mb-3 text-ink">2. Friend Signs Up</h3>
+                <p className="text-ink-5 font-normal">
                   Your friend creates an account using your referral code
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="h-8 w-8 text-purple-600" />
+                <div className="size-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-primary/20">
+                  <Users className="h-8 w-8 text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold mb-3 text-gray-900">3. Both Earn Credits</h3>
-                <p className="text-gray-600">
+                <h3 className="text-lg font-medium mb-3 text-ink">3. Both Earn Credits</h3>
+                <p className="text-ink-5 font-normal">
                   When they make their first purchase, you both get credits!
                 </p>
               </div>

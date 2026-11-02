@@ -52,6 +52,14 @@ For the "low volume but distinct query" case, ask: *does an existing page alread
 
 ## Decision log
 
+### 2026-11-01 · `/family-memory-book` → 410 Gone (feature being retired)
+
+**Why 410, not a redirect:** the owner is removing the Family Memory Book feature. No live page targets "family memory book" queries, so under the same-query rule there is no valid redirect destination; `gone410Paths` is the mechanism for pages removed on purpose.
+
+**Done in the same change:** the page route and `components/memory-book-page/` deleted; removed from `app/sitemap.ts`; every internal link removed (footer, features index, guides, tool guides, product cross-sell, examples, comparison data); `MEMORY_BOOK_FAQS` deleted; Memory Book promises removed from pricing copy (`lib/pricing.ts`), privacy blurbs in `lib/site-copy.ts`, and homepage metadata.
+
+**Not touched (the feature itself, to go when the feature is removed):** `/dashboard/memory-book`, `/m/[shareId]` shared books, the `/api/memory-book` routes, in-app "Add to keepsake" buttons, the dashboard sidebar link, and the Memory Book sections of `/privacy` (the legal policy must keep describing data that still exists).
+
 ### 2026-10-06 · Added `/ai-christmas-family-photo` (seasonal, permanent URL)
 
 **Why a separate URL:** the SERP for "ai christmas family photo generator" is made of dedicated tool landing pages (Family Photo Maker, FamilyPortrait AI, Media.io, Mew Design, TogetherLens), so Google treats Christmas family photos as their own intent, not a section of a generic family-portrait page.
@@ -195,7 +203,7 @@ Current mapping in `proxy.ts` (`RESTORE_SLUG_REDIRECTS`):
 
 | Group | Count | Notes |
 |---|---:|---|
-| Core money pages | 9 | `/`, restoration, animation, family portrait, add/remove person, memory book, colorize, denoise |
+| Core money pages | 8 | `/`, restoration, animation, family portrait, add/remove person, colorize, denoise |
 | Seasonal landing pages | 1 | `/ai-christmas-family-photo` (added 2026-10-06, permanent URL) |
 | Pricing / examples / compare hub / features hub / guides hub | 5 | |
 | Guides | 6 | |

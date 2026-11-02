@@ -1,12 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
 import { ANIMATION_STYLE_VIDEOS } from "@/lib/animation-videos";
+import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head";
 
 const styles = ANIMATION_STYLE_VIDEOS;
+
+function ArrowChip() {
+  return (
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-ink transition-transform duration-200 group-hover:translate-x-0.5">
+      <ArrowRight className="h-4 w-4" />
+    </span>
+  );
+}
 
 function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -51,7 +59,7 @@ function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: str
   return (
     <div
       ref={containerRef}
-      className="relative h-[240px] w-full overflow-hidden rounded-2xl bg-gray-100 group-hover:scale-[1.02] transition-transform duration-500 cursor-pointer"
+      className="relative h-[240px] w-full overflow-hidden plate-corners-sm bg-surface-2 border border-edge/40 cursor-pointer"
       onClick={togglePlay}
     >
       <video
@@ -68,9 +76,9 @@ function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: str
       />
       {/* Play Icon Overlay */}
       {!isPlaying && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors duration-300">
-          <div className="w-16 h-16 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center text-black shadow-lg transition-transform duration-300 hover:scale-110">
-            <Play size={32} fill="currentColor" className="ml-1" />
+        <div className="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/35 transition-colors duration-200">
+          <div className="w-14 h-14 rounded-full bg-surface/90 backdrop-blur-md flex items-center justify-center text-ink shadow-lg transition-transform duration-200 hover:scale-105">
+            <Play size={24} fill="currentColor" className="ml-1" />
           </div>
         </div>
       )}
@@ -80,63 +88,18 @@ function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: str
 
 export default function AnimationStylesGrid() {
   return (
-    <section id="styles" className="px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Styles <span className="text-brand-orange">//</span>
-            </div>
-
-            <h2 className="mx-auto max-w-5xl text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              Choose Your Respectful <br />
-              <span className="text-gray-400">Animation Style </span>
-            </h2>
-          </div>
-
-          <div className="max-w-sm">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Each preset guides a different kind of movement. Start with the smallest motion that fits the portrait and compare the face with the original.
-            </p>
-            <p className="text-lg text-gray-600 font-medium leading-relaxed mt-4">
-              Clear, restored portraits usually animate more consistently than tiny, blurred, scratched, or heavily compressed faces.
-            </p>
-          </div>
+    <section id="styles" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead layout="center" eyebrow="Styles" title={["Choose your respectful", "animation style."]} lead={<>Each preset guides a different kind of movement. Start with the smallest motion that fits the portrait and compare the face with the original.<br /><br />Clear, restored portraits usually animate more consistently than tiny, blurred, scratched, or heavily compressed faces.</>} />
+        <div className={`${BODY_GAP} grid gap-4 md:grid-cols-2 lg:grid-cols-3`}>
+          {styles.map((style) => (
+            <article key={style.name} className="flex flex-col overflow-hidden plate-corners bg-surface-2">
+              <div className="p-2 sm:p-2.5"><AutoVideo src={style.src} poster={style.photoSrc} alt={style.name} /></div>
+              <div className="px-5 pb-6 pt-3 sm:px-6 sm:pb-7"><h3 className="text-ink">{style.name}</h3><p className="bb-copy bb-copy-sm mt-2">{style.description}</p></div>
+            </article>
+          ))}
         </div>
-
-        {/* Grid Container - Gray Background */}
-        <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {styles.map((style) => (
-              <div key={style.name} className="bg-white p-4 rounded-[1.5rem] transition-all duration-300 group hover:shadow-md">
-                <AutoVideo src={style.src} poster={style.photoSrc} alt={style.name} />
-
-                <div className="mt-6 mb-2 px-2">
-                  <h3 className="text-xl font-bold text-brand-black tracking-tight">{style.name}</h3>
-
-                  <p className="text-gray-500 font-medium text-sm leading-relaxed">
-                    {style.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="flex justify-center mt-16">
-          <Link href="/dashboard/animate">
-            <button className="group relative flex items-center justify-between gap-6 bg-[#111111] text-white pl-8 pr-2 py-2.5 rounded-full transition-all duration-300">
-              <span className="font-bold text-lg tracking-tight">Start Animating</span>
-              <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center group-hover:bg-brand-orange transition-colors duration-300">
-                <ArrowRight className="w-5 h-5 text-black" strokeWidth={2.5} />
-              </div>
-            </button>
-          </Link>
-        </div>
-
+        <div className="mt-12 flex justify-center"><Link href="/dashboard/animate" className="group inline-flex h-12 items-center justify-between gap-4 rounded-full bg-primary px-5 text-[15px] font-medium text-primary-foreground shadow-[var(--primary-shadow)] transition-all duration-200 hover:brightness-105 active:scale-[0.99]"><span>Start Animating</span><ArrowChip /></Link></div>
       </div>
     </section>
   );

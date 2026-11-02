@@ -1,169 +1,67 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowRight, BookOpen, Sparkles, ScanLine, Users } from "lucide-react"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
-import { SiteBreadcrumb } from "@/components/seo/site-breadcrumb"
-import { ArrowRight, BookOpen, Sparkles, ScanLine, Users, Heart, ShieldCheck } from "lucide-react"
+import { PageHero } from "@/components/site/page-hero"
 
 export const metadata: Metadata = {
   title: "Guides — restore, reunite, animate, preserve",
-  description:
-    "Practical guides for family photo projects: scanning safely, restore-only vs colorize, identity drift, and preserving stories in a Memory Book.",
+  description: "Practical guides for family photo projects: scanning safely, restore-only vs colorize, and identity drift.",
   alternates: { canonical: "/guides" },
 }
 
 const CLUSTERS = [
-  {
-    title: "Restore Faithfully",
-    icon: <ScanLine className="text-brand-orange" size={22} />,
-    links: [
-      {
-        href: "/guides/scan-family-photos-safely",
-        title: "Scan a Family Photo Without Damaging It",
-        blurb: "Flatbed scans, smartphone macro captures, glass glare prevention, and stuck-photo handling.",
-      },
-      {
-        href: "/guides/restore-only-vs-colorize",
-        title: "Restore-Only vs. AI Colorize",
-        blurb: "How to choose when preserving black-and-white chemical character vs modern color synthesis.",
-      },
-      {
-        href: "/guides/why-ai-changes-faces",
-        title: "Why AI Changes Faces & Identity Drift",
-        blurb: "Facial reconstruction vs true recovery, landmark loss functions, and identity protection tips.",
-      },
-      {
-        href: "/restoration-benchmark",
-        title: "Restoration Benchmark & Methodology",
-        blurb: "Empirical scoring methodology and real test case benchmarks with limitations shown.",
-      },
-    ],
-  },
-  {
-    title: "Reunite Loved Ones",
-    icon: <Users className="text-brand-orange" size={22} />,
-    links: [
-      {
-        href: "/ai-family-portrait",
-        title: "AI Family Portrait Generator",
-        blurb: "Combine separate individual portraits into one cohesive, studio-quality group photo.",
-      },
-      {
-        href: "/add-person-to-photo",
-        title: "Add Deceased Loved One to Photo AI",
-        blurb: "Seamlessly insert a missing relative or passed loved one into a family snapshot.",
-      },
-      {
-        href: "/guides/choose-source-photos-for-likeness",
-        title: "Choose Source Photos That Preserve Likeness",
-        blurb: "Lighting, resolution thresholds, and facial angles that help neural models capture identity.",
-      },
-    ],
-  },
-  {
-    title: "Add Respectful Motion",
-    icon: <Sparkles className="text-brand-orange" size={22} />,
-    links: [
-      {
-        href: "/ai-photo-animation",
-        title: "Subtle Photo Animation Generator",
-        blurb: "Bring ancestors to life with natural facial movements, gentle blinks, and warm smiles.",
-      },
-      {
-        href: "/guides/subtle-vs-exaggerated-animation",
-        title: "Subtle vs. Exaggerated Motion",
-        blurb: "Why soft micro-expressions preserve dignity while theatrical motion causes uncanny artifacts.",
-      },
-    ],
-  },
-  {
-    title: "Preserve the Story",
-    icon: <BookOpen className="text-brand-orange" size={22} />,
-    links: [
-      {
-        href: "/guides/family-photo-metadata-checklist",
-        title: "Archival Metadata & Naming Checklist",
-        blurb: "Document full names, dates, locations, provenance, and back-of-photo inscriptions.",
-      },
-      {
-        href: "/family-memory-book",
-        title: "Family Memory Book Keepsake",
-        blurb: "Private digital album keeping raw scans, restored versions, and family stories together.",
-      },
-    ],
-  },
+  { title: "Restore Faithfully", number: "01", icon: ScanLine, links: [
+    { href: "/guides/scan-family-photos-safely", title: "Scan a Family Photo Without Damaging It", blurb: "Flatbed scans, smartphone macro captures, glass glare prevention, and stuck-photo handling." },
+    { href: "/guides/restore-only-vs-colorize", title: "Restore-Only vs. AI Colorize", blurb: "How to choose when preserving black-and-white chemical character vs modern color synthesis." },
+    { href: "/guides/why-ai-changes-faces", title: "Why AI Changes Faces & Identity Drift", blurb: "Facial reconstruction vs true recovery, landmark loss functions, and identity protection tips." },
+    { href: "/restoration-benchmark", title: "Restoration Benchmark & Methodology", blurb: "Empirical scoring methodology and real test case benchmarks with limitations shown." },
+  ] },
+  { title: "Reunite Loved Ones", number: "02", icon: Users, links: [
+    { href: "/ai-family-portrait", title: "AI Family Portrait Generator", blurb: "Combine separate individual portraits into one cohesive, studio-quality group photo." },
+    { href: "/add-person-to-photo", title: "Add Deceased Loved One to Photo AI", blurb: "Seamlessly insert a missing relative or passed loved one into a family snapshot." },
+    { href: "/guides/choose-source-photos-for-likeness", title: "Choose Source Photos That Preserve Likeness", blurb: "Lighting, resolution thresholds, and facial angles that help neural models capture identity." },
+  ] },
+  { title: "Add Respectful Motion", number: "03", icon: Sparkles, links: [
+    { href: "/ai-photo-animation", title: "Subtle Photo Animation Generator", blurb: "Bring ancestors to life with natural facial movements, gentle blinks, and warm smiles." },
+    { href: "/guides/subtle-vs-exaggerated-animation", title: "Subtle vs. Exaggerated Motion", blurb: "Why soft micro-expressions preserve dignity while theatrical motion causes uncanny artifacts." },
+  ] },
+  { title: "Preserve the Story", number: "04", icon: BookOpen, links: [
+    { href: "/guides/family-photo-metadata-checklist", title: "Archival Metadata & Naming Checklist", blurb: "Document full names, dates, locations, provenance, and back-of-photo inscriptions." },
+  ] },
 ]
 
 export default function GuidesHubPage() {
   return (
-    <div className="min-h-screen bg-brand-bg text-brand-black font-sans selection:bg-brand-orange selection:text-white">
-      <header className="fixed top-0 left-0 w-full z-50 bg-transparent">
-        <Navbar />
-      </header>
-
-      <main className="pt-28 sm:pt-36 pb-24 max-w-[1240px] mx-auto px-4 sm:px-8">
-        <div className="mb-6">
-          <SiteBreadcrumb items={[{ name: "Guides" }]} />
-        </div>
-
-        <div className="max-w-3xl mb-14">
-          <div className="inline-flex items-center gap-2 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
-            <span className="text-brand-orange">//</span> Knowledge Center <span className="text-brand-orange">//</span>
-          </div>
-
-          <h1 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] font-[850] tracking-tighter leading-[1.05] text-brand-black mb-6">
-            Family Photo Preservation Guides
-          </h1>
-
-          <p className="text-lg sm:text-xl text-gray-600 font-medium leading-relaxed">
-            In-depth technical guides for family historians, archivists, and memory preservers. Learn how to scan, restore, reunite, and digitize your family heritage safely.
-          </p>
-        </div>
-
-        {/* Cluster Grid */}
-        <div className="space-y-12">
-          {CLUSTERS.map((cluster) => (
-            <section key={cluster.title} className="bg-brand-surface rounded-[2.2rem] p-6 sm:p-10 border border-gray-100 shadow-sm">
-              <div className="flex items-center gap-3 mb-8">
-                <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm">
-                  {cluster.icon}
+    <div className="min-h-screen bg-background text-ink">
+      <Navbar />
+      <main>
+        <PageHero eyebrow="The preservation library" title={["Care for the photo.", "Keep the story intact."]} lead="In-depth technical guides for family historians, archivists, and memory preservers. Learn how to scan, restore, reunite, and digitize your family heritage safely." note={`${CLUSTERS.reduce((sum, cluster) => sum + cluster.links.length, 0)} practical guides · clear limitations · no guesswork presented as fact`} />
+        <div className="mx-auto max-w-[1200px] space-y-4 px-4 pb-24 sm:px-6 lg:px-8">
+          {CLUSTERS.map((cluster) => {
+            const Icon = cluster.icon
+            return (
+              <section key={cluster.title} className="plate-corners bg-surface-2 p-2 sm:p-2.5">
+                <div className="flex items-center gap-3 px-4 pb-4 pt-4 sm:px-5">
+                  <span className="grid size-9 place-items-center rounded-full bg-surface text-ink-6 shadow-[var(--plate-shadow)]"><Icon className="size-4" strokeWidth={1.75} /></span>
+                  <h2 className="!text-[24px] !leading-8">{cluster.title}</h2>
+                  <span className="ml-auto text-[13px] tabular-nums text-ink-7">{cluster.number}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-black tracking-tight">{cluster.title}</h2>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {cluster.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="group bg-white rounded-[1.6rem] p-6 sm:p-8 border border-gray-100 shadow-sm hover:border-gray-200 flex flex-col justify-between transition-all duration-300"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-4 mb-4">
-                        <h3 className="text-xl font-extrabold text-brand-black group-hover:text-brand-orange transition-colors">
-                          {link.title}
-                        </h3>
-                        <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-brand-orange group-hover:text-white transition-all transform group-hover:translate-x-0.5 shrink-0">
-                          <ArrowRight size={16} />
-                        </div>
-                      </div>
-
-                      <p className="text-sm text-gray-600 font-medium leading-relaxed">
-                        {link.blurb}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-gray-100 flex items-center text-xs font-bold text-gray-400 uppercase tracking-wider group-hover:text-brand-black transition-colors">
-                      Read Guide →
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
+                <div className="grid gap-2 sm:gap-2.5 md:grid-cols-2">
+                  {cluster.links.map((link) => (
+                    <Link key={link.href} href={link.href} className="group flex min-h-[190px] flex-col plate-corners-sm bg-surface p-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] outline-none transition-colors hover:bg-surface-2 focus-visible:ring-[3px] focus-visible:ring-primary/35 sm:p-7">
+                      <div className="flex items-start justify-between gap-5"><h3 className="!text-[19px] !leading-6">{link.title}</h3><ArrowRight className="mt-1 size-4 shrink-0 text-ink-7 transition-[transform,color] group-hover:translate-x-0.5 group-hover:text-ink" /></div>
+                      <p className="bb-copy bb-copy-sm mt-3 flex-1">{link.blurb}</p>
+                      <span className="mt-5 text-[13px] font-medium text-ink-6 underline decoration-edge/20 decoration-dashed underline-offset-4 group-hover:text-ink">Read guide</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )
+          })}
         </div>
       </main>
-
       <Footer />
     </div>
   )

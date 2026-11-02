@@ -67,35 +67,23 @@ async function BlogContent() {
 
 function BlogPageContent({ blogPosts }: { blogPosts: any[] }) {
   return (
-    <div className="min-h-screen bg-brand-bg">
+    <div className="min-h-screen flex flex-col bg-background text-ink selection:bg-primary">
       <Navbar />
 
-      <main className="pt-32 pb-20">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-8">
+      <main className="pt-32 pb-20 flex-grow">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           {/* Offline Banner */}
           <OfflineBanner />
 
-          {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-                <span className="text-brand-orange">//</span> Latest <span className="text-brand-orange">//</span>
-              </div>
-              <h1 className="text-[3.5rem] sm:text-[4rem] font-extrabold tracking-tight text-brand-black leading-[0.95]">
-                Stories & <br />
-                <span className="text-gray-400">Restoration Tips.</span>
-              </h1>
-            </div>
-            <div className="max-w-sm">
-              <p className="text-lg text-gray-600 font-medium leading-relaxed">
-                Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.
-              </p>
-            </div>
+          <div className="mb-12 text-center sm:mb-16">
+            <div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Stories &amp; Guides</div>
+            <h1 className="mx-auto max-w-2xl text-balance text-ink">Stories &amp; <span className="text-ink-6">Restoration Tips.</span></h1>
+            <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.</p>
           </div>
 
           {/* Blog Grid Container */}
-          <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
               {blogPosts.length > 0 ? (
                 blogPosts.map((post) => (
                   <BlogCard
@@ -110,9 +98,9 @@ function BlogPageContent({ blogPosts }: { blogPosts: any[] }) {
                   />
                 ))
               ) : (
-                <div className="col-span-full text-center py-24 bg-white rounded-[1.5rem]">
-                  <p className="text-gray-500 text-lg font-medium">No blog posts available at the moment.</p>
-                  <p className="text-gray-400 text-sm mt-2">Please check your internet connection and try again.</p>
+                <div className="col-span-full text-center py-24 plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  <p className="text-ink-5 text-lg font-medium">No blog posts available at the moment.</p>
+                  <p className="text-ink-6 text-sm mt-2">Please check your internet connection and try again.</p>
                 </div>
               )}
             </div>
@@ -121,14 +109,16 @@ function BlogPageContent({ blogPosts }: { blogPosts: any[] }) {
           {/* Load More Button - Only show if more than 8 posts */}
           {blogPosts.length > 8 && (
             <div className="text-center mt-12">
-              <button className="bg-brand-black text-white px-8 py-3 rounded-full hover:bg-gray-800 transition-all duration-200 font-bold tracking-wide hover:shadow-lg hover:-translate-y-1">
+              <button className="inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-3 px-8 text-[15px] font-medium text-ink transition-colors hover:bg-surface-4 active:translate-y-px active:scale-[0.98]">
                 Load More Posts
               </button>
             </div>
           )}
         </div>
 
-        <CTA />
+        <div className="mt-16">
+          <CTA />
+        </div>
       </main>
 
       <Footer />
@@ -139,22 +129,24 @@ function BlogPageContent({ blogPosts }: { blogPosts: any[] }) {
 export default function BlogPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen flex flex-col bg-background text-ink">
         <Navbar />
-        <main className="pt-24 pb-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <main className="pt-24 pb-16 flex-grow">
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h1 className="  text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              <h1 className="text-3xl md:text-5xl font-medium tracking-tight text-ink mb-4">
                 Photo Restoration Blog
               </h1>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              <p className="text-lg text-ink-5 font-normal max-w-2xl mx-auto">
                 Loading latest articles...
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="bg-gray-200 animate-pulse rounded-lg h-96"></div>
-              ))}
+            <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="bg-surface plate-corners-sm animate-pulse h-96"></div>
+                ))}
+              </div>
             </div>
           </div>
         </main>
@@ -165,3 +157,4 @@ export default function BlogPage() {
     </Suspense>
   )
 }
+

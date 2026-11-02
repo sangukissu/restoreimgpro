@@ -188,7 +188,7 @@ function NoteEntry({ note }: { note: MarginaliaNote }) {
       <p
         style={{
           margin: 0,
-          fontFamily: "var(--font-patrick-hand), cursive",
+          fontFamily: "OpenRunde, \"Open Runde\", var(--font-inter), sans-serif",
           fontStyle: "italic",
           fontSize: "clamp(13px, 1vw, 16px)",
           fontWeight: 400,
@@ -203,7 +203,7 @@ function NoteEntry({ note }: { note: MarginaliaNote }) {
         <p
           style={{
             margin: "4px 0 0",
-            fontFamily: "var(--font-caveat), cursive",
+            fontFamily: "OpenRunde, \"Open Runde\", var(--font-inter), sans-serif",
             fontSize: "clamp(18px, 1.7vw, 25px)",
             fontWeight: 400,
             color: "#2b2826",
@@ -219,7 +219,7 @@ function NoteEntry({ note }: { note: MarginaliaNote }) {
         <p
           style={{
             margin: "4px 0 0",
-            fontFamily: "var(--font-caveat), cursive",
+            fontFamily: "OpenRunde, \"Open Runde\", var(--font-inter), sans-serif",
             fontSize: "clamp(18px, 1.7vw, 25px)",
             fontWeight: 400,
             color: "#2b2826",
@@ -232,7 +232,7 @@ function NoteEntry({ note }: { note: MarginaliaNote }) {
       <p
         style={{
           margin: "6px 0 0",
-          fontFamily: "var(--font-manrope), sans-serif",
+          fontFamily: "OpenRunde, \"Open Runde\", var(--font-inter), sans-serif",
           fontSize: "8px",
           letterSpacing: "0.16em",
           textTransform: "uppercase",

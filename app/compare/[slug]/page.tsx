@@ -168,7 +168,7 @@ export default async function ComparePage({
       : null
 
   return (
-    <div className="min-h-screen bg-brand-bg">
+    <div className="min-h-screen flex flex-col bg-background text-ink selection:bg-primary">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageLd) }}
@@ -184,10 +184,11 @@ export default async function ComparePage({
         />
       )}
       <Navbar />
-      <main className="pt-8 pb-16">
+      <main className="pt-24 pb-16 flex-grow">
         <CompareLayout page={page} />
       </main>
       <Footer />
     </div>
   )
 }
+

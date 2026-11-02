@@ -1,187 +1,232 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Play, Star } from "lucide-react";
-import { HeroFilm, HeroFilmHandle } from "./HeroFilm";
+import { HeroWorkspace, WORKSPACE_TOOLS } from "./hero-workspace";
+import { COLUMN, QuietLink } from "./section-head";
+import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
 import { trackEvent } from "@/lib/analytics";
 
+type ToolTab = {
+  id: string;
+  caption: string;
+  cost: string;
+  href: string;
+  linkLabel: string;
+};
+
+const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`;
+
+const TABS: ToolTab[] = [
+  {
+    id: "restore",
+    caption: "A creased 1956 print. Cracks, stains and the missing corner rebuilt; faces kept as they were.",
+    cost: credits(FEATURE_CREDIT_COSTS.restore.credits),
+    href: "/old-photo-restoration",
+    linkLabel: "Restore a photo",
+  },
+  {
+    id: "colorize",
+    caption: "A black-and-white Christmas at home, given colour that fits the decade instead of a filter.",
+    cost: credits(FEATURE_CREDIT_COSTS.colorize.credits),
+    href: "/colorize-photos",
+    linkLabel: "Colorize a photo",
+  },
+  {
+    id: "portrait",
+    caption: "Four photos taken years apart, joined into one portrait with matching light.",
+    cost: credits(FEATURE_CREDIT_COSTS.familyPortrait.credits),
+    href: "/ai-family-portrait",
+    linkLabel: "Create a family portrait",
+  },
+  {
+    id: "animate",
+    caption: "A restored wedding portrait, given a smile and a glance around the room. Subtle enough to feel like them.",
+    cost: credits(FEATURE_CREDIT_COSTS.animate.credits),
+    href: "/ai-photo-animation",
+    linkLabel: "Animate a photo",
+  },
+];
+
+const PRELOAD = [
+  "/vintage-family-portraits.webp",
+  "/vintage-family-portraits-colorized.webp",
+  "/separate-family-portrait-combined.jpg",
+  "/videos/thumbs/smile-and-look.webp",
+];
+
+const FACES = [
+  { src: "/torn-restored.webp", pos: "72% 26%" },
+  { src: "/grandma.png", pos: "50% 22%" },
+  { src: "/colorized-military-photo.webp", pos: "50% 30%" },
+];
+
+/** A face inside the headline that restores itself: the page's idea in one glance. */
+function HeadlineTile() {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative mx-[0.06em] inline-block size-[0.92em] -translate-y-[0.06em] overflow-hidden rounded-[0.2em] bg-surface-2 align-middle shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.10)]"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/torn.webp" alt="" className="absolute inset-0 size-full object-cover object-[72%_28%]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/torn-restored.webp"
+        alt=""
+        className="bb-tile-after absolute inset-0 size-full object-cover object-[72%_28%]"
+      />
+      <span className="bb-tile-seam absolute inset-y-0 w-[2px] bg-primary" />
+    </span>
+  );
+}
+
 export const Hero: React.FC = () => {
-  const filmRef = useRef<HeroFilmHandle>(null);
+  const [active, setActive] = useState(TABS[0].id);
+  const tab = TABS.find((t) => t.id === active) ?? TABS[0];
+
+  // Warm the other tabs' media once the page has settled, so switching never flashes empty.
+  useEffect(() => {
+    const warm = () => PRELOAD.forEach((src) => (new Image().src = src));
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+    return () => window.removeEventListener("load", warm);
+  }, []);
 
   return (
-    <section className="relative w-full overflow-hidden pt-28 sm:pt-36 pb-20 sm:pb-28">
-      {/* Top Header Container */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        {/* Announcement Pill Badge */}
-        <div className="inline-flex items-center gap-2 bg-[#111111] text-white px-3 py-1.5 rounded-full mb-8 shadow-sm shadow-black/5 border border-white/10">
-          <div className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></div>
-          <span className="text-xs font-semibold tracking-wide">Family photo preservation</span>
-        </div>
+    <section className="relative w-full overflow-hidden pb-10 pt-32 sm:pb-16 sm:pt-40">
+      {/* Halftone screen, the way old prints were printed; fades out toward the headline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] bg-[radial-gradient(circle,color-mix(in_srgb,var(--ink)_10%,transparent)_1px,transparent_1.5px)] bg-[length:10px_10px] [mask-image:radial-gradient(ellipse_75%_70%_at_50%_35%,transparent_25%,black_70%,transparent_100%)]"
+      />
 
-        {/* Centered Heading */}
-        <h1 className="relative z-10 text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-[#111111] mb-6">
-          Restore Damaged Photos, <br className="hidden sm:inline" />
-          Combine Relatives <br className="hidden sm:inline" />
-          <span className="text-gray-400">&amp; Animate Faces.</span>
+      <div className={`${COLUMN} relative text-center`}>
+        <h1 className="mx-auto max-w-[17ch] text-balance text-ink sm:max-w-none">
+          Bring <HeadlineTile /> old family photos
+          <br className="hidden sm:inline" />{" "}
+          <span className="underline decoration-primary decoration-dashed decoration-[0.05em] underline-offset-[0.16em]">
+            back to life
+          </span>
         </h1>
 
-        {/* Centered Subtitle */}
-        <p className="max-w-2xl mx-auto mb-9 text-lg text-gray-600 font-medium leading-normal">
-          Repair scratches, tears, fading, and water stains with AI. Combine separate photos into unified family portraits, bring ancestral faces to life with subtle motion, and preserve stories in a private digital keepsake. Pay once &amp; own forever. No subscription.
-        </p>
-
-        {/* Centered Dual CTA Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10 sm:mb-12">
-          {/* Primary CTA */}
-          <Link
-            href="/login"
-            onClick={() => trackEvent("cta_click", { section: "hero", label: "restore_photos" })}
-          >
-            <button className="group relative flex items-center justify-between gap-3 sm:gap-6 bg-[#FF4D00] text-white pl-6 pr-2 py-2 sm:pl-8 sm:pr-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 shadow-[inset_0_0px_1px_rgba(255,255,255,0.3),0_8px_25px_-6px_rgba(255,77,0,0.55)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_20px_45px_-10px_rgba(255,77,0,0.65)] shrink-0">
-              <span className="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">Restore Photos</span>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-[#111111] rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                <ArrowRight className="text-[#FF4D00] w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
-              </div>
-            </button>
-          </Link>
-
-          {/* Secondary CTA */}
-          <Link
-            href="/ai-family-portrait"
-            className="group relative flex items-center justify-between gap-3 sm:gap-5 bg-white text-brand-black pl-5 pr-2 py-2 sm:pl-6 sm:pr-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 shadow-[0_10px_25px_-8px_rgba(0,0,0,0.08)] hover:shadow-[0_15px_35px_-8px_rgba(0,0,0,0.12)] ring-1 ring-black/8 shrink-0"
-          >
-            <span className="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">Create Family Portrait</span>
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-brand-orange/10 rounded-full flex items-center justify-center group-hover:bg-brand-orange/20 transition-colors">
-              <Play className="text-[#FF4D00] fill-[#FF4D00] ml-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </Link>
+        <div className="mx-auto mt-6 max-w-[36rem] text-pretty text-[16px] leading-[1.6] text-ink-5 sm:text-[18px]">
+          Restore torn, faded and water-damaged prints, reunite relatives in one portrait, and add gentle motion to
+          the faces you miss. Pay once. No subscription.
         </div>
 
-        {/* Social Proof - Avatar Stack (Rotated Squircles) */}
-        <div className="flex items-center justify-center gap-6 pl-2 mb-8">
-          <div className="flex items-center relative h-12 w-[140px]">
-            {[1, 2, 3].map((i, index) => (
-              <div
-                key={i}
-                className={`absolute top-0 w-12 h-12 rounded-2xl border-2 border-[#F2F2F0] overflow-hidden shadow-sm transition-transform duration-300 hover:z-50 hover:scale-110
-                    ${index === 0 ? "left-0 z-30 -rotate-6" : ""}
-                    ${index === 1 ? "left-8 z-20 rotate-6" : ""}
-                    ${index === 2 ? "left-16 z-10 -rotate-3" : ""}
-                  `}
-              >
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/examples"
+            onClick={() => trackEvent("cta_click", { section: "hero", label: "examples" })}
+            className={`${ON_PLATE} pr-2`}
+          >
+            See real restorations
+            <span className="flex -space-x-2" aria-hidden="true">
+              {FACES.map((f) => (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={["/avatar1.webp", "/avatar2.webp", "/avatar3.webp"][index]}
-                  alt="Real BringBack restoration result"
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  width={48}
-                  height={48}
+                  key={f.src}
+                  src={f.src}
+                  alt=""
+                  style={{ objectPosition: f.pos }}
+                  className="size-7 rounded-full object-cover ring-2 ring-surface"
                 />
-              </div>
-            ))}
-            <div className="absolute left-24 top-0 w-12 h-12 rounded-2xl bg-[#111111] text-white flex items-center justify-center text-xs font-bold border-2 border-[#F2F2F0] shadow-sm z-40 rotate-12 hover:rotate-0 transition-transform">
-              3.1K+
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-center text-left">
-            <div className="flex gap-0.5 mb-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star key={star} size={14} className="fill-[#FF4D00] text-[#FF4D00]" />
               ))}
-            </div>
-            <span className="text-xs font-bold text-gray-600 uppercase tracking-wide">
-              Trusted by 3.1K+ Families
             </span>
-          </div>
+          </Link>
+          <Link
+            href="/old-photo-restoration"
+            onClick={() => trackEvent("cta_click", { section: "hero", label: "restore_photos" })}
+            className={PRIMARY}
+          >
+            Restore a photo
+            <ArrowChip />
+          </Link>
+        </div>
+
+        <div className="mt-5 text-[13.5px] leading-5 text-ink-6">
+          <span className="tabular-nums">3,100+</span> family archives restored · credits never expire
         </div>
       </div>
 
-      {/* Hero Showcase with Brand-Themed Dither Canvas */}
-      <div className="w-full max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="relative rounded-[2rem] sm:rounded-[2.75rem] p-3 sm:p-6 lg:p-10 overflow-hidden shadow-[0_40px_100px_-25px_rgba(0,0,0,0.5)] ring-1 ring-black/10">
-          {/* Brand Themed Dark Dither Backdrop */}
-          <div className="absolute inset-0 bg-[#0E0E0D] overflow-hidden">
-            {/* Deep Warm Carbon Gradient Base */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#181817] via-[#111110] to-[#0A0A09]" />
-
-            {/* Glowing Brand Orange & Amber Backlight Aura */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_48%,rgba(255,77,0,0.24)_0%,rgba(245,158,11,0.12)_35%,rgba(14,14,13,0)_72%)] pointer-events-none" />
-
-            {/* Soft Edge Vignette */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_35%,rgba(10,10,10,0.75)_100%)] pointer-events-none" />
-
-            {/* SVG Bayer Dither Pattern Matrix */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none opacity-45 mix-blend-screen"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                {/* 10x10 Bayer Dither Pattern */}
-                <pattern
-                  id="brand-bayer-dither"
-                  width="10"
-                  height="10"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <circle cx="0" cy="0" r="1.1" fill="#FF4D00" fillOpacity="0.85" />
-                  <circle cx="5" cy="5" r="1.1" fill="#FF4D00" fillOpacity="0.85" />
-                  <circle cx="5" cy="0" r="0.8" fill="#F59E0B" fillOpacity="0.6" />
-                  <circle cx="0" cy="5" r="0.8" fill="#F59E0B" fillOpacity="0.6" />
-                  <circle cx="2.5" cy="2.5" r="0.6" fill="#F2F2F0" fillOpacity="0.4" />
-                  <circle cx="7.5" cy="7.5" r="0.6" fill="#F2F2F0" fillOpacity="0.4" />
-                  <circle cx="2.5" cy="7.5" r="0.5" fill="#F2F2F0" fillOpacity="0.25" />
-                  <circle cx="7.5" cy="2.5" r="0.5" fill="#F2F2F0" fillOpacity="0.25" />
-                </pattern>
-              </defs>
-
-              {/* Repeating Dither Field */}
-              <rect width="100%" height="100%" fill="url(#brand-bayer-dither)" />
-
-              {/* Dithered Light Aperture Rings */}
-              <circle
-                cx="50%"
-                cy="50%"
-                r="300"
-                fill="none"
-                stroke="#FF4D00"
-                strokeWidth="1"
-                strokeDasharray="2 6"
-                opacity="0.3"
-              />
-              <circle
-                cx="50%"
-                cy="50%"
-                r="440"
-                fill="none"
-                stroke="#F59E0B"
-                strokeWidth="1"
-                strokeDasharray="3 9"
-                opacity="0.2"
-              />
-              <circle
-                cx="50%"
-                cy="50%"
-                r="600"
-                fill="none"
-                stroke="#F2F2F0"
-                strokeWidth="1"
-                strokeDasharray="2 12"
-                opacity="0.12"
-              />
-            </svg>
-          </div>
-
-          {/* Floating Studio Application Window */}
-          <div className="relative z-10 w-full max-w-5xl mx-auto bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/70 p-2 sm:p-4 text-left transition-all">
-            {/* Video Player Display */}
-            <div className="overflow-hidden rounded-xl sm:rounded-2xl">
-              <HeroFilm ref={filmRef} />
+      {/* Product stage: one tool at a time */}
+      <div className={`${COLUMN} relative mt-14 sm:mt-20`}>
+        <div className="mx-auto max-w-[1100px]">
+          <div className="no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:justify-center sm:px-0">
+            <div role="tablist" aria-label="BringBack tools" className="inline-flex shrink-0 gap-1 rounded-full bg-surface-2 p-1">
+              {WORKSPACE_TOOLS.map((t) => {
+                const selected = t.id === active;
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    id={`hero-tab-${t.id}`}
+                    aria-selected={selected}
+                    aria-controls="hero-stage"
+                    onClick={() => {
+                      setActive(t.id);
+                      trackEvent("hero_tab", { tab: t.id });
+                    }}
+                    className={`inline-flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium outline-none transition-[background-color,color,box-shadow] duration-150 focus-visible:ring-[3px] focus-visible:ring-primary/35 ${
+                      selected
+                        ? "bg-surface text-ink shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.07)]"
+                        : "text-ink-5 hover:text-ink"
+                    }`}
+                  >
+                    <Icon className={`size-4 ${selected ? "text-ink" : "text-ink-7"}`} strokeWidth={1.75} />
+                    {t.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          <div className="relative mt-4 plate-corners bg-surface-2 p-2 sm:mt-5 sm:p-2.5">
+            <div
+              id="hero-stage"
+              role="tabpanel"
+              aria-labelledby={`hero-tab-${tab.id}`}
+              className="relative h-[440px] overflow-hidden plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:h-[560px] lg:h-[620px]"
+            >
+              <HeroWorkspace active={tab.id} />
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="max-w-xl text-pretty text-left text-[14.5px] leading-[1.55] text-ink-5">
+              {tab.caption} <span className="whitespace-nowrap tabular-nums text-ink-7">· {tab.cost}</span>
+            </div>
+            <QuietLink href={tab.href} className="shrink-0">
+              {tab.linkLabel}
+            </QuietLink>
+          </div>
         </div>
       </div>
+
+      <style>{`
+        .bb-tile-after { animation: bb-tile-wipe 5.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+        .bb-tile-seam { animation: bb-tile-seam 5.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+        @keyframes bb-tile-wipe {
+          0%, 22% { clip-path: inset(0 100% 0 0); }
+          42%, 88% { clip-path: inset(0 0 0 0); opacity: 1; }
+          96% { clip-path: inset(0 0 0 0); opacity: 0; }
+          100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+        }
+        @keyframes bb-tile-seam {
+          0%, 22% { left: 0%; opacity: 0; }
+          24% { opacity: 1; }
+          42% { left: calc(100% - 2px); opacity: 1; }
+          46%, 100% { left: calc(100% - 2px); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bb-tile-after { animation: none; clip-path: none; }
+          .bb-tile-seam { display: none; }
+        }
+      `}</style>
     </section>
   );
 };

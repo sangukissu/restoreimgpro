@@ -114,13 +114,13 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     priceDisplay: "$21.99",
     credits: 60,
     description:
-      "For albums, multi-person projects, and the private Family Memory Book.",
+      "For whole albums and multi-person projects.",
     equivalents: [
       "Up to 60 photo restorations",
       "OR up to 6 photo animations",
       "OR up to 30 studio family portraits",
       "OR up to 30 add/remove person edits",
-      "Unlocks Family Memory Book editing",
+      "OR up to 3 Nostalgic Hug videos",
     ],
     includesAnimation: true,
     includesHug: true,

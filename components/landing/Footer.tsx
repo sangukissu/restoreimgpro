@@ -1,134 +1,223 @@
-import React from "react"
-import { Sparkles } from "lucide-react"
-import Link from "next/link"
-import { CookieSettingsButton } from "@/components/consent/cookie-settings-button"
-import { POSITIONING } from "@/lib/site-copy"
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
+import { POSITIONING } from "@/lib/site-copy";
 
 const XLogo = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
-)
+);
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full px-4 py-4 bg-brand-bg">
-      <div className="bg-[#111111] rounded-[1.8rem] px-6 sm:px-12 py-12 text-white overflow-hidden relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-          <div className="lg:col-span-5 flex flex-col justify-between h-full">
-            <div className="mb-12">
-              <div className="flex items-center gap-2 mb-8 select-none">
-                <div className="flex items-center justify-center bg-white text-brand-black w-8 h-8 rounded-lg">
-                  <Sparkles size={16} fill="currentColor" />
+    <footer className="w-full border-t border-border/70 bg-surface/40 backdrop-blur-xs transition-colors">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+          {/* Brand Column (5 cols on md+) */}
+          <div className="md:col-span-5 flex flex-col justify-between">
+            <div className="max-w-sm">
+              {/* Brand Logo & Name */}
+              <Link
+                href="/"
+                aria-label="BringBack Home"
+                className="inline-flex items-center gap-2.5 mb-6 group"
+              >
+                <div className="relative size-7 rounded-full overflow-hidden border border-foreground/15 bg-surface shadow-xs">
+                  <Image
+                    src="/bringback-logo.webp"
+                    alt="BringBack"
+                    width={28}
+                    height={28}
+                    className="size-full object-cover"
+                  />
                 </div>
-                <span className="text-2xl font-extrabold tracking-tight">BringBack</span>
-              </div>
+                <span className="text-lg font-medium tracking-tight text-foreground transition-colors group-hover:text-[var(--primary)]">
+                  BringBack
+                </span>
+              </Link>
 
-              <h2 className="text-4xl sm:text-5xl lg:text-5xl font-extrabold tracking-tight leading-[0.95] mb-8">
+              {/* Tagline & Supporting Promise */}
+              <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground leading-snug mb-3">
                 Restore, reunite, <br />
-                <span className="text-gray-400">&amp; preserve</span>
+                <span className="text-muted-foreground">&amp; preserve.</span>
               </h2>
 
-              <p className="text-gray-400 font-medium text-lg max-w-md mb-8">
+              <p className="text-muted-foreground text-sm font-normal leading-relaxed mb-6">
                 {POSITIONING.supportingPromise}
               </p>
             </div>
+
+            {/* Quiet trust badge / tagline */}
+            <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="inline-block size-1.5 rounded-full bg-[var(--primary)]" />
+              <span>Dedicated to timeless family archives</span>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 lg:pl-12 mb-8">
-            <div className="flex flex-col gap-6">
-              <h4 className="text-gray-500 font-bold text-sm uppercase tracking-wider">Tools</h4>
-              <Link href="/old-photo-restoration" className="font-medium hover:text-brand-orange transition-colors">
+          {/* Navigation Columns (7 cols on md+) */}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {/* Column 1: Tools */}
+            <div className="flex flex-col gap-3">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-foreground/80 mb-1">
+                Tools
+              </h3>
+              <Link
+                href="/old-photo-restoration"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Old photo restoration
               </Link>
-              <Link href="/ai-photo-animation" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/ai-photo-animation"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Photo animation
               </Link>
-              <Link href="/ai-family-portrait" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/ai-family-portrait"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Family portrait
               </Link>
-              <Link href="/add-person-to-photo" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/add-person-to-photo"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Add person
               </Link>
-              <Link href="/remove-person-from-photo" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/remove-person-from-photo"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Remove person
               </Link>
-              <Link href="/family-memory-book" className="font-medium hover:text-brand-orange transition-colors">
-                Memory Book
-              </Link>
             </div>
-            <div className="flex flex-col gap-6">
-              <h4 className="text-gray-500 font-bold text-sm uppercase tracking-wider">Product</h4>
-              <Link href="/features" className="font-medium hover:text-brand-orange transition-colors">
+
+            {/* Column 2: Product & Guides */}
+            <div className="flex flex-col gap-3">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-foreground/80 mb-1">
+                Product
+              </h3>
+              <Link
+                href="/features"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 All features
               </Link>
-              <Link href="/compare" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/compare"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Compare tools
               </Link>
-              <Link href="/pricing" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/pricing"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Pricing
               </Link>
-              <Link href="/colorize-photos" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/colorize-photos"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Colorize
               </Link>
-              <Link href="/denoise-photos" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/denoise-photos"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Denoise
               </Link>
-              <Link href="/examples" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/examples"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Examples
               </Link>
-              <Link href="/about" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/about"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 About
               </Link>
-              <Link href="/guides" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/guides"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Guides
               </Link>
-              <Link href="/restoration-benchmark" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/restoration-benchmark"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Benchmark
               </Link>
-              <Link href="/blog" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/blog"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Blog
               </Link>
             </div>
-            <div className="flex flex-col gap-6">
-              <h4 className="text-gray-500 font-bold text-sm uppercase tracking-wider">Legal</h4>
-              <Link href="/editorial-policy" className="font-medium hover:text-brand-orange transition-colors">
+
+            {/* Column 3: Legal & Trust */}
+            <div className="flex flex-col gap-3 col-span-2 sm:col-span-1">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-foreground/80 mb-1">
+                Legal
+              </h3>
+              <Link
+                href="/editorial-policy"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Editorial policy
               </Link>
-              <Link href="/privacy" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/privacy"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/terms"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Terms of Service
               </Link>
-              <Link href="/refunds" className="font-medium hover:text-brand-orange transition-colors">
+              <Link
+                href="/refunds"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
                 Refund Policy
               </Link>
-              <CookieSettingsButton className="font-medium hover:text-brand-orange transition-colors text-left text-white" />
+              <CookieSettingsButton className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors text-left cursor-pointer" />
             </div>
           </div>
         </div>
 
-        <div className="w-full h-px bg-white/10 mb-12"></div>
+        {/* Hairline Divider */}
+        <div className="w-full h-px bg-border/60 my-8 sm:my-10" />
 
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-          <p className="text-gray-500 font-medium text-center md:text-left">
+        {/* Bottom Metadata & Social Row */}
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
+          <p className="font-normal text-center sm:text-left">
             © 2026 BringBack. All rights reserved.
           </p>
 
           <div className="flex items-center gap-4">
             <a
               href="https://x.com/AINotSoSmart"
-              className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white hover:text-black transition-all duration-300 group"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="size-8 rounded-full border border-border/70 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 hover:bg-foreground/5 transition-all"
               aria-label="X (Twitter)"
             >
-              <XLogo className="w-5 h-5 text-white group-hover:text-black transition-colors" />
+              <XLogo className="size-3.5" />
             </a>
           </div>
         </div>
-
-        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-brand-orange rounded-full blur-[200px] opacity-10 pointer-events-none"></div>
       </div>
     </footer>
-  )
-}
+  );
+};

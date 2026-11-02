@@ -1,16 +1,12 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import { HeaderUser } from "@/components/dashboard/header-user"
-import { DynamicBreadcrumb } from "@/components/dashboard/dynamic-breadcrumb"
+import { DashboardShell } from "@/components/dashboard/app-shell"
 import PaymentModal from "@/components/payment-modal"
 import PaymentSuccessModal from "@/components/payment-success-modal"
 import { CheckoutFeedback } from "@/components/dashboard/checkout-feedback"
 import { useSearchParams } from "next/navigation"
 import { useCredits } from "@/hooks/use-credits"
-import { Separator } from "@/components/ui/separator"
 import { trackConversion } from "@/lib/analytics"
 
 interface PaymentControllerProps {
@@ -151,51 +147,32 @@ export default function PaymentController({ user, initialCreditBalance, children
   }
 
   return (
-    <SidebarProvider>
-      <AppSidebar user={user} initialCreditBalance={initialCreditBalance} onBuyCredits={handleBuyCredits} />
-      <SidebarInset>
-        {/* Header styled like example-layout.md */}
-        <header className="flex h-16 shrink-0 items-center gap-2 justify-between">
-          <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-            <DynamicBreadcrumb />
-          </div>
-          <div className="px-4">
-            <HeaderUser
-              user={user}
-              initialCreditBalance={initialCreditBalance}
-              onBuyCredits={handleBuyCredits}
-            />
-          </div>
-        </header>
+    <DashboardShell user={{ email: user.email }} credits={Number(credits || 0)} onBuyCredits={handleBuyCredits}>
+      {checkoutMessage && (
+        <p className="mx-auto mb-4 max-w-[1200px] px-4 sm:px-6 lg:px-8" role="status">
+          <span className="block plate-corners-sm bg-surface-2 px-4 py-3 text-[14px] text-ink-4">{checkoutMessage}</span>
+        </p>
+      )}
+      {children}
 
-        <div className="flex flex-1 flex-col gap-4 p-0">
-          {checkoutMessage && <p className="mx-4 rounded-lg border border-gray-200 bg-white p-3 text-sm sm:mx-6" role="status">{checkoutMessage}</p>}
-          {children}
-        </div>
+      {cancelledAttemptId && <CheckoutFeedback key={cancelledAttemptId} attemptId={cancelledAttemptId} />}
 
-        {cancelledAttemptId && <CheckoutFeedback key={cancelledAttemptId} attemptId={cancelledAttemptId} />}
+      <PaymentModal
+        isOpen={showPaymentModal}
+        initialPlanId={requestedPlanId}
+        onClose={() => setShowPaymentModal(false)}
+        onSkip={handlePaymentSkip}
+        onSuccess={handlePaymentSuccess}
+        onError={handlePaymentError}
+        isProcessing={isProcessingPayment}
+        setIsProcessing={setIsProcessingPayment}
+      />
 
-        {/* Payment Modal */}
-        <PaymentModal
-          isOpen={showPaymentModal}
-          initialPlanId={requestedPlanId}
-          onClose={() => setShowPaymentModal(false)}
-          onSkip={handlePaymentSkip}
-          onSuccess={handlePaymentSuccess}
-          onError={handlePaymentError}
-          isProcessing={isProcessingPayment}
-          setIsProcessing={setIsProcessingPayment}
-        />
-
-        {/* Success Toast Modal */}
-        <PaymentSuccessModal
-          isOpen={showPaymentSuccess}
-          onClose={() => setShowPaymentSuccess(false)}
-          userCredits={Number(credits || 0)}
-        />
-      </SidebarInset>
-    </SidebarProvider>
+      <PaymentSuccessModal
+        isOpen={showPaymentSuccess}
+        onClose={() => setShowPaymentSuccess(false)}
+        userCredits={Number(credits || 0)}
+      />
+    </DashboardShell>
   )
 }

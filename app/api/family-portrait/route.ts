@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/utils/supabase/admin'
 import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
-import { getThemeById } from '@/lib/family-portrait/themes'
+import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
 
 // Configure Fal AI client
 fal.config({
@@ -132,6 +132,12 @@ export async function POST(req: NextRequest) {
     }
     if (!Number.isInteger(petCount) || petCount < 0 || petCount > 5) {
       return NextResponse.json({ error: 'Pet count must be an integer from 0 to 5.' }, { status: 400 })
+    }
+    if (personCount + petCount > MAX_PORTRAIT_SUBJECTS) {
+      return NextResponse.json(
+        { error: `A portrait can include up to ${MAX_PORTRAIT_SUBJECTS} people and pets in total.` },
+        { status: 400 }
+      )
     }
 
     if (!process.env.FAL_KEY) {

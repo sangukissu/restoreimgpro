@@ -30,7 +30,7 @@
     radial-gradient(circle at 82% 78%, rgba(232, 205, 151, 0.18), transparent 26%),
     #f9f6f0;
   color: #2c2420;
-  font-family: var(--font-manrope), sans-serif;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
 }
 
 .cardstockNoise {
@@ -294,7 +294,7 @@
   margin-top: 7px;
   overflow: hidden;
   color: rgba(47, 38, 32, 0.67);
-  font-family: var(--font-patrick-hand), cursive;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(10px, 1vw, 13px);
   line-height: 1.05;
   text-align: center;
@@ -619,7 +619,7 @@
   z-index: 3;
   width: min(100%, 360px);
   color: rgba(250, 253, 255, 0.94);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(20px, 2vw, 28px);
   line-height: 1.12;
   text-align: center;
@@ -753,7 +753,7 @@
 
 .coverTitleScript {
   color: #fff7db;
-  font-family: var(--font-great-vibes), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(27px, 3.5vw, 44px);
   font-weight: 400;
   line-height: 0.92;
@@ -766,7 +766,7 @@
 .coverTitleDisplay {
   margin-top: 13px;
   color: #ead899;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(30px, 4.6vw, 58px);
   font-weight: 500;
   line-height: 0.86;
@@ -821,7 +821,7 @@
   flex-direction: column;
   margin-top: 10px;
   color: #fff5d7;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(13px, 1.35vw, 18px);
   font-style: italic;
   line-height: 1.18;
@@ -839,7 +839,7 @@
   min-width: 128px;
   place-items: center;
   color: rgba(242, 255, 238, 0.9);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(17px, 1.7vw, 23px);
   line-height: 0.86;
   transform: rotate(-3deg);
@@ -958,7 +958,7 @@
   min-width: 78px;
   place-items: center;
   color: #226296;
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(14px, 1.3vw, 19px);
   font-weight: 700;
   line-height: 0.9;
@@ -987,7 +987,7 @@
   z-index: 3;
   width: 58%;
   color: #2c2420;
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(18px, 1.7vw, 25px);
   font-weight: 700;
   line-height: 1.12;
@@ -1038,7 +1038,7 @@
   z-index: 2;
   max-width: 340px;
   color: rgba(47, 38, 32, 0.8);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(20px, 2vw, 29px);
   line-height: 1.12;
   text-shadow:
@@ -1051,7 +1051,7 @@
 .inkHeading {
   margin: 0 0 18px;
   color: #226296;
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(23px, 2.4vw, 35px);
   line-height: 0.92;
 }
@@ -1096,7 +1096,7 @@
   z-index: 2;
   width: 68%;
   color: rgba(47, 38, 32, 0.82);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(19px, 1.8vw, 27px);
   line-height: 1.06;
   text-shadow:
@@ -1212,7 +1212,7 @@
 .photoModalCaption span {
   flex: 0 0 auto;
   color: rgba(34, 98, 150, 0.72);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(20px, 2vw, 28px);
   line-height: 1;
 }
@@ -1220,7 +1220,7 @@
 .photoModalCaption p {
   margin: 0;
   max-width: 540px;
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(18px, 1.7vw, 24px);
   line-height: 1.08;
   text-align: right;
@@ -1262,7 +1262,7 @@
   gap: 20px;
   padding: 8px 6px 2px;
   color: rgba(49, 38, 29, 0.8);
-  font-family: var(--font-patrick-hand), cursive;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: 21px;
 }
 
@@ -1276,7 +1276,7 @@
   border-radius: 6px;
   background: #fff;
   color: #2c2420;
-  font-family: var(--font-manrope), sans-serif;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: 14px;
   font-weight: 700;
 }
@@ -1292,7 +1292,7 @@
     radial-gradient(circle at 12% 76%, rgba(226, 192, 131, 0.16), transparent 24%),
     #f8f4ec;
   color: #302820;
-  font-family: var(--font-manrope), sans-serif;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
 }
 
 .mobileJournalGlow {
@@ -1511,7 +1511,7 @@
 .mobileStoryCopy h2 {
   margin: 0 0 13px;
   color: #286589;
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(31px, 9vw, 42px);
   font-weight: 400;
   line-height: 0.92;
@@ -1520,7 +1520,7 @@
 .mobileStoryCopy p {
   margin: 0;
   color: rgba(48, 38, 30, 0.83);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: clamp(20px, 5.7vw, 25px);
   line-height: 1.08;
   text-shadow: 0.3px 0.4px 0.5px rgba(44, 33, 25, 0.12);
@@ -1651,7 +1651,7 @@
   overflow: hidden;
   margin-top: 7px;
   color: rgba(54, 42, 33, 0.68);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
   font-size: 14px;
   line-height: 1;
   text-overflow: ellipsis;
@@ -1741,7 +1741,7 @@
   min-height: 28px;
   margin-top: 20px;
   color: rgba(63, 52, 43, 0.62);
-  font-family: var(--font-patrick-hand), cursive !important;
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
 }
 
 .mobilePageCounter {

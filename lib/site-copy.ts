@@ -18,7 +18,7 @@ export const POSITIONING = {
     "The family-photo preservation workspace: restore damage, reunite people, and pass the story on.",
   publicPromise: "Restore, reunite, and preserve the family photos that matter.",
   supportingPromise:
-    "Repair old photos, bring family members into one picture, add subtle motion, and keep the story together in a private family keepsake.",
+    "Repair old photos, bring family members into one picture, and add subtle motion to the faces you miss.",
 } as const
 
 export const PAGE_H1 = {
@@ -28,7 +28,6 @@ export const PAGE_H1 = {
   familyPortrait: "Bring separate family photos into one natural portrait.",
   addPerson: "Add a person to an existing photo.",
   removePerson: "Remove an unwanted person and rebuild the background.",
-  memoryBook: "Turn restored photos and family stories into a private keepsake.",
   colorize: "Colorize a black-and-white photo only when you choose to.",
   denoise: "Remove noise and grain from old or scanned photos.",
   nostalgicHug: "Create a short AI hug or reunion video from two photos.",
@@ -40,7 +39,6 @@ export const DASHBOARD_CTA = {
   familyPortrait: "/dashboard/family-portrait",
   addPerson: "/dashboard/add-person",
   removePerson: "/dashboard/remove-person",
-  memoryBook: "/dashboard/memory-book",
   nostalgicHug: "/dashboard/nostalgic-hug",
   login: "/login",
   pricing: "/pricing",
@@ -49,11 +47,11 @@ export const DASHBOARD_CTA = {
 /** Honest privacy language — do not promise 30-minute deletion until the full pipeline meets it. */
 export const PRIVACY_COPY = {
   short:
-    "Photos are processed securely for the feature you request. Generated files stay in your account until you delete them. Memory Book keepsakes are stored only when you explicitly save them. We do not use your family photos to train general-purpose AI models.",
+    "Photos are processed securely for the feature you request. Generated files stay in your account until you delete them. We do not use your family photos to train general-purpose AI models.",
   faq:
-    "We process uploads to deliver the feature you requested (restore, animate, reunite, etc.). Generated media is stored in your account so you can download it later; you can delete media anytime from My Media. Family Memory Book content is stored only when you explicitly create a keepsake. Third-party processors (hosting, payments, AI inference) handle data only as needed to run the service. See our Privacy Policy for processors and retention details.",
+    "We process uploads to deliver the feature you requested (restore, animate, reunite, etc.). Generated media is stored in your account so you can download it later; you can delete media anytime from My Media. Third-party processors (hosting, payments, AI inference) handle data only as needed to run the service. See our Privacy Policy for processors and retention details.",
   noZeroRetention:
-    "We do not claim zero retention. Temporary processing and generated outputs have different lifecycles; Memory Book is intentionally persistent while you keep it.",
+    "We do not claim zero retention. Temporary processing and generated outputs have different lifecycles.",
 } as const
 
 export const LIMITATIONS_COPY = {

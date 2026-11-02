@@ -3,7 +3,8 @@
 import { ImageIcon, Loader2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ImageUpload, { type SelectedRestoreFile } from "@/components/image-upload"
-import ImageComparison from "@/components/image-comparison"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, CanvasCompare, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
+import { Download, Film } from "lucide-react"
 import FeedbackModal from "@/components/feedback-modal"
 import BatchComparisonWorkspace, { type BatchComparisonItem } from "@/components/batch-comparison-workspace"
 import {
@@ -14,9 +15,9 @@ import {
 } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
 import { useFeedback } from "@/hooks/use-feedback"
-import { DemoVideoModal } from "./demo-video-modal"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { trackEvent, identifyUser } from "@/lib/analytics"
+import { GenerationStage } from "@/components/workspace/stage"
 
 type AppState = "upload" | "loading" | "comparison" | "batch" | "error"
 type RestoreStatus = "selected" | "uploading" | "processing" | "completed" | "failed"
@@ -726,31 +727,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
   }
 
   return (
-    <div className="relative min-h-screen">
-      <div className="absolute inset-0 opacity-30">
-        <div
-          className="h-full w-full"
-          style={{
-            backgroundImage: `radial-gradient(circle, #000 1px, transparent 1px)`,
-            backgroundSize: "24px 24px",
-            backgroundPosition: "0 0, 12px 12px",
-          }}
-        />
-      </div>
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:px-8">
-        {(appState === "upload" || appState === "loading" || appState === "comparison" || appState === "error" || appState === "batch") && (
-          <div className="mx-auto mb-4 max-w-2xl text-center">
-            <h1 className="font-inter text-3xl font-bold text-black">Revive Your Photo</h1>
-            <p className="mb-4 text-lg leading-tight text-gray-600">
-              Upload your old, damaged, or low-quality photos and let our AI bring back your memories to life.
-            </p>
-            <div className="flex justify-center">
-              <DemoVideoModal videoSrc="/videos/tear-torn-restoration.mp4" triggerText="See Restoration in Action" />
-            </div>
-          </div>
-        )}
-
+    <>
         {appState === "upload" && (
           <ImageUpload
             onImagesSelect={handleImagesSelect}
@@ -764,79 +741,66 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
         )}
 
         {appState === "loading" && (
-          <div className="w-full max-w-4xl mx-auto">
-            <div className="bg-white/80 backdrop-blur-sm border border-gray-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-              <div className="space-y-4 sm:space-y-5">
-                {/* Header/Info */}
-                <div className="text-center">
-                  <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">
-                    Restoring this photo
-                  </p>
-                </div>
-
-                {/* Image Display */}
-                <div className="relative w-full h-[260px] xs:h-[300px] sm:h-[400px] lg:h-[480px] rounded-xl overflow-hidden border border-gray-200/50 bg-[#f7f5f1] shadow-inner flex justify-center">
-                  {activeItem?.originalUrl || activeItem?.localPreviewUrl ? (
-                    <img
-                      src={activeItem.originalUrl || activeItem.localPreviewUrl}
-                      alt={activeItem?.fileName || "Selected photo"}
-                      className="absolute inset-0 h-full w-full object-contain p-2 sm:p-3"
-                    />
-                  ) : (
-                    <div className="flex h-full min-h-full w-full items-center justify-center bg-[#f7f5f1] text-gray-400">
-                      <div className="text-center">
-                        <ImageIcon className="h-8 w-8 mx-auto mb-2" />
-                        <p className="text-sm">Preview preparing</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Gradient Overlay & Badge */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-
-                  <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/20 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-gray-900 shadow-sm">
-                    <Loader2 className="h-4 w-4 animate-spin text-gray-500" />
-                    Restoring
-                  </div>
-
-                  <div className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/85 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                    {activeItem?.restorationId ? "Safe to leave" : "Submitting"}
-                  </div>
-                </div>
-
-                {/* Info Box */}
-                <div className="rounded-xl bg-gray-50 border border-gray-100 p-3 text-center mx-auto max-w-md">
-                  <p className="truncate text-sm font-semibold text-gray-800">
-                    {activeItem?.fileName || "Photo restore"}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    The finished before and after view will replace this preview automatically.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Workspace
+            canvas={
+              <GenerationStage
+                scene="restore"
+                images={[activeItem?.originalUrl || activeItem?.localPreviewUrl]}
+                title="Restoring your photo"
+                typical="usually about a minute"
+              />
+            }
+            panel={
+              <>
+                <ToolHeader status title="Restoring your photo" description="This usually takes about a minute." />
+                <Step n={1} title="Add photos" state="done" />
+                <Step n={2} title="Choose colour" state="done" />
+                <Step n={3} title="Restore" state="active">
+                  <StepNote>
+                    You can leave this page. The finished photo is saved to My Media, and the before and after view appears here when
+                    it&apos;s ready.
+                  </StepNote>
+                </Step>
+                <ActionBar label="Restoring…" cost={1} credits={userCredits} onAction={() => {}} busy busyLabel="Restoring…" />
+              </>
+            }
+          />
         )}
 
         {appState === "comparison" && activeItem?.status === "completed" && activeItem.originalUrl && activeItem.restoredUrl && (
-          <>
-            <ImageComparison
-              originalUrl={activeItem.originalUrl}
-              restoredUrl={activeItem.restoredUrl}
-              onStartOver={handleClearImages}
-              onDownload={handleDownload}
-            />
-            {activeItem.restorationId && (
-              <div className="mx-auto mt-4 flex max-w-4xl justify-center">
-                <a
-                  href={`/dashboard/memory-book?sourceType=restoration&sourceId=${activeItem.restorationId}`}
-                  className="inline-flex items-center rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold shadow-xs hover:bg-gray-50 transition-colors"
-                >
-                  Add to Family Heritage keepsake
-                </a>
-              </div>
-            )}
-          </>
+          <Workspace
+            canvas={<CanvasCompare before={activeItem.originalUrl} after={activeItem.restoredUrl} />}
+            panel={
+              <>
+                <ToolHeader status title="Your photo is ready" description="Drag the line across each face to check it against the original before you download." />
+                <Step n={1} title="Add photos" state="done" />
+                <Step n={2} title="Choose colour" state="done" />
+                <Step n={3} title="Restore" state="done">
+                  <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+                </Step>
+                <ResultActions>
+                  <button type="button" onClick={() => handleDownload(activeItem.restoredUrl!)} className={BTN_PRIMARY}>
+                    <Download className="size-4" />
+                    Download photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sessionStorage.setItem("preloadedImageUrl", activeItem.restoredUrl!)
+                      window.location.href = "/dashboard/animate"
+                    }}
+                    className={BTN_SECONDARY}
+                  >
+                    <Film className="size-4" />
+                    Animate this photo · 10 credits
+                  </button>
+                  <button type="button" onClick={handleClearImages} className={`${BTN_QUIET} w-full`}>
+                    Restore another photo
+                  </button>
+                </ResultActions>
+              </>
+            }
+          />
         )}
 
         {appState === "batch" && (
@@ -848,7 +812,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
             onDownload={handleDownload}
           />
         )}
-      </main>
 
       <FeedbackModal
         isOpen={isFeedbackModalOpen}
@@ -856,6 +819,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
         onSubmit={handleFeedbackSubmit}
         onSkip={handleFeedbackSkip}
       />
-    </div>
+    </>
   )
 }

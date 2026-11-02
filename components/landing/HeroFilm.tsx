@@ -300,7 +300,7 @@ export const HeroFilm = React.forwardRef<
               style={{ width: `${buffered}%` }}
             />
             <div
-              className="absolute inset-y-0 left-0 bg-[#FF4D00]"
+              className="absolute inset-y-0 left-0 bg-primary"
               style={{ width: `${progress}%` }}
             />
           </div>

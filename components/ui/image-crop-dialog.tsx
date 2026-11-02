@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Crop, Maximize2, RotateCcw } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 export interface ImageCropDialogProps {
   files: File[]
@@ -267,37 +266,7 @@ const handles: { mode: DragMode; className: string; mark: "corner" | "horizontal
 ]
 
 
-function HandleMark({ type }: { type: "corner" | "horizontal" | "vertical" }) {
-  if (type === "horizontal") {
-    return (
-      <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden="true">
-        <path d="M3 9h12M6 6 3 9l3 3M12 6l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )
-  }
 
-  if (type === "vertical") {
-    return (
-      <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden="true">
-        <path d="M9 3v12M6 6l3-3 3 3M6 12l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-
-  return (
-    <svg viewBox="0 0 18 18" className="h-4 w-4" aria-hidden="true">
-      <path d="M5 13 13 5M8 5h5v5M10 13H5V8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function MoveMark() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden="true">
-      <path d="M10 2v16M2 10h16M7 5l3-3 3 3M7 15l3 3 3-3M5 7l-3 3 3 3M15 7l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
 export function ImageCropDialog({
   files,
   open,
@@ -481,31 +450,41 @@ export function ImageCropDialog({
       }
     : undefined
 
+  const FOCUS = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35"
+  const QUIET = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-50 ${FOCUS}`
+  const SECONDARY = `inline-flex h-10 items-center justify-center rounded-full bg-surface px-4 text-[14px] font-medium text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] transition-colors hover:bg-surface-3 disabled:opacity-50 ${FOCUS}`
+  const PRIMARY = `inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-white transition-[background-color,scale] hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] active:scale-[0.98] disabled:opacity-50 ${FOCUS}`
+
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-6">
-      <div className="absolute inset-0 bg-black/55 backdrop-blur-sm" />
-      <div className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg bg-[#faf9f6] shadow-2xl ring-1 ring-black/10">
-        <div className="flex flex-col gap-3 border-b border-black/10 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" />
+      <div className="relative flex max-h-[94vh] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] bg-surface-2 p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.5)]">
+        {/* Header on the plate */}
+        <div className="flex flex-wrap items-start justify-between gap-3 px-3 pb-3 pt-3 sm:px-4">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-gray-950">Crop Image</h2>
-            <p className="mt-1 truncate text-sm text-gray-600">
-              {isMultiple ? `${index + 1} of ${files.length} - ${currentFile.name}` : currentFile.name}
+            <h2 id="crop-title" className="!text-[18px] !font-medium !leading-6 !tracking-[-0.02em] text-ink">
+              Crop your photo
+            </h2>
+            <p className="mt-0.5 truncate !text-[13px] !leading-5 !text-ink-6">
+              {isMultiple ? `Photo ${index + 1} of ${files.length} · ` : ""}Keep every face inside the frame.
             </p>
           </div>
           {!aspectRatio ? (
-            <div className="grid w-full grid-cols-3 rounded-lg border border-gray-200 bg-white p-1 text-xs font-semibold sm:w-auto">
+            <div className="inline-flex gap-1 rounded-full bg-surface p-1 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.07)]" role="radiogroup" aria-label="Shape">
               {aspectOptions.map((option) => {
                 const selected = option.value === selectedAspect
                 return (
                   <button
                     key={option.label}
                     type="button"
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() => setSelectedAspect(option.value)}
-                    className={`rounded-md px-4 py-2 transition ${
-                      selected ? "bg-black text-white shadow-sm" : "text-gray-600 hover:bg-gray-100"
+                    className={`h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors ${FOCUS} ${
+                      selected ? "bg-ink text-surface" : "text-ink-5 hover:text-ink"
                     }`}
                   >
-                    {option.label}
+                    {option.label === "1:1" ? "Square" : option.label}
                   </button>
                 )
               })}
@@ -513,125 +492,89 @@ export function ImageCropDialog({
           ) : null}
         </div>
 
-        <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:p-5">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-gray-800">Crop Area</p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={resetCrop}
-                  disabled={!display || isApplying}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+        {/* The stage */}
+        <div ref={stageRef} className="relative h-[52vh] min-h-[300px] overflow-hidden rounded-[22px] bg-[#1c1a18] sm:h-[58vh]">
+          {imageSrc && display ? (
+            <>
+              <img
+                src={imageSrc}
+                alt="Crop preview"
+                draggable={false}
+                className="absolute select-none"
+                style={{
+                  left: display.left,
+                  top: display.top,
+                  width: display.width,
+                  height: display.height,
+                }}
+              />
+              {cropRect && cropBoxStyle ? (
+                <div
+                  role="presentation"
+                  onPointerDown={(event) => beginDrag("move", event)}
+                  className="absolute touch-none cursor-move rounded-[4px] shadow-[0_0_0_9999px_rgba(20,18,16,0.6),inset_0_0_0_2px_white] active:cursor-grabbing"
+                  style={cropBoxStyle}
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={useFullImage}
-                  disabled={!display || isApplying}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
-                >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  Full
-                </button>
-              </div>
-            </div>
-
-            <div ref={stageRef} className="relative h-[54vh] min-h-[340px] overflow-hidden rounded-md bg-black lg:h-[58vh]">
-              {imageSrc && display ? (
-                <>
-                  <img
-                    src={imageSrc}
-                    alt="Crop preview"
-                    draggable={false}
-                    className="absolute select-none"
-                    style={{
-                      left: display.left,
-                      top: display.top,
-                      width: display.width,
-                      height: display.height,
-                    }}
-                  />
-                  {cropRect && cropBoxStyle ? (
-                    <div
-                      role="presentation"
-                      onPointerDown={(event) => beginDrag("move", event)}
-                      className="absolute touch-none cursor-move border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.52)] active:cursor-grabbing"
-                      style={cropBoxStyle}
+                  <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+                    {Array.from({ length: 9 }).map((_, cellIndex) => (
+                      <div key={cellIndex} className="border border-white/25" />
+                    ))}
+                  </div>
+                  {handles.map((handle) => (
+                    <span
+                      key={handle.mode}
+                      aria-hidden="true"
+                      onPointerDown={(event) => beginDrag(handle.mode, event)}
+                      className={`absolute z-20 grid size-6 place-items-center ${handle.className}`}
                     >
-                      <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 shadow-sm ring-1 ring-black/10">
-                        <MoveMark />
-                      </div>
-                      <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
-                        {Array.from({ length: 9 }).map((_, cellIndex) => (
-                          <div key={cellIndex} className="border border-white/30" />
-                        ))}
-                      </div>
-                      {handles.map((handle) => (
-                        <span
-                          key={handle.mode}
-                          aria-hidden="true"
-                          onPointerDown={(event) => beginDrag(handle.mode, event)}
-                          className={`absolute z-20 flex h-6 w-6 items-center justify-center rounded-sm border border-black/20 bg-white text-gray-800 shadow-md ring-1 ring-white/70 ${handle.className}`}
-                        >
-                          <HandleMark type={handle.mark} />
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">
-                  Loading image...
-                </div>
-              )}
-            </div>
-          </div>
-
-          <aside className="hidden space-y-3 lg:block">
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-              <Crop className="h-4 w-4" />
-              Reference Example
-            </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-gray-200">
-              <img src="/family-portrait.png" alt="Reference crop example" className="h-full w-full object-cover opacity-80" />
-              <div className="absolute inset-x-[25%] inset-y-[14%] border-2 border-[#8b5cf6] shadow-[0_0_0_9999px_rgba(255,255,255,0.34)]">
-                <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-                  {Array.from({ length: 9 }).map((_, cellIndex) => (
-                    <div key={cellIndex} className="border border-[#8b5cf6]/35" />
+                      <span
+                        className={`block bg-white shadow-[0_1px_4px_rgb(0_0_0/0.45)] ${
+                          handle.mark === "corner" ? "size-3.5 rounded-full" : handle.mark === "horizontal" ? "h-5 w-1.5 rounded-full" : "h-1.5 w-5 rounded-full"
+                        }`}
+                      />
+                    </span>
                   ))}
                 </div>
-              </div>
-            </div>
-            <p className="text-sm leading-5 text-gray-600">
-              Keep the useful subject area inside the crop. The exported file uses the original image pixels, not the preview size.
-            </p>
-          </aside>
+              ) : null}
+            </>
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-[14px] text-white/70">Loading photo…</div>
+          )}
         </div>
 
-        <div className="border-t border-black/10 bg-white px-4 py-4 sm:px-5">
-          {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
-          <div className="flex justify-end gap-3">
+        {/* Actions on the plate */}
+        {error ? <p className="mx-3 mt-3 !text-[13.5px] !text-red-700">{error}</p> : null}
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-3 sm:px-3">
+          <div className="flex items-center gap-0.5">
+            <button type="button" onClick={resetCrop} disabled={!display || isApplying} className={QUIET}>
+              <RotateCcw className="size-4" />
+              Reset
+            </button>
+            <button type="button" onClick={useFullImage} disabled={!display || isApplying} className={QUIET}>
+              <Maximize2 className="size-4" />
+              <span className="hidden sm:inline">Whole photo</span>
+              <span className="sm:hidden">Whole</span>
+            </button>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
             {isMultiple ? (
-              <Button type="button" variant="outline" onClick={handleSkip} disabled={isApplying}>
-                Skip
-              </Button>
+              <button type="button" onClick={handleSkip} disabled={isApplying} className={SECONDARY}>
+                Skip this one
+              </button>
             ) : (
               <>
-                <Button type="button" variant="outline" onClick={onCancel} disabled={isApplying}>
+                <button type="button" onClick={onCancel} disabled={isApplying} className={QUIET}>
                   Cancel
-                </Button>
-                <Button type="button" variant="outline" onClick={handleSkip} disabled={isApplying}>
-                  Skip Crop
-                </Button>
+                </button>
+                <button type="button" onClick={handleSkip} disabled={isApplying} className={SECONDARY}>
+                  Don&apos;t crop
+                </button>
               </>
             )}
-            <Button type="button" onClick={handleApply} disabled={isApplying || !cropRect || !display || !imageSrc} className="bg-black text-white hover:bg-gray-800">
-              <Crop className="mr-2 h-4 w-4" />
-              {isApplying ? "Applying..." : "Apply Crop"}
-            </Button>
+            <button type="button" onClick={handleApply} disabled={isApplying || !cropRect || !display || !imageSrc} className={PRIMARY}>
+              <Crop className="size-4" />
+              {isApplying ? "Cropping…" : "Crop photo"}
+            </button>
           </div>
         </div>
       </div>

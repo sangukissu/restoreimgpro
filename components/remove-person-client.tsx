@@ -1,11 +1,10 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Brush, Coins, Eraser, Loader2, Sparkles, Trash2, Upload, Wand2, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import ImageComparison from "@/components/image-comparison"
-import { Textarea } from "@/components/ui/textarea"
+import { Brush, Download, Eraser, Redo2, Trash2, Undo2 } from "lucide-react"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
+import { GenerationStage } from "@/components/workspace/stage"
 
 type Tool = "brush" | "eraser"
 
@@ -88,6 +87,7 @@ export default function RemovePersonClient({
   const [resultUrl, setResultUrl] = useState<string | null>(null)
   const [generationId, setGenerationId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [maskPreview, setMaskPreview] = useState<string | null>(null)
   const [undoStack, setUndoStack] = useState<string[]>([])
   const [redoStack, setRedoStack] = useState<string[]>([])
   const [displaySize, setDisplaySize] = useState({ width: 0, height: 0 })
@@ -175,10 +175,7 @@ export default function RemovePersonClient({
     maskCanvasRef.current = null
   }, [])
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextFile = event.target.files?.[0]
-    event.target.value = ""
-    if (!nextFile) return
+  const loadFile = async (nextFile: File) => {
 
     try {
       validateFile(nextFile)
@@ -384,6 +381,16 @@ export default function RemovePersonClient({
     }
 
     try {
+      // A small copy of the painted area, so the working screen can shimmer exactly what is being removed.
+      const mask = maskCanvasRef.current
+      if (mask) {
+        const scale = Math.min(1, 480 / Math.max(mask.width, mask.height))
+        const small = document.createElement("canvas")
+        small.width = Math.max(1, Math.round(mask.width * scale))
+        small.height = Math.max(1, Math.round(mask.height * scale))
+        small.getContext("2d")?.drawImage(mask, 0, 0, small.width, small.height)
+        setMaskPreview(small.toDataURL("image/png"))
+      }
       setIsLoading(true)
       setError(null)
       setResultUrl(null)
@@ -442,175 +449,150 @@ export default function RemovePersonClient({
     }
   }
 
-  return (
-    <div className="space-y-8">
-      {resultUrl ? (
-        <div className="mx-auto max-w-4xl space-y-4 text-center">
-          <ImageComparison
-            originalUrl={imageSrc}
-            restoredUrl={resultUrl}
-            onStartOver={() => { resetEditor(); setResultUrl(null); setGenerationId(null); setError(null) }}
-            onDownload={handleDownload}
-            showGenerateVideo={false}
-            beforeLabel="Original"
-            afterLabel="Removed"
-            compareHint="Drag the slider to compare before and after removal"
-            startOverLabel="Create Another"
+  const startOver = () => {
+    resetEditor()
+    setResultUrl(null)
+    setGenerationId(null)
+    setError(null)
+  }
+
+  const SEG = (on: boolean) =>
+    `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${FOCUS} ${
+      on ? "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)]" : "text-ink-5 hover:text-ink"
+    }`
+  const TOOL_BTN = `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:pointer-events-none disabled:opacity-40 ${FOCUS}`
+
+  let canvas: React.ReactNode
+  if (resultUrl) {
+    canvas = <CanvasCompare before={imageSrc} after={resultUrl} beforeLabel="Original" afterLabel="Removed" />
+  } else if (isLoading) {
+    canvas = (
+      <GenerationStage
+        scene="remove"
+        images={[imageSrc]}
+        mask={maskPreview ?? undefined}
+        title={uploadStatus || "Removing the marked area"}
+        typical="usually under a minute"
+      />
+    )
+  } else if (!file) {
+    canvas = <DropZone onFiles={(files) => files[0] && void loadFile(files[0])} title="Drop the photo here" hint="JPG, PNG or WebP up to 20 MB" />
+  } else {
+    canvas = (
+      <div className="flex flex-1 flex-col">
+        {/* The editor's toolbar, docked to the photo it edits. */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-edge/[0.07] px-2.5 py-2 sm:px-3">
+          <div className="inline-flex rounded-full bg-surface-2 p-0.5">
+            <button type="button" onClick={() => setTool("brush")} aria-pressed={tool === "brush"} className={SEG(tool === "brush")}>
+              <Brush className="size-3.5" />
+              Paint
+            </button>
+            <button type="button" onClick={() => setTool("eraser")} aria-pressed={tool === "eraser"} className={SEG(tool === "eraser")}>
+              <Eraser className="size-3.5" />
+              Erase
+            </button>
+          </div>
+          <label className="ml-1 flex items-center gap-2 text-[12.5px] text-ink-6">
+            Size
+            <input
+              type="range"
+              min={8}
+              max={140}
+              step={1}
+              value={brushSize}
+              onChange={(e) => setBrushSize(Number(e.target.value))}
+              className="w-20 accent-[var(--primary)] sm:w-28"
+              aria-label="Brush size"
+            />
+          </label>
+          <div className="ml-auto flex items-center gap-0.5">
+            <button type="button" onClick={handleUndo} disabled={undoStack.length === 0} className={TOOL_BTN} aria-label="Undo">
+              <Undo2 className="size-4" />
+              <span className="hidden sm:inline">Undo</span>
+            </button>
+            <button type="button" onClick={handleRedo} disabled={redoStack.length === 0} className={TOOL_BTN} aria-label="Redo">
+              <Redo2 className="size-4" />
+              <span className="hidden sm:inline">Redo</span>
+            </button>
+            <button type="button" onClick={clearMask} disabled={!hasMask} className={TOOL_BTN} aria-label="Clear painting">
+              <Trash2 className="size-4" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+          </div>
+        </div>
+        <div ref={containerRef} className="flex flex-1 items-center justify-center bg-surface-2/60 p-3">
+          <canvas
+            ref={displayCanvasRef}
+            className="max-w-full touch-none rounded-[12px] shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrawing}
+            onPointerCancel={finishDrawing}
+            onPointerLeave={finishDrawing}
+            style={{ cursor: tool === "eraser" ? "cell" : "crosshair" }}
           />
-          {generationId ? (
-            <a
-              href={`/dashboard/memory-book?sourceType=remove_person&sourceId=${generationId}`}
-              className="inline-flex h-10 items-center justify-center rounded-full border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 shadow-xs transition hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900"
-            >
-              Add to keepsake
-            </a>
-          ) : null}
         </div>
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="space-y-4">
-            {!file ? (
-              <div
-                role="button"
-                tabIndex={isLoading ? -1 : 0}
-                onClick={() => !isLoading && fileInputRef.current?.click()}
-                onKeyDown={(event) => {
-                  if (isLoading) return
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault()
-                    fileInputRef.current?.click()
-                  }
-                }}
-                className={`flex min-h-[420px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-white p-8 text-center transition hover:border-gray-400 ${isLoading ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
-              >
-                <input ref={fileInputRef} type="file" accept={acceptTypes} onChange={handleFileChange} className="hidden" disabled={isLoading} />
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-                  <Upload className="h-8 w-8 text-gray-600" />
-                </div>
-                <div className="mt-4">
-                  <p className="font-semibold text-gray-950">Upload photo</p>
-                  <p className="text-sm text-gray-500">JPG, PNG, WebP up to 20MB</p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-gray-950">Brush the area to remove</h3>
-                    <p className="text-sm text-gray-500">The fixed-opacity red guide stays faint even if users brush the same area repeatedly.</p>
-                  </div>
-                  <Button type="button" variant="outline" onClick={resetEditor} disabled={isLoading}>
-                    <X className="mr-2 h-4 w-4" />
-                    Change Photo
-                  </Button>
-                </div>
-                <div ref={containerRef} className="flex w-full justify-center rounded-xl bg-gray-950 p-3">
-                  <canvas
-                    ref={displayCanvasRef}
-                    className="max-w-full touch-none rounded-lg shadow-sm"
-                    onPointerDown={handlePointerDown}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={finishDrawing}
-                    onPointerCancel={finishDrawing}
-                    onPointerLeave={finishDrawing}
-                    style={{ cursor: tool === "eraser" ? "cell" : "crosshair" }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+      </div>
+    )
+  }
 
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <label className="block text-lg font-semibold text-black">Tool</label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTool("brush")}
-                  className={`rounded-lg border-2 p-3 text-sm font-semibold transition ${tool === "brush" ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}
-                >
-                  <Brush className="mx-auto mb-1 h-5 w-5" />
-                  Brush
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTool("eraser")}
-                  className={`rounded-lg border-2 p-3 text-sm font-semibold transition ${tool === "eraser" ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"}`}
-                >
-                  <Eraser className="mx-auto mb-1 h-5 w-5" />
-                  Erase
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-semibold text-gray-800">Brush size</label>
-                <span className="text-xs text-gray-500">{brushSize}px</span>
-              </div>
-              <input
-                type="range"
-                min={8}
-                max={140}
-                step={1}
-                value={brushSize}
-                onChange={(event) => setBrushSize(Number(event.target.value))}
-                className="w-full accent-black"
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <Button type="button" variant="outline" onClick={handleUndo} disabled={undoStack.length === 0 || isLoading}>
-                Undo
-              </Button>
-              <Button type="button" variant="outline" onClick={handleRedo} disabled={redoStack.length === 0 || isLoading}>
-                Redo
-              </Button>
-              <Button type="button" variant="outline" onClick={clearMask} disabled={!file || !hasMask || isLoading}>
-                <Trash2 className="mr-1 h-4 w-4" />
-                Clear
-              </Button>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-lg font-semibold text-black">Instruction</label>
-              <Textarea
-                value={instruction}
-                onChange={(event) => setInstruction(event.target.value.slice(0, 240))}
-                placeholder="Optional: remove the person under the faint red guide, remove the chair, clean up the background..."
-                className="min-h-28 resize-none"
-                maxLength={240}
-              />
-              <p className="text-xs text-gray-500">{instruction.length}/240</p>
-            </div>
-
-            {error ? <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-
-            <Button
-              onClick={credits < 2 ? () => window.dispatchEvent(new Event("open-payment-modal")) : handleGenerate}
-              disabled={isLoading || !file || !hasMask}
-              className={`h-12 w-full text-sm font-semibold ${credits < 2 ? "bg-[#FF4D00] hover:bg-[#e64500]" : "bg-black hover:bg-gray-800"}`}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  {uploadStatus || "Generating..."}
-                </>
-              ) : credits < 2 ? (
-                <>
-                  <Coins className="mr-2 h-5 w-5" />
-                  Buy Credits to Generate
-                </>
-              ) : (
-                <>
-                  <Wand2 className="mr-2 h-5 w-5" />
-                  Remove Marked Area - 2 Credits
-                </>
-              )}
-            </Button>
-          </div>
+  const panel = resultUrl ? (
+    <>
+      <ToolHeader status title="Done" description="Drag the line to compare with the original before you download." />
+      <Step n={1} title="Add a photo" state="done" />
+      <Step n={2} title="Paint over what to remove" state="done" />
+      <Step n={3} title="Remove it" state="done">
+        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+      </Step>
+      <ResultActions>
+        <button type="button" onClick={handleDownload} className={BTN_PRIMARY}>
+          <Download className="size-4" />
+          Download photo
+        </button>
+        <button type="button" onClick={startOver} className={`${BTN_QUIET} w-full`}>
+          Remove from another photo
+        </button>
+      </ResultActions>
+    </>
+  ) : (
+    <>
+      <ToolHeader title="Remove a person" description="Lift a stranger out of the frame and rebuild what was behind them." />
+      <Step n={1} title="Add a photo" state={file ? "done" : "active"}>
+        {file ? (
+          <button type="button" onClick={resetEditor} disabled={isLoading} className="text-[13.5px] font-medium text-ink underline decoration-edge/30 underline-offset-[3px] hover:decoration-edge/60">
+            Change photo
+          </button>
+        ) : null}
+      </Step>
+      <Step n={2} title="Paint over what to remove" state={!file ? "todo" : hasMask ? "done" : "active"}>
+        <StepNote>Paint over the whole person or object, a little past the edges. A faint red shows what you&apos;ve marked; use Erase to fix mistakes.</StepNote>
+      </Step>
+      <Step n={3} title="Anything else? (optional)" state={file && hasMask ? "active" : "todo"}>
+        <textarea
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value.slice(0, 240))}
+          maxLength={240}
+          rows={2}
+          placeholder="e.g. remove the man on the left, keep the bench"
+          className={`w-full resize-none rounded-[14px] bg-surface px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`}
+        />
+      </Step>
+      {error ? (
+        <div className="mx-1 mb-1 rounded-[14px] bg-red-50 px-4 py-3 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
+          {error}
         </div>
-      )}
-    </div>
+      ) : null}
+      <ActionBar
+        label={file && !hasMask ? "Paint over something first" : "Remove marked area"}
+        cost={2}
+        credits={credits}
+        onAction={handleGenerate}
+        disabled={!file || !hasMask}
+        busy={isLoading}
+        busyLabel={uploadStatus || "Removing…"}
+      />
+    </>
   )
+
+  return <Workspace canvas={canvas} panel={panel} />
 }

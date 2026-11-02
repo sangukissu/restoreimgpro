@@ -8,7 +8,7 @@ import StylesGrid from "@/components/ai-photo-animation/styles-grid"
 import FAQ from "@/components/ai-photo-animation/faq"
 import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
-import { CTA } from "@/components/old-photo-restoration/CTA"
+import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, PRO_PLAN } from "@/lib/pricing"
 import { ANIMATION_HERO_VIDEO, ANIMATION_STYLE_VIDEOS } from "@/lib/animation-videos"
@@ -101,29 +101,22 @@ const howToJsonLd = {
     {
       "@type": "HowToStep",
       position: 1,
-      name: "Upload Still Photo",
-      text: "Upload one clear vintage, sepia, black-and-white, or modern portrait.",
+      name: "Upload a Clear Still Portrait",
+      text: "Scan your print flat or photograph it in even daylight. JPG, PNG and WebP files up to 10 MB work. A clear, front-facing portrait gives the motion engine the most faithful facial reference.",
       url: "https://bringback.pro/ai-photo-animation#how-it-works",
     },
     {
       "@type": "HowToStep",
       position: 2,
-      name: "Select Facial Motion Style",
-      text: "Choose a gentle smile, blink and head tilt, warm gaze, soft nod, or another subtle motion preset.",
+      name: "Select a Respectful Motion Preset",
+      text: "Choose from nine restrained styles—such as Warm Gaze, Gentle Smile, or Subtle Blink. Movement is deliberately restrained to protect genuine bone structure, eyelid crease, and authentic likeness.",
       url: "https://bringback.pro/ai-photo-animation#how-it-works",
     },
     {
       "@type": "HowToStep",
       position: 3,
-      name: "AI Generates Motion Video",
-      text: "BringBack generates a five-second video from the photo and selected motion preset. Review the result because AI movement and likeness can vary.",
-      url: "https://bringback.pro/ai-photo-animation#how-it-works",
-    },
-    {
-      "@type": "HowToStep",
-      position: 4,
-      name: "Preview & Download Video",
-      text: "Watch the generated video in your dashboard and download MP4 format for sharing.",
+      name: "Review Every Frame & Download",
+      text: "Watch your five-second silent video in your private dashboard before downloading the high-definition MP4. Each animation costs 10 credits, and generated clips never expire from your account.",
       url: "https://bringback.pro/ai-photo-animation#how-it-works",
     },
   ],
@@ -131,7 +124,7 @@ const howToJsonLd = {
 
 export default function AIPhotoAnimationPage() {
   return (
-    <div className="min-h-screen bg-brand-bg text-brand-black font-sans selection:bg-brand-orange selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-background text-ink font-sans selection:bg-primary selection:text-primary-foreground relative overflow-x-hidden transition-colors duration-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}

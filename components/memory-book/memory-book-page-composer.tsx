@@ -105,7 +105,7 @@ function OwnerMarginaliaPanel({
   return (
     <div className="rounded-xl border border-black/8 bg-white p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-manrope text-[11px] tracking-[0.16em] uppercase text-black/40">
+        <p className=" text-[11px] tracking-[0.16em] uppercase text-black/40">
           Marginalia · {reactions.length}
         </p>
         {hiddenCount > 0 ? (
@@ -149,7 +149,7 @@ function OwnerMarginaliaPanel({
                 </button>
               </div>
               {reaction.note ? (
-                <p className="mt-1 font-serif italic text-[14px] text-black/65 whitespace-pre-wrap">
+                <p className="mt-1  italic text-[14px] text-black/65 whitespace-pre-wrap">
                   {reaction.note}
                 </p>
               ) : null}

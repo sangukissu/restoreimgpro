@@ -12,6 +12,9 @@ export type ThemeCategory =
 
 export type ClothingMode = "preserve" | "restyle"
 
+/** Most people and pets one portrait can hold, in total. The UI and /api/family-portrait both enforce it. */
+export const MAX_PORTRAIT_SUBJECTS = 8
+
 export interface FamilyPortraitTheme {
   id: string
   name: string

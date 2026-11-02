@@ -31,7 +31,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
         if (!hasPlaysInline) newAttributes += ' playsinline'
 
         // Add or append classes
-        const videoClasses = 'w-full h-auto rounded-lg shadow-sm bg-black'
+        const videoClasses = 'w-full h-auto plate-corners-sm shadow-xs bg-black'
         if (hasClass) {
           newAttributes = newAttributes.replace(/class="([^"]*)"/, `class="$1 ${videoClasses}"`)
         } else {
@@ -72,7 +72,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
         if (iframe.parentElement?.classList.contains('video-wrapper')) return
 
         const wrapper = document.createElement('div')
-        wrapper.className = 'video-wrapper relative w-full mb-6 rounded-lg overflow-hidden'
+        wrapper.className = 'video-wrapper relative w-full mb-6 plate-corners-sm overflow-hidden'
         wrapper.style.aspectRatio = '16/9'
 
         iframe.className = 'absolute inset-0 w-full h-full'
@@ -91,7 +91,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
         if (iframe.parentElement?.classList.contains('video-wrapper')) return
 
         const wrapper = document.createElement('div')
-        wrapper.className = 'video-wrapper relative w-full mb-6 rounded-lg overflow-hidden'
+        wrapper.className = 'video-wrapper relative w-full mb-6 plate-corners-sm overflow-hidden'
         wrapper.style.aspectRatio = '16/9'
 
         iframe.className = 'absolute inset-0 w-full h-full'
@@ -110,7 +110,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
 
         const images = gallery.querySelectorAll('img')
         images.forEach((img) => {
-          img.className = 'w-full h-auto object-cover rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200'
+          img.className = 'w-full h-auto object-cover plate-corners-sm shadow-xs hover:shadow-md transition-shadow duration-200'
           img.setAttribute('loading', 'lazy')
         })
       })
@@ -158,7 +158,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
         table.parentNode?.insertBefore(wrapper, table)
         wrapper.appendChild(table)
 
-        table.className = 'w-full border-collapse border border-gray-300 rounded-lg overflow-hidden'
+        table.className = 'w-full border-collapse border border-border/80 plate-corners-sm overflow-hidden'
       })
     }
 
@@ -166,11 +166,11 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
     const processCodeBlocks = () => {
       const preBlocks = contentRef.current?.querySelectorAll('pre')
       preBlocks?.forEach((pre) => {
-        pre.className = 'bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 overflow-x-auto'
+        pre.className = 'bg-surface-2 border border-border/80 text-ink p-4 plate-corners-sm mb-6 overflow-x-auto'
 
         const code = pre.querySelector('code')
         if (code) {
-          code.className = 'bg-transparent text-gray-100 p-0 font-mono text-sm'
+          code.className = 'bg-transparent text-ink p-0 font-mono text-sm'
         }
       })
     }
@@ -179,7 +179,7 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
     const processButtons = () => {
       const buttons = contentRef.current?.querySelectorAll('.wp-block-button__link')
       buttons?.forEach((button) => {
-        button.className = 'inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200 no-underline'
+        button.className = 'inline-flex select-none items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--primary)_76%,#2a1408)] bg-[color-mix(in_srgb,var(--primary)_92%,#2a1408)] px-6 py-2.5 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(42,20,8,0.35),0_1px_2px_rgba(42,20,8,0.14)] hover:bg-primary transition-all duration-150 no-underline'
       })
     }
 
@@ -202,4 +202,4 @@ export default function BlogContentRenderer({ content, className = '' }: BlogCon
       dangerouslySetInnerHTML={{ __html: processedContent }}
     />
   )
-}
+}

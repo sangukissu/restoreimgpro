@@ -1,13 +1,12 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import { Upload, Play, Download, Loader2, ArrowLeft, Sparkles, AlertCircle, Coins } from "lucide-react"
+import { Download } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { Button } from "@/components/ui/button"
-import Image from "next/image"
 import CustomVideoPlayer from './custom-video-player'
-import { DemoVideoModal } from "./demo-video-modal"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
+import { GenerationStage } from "@/components/workspace/stage"
 
 type AppState = "upload" | "processing" | "results"
 
@@ -361,387 +360,161 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     }
   }
 
-  return (
-    <div className="min-h-screen relative">
-      {/* Dotted Background Pattern */}
-      <div className="absolute inset-0 opacity-30">
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage: `radial-gradient(circle, #000 1px, transparent 1px)`,
-            backgroundSize: "24px 24px",
-            backgroundPosition: "0 0, 12px 12px",
-          }}
-        />
-      </div>
+  const status = currentGeneration?.status
+  const working = appState === "processing" || status === "uploading" || status === "generating"
+  const done = status === "completed" && Boolean(currentGeneration?.videoUrl)
+  const failed = status === "failed"
 
+  const pickFile = (files: File[]) => {
+    const file = files[0]
+    if (!file) return
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose a photo (JPG, PNG or WebP).")
+      return
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("That photo is over 20 MB. Please choose a smaller one.")
+      return
+    }
+    if (selectedImageUrl) URL.revokeObjectURL(selectedImageUrl)
+    setSelectedFile(file)
+    setSelectedImageUrl(URL.createObjectURL(file))
+    setError(null)
+  }
 
-
-
-
-      {/* Main Content */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-
-        {/* Upload Interface */}
-        {appState === "upload" && (
-          <div className="max-w-6xl py-4 mx-auto">
-            <div className="mb-8 text-center">
-              <h1 className="  font-inter font-bold text-3xl sm:text-4xl text-black mb-2">
-                Photo Animation
-              </h1>
-              <p className="text-lg text-gray-600 mb-6">Bring your photos to life with AI-powered animations</p>
-              
-              <div className="flex justify-center">
-                <DemoVideoModal videoSrc="/videos/video-animation.mp4" triggerText="Watch Example" />
-              </div>
-            </div>
-
-            <div className="max-w-5xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border-4 border-gray-200">
-              {/* Responsive Layout: Stack on mobile, side-by-side on desktop */}
-              <div className={`${selectedFile ? 'lg:grid lg:grid-cols-2 lg:gap-8' : ''} space-y-6 lg:space-y-0`}>
-                {/* Image Upload Section */}
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-lg font-semibold text-black mb-4">
-                      Upload Image
-                    </label>
-
-
-                    <div
-                      onClick={() => !isPreloadingImage && fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center cursor-pointer hover:border-gray-400 transition-colors group"
-                    >
-                      {isPreloadingImage ? (
-                        <div className="space-y-4 py-6 flex flex-col items-center">
-                          <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-2">
-                            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-                          </div>
-                          <p className="text-gray-700 font-medium">Loading your image from previous step...</p>
-                          <p className="text-sm text-gray-500">Please wait while we prepare it for animation</p>
-                        </div>
-                      ) : selectedImageUrl ? (
-                        <div className="space-y-4 ">
-                          <div className="relative w-[200px] h-[200px] mx-auto">
-                            {/* Use standard img tag for proxy URLs to avoid Next.js Image Optimization auth issues */}
-                            <img
-                              src={selectedImageUrl}
-                              alt="Selected image"
-                              className="w-full h-full rounded-xl object-cover"
-                            />
-                          </div>
-                          <p className="text-sm text-gray-600">Click to change image</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-4 relative cursor-pointer">
-                          <div className="relative mx-auto w-12 h-12 sm:w-24 sm:h-24 group">
-                            <div className="inset-0 absolute rounded-full bg-gray-100 opacity-50 transition-all duration-300 group-hover:opacity-75 group-hover:scale-105"></div>
-                            <div className="relative w-full h-full flex items-center justify-center">
-                              <Upload className="w-6 h-6 sm:w-12 sm:h-12 text-gray-700" />
-                            </div>
-                          </div>
-                          <div>
-                            <p className="text-lg font-semibold text-gray-900">Upload your photo</p>
-                            <p className="text-gray-600">JPG, PNG, WebP 10MB</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileSelect}
-                      className="hidden"
-                    />
-                  </div>
-
-                  {/* Warning Message */}
-                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-6 flex gap-2 items-start">
-                    <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-
-                      <p className="text-amber-700 text-xs leading-relaxed">
-                        For best results with old photos, We strongly recommend restoring old or damaged photos before animating them.
-                        Animating a damaged photo may not produce good results.
-                      </p>
-                      <a href="/dashboard/restore" className="text-amber-800 text-xs font-medium underline hover:text-amber-900 inline-block">
-                        Restore Image First →
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Animation Selection - Second Column on Large Screens */}
-                {selectedFile && (
-                  <div className="space-y-6">
-                    <label className="block text-lg font-semibold text-black mb-4">
-                      Choose Animation Style
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
-                      {ANIMATION_PRESETS.slice(0, showAllPresets ? ANIMATION_PRESETS.length : 6).map((preset) => (
-                        <div
-                          key={preset.id}
-                          onClick={() => setSelectedPreset(preset)}
-                          className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${selectedPreset.id === preset.id
-                            ? 'border-black bg-gray-50'
-                            : 'border-gray-200 hover:border-gray-300'
-                            }`}
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedPreset.id === preset.id
-                              ? 'border-black bg-black'
-                              : 'border-gray-300'
-                              }`}>
-                              {selectedPreset.id === preset.id && (
-                                <div className="w-1.5 h-1.5 bg-white rounded-full" />
-                              )}
-                            </div>
-                            <Sparkles className="w-3 h-3 text-gray-600" />
-                            <h3 className="font-semibold text-sm text-black">{preset.name}</h3>
-                          </div>
-                          <p className="text-xs text-gray-600 leading-relaxed">{preset.description}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Show More/Less Button */}
-                    {ANIMATION_PRESETS.length > 6 && (
-                      <div className="mt-4 text-center">
-                        <button
-                          onClick={() => setShowAllPresets(!showAllPresets)}
-                          className="text-sm text-gray-600 hover:text-black transition-colors underline"
-                        >
-                          {showAllPresets ? 'Show Less' : `Show ${ANIMATION_PRESETS.length - 6} More Options`}
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Generate Button for Desktop */}
-                    {credits < 10 ? (
-                      <Button
-                        onClick={() => window.dispatchEvent(new Event('open-payment-modal'))}
-                        className="hidden lg:flex w-full bg-[#FF4D00] hover:bg-[#e64500] text-white py-4 text-sm font-semibold rounded-md transition-colors"
-                      >
-                        <Coins className="w-5 h-5 mr-2" />
-                        Buy Credits to Generate
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={handleGenerate}
-                        disabled={
-                          !selectedFile ||
-                          isProcessing ||
-                          isPreloadingImage
-                        }
-                        className="hidden lg:flex w-full bg-black hover:bg-gray-800 text-white py-4 text-sm font-semibold rounded-md transition-colors"
-                      >
-                        {isProcessing ? (
-                          <>
-                            <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                            Processing...
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-5 h-5 mr-2" />
-                            Generate Video (10 credits)
-                          </>
-                        )}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Generate Button for mobile when no side-by-side layout */}
-              {selectedFile && (
-                <div className="lg:hidden mt-6">
-                  {credits < 10 ? (
-                    <Button
-                      onClick={() => window.dispatchEvent(new Event('open-payment-modal'))}
-                      className="w-full bg-[#FF4D00] hover:bg-[#e64500] text-white py-4 text-sm font-semibold rounded-md transition-colors"
-                    >
-                      <Coins className="w-5 h-5 mr-2" />
-                      Buy Credits to Generate
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={handleGenerate}
-                      disabled={
-                        !selectedFile ||
-                        isProcessing ||
-                        isPreloadingImage
-                      }
-                      className="w-full bg-black hover:bg-gray-800 text-white py-4 text-sm font-semibold rounded-md transition-colors"
-                    >
-                      {isProcessing ? (
-                        <>
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                          Processing...
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-5 h-5 mr-2" />
-                          Generate Video (10 credits)
-                        </>
-                      )}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Processing/Results Interface */}
-        {(appState === "processing" || appState === "results") && currentGeneration && (
-          <div className="max-w-3xl mx-auto">
-            <div className="mb-4">
-              <Button
-                onClick={handleStartOver}
-                variant="outline"
-                size="sm"
-                className="mb-4"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Start Over
-              </Button>
-            </div>
-
-            <div className="bg-white rounded-3xl sm:rounded-2xl p-4 sm:p-6 border-6 border-gray-200">
-              {/* Status Header */}
-              <div className="mb-6">
-                <div className="flex flex-col gap-3 mb-4">
-                  <div className="flex items-center gap-3">
-                    {currentGeneration.status === "completed" && (
-                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                        <Download className="w-5 h-5 text-green-600" />
-                      </div>
-                    )}
-                    {currentGeneration.status === "failed" && (
-                      <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
-                        <ArrowLeft className="w-5 h-5 text-red-600" />
-                      </div>
-                    )}
-                    <h3 className="text-lg sm:text-xl font-semibold text-black">
-                      {currentGeneration.status === "uploading" && "Uploading Image..."}
-                      {currentGeneration.status === "generating" && "Generating Video..."}
-                      {currentGeneration.status === "completed" && "Video Ready!"}
-                      {currentGeneration.status === "failed" && "Generation Failed"}
-                    </h3>
-                  </div>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    {currentGeneration.status === "completed" && "Your animated video is ready for download"}
-                    {currentGeneration.status === "failed" && "Something went wrong, please try again"}
-                  </p>
-                </div>
-
-                {currentGeneration.status === "failed" && (
-                  <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-6">
-                    <p className="text-red-800 mb-4 font-medium">
-                      Generation failed. Please try again with a different image.
-                    </p>
-                    <Button
-                      onClick={() => handleRetry()}
-                      className="bg-red-600 hover:bg-red-700 text-white"
-                    >
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                      Retry Generation
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Video Generation Area */}
-              {currentGeneration.originalImageUrl && (
-                <div className="space-y-6">
-                  {/* Centered Video Display */}
-                  <div className="flex justify-center">
-                    <div className="space-y-4 w-full max-w-2xl">
-                      <h3 className="text-lg font-semibold text-black text-center">
-                        {currentGeneration.status === "completed" ? "Your Generated Video" : "Generating Your Video"}
-                      </h3>
-                      <div className="w-full">
-                        {currentGeneration.status === "completed" && currentGeneration.videoUrl ? (
-                          <CustomVideoPlayer
-                            url={currentGeneration.videoUrl}
-                            poster={currentGeneration.originalImageUrl}
-                            className="border-2 border-gray-200 rounded-2xl"
-                          />
-                        ) : (
-                          <div className="w-full min-h-[300px] rounded-2xl border-2 border-gray-200 bg-gray-50 flex flex-col items-center justify-center">
-                            {(currentGeneration.status === "uploading" || currentGeneration.status === "generating") ? (
-                              <>
-                                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-6">
-                                  <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-                                </div>
-                                <p className="text-gray-700 text-center px-4 font-medium text-lg mb-2">
-                                  {currentGeneration.status === "uploading" ? "Uploading your image..." : "Creating your video... Please do not leave or refresh the page."}
-                                </p>
-                                <p className="text-sm text-gray-500 text-center px-4">
-                                  This usually takes 1-3 minutes
-                                </p>
-                              </>
-                            ) : currentGeneration.status === "failed" ? (
-                              <>
-                                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-6">
-                                  <ArrowLeft className="w-8 h-8 text-red-600" />
-                                </div>
-                                <p className="text-red-600 text-center px-4 font-medium text-lg">
-                                  Generation failed
-                                </p>
-                              </>
-                            ) : (
-                              <p className="text-gray-500 text-center px-4">
-                                Your video will appear here
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  {currentGeneration.status === "completed" && currentGeneration.videoUrl && (
-                    <div className="flex flex-col sm:flex-row gap-4 pt-4 text-center justify-center">
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="text-xs px-3 py-1.5 rounded font-medium transition-colors bg-white"
-                      >
-                        <a href={`/dashboard/memory-book?sourceType=animation&sourceId=${currentGeneration.id}`}>
-                          Add to keepsake
-                        </a>
-                      </Button>
-                      <Button
-                        onClick={() => handleDownloadVideo(currentGeneration.videoUrl!)}
-                        className="text-xs px-3 py-1.5 rounded font-medium transition-colors bg-black text-white hover:bg-gray-800"
-                      >
-                        <Download className="w-5 h-5 mr-2" />
-                        Download Video
-                      </Button>
-                      <Button
-                        onClick={handleStartOver}
-                        variant="outline"
-                        className="text-xs px-3 py-1.5 rounded font-medium transition-colors bg-white"
-                      >
-                        Create Another
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-
-            </div>
-          </div>
-        )}
-
-
-      </main>
-
-
+  const presetList = (
+    <div role="radiogroup" aria-label="Movement" className="grid gap-1">
+      {ANIMATION_PRESETS.map((p) => {
+        const on = p.id === selectedPreset.id
+        return (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={working}
+            onClick={() => setSelectedPreset(p)}
+            className={`flex items-start gap-3 rounded-[12px] px-3 py-2 text-left transition-colors ${FOCUS} ${
+              on ? "bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.12)]" : "hover:bg-surface-3"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`mt-[3px] grid size-[16px] shrink-0 place-items-center rounded-full ${on ? "bg-ink" : "shadow-[inset_0_0_0_1.5px_rgb(var(--edge-rgb)/0.25)]"}`}
+            >
+              {on ? <span className="size-[6px] rounded-full bg-surface" /> : null}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[14px] font-medium text-ink">{p.name}</span>
+              {on ? <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-ink-6">{p.description}</span> : null}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
+
+  let canvas: React.ReactNode
+  if (done && currentGeneration?.videoUrl) {
+    canvas = (
+      <div className="flex flex-1 items-center justify-center p-2 sm:p-4">
+        <CustomVideoPlayer url={currentGeneration.videoUrl} poster={currentGeneration.originalImageUrl} className="w-full max-w-[720px] overflow-hidden rounded-[16px]" />
+      </div>
+    )
+  } else if (working) {
+    canvas = (
+      <GenerationStage
+        scene="animate"
+        images={[currentGeneration?.originalImageUrl || selectedImageUrl]}
+        title={status === "uploading" ? "Uploading your photo" : "Creating your video"}
+        typical="usually 1 to 3 minutes"
+      />
+    )
+  } else if (failed) {
+    canvas = (
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
+        <div className="text-[16px] font-medium text-ink">This video couldn&apos;t be made</div>
+        <div className="max-w-sm text-[13.5px] leading-[1.5] text-ink-6">Try again, or choose a clearer, front-facing photo.</div>
+      </div>
+    )
+  } else if (selectedImageUrl) {
+    canvas = (
+      <div className="flex flex-1 items-center justify-center p-2 sm:p-4">
+        <div className="relative w-full max-w-[560px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={selectedImageUrl} alt="Your photo" className="block max-h-[540px] w-full rounded-[16px] object-contain" />
+          <button
+            type="button"
+            onClick={handleStartOver}
+            aria-label="Remove this photo"
+            className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75 outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            <span aria-hidden="true" className="text-[18px] leading-none">×</span>
+          </button>
+        </div>
+      </div>
+    )
+  } else {
+    canvas = (
+      <DropZone
+        onFiles={pickFile}
+        busy={isPreloadingImage}
+        title="Drop a photo to animate"
+        hint="JPG, PNG or WebP up to 20 MB · one person or a small group"
+      />
+    )
+  }
+
+  const panel = done ? (
+    <>
+      <ToolHeader status title="Your video is ready" description={`${selectedPreset.name}, a few seconds long and silent.`} />
+      <Step n={1} title="Add a photo" state="done" />
+      <Step n={2} title="Choose a movement" state="done" />
+      <Step n={3} title="Animate" state="done">
+        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+      </Step>
+      <ResultActions>
+        <button type="button" onClick={() => handleDownloadVideo(currentGeneration!.videoUrl!)} className={BTN_PRIMARY}>
+          <Download className="size-4" />
+          Download video
+        </button>
+        <button type="button" onClick={handleStartOver} className={`${BTN_QUIET} w-full`}>
+          Animate another photo
+        </button>
+      </ResultActions>
+    </>
+  ) : (
+    <>
+      <ToolHeader title="Animate a photo" description="Gentle, natural movement for a still portrait." />
+      <Step n={1} title="Add a photo" state={selectedFile ? "done" : "active"}>
+        {selectedFile ? null : <StepNote>A clear, front-facing portrait works best. Restore a damaged photo first.</StepNote>}
+      </Step>
+      <Step n={2} title="Choose a movement" state={selectedFile ? "active" : "todo"}>
+        {presetList}
+      </Step>
+      {failed ? (
+        <div className="mx-1 mb-1 rounded-[14px] bg-red-50 px-4 py-3 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
+          {error || "Generation failed. Please try again."}
+        </div>
+      ) : null}
+      <ActionBar
+        label={failed ? "Try again" : "Animate photo"}
+        cost={10}
+        credits={credits}
+        onAction={failed ? handleRetry : handleGenerate}
+        disabled={!selectedFile || isPreloadingImage}
+        busy={working || isProcessing}
+        busyLabel="Creating your video…"
+        secondary={
+          selectedFile && !working ? (
+            <button type="button" onClick={handleStartOver} className={BTN_QUIET}>
+              Start over
+            </button>
+          ) : null
+        }
+      />
+    </>
+  )
+
+  return <Workspace canvas={canvas} panel={panel} />
 }

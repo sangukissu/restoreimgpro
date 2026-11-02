@@ -1,275 +1,211 @@
-import React from "react"
-import Link from "next/link"
-import { AlertTriangle, CheckCircle2, Layers, ScanLine, Camera, ShieldAlert, Sparkles, ArrowRight } from "lucide-react"
-import { FEATURE_CREDIT_COSTS, formatCredits } from "@/lib/pricing"
-import { LIMITATIONS_COPY, PRIVACY_COPY } from "@/lib/site-copy"
+import React from "react";
+import Link from "next/link";
+import { Camera, Check, ShieldAlert, Sparkles, ScanLine, ArrowRight } from "lucide-react";
+import { SECTION, COLUMN, BODY_GAP, SectionHead, SectionFoot } from "@/components/landing/section-head";
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
 
-/**
- * Flagship restoration content: modes, damage coverage, limits, inputs, next steps.
- * Designed with the premium nested container system (split header, bg-brand-surface container, white cards).
- */
 export function RestorationGuide() {
   return (
-    <section id="restoration-guide" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-16">
-          <div className="max-w-4xl">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Restoration Guide <span className="text-brand-orange">//</span>
-            </div>
+    <section id="restoration-guide" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead
+          layout="center"
+          eyebrow="Restoration Modes"
+          title={["Two clear paths.", "You control the color."]}
+          lead="Choose whether to preserve the authentic silver-halide or sepia chemistry of your print, or reconstruct natural, period-appropriate color. Color is an artistic option—never forced."
+        />
 
-            {/* Title */}
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              Two Clear Modes. <br />
-              <span className="text-gray-400">One Transparent Approach.</span>
-            </h2>
-          </div>
-
-          {/* Subtitle */}
-          <div className="max-w-sm">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Each restoration costs {formatCredits(FEATURE_CREDIT_COSTS.restore.credits)}. Choose whether to keep the authentic character or add color — color is never forced.
-            </p>
-          </div>
-        </div>
-
-        {/* Main Content: Nested Container Architecture */}
-        <div className="bg-brand-surface p-2 sm:p-3 rounded-[2rem] space-y-3">
-          
-          {/* Row 1: Restoration Modes */}
-          <div className="grid md:grid-cols-2 gap-3">
-            {/* Mode 1 */}
-            <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm flex flex-col justify-between group hover:border-gray-200 transition-all duration-300">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-surface border border-gray-100 text-brand-orange flex items-center justify-center shadow-sm">
-                    <ScanLine size={24} />
-                  </div>
-                  <span className="bg-gray-100 text-brand-black text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                    Mode 1
-                  </span>
-                </div>
-                <h3 className="text-2xl font-extrabold text-brand-black mb-3">Restore Only</h3>
-                <p className="text-gray-600 font-medium leading-relaxed text-base">
-                  Repair visible damage while keeping the source photo black-and-white, sepia, or in its existing color treatment. Choose this when preserving the familiar look matters more than adding color.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-gray-100 flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                <CheckCircle2 size={14} className="text-brand-orange" />
-                Keeps the Source Color Treatment
-              </div>
-            </div>
-
-            {/* Mode 2 */}
-            <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm flex flex-col justify-between group hover:border-gray-200 transition-all duration-300">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-surface border border-gray-100 text-brand-orange flex items-center justify-center shadow-sm">
-                    <Layers size={24} />
-                  </div>
-                  <span className="bg-brand-orange/10 text-brand-orange text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                    Mode 2
-                  </span>
-                </div>
-                <h3 className="text-2xl font-extrabold text-brand-black mb-3">Restore & Colorize</h3>
-                <p className="text-gray-600 font-medium leading-relaxed text-base">
-                  Repair visible damage, then add AI-generated color as an interpretation—not historical proof of the original clothing, skin, or background colors.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-gray-100 flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                <Sparkles size={14} className="text-brand-orange" />
-                Optional Interpreted Color
-              </div>
-            </div>
-          </div>
-
-          {/* Row 2: 3-Column Guidelines & Expectations Grid */}
-          <div className="grid lg:grid-cols-3 gap-3">
-            {/* Column 1: Coverage */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-6">
-                  <CheckCircle2 size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">Damage the Tool Can Address</h3>
-                <ul className="space-y-3 text-gray-600 text-sm font-medium">
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Scratches, creases, and folding cracks
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Fading and sepia yellowing
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Water marks and mold spots
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Soft focus and motion blur
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Scan glare and heavy film grain
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Column 2: Limitations */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-6">
-                  <AlertTriangle size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">What AI May Change</h3>
-                <div className="space-y-3 text-gray-600 text-sm font-medium leading-relaxed">
-                  <p className="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                    {LIMITATIONS_COPY.faces}
-                  </p>
-                  <p className="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                    {LIMITATIONS_COPY.colorize}
-                  </p>
+        {/* 1. The Two Mode Cards with Visual Previews */}
+        <div className={`${BODY_GAP} grid gap-4 sm:gap-6 md:grid-cols-2 items-stretch`}>
+          {/* Mode 01: Restore Only */}
+          <article className="relative isolate flex flex-col overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2">
+            <div className="p-2 sm:p-2.5">
+              <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface-3">
+                <img
+                  src="/childhood-memories-black-and-white.webp"
+                  alt="Restored black and white vintage photograph preserving authentic tone"
+                  width={1200}
+                  height={900}
+                  decoding="async"
+                  className="size-full object-cover"
+                />
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-ink/75 backdrop-blur-md text-[11px] font-medium tracking-wide uppercase text-white shadow-xs">
+                  <span>Preserve Original Tone</span>
+                  <span className="hidden sm:inline text-white/70"> · Monochrome & Sepia</span>
                 </div>
               </div>
             </div>
 
-            {/* Column 3: Best Inputs */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
-                  <Camera size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">Best Scan Practices</h3>
-                <ul className="space-y-2.5 text-gray-600 text-sm font-medium mb-4">
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Flat scan of the print when possible
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Phone scan on a dark background with even light
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Avoid strong glass frame reflections
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Upload the highest resolution file available
-                  </li>
-                </ul>
-              </div>
-              <p className="text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-3">
-                Print quality depends on input resolution. Check downloaded pixel dimensions before ordering large prints.
+            <div className="flex flex-1 flex-col px-5 pb-6 pt-3 sm:px-6 sm:pb-7 sm:pt-4">
+              <header className="flex items-center justify-between gap-3">
+                <span className="text-[12.5px] font-mono font-medium tabular-nums text-ink-7">
+                  Mode // 01
+                </span>
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  Authentic Preservation
+                </span>
+              </header>
+
+              <h3 className="text-ink text-[20px] sm:text-[22px] font-medium tracking-tight mt-3 mb-2 leading-snug">
+                Restore Only
+              </h3>
+
+              <p className="bb-copy bb-copy-sm mt-1 max-w-[46rem] text-ink-5">
+                Repairs tears, scratches, mold, and blur while strictly preserving the authentic silver-gelatin, sepia, or original developer chemistry. Ideal for family archivists, historical genealogists, and framed legacy prints.
               </p>
-            </div>
-          </div>
 
-          {/* Row 3: Ethical & Practical Constraints */}
-          <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center">
-                <ShieldAlert size={20} />
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-brand-black">When Not to Use AI Restoration</h3>
-                <p className="text-xs text-gray-500 font-medium">Know when professional physical conservation is required</p>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-gray-700 font-medium">
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Physical Artifacts</span>
-                Fragile prints requiring museum conservators
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Legal Evidentiary</span>
-                Forensic or court evidentiary images
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Destroyed Details</span>
-                Photos where facial structures are completely lost
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Historical Records</span>
-                When exact chemical dye proof is required
+              <div className="mt-5 space-y-2 border-t border-edge/[0.06] pt-4">
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Preserves authentic monochrome & sepia chemistry without alteration</span>
+                </div>
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Eliminates cracks, creases, and emulsion flaking across faces and clothing</span>
+                </div>
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Zero synthetic or interpreted color applied</span>
+                </div>
               </div>
             </div>
-            <p className="mt-6 text-xs text-gray-400 border-t border-gray-100 pt-4">{PRIVACY_COPY.short}</p>
-          </div>
+          </article>
 
-          {/* Row 4: Related Tools & Navigation Cloud */}
-          <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-xl font-extrabold text-brand-black">Explore Related Tools & Guides</h3>
-                <p className="text-sm text-gray-500 font-medium">Continue editing or discover specialized workflows</p>
+          {/* Mode 02: Restore & Colorize */}
+          <article className="relative isolate flex flex-col overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2">
+            <div className="p-2 sm:p-2.5">
+              <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface-3">
+                <img
+                  src="/childhood-memories-colorized.webp"
+                  alt="Restored and colorized vintage photograph with natural colors"
+                  width={1200}
+                  height={900}
+                  decoding="async"
+                  className="size-full object-cover"
+                />
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-primary/90 backdrop-blur-md text-[11px] font-medium tracking-wide uppercase text-white shadow-xs">
+                  <span>Archival Color</span>
+                  <span className="hidden sm:inline text-white/80"> · Historical Interpretation</span>
+                </div>
               </div>
-              <Link
-                href="/examples"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-black text-white px-5 py-2.5 text-sm font-bold hover:bg-gray-800 transition-colors self-start sm:self-auto"
-              >
-                <span>See Example Repairs</span>
-                <ArrowRight size={16} />
-              </Link>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href="/colorize-photos"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Colorize Photos
-              </Link>
-              <Link
-                href="/denoise-photos"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Denoise & Unblur
-              </Link>
-              <Link
-                href="/ai-photo-animation"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Add Subtle Motion
-              </Link>
-              <Link
-                href="/add-person-to-photo"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Add Person to Photo
-              </Link>
-              <Link
-                href="/ai-family-portrait"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Family Portrait AI
-              </Link>
-              <Link
-                href="/family-memory-book"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Family Memory Book
-              </Link>
-              <Link
-                href="/guides"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Restoration Guides
-              </Link>
-              <Link
-                href="/restoration-benchmark"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Benchmark Method
-              </Link>
-            </div>
-          </div>
 
+            <div className="flex flex-1 flex-col px-5 pb-6 pt-3 sm:px-6 sm:pb-7 sm:pt-4">
+              <header className="flex items-center justify-between gap-3">
+                <span className="text-[12.5px] font-mono font-medium tabular-nums text-ink-7">
+                  Mode // 02
+                </span>
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  Living Memory
+                </span>
+              </header>
+
+              <h3 className="text-ink text-[20px] sm:text-[22px] font-medium tracking-tight mt-3 mb-2 leading-snug">
+                Restore & Colorize
+              </h3>
+
+              <p className="bb-copy bb-copy-sm mt-1 max-w-[46rem] text-ink-5">
+                Repairs all physical surface damage and synthesizes natural, period-appropriate skin tones, clothing dyes, and environmental warmth. Ideal for bringing passed generations closer to young family members.
+              </p>
+
+              <div className="mt-5 space-y-2 border-t border-edge/[0.06] pt-4">
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Rebalances faded chemical dyes and lifts deep shadow contrast</span>
+                </div>
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Context-aware skin, eye, hair, and garment palette synthesis</span>
+                </div>
+                <div className="flex items-start gap-2 text-[13.5px] text-ink-6">
+                  <Check size={15} className="mt-0.5 shrink-0 text-primary" />
+                  <span>Reviewable side-by-side with slider before downloading</span>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
+
+        {/* 2. Strategic Prep & Ethics Matrix (Clean 2-Column Split) */}
+        <div className="mt-6 sm:mt-8 grid gap-4 sm:gap-6 md:grid-cols-2 items-stretch">
+          {/* Card A: Pre-Scan Best Practices */}
+          <div className="relative isolate flex flex-col justify-between overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2 p-6 sm:p-7">
+            <div>
+              <div className="flex items-center gap-2.5 text-primary mb-3">
+                <div className="grid size-8 place-items-center rounded-lg bg-surface text-primary shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  <Camera size={16} strokeWidth={2} />
+                </div>
+                <h4 className="text-[17px] font-medium text-ink tracking-tight">Pre-Scan Best Practices</h4>
+              </div>
+              <p className="text-[13.5px] leading-relaxed text-ink-6 mb-4">
+                Higher-resolution source scans provide significantly more genuine facial detail for the reconstruction model.
+              </p>
+              <ul className="space-y-2.5 text-[13.5px] leading-relaxed text-ink-5">
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                  <span><strong>Flatbed scanner:</strong> 300+ DPI uncompressed TIFF or high-quality JPG yields optimal clarity.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                  <span><strong>Smartphone capture:</strong> Shoot flat in natural window daylight with no harsh overhead glare.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                  <span><strong>Frame removal:</strong> Remove photos from glass frames to eliminate reflection hot spots.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                  <span><strong>Avoid compression:</strong> Never upload screenshots or images re-saved from messaging apps.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Card B: When Physical Conservation is Required */}
+          <div className="relative isolate flex flex-col justify-between overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2 p-6 sm:p-7">
+            <div>
+              <div className="flex items-center gap-2.5 text-ink-7 mb-3">
+                <div className="grid size-8 place-items-center rounded-lg bg-surface text-ink-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  <ShieldAlert size={16} strokeWidth={2} />
+                </div>
+                <h4 className="text-[17px] font-medium text-ink tracking-tight">When Physical Conservation is Required</h4>
+              </div>
+              <p className="text-[13.5px] leading-relaxed text-ink-6 mb-4">
+                BringBack creates a restored digital file. Certain rare physical prints require an accredited conservator.
+              </p>
+              <ul className="space-y-2.5 text-[13.5px] leading-relaxed text-ink-5">
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-ink-7 mt-2 shrink-0" />
+                  <span><strong>Fragile museum artifacts:</strong> Flaking emulsion requiring chemical stabilization by a conservator.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-ink-7 mt-2 shrink-0" />
+                  <span><strong>Legal & forensic evidence:</strong> Court proceedings requiring chain of custody and zero interpretation.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-ink-7 mt-2 shrink-0" />
+                  <span><strong>Destroyed structural regions:</strong> Photos where over 80% of facial structure is missing entirely.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="size-1.5 rounded-full bg-ink-7 mt-2 shrink-0" />
+                  <span><strong>Original physical prints:</strong> When you need the paper artifact itself repaired, rather than a digital scan.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* 3. Section Foot */}
+        <SectionFoot
+          note={
+            <>
+              Each photo restoration costs {FEATURE_CREDIT_COSTS.restore.credits} credit, regardless of whether you choose Restore Only or Restore & Colorize. Credits never expire.
+            </>
+          }
+          href="/pricing"
+          label="View restoration pricing & guarantee"
+        />
       </div>
     </section>
-  )
+  );
 }

@@ -1,92 +1,25 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { ArrowRight, Play, Star } from "lucide-react";
-import { HeroVideoDialog } from "@/components/ui/hero-video-dialog";
+import Link from "next/link"
+import { Play } from "lucide-react"
+import { HeroVideoDialog } from "@/components/ui/hero-video-dialog"
+import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head"
+import { PRIMARY, SECONDARY, ArrowChip } from "@/components/site/plates"
 
 export default function ColorizeHero() {
-    return (
-        <section className="relative w-full max-w-[1320px] mx-auto px-4 sm:px-8 pt-12 pb-24 overflow-visible">
-
-            {/* Background Pattern */}
-            <div className="absolute inset-0 -z-10 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-[#FF4D00]/5 blur-[120px] -z-10 rounded-full pointer-events-none"></div>
-
-            <div className="flex flex-col items-center text-center z-10 relative">
-
-                {/* Badge */}
-                <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-8 shadow-lg shadow-black/10">
-                    <span className="text-[#FF4D00]">//</span> AI Photo Colorization <span className="text-[#FF4D00]">//</span>
-                </div>
-
-                {/* Heading */}
-                <h1 className="max-w-5xl text-[3.5rem] sm:text-[4rem] md:text-[4.5rem] xl:text-[5.5rem] font-[850] tracking-tighter leading-[0.95] text-brand-black mb-8">
-                    Bring Black & White<br />
-                    <span className="text-gray-400">
-                        Photos to Life
-                    </span>
-                </h1>
-
-                {/* Subheading */}
-                <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mb-12 font-medium leading-relaxed">
-                    Transform your vintage black and white photos into stunning color images. Intelligent colorization, simple process, and a lifetime of colorful memories.
-                </p>
-
-                {/* CTA Buttons */}
-                <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-16 w-full justify-center">
-
-                    {/* Primary Button */}
-                    <Link href="/dashboard/colorize">
-                        <button className="group relative flex items-center justify-between gap-3 sm:gap-6 bg-[#FF4D00] text-white pl-5 pr-1.5 py-1.5 sm:pl-8 sm:pr-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 shrink-0 shadow-xl shadow-[#FF4D00]/20 hover:shadow-[#FF4D00]/40">
-                            <span className="font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap">Colorize Photo</span>
-                            <div className="w-8 h-8 sm:w-11 sm:h-11 bg-[#111111] rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                                <ArrowRight className="text-[#FF4D00] w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.5} />
-                            </div>
-                        </button>
-                    </Link>
-
-                    {/* Secondary Button */}
-                    <Link href="#how-it-works">
-                        <button className="group relative flex items-center justify-between gap-3 sm:gap-6 bg-white text-brand-black pl-5 pr-1.5 py-1.5 sm:pl-8 sm:pr-2 sm:py-2.5 rounded-full transition-all duration-300 hover:scale-105 active:scale-95 ring-1 ring-black/5 shrink-0 hover:shadow-lg">
-                            <span className="font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap">How it Works</span>
-                            <div className="w-8 h-8 sm:w-11 sm:h-11 bg-gray-100 rounded-full flex items-center justify-center group-hover:bg-[#FF4D00]/10 group-hover:text-[#FF4D00] transition-colors">
-                                <Play className="text-brand-black fill-brand-black ml-0.5 w-4 h-4 sm:w-5 sm:h-5 group-hover:text-[#FF4D00] group-hover:fill-[#FF4D00] transition-colors" />
-                            </div>
-                        </button>
-                    </Link>
-                </div>
-
-                {/* Visual - Professional Container */}
-                <div className="relative w-full max-w-5xl mx-auto">
-                    <div className="relative rounded-[1.8rem] overflow-hidden  bg-brand-surface p-2 aspect-[4/3] md:aspect-[3/2]">
-                        <HeroVideoDialog
-                            animationStyle="from-center"
-                            videoSrc="https://youtu.be/YcexFcxi2xY"
-                            thumbnailSrc="/bw-to-colorize.webp"
-                            thumbnailAlt="Photo restoration demo video"
-                            priority
-                            className="w-full h-full object-cover"
-                        />
-                        {/* Professional Badge Overlay */}
-                        <div className="absolute bottom-6 right-6 bg-black/40 backdrop-blur-md border border-white/10 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 pointer-events-none">
-                            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                            Colorized by BringBack AI
-                        </div>
-                    </div>
-                </div>
-
-                {/* Social Proof - Avatar Stack */}
-                <div className="mt-16 flex flex-col items-center gap-4">
-                    <div className="flex flex-col items-center gap-2 max-w-md text-center">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">Optional colorize · not forced on restore</span>
-                        <p className="text-sm text-gray-500 font-medium">
-                            AI color is an interpretation, not historical proof. Prefer restore-only when black-and-white is the memory.
-                        </p>
-                    </div>
-                </div>
-
-
-            </div>
-        </section>
-    );
+  return (
+    <section className={`${SECTION} relative overflow-hidden pt-32 sm:pt-40`}>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(circle,color-mix(in_srgb,var(--ink)_8%,transparent)_1px,transparent_1.4px)] bg-[length:12px_12px] [mask-image:radial-gradient(ellipse_70%_65%_at_50%_20%,black,transparent_75%)]" />
+      <div className={`${COLUMN} relative`}>
+        <SectionHead as="h1" layout="center" eyebrow="AI photo colorization" title={["Bring black & white photos", "to life."]} lead="Transform your vintage black and white photos into stunning color images. Intelligent colorization, simple process, and a lifetime of colorful memories." action={<div className="flex flex-wrap justify-center gap-3"><Link href="/dashboard/colorize" className={PRIMARY}><span>Colorize Photo</span><ArrowChip /></Link><Link href="#how-it-works" className={SECONDARY}><Play className="ml-0.5 size-4 fill-current" /><span>How it Works</span></Link></div>} />
+        <div className={`${BODY_GAP} plate-corners bg-surface-2 p-2 sm:p-2.5`}>
+          <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface sm:aspect-[3/2]">
+            <HeroVideoDialog animationStyle="from-center" videoSrc="https://youtu.be/YcexFcxi2xY" thumbnailSrc="/bw-to-colorize.webp" thumbnailAlt="Photo restoration demo video" priority className="size-full object-cover" />
+            <div className="pointer-events-none absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-ink/70 px-3 py-1 text-[12px] font-medium text-white"><span className="size-1.5 rounded-full bg-emerald-400" />Colorized by BringBack AI</div>
+          </div>
+        </div>
+        <div className="mx-auto mt-8 max-w-xl text-center"><div className="text-[13px] font-medium text-ink-6">Optional colorize · not forced on restore</div><p className="mt-2 text-[14px] leading-[1.55] text-ink-6">AI color is an interpretation, not historical proof. Prefer restore-only when black-and-white is the memory.</p></div>
+      </div>
+    </section>
+  )
 }

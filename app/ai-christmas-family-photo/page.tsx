@@ -60,7 +60,7 @@ const webAppJsonLd = {
   operatingSystem: "Web",
   featureList: [
     "Combine up to 8 separate photos into one Christmas family photo",
-    "Up to 12 people and 5 pets",
+    "Up to 8 people and pets in total",
     ...CHRISTMAS_SETTINGS.map((s) => `${s.name} scene`),
     "Coordinate outfits with the scene or keep original clothing",
     "1:1, 3:4, 4:3 and 16:9 canvas shapes",
@@ -99,7 +99,7 @@ const breadcrumbJsonLd = {
 
 export default function Page() {
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-brand-bg font-sans text-brand-black selection:bg-brand-orange selection:text-white">
+    <div className="relative min-h-screen overflow-x-hidden bg-background font-sans text-ink selection:bg-primary selection:text-primary-foreground transition-colors duration-200">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
@@ -131,7 +131,7 @@ export default function Page() {
           intro={
             <>
               Practical answers about making a{" "}
-              <strong className="font-extrabold text-brand-black">Christmas family photo</strong> from
+              <strong className="font-medium text-ink">Christmas family photo</strong> from
               separate photos: people, pets, outfits, printing and pricing.
             </>
           }

@@ -1,112 +1,118 @@
-"use client"
+"use client";
 
-import React, { useState, useRef } from 'react'
-import Link from 'next/link'
-import { ArrowRight, ScanLine, Sparkles } from 'lucide-react'
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
+import { SECTION, COLUMN, CARD_VISUAL, SectionHead } from "./section-head";
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
+import { trackEvent } from "@/lib/analytics";
 
-export const CTA: React.FC = () => {
-  const [sliderPosition, setSliderPosition] = useState(50)
-  const containerRef = useRef<HTMLDivElement>(null)
+/* The closing pays off the seam: a row of real prints from the shoebox, each one
+   restoring in turn. Phones show the first three. */
+const PRINTS = [
+  { before: "/torn.webp", after: "/torn-restored.webp", alt: "A creased 1950s portrait of a couple, restored", pos: "60% 35%" },
+  { before: "/old-image3.webp", after: "/old-image3-restored-colorized.webp", alt: "A 1962 family photo at home, restored in colour", pos: "50% 45%" },
+  { before: "/faded.webp", after: "/fade-restored.webp", alt: "A faded family photo on a porch, restored", pos: "50% 55%" },
+  { before: "/yellowandfaded.webp", after: "/yellowandfaded-restored.webp", alt: "A yellowed, cracked photo of four relatives, restored", pos: "50% 40%" },
+  { before: "/historical-wedding-photo.webp", after: "/historical-wedding-photo-colorized.webp", alt: "An early wedding portrait, colorized", pos: "50% 35%" },
+];
 
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!containerRef.current) return
-    const { left, width } = containerRef.current.getBoundingClientRect()
-    const clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX
-    const relativeX = clientX - left
-    setSliderPosition(Math.min(Math.max((relativeX / width) * 100, 0), 100))
-  }
+export type CTAProps = {
+  eyebrow?: string;
+  title?: readonly [string, string];
+  lead?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+};
+
+export const CTA: React.FC<CTAProps> = ({
+  eyebrow = "Start with one print",
+  title = ["Every photo in the shoebox", "can come back."],
+  lead = `Restoring a photo costs ${FEATURE_CREDIT_COSTS.restore.credits} credit, credits never expire, and you see the result beside the original before you download.`,
+  primaryHref = "/old-photo-restoration",
+  primaryLabel = "Restore a photo",
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <section className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Main Surface Wrapper */}
-        <div className="bg-brand-surface p-2 rounded-[2.5rem]">
-          {/* Inner Light Container */}
-          <div className="relative bg-white rounded-[2rem] p-6 sm:p-10 lg:p-12 overflow-hidden group shadow-sm">
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
-              {/* Left: Copy & CTA */}
-              <div className="max-w-xl">
-                {/* Badge */}
-                <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-8 shadow-lg shadow-black/10">
-                  <span className="text-brand-orange">//</span> Premium Quality <span className="text-brand-orange">//</span>
-                </div>
+    <section id="start" className={SECTION}>
+      <div className={COLUMN}>
+        {/* One rounded plate holds the whole call to action. */}
+        <div className="plate-corners bg-surface-2 px-5 pb-5 pt-12 sm:px-10 sm:pb-10 sm:pt-16 lg:px-14">
+          <SectionHead
+            layout="center"
+            eyebrow={eyebrow}
+            title={title}
+            lead={lead}
+          />
 
-                <h2 className="text-[2.75rem] sm:text-[3.5rem] lg:text-[4rem] font-[850] text-brand-black tracking-tighter leading-[0.95] mb-6">
-                  Ready to restore<br />
-                  <span className="text-gray-300">your memories?</span>
-                </h2>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={primaryHref}
+              onClick={() => trackEvent("cta_click", { section: "bottom_cta", label: "restore_photos" })}
+              className={PRIMARY}
+            >
+              {primaryLabel}
+              <ArrowChip />
+            </Link>
+            <Link href="/pricing" className={ON_PLATE}>
+              See credit packs
+            </Link>
+          </div>
 
-                <p className="text-gray-600 text-base sm:text-lg lg:text-xl font-medium leading-relaxed mb-8 max-w-md">
-                  Every photo holds a story. Don't let damage steal your precious moments. Restore them forever in seconds.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 mb-4">
-                  <Link href="/dashboard">
-                    <button className="group flex items-center justify-between gap-6 bg-brand-orange text-white pl-6 pr-2 py-2.5 rounded-full shadow-[0_20px_40px_-15px_rgba(255,77,0,0.4)] hover:shadow-[0_25px_50px_-15px_rgba(255,77,0,0.5)] transition-all">
-                      <span className="font-bold text-base tracking-tight">Restore Your First Photo</span>
-                      <div className="w-11 h-11 bg-white text-brand-orange rounded-full flex items-center justify-center group-hover:rotate-45 transition-transform duration-300">
-                        <ArrowRight size={20} strokeWidth={3} />
-                      </div>
-                    </button>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right: Interactive Comparison Slider */}
-              <div className="relative h-full w-full flex items-center justify-center lg:justify-end">
-                <div
-                  ref={containerRef}
-                  className="relative w-full max-w-md aspect-[3/4] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white cursor-ew-resize select-none group/slider bg-gray-900 transform-gpu"
-                  onMouseMove={handleMove}
-                  onTouchMove={handleMove}
-                >
-                  {/* AFTER Image (Restored & Colorized - Background) */}
+          <div ref={ref} data-visible={visible ? "true" : "false"} className="bb-shoebox mt-12 sm:mt-14">
+            <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:gap-2.5 md:grid-cols-5">
+              {PRINTS.map((p, i) => (
+                <li key={p.before} className={`${CARD_VISUAL} aspect-[4/5] ${i > 2 ? "hidden md:block" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.before} alt="" loading="lazy" style={{ objectPosition: p.pos }} className="absolute inset-0 size-full object-cover" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/old-image3-restored-colorized.webp"
-                    alt="Restored and colorized photo"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    src={p.after}
+                    alt={p.alt}
+                    loading="lazy"
+                    style={{ objectPosition: p.pos, animationDelay: `${i * 1.1}s` }}
+                    className="bb-shoebox-after absolute inset-0 size-full object-cover"
                   />
-
-                  {/* BEFORE Image (Original Damaged - Foreground clipped by slider) */}
-                  <img
-                    src="/old-image3.webp"
-                    alt="Original damaged photo"
-                    className="absolute inset-0 w-full h-full object-cover grayscale contrast-125 sepia-[0.3] z-10"
-                    style={{
-                      clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
-                    }}
+                  <span
+                    aria-hidden="true"
+                    style={{ animationDelay: `${i * 1.1}s` }}
+                    className="bb-shoebox-seam absolute inset-y-0 w-[2px] bg-primary shadow-[0_0_14px_rgb(205_105_40/0.7)]"
                   />
-
-                  {/* Slider Line & Handle */}
-                  <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-white z-20 shadow-[0_0_10px_rgba(0,0,0,0.5)] pointer-events-none"
-                    style={{ left: `${sliderPosition}%` }}
-                  >
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex items-center justify-center text-brand-orange transform group-hover/slider:scale-110 transition-transform pointer-events-auto">
-                      <ScanLine size={18} strokeWidth={2.5} />
-                    </div>
-                  </div>
-
-                  {/* Badges */}
-                  <div className="absolute top-4 left-4 bg-black/80 backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase z-20">
-                    Original
-                  </div>
-
-                  <div className="absolute top-4 right-4 bg-brand-orange backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase z-20 flex items-center gap-1.5 shadow-md">
-                    <Sparkles size={13} />
-                    Restored
-                  </div>
-
-                  {/* Interactive Hint */}
-                  <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur text-white px-3 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider text-center z-20 pointer-events-none opacity-90 group-hover/slider:opacity-0 transition-opacity">
-                    Drag slider to compare before &amp; after
-                  </div>
-                </div>
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
+
+      <style>{`
+        .bb-shoebox-after { clip-path: inset(0 100% 0 0); animation: bb-shoebox-wipe 10s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+        .bb-shoebox-seam { left: 0; opacity: 0; animation: bb-shoebox-seam 10s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+        .bb-shoebox[data-visible="true"] .bb-shoebox-after,
+        .bb-shoebox[data-visible="true"] .bb-shoebox-seam { animation-play-state: running; }
+        @keyframes bb-shoebox-wipe {
+          0%, 4% { clip-path: inset(0 100% 0 0); opacity: 1; }
+          18%, 86% { clip-path: inset(0 0 0 0); opacity: 1; }
+          95% { clip-path: inset(0 0 0 0); opacity: 0; }
+          100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+        }
+        @keyframes bb-shoebox-seam {
+          0%, 4% { left: 0%; opacity: 0; }
+          5% { opacity: 1; }
+          18% { left: calc(100% - 2px); opacity: 1; }
+          20%, 100% { left: calc(100% - 2px); opacity: 0; }
+        }
+      `}</style>
     </section>
-  )
-}
+  );
+};

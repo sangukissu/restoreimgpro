@@ -1,5 +1,6 @@
 'use client'
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
+import { Compare } from '@/components/ui/compare';
 import { ScanLine, Sparkles, Droplets, Wand2, Palette, Image as ImageIcon } from 'lucide-react';
 
 // --- Types & Data ---
@@ -55,78 +56,6 @@ const CASE_STUDIES: CaseStudy[] = [
 ];
 
 // --- Interactive Slider Component (Reusable) ---
-
-const ComparisonSlider: React.FC<{ before: string; after: string; active: boolean }> = ({ before, after, active }) => {
-  const [sliderPosition, setSliderPosition] = useState(50);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isScanning, setIsScanning] = useState(false);
-
-  // Reset slider and trigger scan effect when active case changes
-  useEffect(() => {
-    if (active) {
-      setSliderPosition(50);
-      setIsScanning(true);
-      const timer = setTimeout(() => setIsScanning(false), 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [before, active]);
-
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!containerRef.current) return;
-    const { left, width } = containerRef.current.getBoundingClientRect();
-    let clientX = 'touches' in e ? e.touches[0].clientX : (e as React.MouseEvent).clientX;
-    const relativeX = clientX - left;
-    setSliderPosition(Math.min(Math.max((relativeX / width) * 100, 0), 100));
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative w-full h-full min-h-[400px] lg:min-h-[600px] overflow-hidden rounded-[1.5rem] cursor-ew-resize select-none group"
-      onMouseMove={handleMove}
-      onTouchMove={handleMove}
-    >
-      {/* AFTER Image (Background) */}
-      <img src={after} alt="After" className="absolute inset-0 w-full h-full object-cover" />
-
-      {/* BEFORE Image (Foreground - Clipped) */}
-      <div
-        className="absolute inset-0 w-full h-full overflow-hidden border-r-[3px] border-white bg-gray-900"
-        style={{ width: `${sliderPosition}%` }}
-      >
-        <img
-          src={before}
-          alt="Before"
-          className="absolute inset-0 w-full h-full object-cover max-w-none grayscale sepia-[0.3] contrast-125 brightness-90 blur-[1px]"
-          style={{ width: containerRef.current ? containerRef.current.offsetWidth : '100%' }}
-        />
-        {/* Simulated Damage Overlay */}
-        <div className="absolute inset-0 opacity-30 mix-blend-overlay bg-[url('https://www.transparenttextures.com/patterns/scratches.png')] pointer-events-none"></div>
-
-        <div className="absolute bottom-6 left-6 bg-black/60 backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase">Before</div>
-      </div>
-
-      {/* Slider Handle */}
-      <div
-        className="absolute top-0 bottom-0 w-1 bg-transparent z-20"
-        style={{ left: `${sliderPosition}%` }}
-      >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.3)] flex items-center justify-center text-brand-orange transform hover:scale-110 transition-transform">
-          <ScanLine size={18} strokeWidth={2.5} />
-        </div>
-      </div>
-
-      <div className="absolute bottom-6 right-6 bg-brand-orange/90 backdrop-blur text-white px-3 py-1 rounded-lg text-xs font-bold tracking-widest uppercase z-10">After</div>
-
-      {/* Scanning Effect Animation (Triggers on switch) */}
-      {isScanning && (
-        <div className="absolute inset-0 pointer-events-none z-30 bg-white/10 animate-pulse mix-blend-overlay"></div>
-      )}
-    </div>
-  );
-};
-
-// --- Main Showcase Component ---
 
 export const Showcase: React.FC = () => {
   const [activeId, setActiveId] = useState(CASE_STUDIES[0].id);
@@ -194,10 +123,17 @@ export const Showcase: React.FC = () => {
 
           {/* Right Column: Interactive Viewport (8 cols on desktop) */}
           <div className="lg:col-span-8 h-[500px] lg:h-auto bg-white rounded-[1.5rem] p-2 overflow-hidden relative">
-            <ComparisonSlider
-              before={activeCase.beforeImage}
-              after={activeCase.afterImage}
-              active={true}
+            <Compare
+              firstImage={activeCase.beforeImage}
+              secondImage={activeCase.afterImage}
+              firstImageAlt={`Original - ${activeCase.title}`}
+              secondImageAlt={`Restored - ${activeCase.title}`}
+              beforeLabel="Original"
+              afterLabel="Restored"
+              bend={22}
+              showDots={true}
+              showLabels={true}
+              className="size-full rounded-none border-0"
             />
 
             {/* Floating Tags */}

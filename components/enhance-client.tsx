@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import EnhancedImageComparison from "@/components/enhanced-image-comparison"
+import ImageComparison from "@/components/image-comparison"
 import { useToast } from "@/hooks/use-toast"
 import LetterGlitch from "@/components/ui/letter-glitch"
 
@@ -107,7 +107,7 @@ export default function EnhanceClient({ initialCredits, restoredImageUrl }: Enha
       {/* Main Content */}
       <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 sm:px-8 py-6">
         <div className="text-center mb-8">
-          <h1 className="  font-inter font-bold text-3xl text-black mb-2">Enhance Your Restored Photo</h1>
+          <h1 className="   font-bold text-3xl text-black mb-2">Enhance Your Restored Photo</h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">Sharpen details, upscale faces, and add clarity without losing natural look.</p>
         </div>
 
@@ -146,9 +146,12 @@ export default function EnhanceClient({ initialCredits, restoredImageUrl }: Enha
 
         {/* Comparison once enhanced - use dedicated EnhancedImageComparison */}
         {enhancedImageUrl && (
-          <EnhancedImageComparison
-            restoredUrl={restoredImageUrl}
-            enhancedUrl={enhancedImageUrl}
+          <ImageComparison
+            originalUrl={restoredImageUrl}
+            restoredUrl={enhancedImageUrl}
+            beforeLabel="Restored"
+            afterLabel="Enhanced"
+            compareHint="Drag the slider to compare restored vs enhanced"
             onStartOver={() => { setEnhancedImageUrl(null); setError(null) }}
             onDownload={handleDownloadEnhanced}
           />

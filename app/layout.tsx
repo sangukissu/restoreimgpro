@@ -1,46 +1,19 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Caveat, Great_Vibes, Manrope, Inter, Patrick_Hand } from "next/font/google"
+import { Inter } from "next/font/google"
 import { Toaster } from "@/components/ui/toast"
 import NetworkStatus from "@/components/network-status"
 import { ConsentBanner } from "@/components/consent/consent-banner"
 import { AnalyticsLoader } from "@/components/consent/analytics-loader"
 import { CrispLoader } from "@/components/consent/crisp-loader"
+import { ThemeProvider } from "@/components/theme-provider"
 import { POSITIONING } from "@/lib/site-copy"
 import "./globals.css"
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-manrope",
-  weight: ["400", "700"],
-})
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
-})
-
-const patrickHand = Patrick_Hand({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-patrick-hand",
-  weight: ["400"],
-})
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-great-vibes",
-  weight: ["400"],
-})
-
-const caveat = Caveat({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-caveat",
-  weight: ["400", "500", "600", "700"],
 })
 
 export const metadata: Metadata = {
@@ -50,7 +23,7 @@ export const metadata: Metadata = {
   },
   description: POSITIONING.supportingPromise,
   keywords:
-    "family photo restoration, restore old photos, AI family portrait, add person to photo, photo animation, family memory book, preserve family photos",
+    "family photo restoration, restore old photos, AI family portrait, add person to photo, photo animation, preserve family photos",
   authors: [{ name: "BringBack Team" }],
   creator: "BringBack",
   publisher: "BringBack",
@@ -144,15 +117,35 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${inter.variable} ${patrickHand.variable} ${greatVibes.variable} ${caveat.variable}`}
+      suppressHydrationWarning
+      className={inter.variable}
     >
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preload"
+          href="/fonts/open-runde/open-runde-latin-400-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/open-runde/open-runde-latin-500-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/open-runde/open-runde-latin-600-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <meta name="theme-color" content="#ffffff" />
         <meta name="color-scheme" content="light" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -169,13 +162,15 @@ export default function RootLayout({
         )}
       </head>
       <body className={`antialiased`}>
-        {children}
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          {children}
 
         <AnalyticsLoader />
         <CrispLoader />
         <ConsentBanner />
         <NetworkStatus />
         <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )

@@ -67,7 +67,7 @@ export default function AIPhotoRestorationSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left Column: The Explanation */}
           <div className="space-y-6">
-            <h3 className="font-serif text-3xl text-black leading-tight">From Faded Pixels to Living People</h3>
+            <h3 className=" text-3xl text-black leading-tight">From Faded Pixels to Living People</h3>
             <p className="text-gray-600 leading-relaxed text-lg">
               AI photo restoration is the process of using a highly trained artificial intelligence to digitally repair and enhance aged photographs. Traditionally, this was a manual process done by artists, costing hundreds of dollars and taking weeks.
             </p>

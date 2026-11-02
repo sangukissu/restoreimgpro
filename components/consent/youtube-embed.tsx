@@ -9,6 +9,8 @@ interface YouTubeEmbedProps {
   className?: string
   /** Autoplay only after the user clicks Load video */
   autoplay?: boolean
+  /** YouTube still to show before play; "sddefault" is sharper where the video has one. */
+  thumbnail?: "hqdefault" | "sddefault"
 }
 
 /**
@@ -20,10 +22,11 @@ export function YouTubeEmbed({
   title = "YouTube video",
   className = "",
   autoplay = true,
+  thumbnail = "hqdefault",
 }: YouTubeEmbedProps) {
   const [playing, setPlaying] = useState(false)
 
-  const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+  const thumb = `https://i.ytimg.com/vi/${videoId}/${thumbnail}.jpg`
   const src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1${
     autoplay ? "&autoplay=1" : ""
   }`

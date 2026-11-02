@@ -1,104 +1,191 @@
-"use client"
+"use client";
 
-import React from "react"
-import { Upload, Sparkles, Sliders, Download, CheckCircle2 } from "lucide-react"
-import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
+import React, { useEffect, useRef, useState } from "react";
+import { SECTION, COLUMN, BODY_GAP, CARD_VISUAL, PlateCard, SectionHead } from "@/components/landing/section-head";
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
+
+const PRINT =
+  "overflow-hidden rounded-[4px] bg-white p-[5px] shadow-[0_18px_36px_-16px_rgb(38_36_34/0.5),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]";
+const PRINT_SIZE = "relative aspect-[4/3] w-[78%]";
+
+const ORIGINAL = "/vintage-family-portraits.webp";
+const RESTORED = "/vintage-family-portraits-colorized.webp";
+
+function UploadScene() {
+  const behind = [
+    { src: "/water-damaged.webp", cls: "bb-fan-l" },
+    { src: "/historical-wedding-photo.webp", cls: "bb-fan-r" },
+  ];
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className={PRINT_SIZE}>
+        {behind.map((p) => (
+          <div key={p.src} className={`absolute inset-0 ${PRINT} ${p.cls}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.src} alt="" loading="lazy" className="size-full rounded-[2px] object-cover" />
+          </div>
+        ))}
+        <div className={`absolute inset-0 ${PRINT} bb-fan-top`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={ORIGINAL}
+            alt="A scratched black-and-white photo of a family, ready to upload"
+            loading="lazy"
+            className="size-full rounded-[2px] object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RestoreScene() {
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className={`${PRINT_SIZE} ${PRINT}`}>
+        <div className="relative size-full overflow-hidden rounded-[2px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ORIGINAL} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={RESTORED}
+            alt="The same family photo restored and colorized"
+            loading="lazy"
+            className="bb-hiw-wipe absolute inset-0 size-full object-cover"
+          />
+          <span className="bb-hiw-seam absolute inset-y-0 w-[2px] bg-primary shadow-[0_0_14px_rgb(205_105_40/0.7)]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompareScene() {
+  return (
+    <div className="absolute inset-0 grid place-items-center">
+      <div className={`${PRINT_SIZE} ${PRINT}`}>
+        <div className="relative size-full overflow-hidden rounded-[2px]">
+          {/* Left half: Original */}
+          <div className="absolute inset-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ORIGINAL} alt="Original damaged scan" loading="lazy" className="size-full object-cover" />
+          </div>
+          {/* Right half: Restored (clipped to 50%) */}
+          <div className="absolute inset-0 [clip-path:inset(0_0_0_50%)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={RESTORED} alt="The restored photo" loading="lazy" className="size-full object-cover" />
+          </div>
+          {/* Divider line and handle at 50% */}
+          <div className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(0,0,0,0.35)]">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex size-6 items-center justify-center rounded-full bg-white text-ink shadow-md">
+              <svg className="size-3 text-ink-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m9 18-6-6 6-6" />
+                <path d="m15 6 6 6-6 6" />
+              </svg>
+            </div>
+          </div>
+          {/* Badges */}
+          <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+            Original
+          </span>
+          <span className="absolute bottom-2 right-2 rounded-full bg-primary/90 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+            Archival 4K
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const RESTORE_STEPS = [
   {
-    number: "01",
-    stepTitle: "Upload Faded or Damaged Photo",
-    icon: <Upload className="w-6 h-6 text-brand-orange" />,
-    shortDesc: "Upload your scanned physical photo, wallet print, or smartphone snapshot.",
-    detail: "Clear scans give the model more information to work with when reducing scratches, tears, stains, and fading.",
+    n: "01",
+    title: "Upload scan or smartphone photo",
+    body: "Scan your print flat in daylight or take a clear photo on your phone. JPG, PNG and WebP files up to 10 MB work. Clear scans provide the best starting clarity for damage repair.",
   },
   {
-    number: "02",
-    stepTitle: "Choose Restoration Settings",
-    icon: <Sliders className="w-6 h-6 text-indigo-500" />,
-    shortDesc: "Select restore-only to keep original B&W/sepia, or restore + colorize.",
-    detail: "Color is optional, and any reconstructed facial detail should be compared with the original.",
+    n: "02",
+    title: "AI repairs damage & revives color",
+    body: "Scratches, tears, water stains, and soft blur are repaired in about 30 seconds. Choose restore-only to preserve original sepia/B&W tone, or restore and colorize for natural color.",
   },
   {
-    number: "03",
-    stepTitle: "AI Repairs Damage Automatically",
-    icon: <Sparkles className="w-6 h-6 text-amber-500" />,
-    shortDesc: "BringBack generates a repaired digital version and reconstructs missing areas when needed.",
-    detail: "Results vary with the amount of surviving detail; reconstruction is not recovery of the exact original pixels.",
+    n: "03",
+    title: "Compare every face & download 4K",
+    body: "Drag the comparison line across each face to inspect hair, clothing, and facial features against the original. Download the full-resolution archival 4K print ready for wall framing or sharing.",
   },
-  {
-    number: "04",
-    stepTitle: "Compare & Download High-Res",
-    icon: <Download className="w-6 h-6 text-emerald-500" />,
-    shortDesc: "Review your photo side-by-side with an interactive slider before downloading.",
-    detail: "Check the downloaded pixel dimensions before ordering a large print or wall frame.",
-  },
-]
+];
 
 export function HowItWorks() {
+  const rowRef = useRef<HTMLOListElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="how-it-works" className="py-24 px-4 sm:px-8 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Featured-Snippet Target Header */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-14">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> 4 Simple Steps <span className="text-brand-orange">//</span>
-            </div>
-            
-            {/* Question-shaped H2 + direct answer: the passage AI Overviews quote. */}
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              How Do You Restore an Old Photo?
-            </h2>
-          </div>
+    <section id="how-it-works" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead
+          layout="center"
+          eyebrow="The restoration workflow"
+          title={["How do you restore", "an old photo?"]}
+          lead={`Scan or photograph the print flat in even light, upload the clearest file, and choose restore-only or restore and colorize. Review every face before downloading. Each restoration uses ${FEATURE_CREDIT_COSTS.restore.credits} credit.`}
+        />
 
-          <div className="max-w-md">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Scan or photograph the print flat and in even light, upload the clearest file, and choose restore-only to keep black-and-white or sepia, or restore and colorize. BringBack repairs scratches, tears, stains, and fading, then shows a side-by-side comparison so you can check every face before downloading. Each restoration uses {FEATURE_CREDIT_COSTS.restore.credits} credit.
-            </p>
-          </div>
-        </div>
-
-        {/* Semantic Ordered List for Featured Snippets */}
-        <div className="bg-brand-surface p-3 sm:p-4 rounded-[2.2rem]">
-          <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 list-none">
-            {RESTORE_STEPS.map((step, idx) => (
-              <li
-                key={idx}
-                className="bg-white rounded-[1.8rem] p-6 sm:p-8 border border-gray-100 shadow-sm flex flex-col justify-between group hover:border-brand-orange/30 transition-all duration-300"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="text-3xl font-black text-brand-orange tracking-tight">
-                      {step.number}
-                    </span>
-                    <div className="w-11 h-11 rounded-2xl bg-brand-surface border border-gray-100 flex items-center justify-center">
-                      {step.icon}
-                    </div>
-                  </div>
-
-                  <h3 className="text-xl font-extrabold text-brand-black mb-3 leading-snug">
-                    {step.stepTitle}
-                  </h3>
-
-                  <p className="text-gray-700 font-semibold text-sm mb-3 leading-relaxed">
-                    {step.shortDesc}
-                  </p>
-
-                  <p className="text-gray-500 font-medium text-xs leading-relaxed">
-                    {step.detail}
-                  </p>
+        <ol
+          ref={rowRef}
+          data-visible={visible ? "true" : "false"}
+          className={`bb-hiw ${BODY_GAP} grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-3`}
+        >
+          {RESTORE_STEPS.map((step, i) => (
+            <PlateCard
+              as="li"
+              key={step.n}
+              n={step.n}
+              title={step.title}
+              body={step.body}
+              visual={
+                <div className={`${CARD_VISUAL} h-[280px] bg-[radial-gradient(circle,color-mix(in_srgb,var(--ink)_7%,transparent)_1px,transparent_1.4px)] bg-[length:12px_12px] sm:h-[300px]`}>
+                  {i === 0 ? <UploadScene /> : i === 1 ? <RestoreScene /> : <CompareScene />}
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-gray-100 flex items-center gap-2 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                  <CheckCircle2 size={14} className="text-brand-orange" />
-                  Step {step.number} Complete
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+              }
+            />
+          ))}
+        </ol>
       </div>
+
+      <style>{`
+        .bb-fan-l, .bb-fan-r, .bb-fan-top { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+        .bb-fan-top { transform: rotate(-1.5deg); }
+        .bb-hiw[data-visible="true"] .bb-fan-l { transform: translate(-12%, 6%) rotate(-8deg); }
+        .bb-hiw[data-visible="true"] .bb-fan-r { transform: translate(12%, -4%) rotate(7deg); }
+        .bb-hiw-wipe { clip-path: inset(0 100% 0 0); animation: bb-hiw-wipe 5s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+        .bb-hiw-seam { left: 0; opacity: 0; animation: bb-hiw-seam 5s cubic-bezier(0.65, 0, 0.35, 1) infinite paused; }
+        .bb-hiw[data-visible="true"] .bb-hiw-wipe, .bb-hiw[data-visible="true"] .bb-hiw-seam { animation-play-state: running; }
+        @keyframes bb-hiw-wipe {
+          0%, 12% { clip-path: inset(0 100% 0 0); }
+          48%, 88% { clip-path: inset(0 0 0 0); opacity: 1; }
+          97% { clip-path: inset(0 0 0 0); opacity: 0; }
+          100% { clip-path: inset(0 100% 0 0); opacity: 0; }
+        }
+        @keyframes bb-hiw-seam {
+          0%, 12% { left: 0%; opacity: 0; }
+          14% { opacity: 1; }
+          48% { left: calc(100% - 2px); opacity: 1; }
+          52%, 100% { left: calc(100% - 2px); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bb-fan-l { transform: translate(-12%, 6%) rotate(-8deg); transition: none; }
+          .bb-fan-r { transform: translate(12%, -4%) rotate(7deg); transition: none; }
+          .bb-hiw-wipe { animation: none; clip-path: none; }
+          .bb-hiw-seam { display: none; }
+        }
+      `}</style>
     </section>
-  )
+  );
 }

@@ -2,241 +2,81 @@
 
 import React from "react"
 import Link from "next/link"
-import { CheckCircle2, AlertTriangle, Camera, ShieldAlert, Sparkles, ArrowRight, UserX, Wand2 } from "lucide-react"
+import { ArrowRight, Camera, Check, ShieldAlert, Sparkles, UserX, Wand2 } from "lucide-react"
+import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head"
 import { FEATURE_CREDIT_COSTS, formatCredits } from "@/lib/pricing"
 import { PRIVACY_COPY } from "@/lib/site-copy"
 
+const scenarios = ["Distinct figures standing side-by-side", "Backgrounds with clear pattern samples", "Vacation photobombers at landmarks", "Stray background clutter & signs"]
+const limitations = ["Tightly overlapping faces holding hands", "Very dense, moving crowds", "Heavily compressed or low-res images"]
+const preservationGuidance = [
+  { title: "Original preserved", body: "Your original uploaded image is never overwritten." },
+  { title: "Private media storage", body: "Files stay in your dashboard until you delete them." },
+  { title: "No AI training", body: "Family photos are never used to train external models." },
+  { title: "Non-evidentiary", body: "Edits are for personal keepsakes and archives." },
+]
+const relatedLinks = [
+  { href: "/old-photo-restoration", label: "Restore Old Photos" },
+  { href: "/add-person-to-photo", label: "Add Person to Photo" },
+  { href: "/ai-family-portrait", label: "AI Family Portrait" },
+  { href: "/denoise-photos", label: "Unblur & Sharpen" },
+]
+
 export function RemovePersonGuide() {
   return (
-    <section id="remove-person-guide" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Header */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-16">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Technical Removal Guide <span className="text-brand-orange">//</span>
-            </div>
+    <section id="remove-person-guide" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead eyebrow="Technical removal guide" title={["Two inpainting modes.", "Zero smudges or ghost outlines."]} lead={<>Each run uses {formatCredits(FEATURE_CREDIT_COSTS.removePerson.credits)}. Learn how generative inpainting extrapolates background geometry.</>} layout="center" />
 
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              Two Inpainting Modes. <br />
-              <span className="text-gray-400">Zero Smudges or Ghost Outlines.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-sm">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Each run uses {formatCredits(FEATURE_CREDIT_COSTS.removePerson.credits)}. Learn how generative inpainting extrapolates background geometry.
-            </p>
-          </div>
+        <div className={`${BODY_GAP} grid gap-4 md:grid-cols-2`}>
+          <article className="flex flex-col plate-corners bg-surface-2 p-6 sm:p-8">
+            <div className="mb-6 flex items-center justify-between"><span className="grid size-10 place-items-center rounded-full bg-surface text-primary"><UserX size={19} /></span><span className="text-[13px] font-medium text-ink-7">01</span></div>
+            <h3 className="text-ink">Figure & Person Erasure</h3>
+            <p className="bb-copy bb-copy-sm mt-3">Remove specific individuals, photobombers, or background strangers. The AI cuts out the figure mask cleanly and fills the missing area using surrounding scene context.</p>
+            <div className="mt-auto flex items-center gap-2 pt-6 text-[14px] font-medium text-ink-6"><Check size={15} className="text-primary" />Preserves main subjects intact</div>
+          </article>
+          <article className="flex flex-col plate-corners bg-surface-2 p-6 sm:p-8">
+            <div className="mb-6 flex items-center justify-between"><span className="grid size-10 place-items-center rounded-full bg-surface text-primary"><Wand2 size={19} /></span><span className="text-[13px] font-medium text-ink-7">02</span></div>
+            <h3 className="text-ink">Background Decluttering</h3>
+            <p className="bb-copy bb-copy-sm mt-3">Remove distracting objects such as telephone poles, trash cans, parked cars, or stray furniture from vintage photos to focus attention on the main subjects.</p>
+            <div className="mt-auto flex items-center gap-2 pt-6 text-[14px] font-medium text-ink-6"><Sparkles size={15} className="text-primary" />Generative pattern extrapolation</div>
+          </article>
         </div>
 
-        {/* Main Content: Nested Container Architecture */}
-        <div className="bg-brand-surface p-2 sm:p-3 rounded-[2rem] space-y-3">
-          
-          {/* Row 1: Removal Modes */}
-          <div className="grid md:grid-cols-2 gap-3">
-            {/* Mode 1 */}
-            <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm flex flex-col justify-between group hover:border-gray-200 transition-all duration-300">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-surface border border-gray-100 text-brand-orange flex items-center justify-center shadow-sm">
-                    <UserX size={24} />
-                  </div>
-                  <span className="bg-gray-100 text-brand-black text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                    Workflow 1
-                  </span>
-                </div>
-                <h3 className="text-2xl font-extrabold text-brand-black mb-3">Figure &amp; Person Erasure</h3>
-                <p className="text-gray-600 font-medium leading-relaxed text-base">
-                  Remove specific individuals, photobombers, or background strangers. The AI cuts out the figure mask cleanly and fills the missing area using surrounding scene context.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-gray-100 flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                <CheckCircle2 size={14} className="text-brand-orange" />
-                Preserves Main Subjects Intact
-              </div>
-            </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <article className="plate-corners bg-surface-2 p-6 sm:p-8">
+            <span className="mb-6 grid size-10 place-items-center rounded-full bg-surface text-primary"><Check size={19} /></span>
+            <h3 className="text-ink">Ideal Removal Scenarios</h3>
+            <ul className="mt-5 space-y-3 text-[15px] leading-[1.55] text-ink-5">{scenarios.map((item) => <li key={item} className="flex gap-2.5"><Check size={15} className="mt-1 shrink-0 text-ink-7" />{item}</li>)}</ul>
+          </article>
+          <article className="plate-corners bg-surface-2 p-6 sm:p-8">
+            <span className="mb-6 grid size-10 place-items-center rounded-full bg-surface text-primary"><Sparkles size={19} /></span>
+            <h3 className="text-ink">What AI Inpaints</h3>
+            <div className="mt-5 space-y-4 text-[15px] leading-[1.6] text-ink-5"><p>Rebuilds hidden brickwork, wood paneling, foliage, or sky gradients behind the erased subject.</p><p>Harmonizes film grain and lighting so the inpainted area has zero visible seams.</p></div>
+          </article>
+          <article className="plate-corners bg-surface-2 p-6 sm:p-8">
+            <span className="mb-6 grid size-10 place-items-center rounded-full bg-surface text-primary"><Camera size={19} /></span>
+            <h3 className="text-ink">Known Limitations</h3>
+            <ul className="mt-5 space-y-3 text-[15px] leading-[1.55] text-ink-5">{limitations.map((item) => <li key={item} className="flex gap-2.5"><Check size={15} className="mt-1 shrink-0 text-ink-7" />{item}</li>)}</ul>
+            <p className="mt-6 text-[14px] leading-[1.55] text-ink-6">Review the result side-by-side before downloading. Originals are always preserved untouched.</p>
+          </article>
+        </div>
 
-            {/* Mode 2 */}
-            <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm flex flex-col justify-between group hover:border-gray-200 transition-all duration-300">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-surface border border-gray-100 text-brand-orange flex items-center justify-center shadow-sm">
-                    <Wand2 size={24} />
-                  </div>
-                  <span className="bg-brand-orange/10 text-brand-orange text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                    Workflow 2
-                  </span>
-                </div>
-                <h3 className="text-2xl font-extrabold text-brand-black mb-3">Background Decluttering</h3>
-                <p className="text-gray-600 font-medium leading-relaxed text-base">
-                  Remove distracting objects such as telephone poles, trash cans, parked cars, or stray furniture from vintage photos to focus attention on the main subjects.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-gray-100 flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                <Sparkles size={14} className="text-brand-orange" />
-                Generative Pattern Extrapolation
-              </div>
-            </div>
+        <div className="mt-16 sm:mt-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="mx-auto mb-4 grid size-10 place-items-center rounded-full bg-surface-2 text-ink-6"><ShieldAlert size={19} /></span>
+            <h3 className="text-ink">Privacy & Original Preservation</h3>
+            <p className="mt-2 text-[15px] leading-[1.6] text-ink-5">Safe digital image editing principles.</p>
           </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{preservationGuidance.map((item) => <article key={item.title} className="plate-corners bg-surface-2 p-5 sm:p-6"><h4 className="text-[16px] font-medium leading-6 text-ink">{item.title}</h4><p className="mt-2 text-[14px] leading-[1.55] text-ink-5">{item.body}</p></article>)}</div>
+          <p className="mx-auto mt-8 max-w-3xl text-center text-[14px] leading-[1.6] text-ink-6">{PRIVACY_COPY.short}</p>
+        </div>
 
-          {/* Row 2: 3-Column Guidelines Grid */}
-          <div className="grid lg:grid-cols-3 gap-3">
-            {/* Column 1: Ideal Scenarios */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-6">
-                  <CheckCircle2 size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">Ideal Removal Scenarios</h3>
-                <ul className="space-y-3 text-gray-600 text-sm font-medium">
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Distinct figures standing side-by-side
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Backgrounds with clear pattern samples
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Vacation photobombers at landmarks
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    Stray background clutter &amp; signs
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Column 2: What AI Inpaints */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-6">
-                  <AlertTriangle size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">What AI Inpaints</h3>
-                <div className="space-y-3 text-gray-600 text-sm font-medium leading-relaxed">
-                  <p className="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                    Rebuilds hidden brickwork, wood paneling, foliage, or sky gradients behind the erased subject.
-                  </p>
-                  <p className="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
-                    Harmonizes film grain and lighting so the inpainted area has zero visible seams.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Column 3: Known Limitations */}
-            <div className="bg-white rounded-[1.8rem] p-8 border border-gray-100 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6">
-                  <Camera size={20} />
-                </div>
-                <h3 className="text-xl font-extrabold text-brand-black mb-4">Known Limitations</h3>
-                <ul className="space-y-2.5 text-gray-600 text-sm font-medium mb-4">
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Tightly overlapping faces holding hands
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Very dense, moving crowds
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-brand-orange font-bold">•</span>
-                    Heavily compressed or low-res images
-                  </li>
-                </ul>
-              </div>
-              <p className="text-xs text-gray-400 leading-relaxed border-t border-gray-100 pt-3">
-                Review the result side-by-side before downloading. Originals are always preserved untouched.
-              </p>
-            </div>
-          </div>
-
-          {/* Row 3: Privacy & Original Preservation */}
-          <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center">
-                <ShieldAlert size={20} />
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-brand-black">Privacy &amp; Original Preservation</h3>
-                <p className="text-xs text-gray-500 font-medium">Safe digital image editing principles</p>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm text-gray-700 font-medium">
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Original Preserved</span>
-                Your original uploaded image is never overwritten.
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Private Media Storage</span>
-                Files stay in your dashboard until you delete them.
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">No AI Training</span>
-                Family photos are never used to train external models.
-              </div>
-              <div className="bg-brand-surface p-4 rounded-2xl border border-gray-100">
-                <span className="block text-brand-orange font-bold text-xs uppercase mb-1">Non-Evidentiary</span>
-                Edits are for personal keepsakes and archives.
-              </div>
-            </div>
-            <p className="mt-6 text-xs text-gray-400 border-t border-gray-100 pt-4">{PRIVACY_COPY.short}</p>
-          </div>
-
-          {/* Row 4: Related Tools Navigation Cloud */}
-          <div className="bg-white rounded-[1.8rem] p-8 lg:p-10 border border-gray-100 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h3 className="text-xl font-extrabold text-brand-black">Explore Related Tools &amp; Guides</h3>
-                <p className="text-sm text-gray-500 font-medium">Continue editing or discover specialized workflows</p>
-              </div>
-              <Link
-                href="/examples"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-black text-white px-5 py-2.5 text-sm font-bold hover:bg-gray-800 transition-colors self-start sm:self-auto"
-              >
-                <span>See Example Inpainting</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href="/old-photo-restoration"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Restore Old Photos
-              </Link>
-              <Link
-                href="/add-person-to-photo"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Add Person to Photo
-              </Link>
-              <Link
-                href="/ai-family-portrait"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                AI Family Portrait
-              </Link>
-              <Link
-                href="/family-memory-book"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Family Memory Book
-              </Link>
-              <Link
-                href="/denoise-photos"
-                className="rounded-full bg-brand-surface border border-gray-200 px-4 py-2 text-sm font-bold text-brand-black hover:border-brand-orange hover:bg-white transition-all"
-              >
-                Unblur &amp; Sharpen
-              </Link>
-            </div>
-          </div>
-
+        <div className="mt-16 flex flex-col items-center text-center sm:mt-20">
+          <h3 className="text-ink">Explore Related Tools & Guides</h3>
+          <p className="mt-2 text-[15px] text-ink-5">Continue editing or discover specialized workflows.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-3">{relatedLinks.map((link) => <Link key={link.href} href={link.href} className="text-[14px] font-medium text-ink-5 underline decoration-edge/30 underline-offset-4 transition-colors hover:text-ink">{link.label}</Link>)}</div>
+          <Link href="/examples" className="group mt-8 inline-flex items-center gap-2 text-[15px] font-medium text-ink">See Example Inpainting<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" /></Link>
         </div>
       </div>
     </section>

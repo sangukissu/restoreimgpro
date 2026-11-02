@@ -8,7 +8,80 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Using Manrope via next/font; no local @font-face needed */
+/* =========================================================================
+   Open Runde Font Declarations (Self-hosted WOFF2 / WOFF)
+   ========================================================================= */
+@font-face {
+  font-family: 'Open Runde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/open-runde/open-runde-latin-400-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'OpenRunde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/open-runde/open-runde-latin-400-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-400-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Open Runde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/open-runde/open-runde-latin-500-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-500-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'OpenRunde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/open-runde/open-runde-latin-500-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-500-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Open Runde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/open-runde/open-runde-latin-600-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-600-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'OpenRunde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/open-runde/open-runde-latin-600-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-600-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Open Runde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/open-runde/open-runde-latin-700-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-700-normal.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'OpenRunde';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/open-runde/open-runde-latin-700-normal.woff2') format('woff2'),
+       url('/fonts/open-runde/open-runde-latin-700-normal.woff') format('woff');
+}
 
 /* Line clamp utilities */
 .line-clamp-2 {
@@ -28,74 +101,154 @@ html {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  /* =========================================================================
+     OpenLabs oa-design & Founderdada Plates Architecture — Heritage Archival Edition
+     Thesis: White surfaces with continuous-curvature corners, resting on a quiet
+     parchment stage, drawn in a warm espresso ink, moved by a single spring.
+     ========================================================================= */
+
+  /* The Single Neutral Base Ink (Warm Espresso Charcoal) */
+  --ink: #262422;
+  --ink-strong: #141210;
+  --ink-2: #383533;
+  --ink-3: #4a4642;
+  --ink-4: #5c5753;
+  --ink-5: #6f6964;
+  --ink-6: #827b75;
+  --ink-7: #968f88;
+  --ink-8: #aba49c;
+  --ink-9: #c0b9b1;
+  --ink-10: #d6cfc7;
+  --ink-muted: var(--ink-6);
+
+  /* Surfaces & Stages */
+  --surface: #ffffff;
+  --surface-2: #f7f6f3;
+  --surface-3: #ededed;
+  --surface-4: #e6e6e6;
+  --background: #ffffff;
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --foreground: var(--ink);
+
+  /* Hairlines & Transparent Neutral Ramp */
+  --border: color-mix(in srgb, var(--ink) 12%, transparent);
+  --input: color-mix(in srgb, var(--ink) 14%, transparent);
+  --accent: color-mix(in srgb, var(--ink) 5%, transparent);
+  --accent-foreground: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 5%, transparent);
+  --muted-foreground: #78736d;
+
+  /* Action Controls */
+  --secondary: #ededed;
+  --secondary-foreground: var(--ink);
+
+  /* Approved Single Accent: Warm Caramel Cognac (#cd6928) & Terracotta Glow (#b86d3d) */
+  --primary: #cd6928;
+  --primary-foreground: #ffffff;
+  --ring: #b86d3d;
+
+  /* Accent Bevel Details for Physical Press */
+  --primary-bevel-border: color-mix(in srgb, var(--primary) 76%, #2a1408);
+  --primary-bevel-bg: color-mix(in srgb, var(--primary) 92%, #2a1408);
+
+  /* Edge & Elevation Shadows */
+  --edge: #262422;
+  --edge-rgb: 38 36 34;
+  --plate-shadow: 0 1px 2px rgb(38 36 34 / 0.05);
+  --float-shadow: 0 1px 2px rgb(38 36 34 / 0.06), 0 10px 30px -6px rgb(38 36 34 / 0.12);
+
+  /* Semantic status as text tints & 8px dots (never panel fills) */
+  --destructive: #b91c1c;
+  --destructive-foreground: #991b1b;
+  --success-foreground: #15803d;
+  --warning-foreground: #b45309;
+
+  --chart-1: #cd6928;
   --radius: 0.625rem;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: #cd6928;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--surface-2);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: #b86d3d;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  /* =========================================================================
+     Dark Mode: Charcoal stage (#121212) with deep obsidian cards (#080808)
+     ========================================================================= */
+  --ink: #eae7e3;
+  --ink-strong: #ffffff;
+  --ink-2: #d6d2cb;
+  --ink-3: #c2bdb4;
+  --ink-4: #aea89e;
+  --ink-5: #9b9489;
+  --ink-6: #888074;
+  --ink-7: #756d60;
+  --ink-8: #635b4e;
+  --ink-9: #51493c;
+  --ink-10: #40382c;
+  --ink-muted: var(--ink-6);
+
+  /* Surfaces & Stages - Calibrated for high-definition tactile contrast in dark mode */
+  --background: #0c0c0b;          /* Deep canvas background */
+  --surface-2: #181816;           /* Distinct plate / card container surface */
+  --surface: #262624;             /* Raised card / inset resting on stage (tactile & distinctly visible) */
+  --surface-3: #30302d;           /* Subtle dark secondary controls & hover */
+  --surface-4: #3a3a36;           /* Active pressed dark controls */
+  --card: #1c1c1a;
+  --card-foreground: var(--ink);
+  --popover: #20201e;
+  --popover-foreground: var(--ink);
+  --foreground: var(--ink);
+
+  /* Hairlines & Inverted Transparent Neutral Ramp (+2% on dark) */
+  --border: color-mix(in srgb, var(--ink) 14%, transparent);
+  --input: color-mix(in srgb, var(--ink) 16%, transparent);
+  --accent: color-mix(in srgb, var(--ink) 7%, transparent);
+  --accent-foreground: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 7%, transparent);
+  --muted-foreground: #9a948d;
+
+  /* Action Controls */
+  --secondary: #181818;
+  --secondary-foreground: var(--ink);
+
+  /* Calibrated Dark Accent */
+  --primary: #cd6928;
+  --primary-foreground: #ffffff;
+  --ring: #b86d3d;
+
+  --primary-bevel-border: color-mix(in srgb, var(--primary) 70%, #000000);
+  --primary-bevel-bg: color-mix(in srgb, var(--primary) 88%, #000000);
+
+  /* Edge & Elevation Shadows */
+  --edge: #eae7e3;
+  --edge-rgb: 234 231 227;
+  --plate-shadow: 0 1px 2px rgb(0 0 0 / 0.50);
+  --float-shadow: 0 1px 2px rgb(0 0 0 / 0.60), 0 10px 30px -6px rgb(0 0 0 / 0.80);
+
+  --destructive: #ef4444;
+  --destructive-foreground: #f87171;
+  --success-foreground: #4ade80;
+  --warning-foreground: #fbbf24;
+
+  --chart-1: #e07c38;
+
+  --sidebar: #080808;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: #cd6928;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #181818;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: #b86d3d;
 }
 
 @theme inline {
@@ -135,20 +288,37 @@ html {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-ink-5: var(--ink-5);
+  --color-ink-6: var(--ink-6);
+  --color-ink-7: var(--ink-7);
+  --color-ink-8: var(--ink-8);
+  --color-ink-9: var(--ink-9);
+  --color-ink-10: var(--ink-10);
+  --color-ink-muted: var(--ink-muted);
+  --color-edge: var(--edge);
 
-  /* User requested theme extensions */
-  --font-sans: var(--font-inter), sans-serif;
-  --font-hand: var(--font-patrick-hand), cursive;
+  /* Unified Open Runde Font Family */
+  --font-sans: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
 
-  --color-brand-bg: #F2F2F0;
-  --color-brand-surface: #E6E6E6;
-  --color-brand-orange: #FF4D00;
-  --color-brand-black: #111111;
-  --color-brand-dark: #1A1A1A;
-  --color-brand-gray: #EBEBE9;
+  --color-brand-bg: var(--background);
+  --color-brand-surface: var(--surface-2);
+  --color-brand-orange: var(--primary);
+  --color-brand-black: var(--ink);
+  --color-brand-dark: var(--surface-2);
+  --color-brand-gray: var(--surface-2);
 
   --shadow-soft: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
   --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-plate: var(--plate-shadow);
 
   --animate-scroll-up: scroll-up 30s linear infinite;
   --animate-scroll-down: scroll-down 45s linear infinite;
@@ -157,6 +327,8 @@ html {
   --animate-cursor-drop: cursor-drop 3s ease-in-out infinite;
   --animate-scan-vertical: scan-vertical 2s linear infinite;
   --animate-pulse-mesh: pulse-mesh 3s ease-in-out infinite;
+  --animate-oa-arrive: oa-arrive 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-oa-card-bob: oa-card-bob 1.4s ease-in-out infinite;
 }
 
 @layer base {
@@ -166,24 +338,223 @@ html {
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-manrope), sans-serif !important;
+    font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif !important;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: -0.32px;
+    color: #666666;
   }
 }
 
-/* Apply Manrope Bold to headings and common heading utility */
+/* =========================================================================
+   Unified Open Runde Typography System (User Specified Hierarchy)
+   ========================================================================= */
+
+/* h1 */
 h1,
+.h1 {
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
+  font-size: clamp(34px, 5.5vw, 60px);
+  font-weight: 500;
+  line-height: clamp(40px, 6vw, 68px);
+  letter-spacing: clamp(-1.8px, -0.045em, -3px);
+  color: var(--ink);
+}
+
+@media (min-width: 1024px) {
+  h1,
+  .h1 {
+    font-size: 60px;
+    line-height: 68px;
+    letter-spacing: -3px;
+  }
+}
+
+/* h2 - Section Headings (36px desktop / 28px mobile) */
 h2,
+.h2 {
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.63px;
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  h2,
+  .h2 {
+    font-size: 36px;
+    line-height: 44px;
+    letter-spacing: -0.63px;
+  }
+}
+
+/* h3 - Card & Inner Content Headings (Consistent 18px desktop / 16px mobile) */
 h3,
-h4,
-h5,
-h6,
-.font-serif,
-.heading {
-  font-family: var(--font-manrope), sans-serif !important;
-  font-weight: 700 !important;
+.h3 {
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  h3,
+  .h3 {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Descriptions text */
+.description,
+.lead,
+.subheading,
+p.description,
+.section-description,
+.card-description {
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.32px;
+  color: #666666;
+}
+
+/* Body text */
+p,
+span.body-text,
+.body-text {
+  font-family: OpenRunde, "Open Runde", var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+  letter-spacing: -0.32px;
+  color: #666666;
+}
+
+/* Interactive elements default to Open Runde */
+button,
+input,
+select,
+textarea,
+a {
+  font-family: inherit;
+}
+
+/* Dark mode typography colors */
+.dark h1,
+.dark .h1,
+.dark h2,
+.dark .h2,
+.dark h3,
+.dark .h3 {
+  color: #eae7e3;
+}
+
+.dark body,
+.dark p,
+.dark .description,
+.dark .lead,
+.dark .subheading,
+.dark p.description,
+.dark .section-description,
+.dark .card-description,
+.dark span.body-text,
+.dark .body-text {
+  color: #a8a49e;
 }
 
 @layer utilities {
+
+  /* =========================================================================
+     Standardized Button System (Primary with 33px Badge & Secondary)
+     ========================================================================= */
+  .btn-primary {
+    display: inline-flex;
+    height: 44px;
+    user-select: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    white-space: nowrap;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--primary) 76%, #2a1408);
+    background-color: color-mix(in srgb, var(--primary) 92%, #2a1408);
+    padding-left: 20px;
+    padding-right: 5px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -1px 0 rgba(42, 20, 8, 0.35),
+                0 1px 2px rgba(42, 20, 8, 0.14);
+    transition-property: background-color, transform;
+    transition-duration: 150ms;
+    outline: none;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--primary);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-primary:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+
+  .btn-primary-badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(42, 20, 8, 0.18);
+    width: 33px;
+    height: 33px;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    height: 44px;
+    user-select: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    border-radius: 9999px;
+    background-color: var(--surface-3);
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    transition-property: background-color, transform;
+    transition-duration: 150ms;
+    outline: none;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--surface-4);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  .btn-secondary:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
 
   /* Essential cursor styles for good UX - High priority */
   button,
@@ -344,10 +715,11 @@ a,
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-/* User requested global styles */
+/* Body discipline: stage background with overscroll clip */
 body {
-  background-color: #F2F2F0;
-  color: #111111;
+  background-color: var(--background);
+  color: var(--foreground);
+  overflow-x: clip;
 }
 
 /* Custom scrollbar to match the aesthetic */
@@ -531,5 +903,148 @@ body {
 
   .family-portrait-marquee-card {
     scroll-snap-align: start;
+  }
+}
+
+
+/* =========================================================================
+   Continuous-Curvature Squircle Surfaces (Plates Architecture)
+   ========================================================================= */
+.plate-corners {
+  border-radius: 20px;
+}
+.plate-corners-sm {
+  border-radius: 13px;
+}
+.plate-corners-xs {
+  border-radius: 10px;
+}
+
+@supports (corner-shape: squircle) {
+  .plate-corners-xs {
+    border-radius: 22px;
+    corner-shape: squircle;
+  }
+  .plate-corners-sm {
+    border-radius: 28px;
+    corner-shape: squircle;
+  }
+  .plate-corners {
+    border-radius: 44px;
+    corner-shape: squircle;
+  }
+}
+
+/* Tabular numerals for data columns & metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================
+   Glaze-Style Liquid Glass Component Utility (Dual-Mode)
+   ========================================================================= */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 4px 20px -2px rgba(38, 36, 34, 0.06), 0 1px 3px rgba(38, 36, 34, 0.04);
+}
+
+.dark .liquid-glass {
+  background: rgba(18, 18, 18, 0.72);
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.mobile-nav-panel-open {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(28px) saturate(1.8) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.8) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 24px 48px -12px rgba(38, 36, 34, 0.22) !important;
+}
+
+.dark .mobile-nav-panel-open {
+  background: rgba(18, 18, 18, 0.95) !important;
+  backdrop-filter: blur(28px) saturate(1.8) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.8) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), 0 28px 52px -8px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* =========================================================================
+   oa-design Animation Primitives (Keyframes & Utilities)
+   ========================================================================= */
+
+@keyframes oa-arrive {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.animate-oa-arrive {
+  animation: oa-arrive 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oa-arrive {
+  animation: oa-arrive 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes oa-card-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+.animate-oa-card-bob {
+  animation: oa-card-bob 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-oa-arrive,
+  .oa-arrive,
+  .animate-oa-card-bob {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
+
+/* Homepage body copy: a real <p> (for search and readers) at the page's reading size.
+   Bare p is styled above outside any layer, so utilities alone can't size it. */
+p.bb-copy,
+.dark p.bb-copy {
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--ink-5);
+  text-wrap: pretty;
+}
+p.bb-copy.bb-copy-sm,
+.dark p.bb-copy.bb-copy-sm {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/* Dashboard tools: when the tool's own title is hidden (below desktop), the first step needs no divider above it. */
+@media (max-width: 1023.98px) {
+  .bb-toolhead + .bb-step {
+    border-top-width: 0;
+    padding-top: 0;
   }
 }

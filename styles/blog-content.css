@@ -1,299 +1,345 @@
-/* Blog Content Rich Text Styling */
+/* =========================================================================
+   Blog Content Rich Text Styling — OpenLabs oa-design & Plates Architecture
+   Rules:
+   - Font weight strictly <= 500
+   - Inline links are ink with dashed underline (accent is for actions, not words)
+   - Zero blue, purple, or orange fills
+   - Inset plates for quotes, tables, and media
+   ========================================================================= */
 
 .blog-content {
-  @apply text-gray-800 leading-relaxed;
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: 16.5px;
 }
 
-/* Headings */
+/* Headings: weight strictly <= 500, tight tracking, two-tone friendly */
 .blog-content h1 {
-  @apply text-4xl md:text-5xl font-bold text-gray-900 mt-12 mb-6 leading-tight;
-  border-bottom: 3px solid #3b82f6;
-  padding-bottom: 0.5rem;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin-top: 3rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.15;
 }
 
 .blog-content h2 {
-  @apply text-3xl md:text-4xl font-bold text-gray-900 mt-10 mb-5 leading-tight;
-  border-bottom: 2px solid #e5e7eb;
-  padding-bottom: 0.5rem;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  line-height: 1.2;
 }
 
 .blog-content h3 {
-  @apply text-2xl md:text-3xl font-semibold text-gray-900 mt-8 mb-4 leading-tight;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.3;
 }
 
-.blog-content h4 {
-  @apply text-xl md:text-2xl font-semibold text-gray-900 mt-6 mb-3 leading-tight;
-}
-
-.blog-content h5 {
-  @apply text-lg md:text-xl font-semibold text-gray-900 mt-6 mb-3 leading-tight;
-}
-
+.blog-content h4,
+.blog-content h5,
 .blog-content h6 {
-  @apply text-base md:text-lg font-semibold text-gray-900 mt-4 mb-2 leading-tight;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
 }
 
 /* Paragraphs */
 .blog-content p {
-  @apply text-base md:text-lg text-gray-700 mb-6 leading-relaxed;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  line-height: 1.75;
 }
 
 .blog-content p:last-child {
-  @apply mb-0;
+  margin-bottom: 0;
 }
 
-/* Links */
+/* Inline Links: Ink with dashed underline. Accent is spent on actions, not words. */
 .blog-content a {
-  @apply text-brand-orange hover:text-gray-800 hover:underline decoration-2 underline-offset-2 transition-colors duration-200;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
 }
 
 .blog-content a:hover {
-  @apply decoration-brand-orange;
+  text-decoration-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Lists */
 .blog-content ul {
-  @apply list-disc list-inside mb-6 space-y-2 text-gray-700;
+  list-style-type: disc;
+  margin-left: 1.25rem;
+  margin-bottom: 1.5rem;
+  color: var(--ink);
 }
 
 .blog-content ol {
-  @apply list-decimal list-inside mb-6 space-y-2 text-gray-700;
+  list-style-type: decimal;
+  margin-left: 1.25rem;
+  margin-bottom: 1.5rem;
+  color: var(--ink);
 }
 
 .blog-content li {
-  @apply text-base md:text-lg leading-relaxed;
+  margin-bottom: 0.5rem;
+  line-height: 1.7;
 }
 
 .blog-content ul ul,
 .blog-content ol ol,
 .blog-content ul ol,
 .blog-content ol ul {
-  @apply ml-6 mt-2 mb-2;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  margin-left: 1.25rem;
 }
 
-/* Blockquotes */
-.blog-content blockquote {
-  @apply border-l-4 border-blue-500 bg-blue-50 pl-6 pr-4 py-4 mb-6 italic text-gray-800 rounded-r-lg;
+/* Blockquotes: Quiet grey stage inset plate with subtle accent marker */
+.blog-content blockquote,
+.blog-content .wp-block-quote {
+  background-color: var(--surface-2);
+  border-left: 2px solid var(--primary);
+  border-radius: 0 16px 16px 0;
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+  color: var(--ink);
 }
 
-.blog-content blockquote p {
-  @apply mb-0 text-lg;
+.blog-content blockquote p,
+.blog-content .wp-block-quote p {
+  font-style: italic;
+  font-size: 17px;
+  margin-bottom: 0;
+  color: var(--ink);
 }
 
-.blog-content blockquote cite {
-  @apply block mt-2 text-sm text-gray-600 not-italic font-medium;
+.blog-content blockquote cite,
+.blog-content .wp-block-quote cite {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 13px;
+  font-style: normal;
+  color: var(--muted-foreground);
+  font-weight: 500;
 }
 
-/* Code */
+/* Code & Snippets */
 .blog-content code {
-  @apply bg-gray-100 text-gray-800 px-2 py-1 rounded text-sm font-mono;
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.88em;
+  padding: 0.2rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
 }
 
 .blog-content pre {
-  @apply bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 overflow-x-auto;
+  background-color: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  border-radius: 16px;
+  margin: 1.5rem 0;
+  overflow-x: auto;
 }
 
 .blog-content pre code {
-  @apply bg-transparent text-gray-100 p-0;
+  background-color: transparent;
+  color: inherit;
+  border: none;
+  padding: 0;
 }
 
-/* Tables */
+/* Tables: Inset plate with hairline borders */
 .blog-content table {
-  @apply w-full border-collapse border border-gray-300 mb-6 rounded-lg overflow-hidden;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 2rem 0;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background-color: var(--surface);
 }
 
 .blog-content th {
-  @apply bg-gray-100 border border-gray-300 px-4 py-3 text-left font-semibold text-gray-900;
+  background-color: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
 }
 
 .blog-content td {
-  @apply border border-gray-300 px-4 py-3 text-gray-700;
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.blog-content tr:last-child td {
+  border-bottom: none;
 }
 
 .blog-content tr:nth-child(even) {
-  @apply bg-gray-50;
+  background-color: var(--surface-2);
 }
 
-/* Images */
-.blog-content img {
-  @apply max-w-full h-auto rounded-lg shadow-md mb-6 mx-auto;
+/* Images: Squircle corners with hairline borders */
+.blog-content img,
+.blog-content .wp-block-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--plate-shadow);
+  margin: 2rem auto;
+  display: block;
 }
 
 .blog-content figure {
-  @apply mb-6 text-center;
+  margin: 2rem 0;
+  text-align: center;
 }
 
 .blog-content figcaption {
-  @apply text-sm text-gray-600 mt-2 italic;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  margin-top: 0.6rem;
+  font-style: italic;
 }
 
-/* WordPress specific classes */
-.blog-content .wp-block-image {
-  @apply mb-6 text-center;
-}
-
-.blog-content .wp-block-image img {
-  @apply rounded-lg shadow-md;
-}
-
-.blog-content .wp-block-quote {
-  @apply border-l-4 border-blue-500 bg-blue-50 pl-6 pr-4 py-4 mb-6 rounded-r-lg;
-}
-
-.blog-content .wp-block-quote p {
-  @apply text-lg italic text-gray-800 mb-0;
-}
-
-.blog-content .wp-block-quote cite {
-  @apply block mt-2 text-sm text-gray-600 not-italic font-medium;
-}
-
-/* Embedded content */
-.blog-content iframe {
-  @apply w-full rounded-lg mb-6;
-  aspect-ratio: 16/9;
-}
-
-.blog-content .wp-block-embed {
-  @apply mb-6;
-}
-
+/* Embedded Media */
+.blog-content iframe,
 .blog-content .wp-block-embed iframe {
-  @apply w-full rounded-lg;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin: 1.5rem 0;
+  aspect-ratio: 16 / 9;
 }
 
-/* YouTube embeds */
-.blog-content .wp-block-embed-youtube iframe,
-.blog-content .wp-embed-responsive iframe {
-  @apply w-full rounded-lg;
-  aspect-ratio: 16/9;
-}
-
-/* Buttons and CTAs */
+/* Action Buttons: The tactile primary pressed pill */
 .blog-content .wp-block-button {
-  @apply mb-6;
+  margin: 2rem 0;
 }
 
 .blog-content .wp-block-button__link {
-  @apply inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200 no-underline;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 9999px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #ffffff !important;
+  background-color: var(--primary);
+  border: 1px solid var(--primary-bevel-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.12);
+  text-decoration: none !important;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-/* Separators */
+.blog-content .wp-block-button__link:hover {
+  background-color: color-mix(in srgb, var(--primary) 90%, black);
+}
+
+.blog-content .wp-block-button__link:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Separators: Plates rule forbids heavy horizontal rules */
 .blog-content hr {
-  @apply border-0 border-t-2 border-gray-200 my-8;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 3rem 0;
 }
 
-/* Strong and emphasis */
+/* Emphasis */
 .blog-content strong {
-  @apply font-bold text-gray-900;
+  font-weight: 500;
+  color: var(--ink-strong);
 }
 
 .blog-content em {
-  @apply italic;
+  font-style: italic;
 }
 
-/* Mark/highlight */
+/* Highlights */
 .blog-content mark {
-  @apply bg-yellow-200 px-1 rounded;
+  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  color: var(--ink);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
 }
 
-/* Small text */
-.blog-content small {
-  @apply text-sm text-gray-600;
-}
-
-/* Subscript and superscript */
-.blog-content sub,
-.blog-content sup {
-  @apply text-xs;
-}
-
-/* WordPress gallery */
-.blog-content .wp-block-gallery {
-  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6;
-}
-
-.blog-content .wp-block-gallery img {
-  @apply w-full h-auto object-cover rounded-lg;
-}
-
-/* WordPress columns */
-.blog-content .wp-block-columns {
-  @apply grid grid-cols-1 md:grid-cols-2 gap-6 mb-6;
-}
-
-.blog-content .wp-block-column {
-  @apply space-y-4;
-}
-
-/* WordPress cover block */
-.blog-content .wp-block-cover {
-  @apply relative rounded-lg overflow-hidden mb-6 min-h-[300px] flex items-center justify-center;
-}
-
-.blog-content .wp-block-cover__inner-container {
-  @apply text-center text-white z-10;
-}
-
-/* WordPress pullquote */
+/* Pullquote */
 .blog-content .wp-block-pullquote {
-  @apply border-t-4 border-b-4 border-blue-500 py-6 my-8 text-center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 0;
+  margin: 2.5rem 0;
+  text-align: center;
 }
 
 .blog-content .wp-block-pullquote blockquote {
-  @apply border-l-0 bg-transparent pl-0 text-xl font-medium;
+  background-color: transparent;
+  border-left: none;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-/* WordPress verse */
-.blog-content .wp-block-verse {
-  @apply bg-gray-50 p-4 rounded-lg mb-6 font-mono text-sm whitespace-pre-wrap;
+/* Galleries */
+.blog-content .wp-block-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
 }
 
-/* WordPress preformatted */
-.blog-content .wp-block-preformatted {
-  @apply bg-gray-100 p-4 rounded-lg mb-6 font-mono text-sm whitespace-pre-wrap overflow-x-auto;
+.blog-content .wp-block-gallery img {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .blog-content h1 {
-    @apply text-3xl mt-8 mb-4;
-  }
-  
-  .blog-content h2 {
-    @apply text-2xl mt-6 mb-4;
-  }
-  
-  .blog-content h3 {
-    @apply text-xl mt-6 mb-3;
-  }
-  
-  .blog-content blockquote {
-    @apply pl-4 pr-2 py-3;
-  }
-  
-  .blog-content table {
-    @apply text-sm;
-  }
-  
-  .blog-content th,
-  .blog-content td {
-    @apply px-2 py-2;
-  }
-}
-
-/* Print styles */
-@media print {
+/* Responsive */
+@media (max-width: 640px) {
   .blog-content {
-    @apply text-black;
+    font-size: 15.5px;
   }
-  
-  .blog-content a {
-    @apply text-black no-underline;
-  }
-  
-  .blog-content a:after {
-    content: " (" attr(href) ")";
-    @apply text-sm;
+
+  .blog-content table {
+    display: block;
+    overflow-x: auto;
   }
 }

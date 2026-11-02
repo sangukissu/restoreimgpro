@@ -1,139 +1,130 @@
+import React from "react";
+import { Lock } from "lucide-react";
+import { SECTION, COLUMN, BODY_GAP, CARD_VISUAL, PlateCard, SectionHead } from "./section-head";
+import { InViewCompare } from "./in-view-compare";
 
-import React from 'react';
-import { Heart, ShieldCheck, Sparkles, Users } from 'lucide-react';
+/* What BringBack promises about the original. Each card shows the thing it
+   promises: the comparison slider, the colour choice, rebuilt detail and My Media. */
 
-const STATS = [
+/** Same 3:2 frame as the Restoration cards. */
+const VISUAL = "aspect-[3/2]";
+
+function Tag({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`pointer-events-none absolute top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+function ColourChoice() {
+  return (
+    <div className={`grid grid-cols-2 gap-2 ${VISUAL}`}>
+      {[
+        { src: "/old-school-photo.webp", tag: "Kept black and white", alt: "Black-and-white photo of three children laughing" },
+        { src: "/colorized-school-photo.webp", tag: "Colour added", alt: "The same photo of three children with natural colour" },
+      ].map((p) => (
+        <div key={p.src} className={`${CARD_VISUAL} h-full`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.src} alt={p.alt} loading="lazy" className="absolute inset-0 size-full object-cover object-[50%_50%]" />
+          <Tag className="left-3">{p.tag}</Tag>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const MEDIA = [
+  "/torn-restored.webp",
+  "/vintage-family-portraits-colorized.webp",
+  "/water-damage-restored.webp",
+  "/ripped-restored.webp",
+  "/fade-restored.webp",
+  "/old-image3-restored-colorized.webp",
+  "/historical-wedding-photo-colorized.webp",
+  "/childhood-memories-colorized.webp",
+];
+
+/** A small My Media frame: the one place results are kept. */
+function MyMedia() {
+  return (
+    <div className={`${CARD_VISUAL} flex flex-col ${VISUAL}`}>
+      <div className="flex h-11 shrink-0 items-center justify-between px-4 text-[12.5px] shadow-[inset_0_-1px_0_rgb(var(--edge-rgb)/0.06)]">
+        <span className="font-medium text-ink">My Media</span>
+        <span className="inline-flex items-center gap-1.5 text-ink-6">
+          <Lock className="size-3.5" strokeWidth={2} />
+          Private to your account
+        </span>
+      </div>
+      <ul className="m-0 grid min-h-0 flex-1 list-none grid-cols-4 grid-rows-2 gap-2 p-3">
+        {MEDIA.map((src) => (
+          <li key={src} className="relative overflow-hidden rounded-[10px] bg-surface-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const PRINCIPLES = [
   {
-    value: 'Original-first',
-    label: 'Restore without forcing colorization. Keep black-and-white or sepia when that is the memory.',
-    dots: [true, true, true, false],
-    bullet: false,
-    icon: <Users size={20} />
+    title: "The original stays the reference",
+    body: "Every result opens beside the photo you uploaded, with a line you can drag across each face. You decide whether it still looks like them before you download.",
+    visual: (
+      <InViewCompare
+        before="/blurred-lady.webp"
+        after="/unblurred-lady.webp"
+        beforeAlt="Blurred portrait of a woman"
+        afterAlt="The same portrait of a woman, sharpened"
+        pos="50% 30%"
+        className={VISUAL}
+      />
+    ),
   },
   {
-    value: 'One workspace',
-    label: 'Restore, reunite people, add subtle motion, then preserve the story in a private keepsake.',
-    dots: [true, true, false, false],
-    bullet: true,
-    icon: <Sparkles size={20} />
+    title: "Colour only when you want it",
+    body: "Switch on Preserve original colors and a black-and-white or sepia print is repaired without being colorized. Leave it off for natural colour.",
+    visual: <ColourChoice />,
   },
   {
-    value: 'You control media',
-    label: 'Generated files stay in your account until you delete them. Memory Book only when you save it.',
-    dots: [true, false, false, false],
-    bullet: false,
-    icon: <ShieldCheck size={20} />
+    title: "Honest about missing detail",
+    body: "When a face is badly faded or blurred, detail has to be rebuilt. We say so plainly, and the comparison shows you exactly what changed.",
+    visual: (
+      <InViewCompare
+        before="/blurred.webp"
+        after="/blurred-restored.webp"
+        beforeAlt="Badly faded photo of two girls"
+        afterAlt="The same two girls with their faces rebuilt"
+        pos="50% 40%"
+        className={VISUAL}
+      />
+    ),
   },
   {
-    value: 'Honest limits',
-    label: 'When faces are missing detail, AI may reconstruct — we surface comparison so you can decide.',
-    dots: [true, true, true, true],
-    bullet: false,
-    icon: <Heart size={20} />
-  }
+    title: "Your photos stay yours",
+    body: "Results stay in My Media until you delete them. Your family photos are not used to train general-purpose AI models.",
+    visual: <MyMedia />,
+  },
 ];
 
 export const WhyUs: React.FC = () => {
   return (
-    <section id="why-us" className="w-full px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
+    <section id="why-us" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead
+          layout="center"
+          eyebrow="Our principles"
+          title={["Restored,", "not replaced."]}
+          lead="A restoration should look like the day the photo was taken, not like a new person. These are the rules every BringBack result follows."
+        />
 
-        {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-          <div className="max-w-2xl">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Why BringBack? <span className="text-brand-orange">//</span>
-            </div>
-
-            {/* Title */}
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              Keep your family <br />
-              <span className="text-gray-400">history alive.</span>
-            </h2>
-          </div>
-
-          {/* Subtitle */}
-          <div className="max-w-sm">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
-              Don't let your precious memories fade away. We make it simple to restore, animate, and share your family legacy.
-            </p>
-          </div>
-        </div>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-          {/* Left Column: The "Emotional" Visual */}
-          <div className="lg:col-span-5 relative h-[500px] lg:h-auto rounded-[1.5rem] overflow-hidden shadow-2xl group bg-gray-900">
-            {/* Image Layer */}
-            <img
-              src="/family-history.png"
-              alt="Father and Son Restoration"
-              className="w-full h-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-105 sepia-[.3]"
-            />
-
-            {/* Soft Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-
-            {/* Bottom Content */}
-            <div className="absolute bottom-0 left-0 w-full p-8">
-              <div className="bg-white/10 backdrop-blur-md border border-white/10 p-6 rounded-3xl">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="bg-brand-orange text-white p-1.5 rounded-full">
-                    <Heart size={16} fill="currentColor" />
-                  </div>
-                  <span className="text-white font-bold text-lg">Preserve the Moment</span>
-                </div>
-                <p className="text-gray-200 text-sm font-medium leading-relaxed">
-                  The goal is not a viral filter — it is a careful repair you can compare to the original before you print or share.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Stats Grid */}
-          <div className="lg:col-span-7 bg-brand-surface p-2 rounded-[1.8rem]">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 h-full">
-              {STATS.map((stat, index) => (
-                <div
-                  key={index}
-                  className="bg-white rounded-[1.5rem] p-8 flex flex-col justify-between min-h-[240px] group"
-                >
-                  {/* Top Row */}
-                  <div className="flex justify-between items-start relative z-10">
-                    <span className={`font-[800] text-brand-black tracking-tight ${stat.value.length > 6 ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'}`}>{stat.value}</span>
-
-                    {/* Dots Indicator */}
-                    <div className="flex gap-1.5 pt-2">
-                      {stat.dots.map((isActive, i) => (
-                        <div
-                          key={i}
-                          className={`w-2.5 h-2.5 rounded-full transition-colors duration-500 ${isActive ? 'bg-brand-orange' : 'bg-gray-200'}`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Middle decoration (optional bullet) */}
-                  {stat.bullet && (
-                    <div className="my-4 relative z-10">
-                      <div className="w-12 h-1.5 bg-brand-black rounded-full"></div>
-                    </div>
-                  )}
-
-                  {/* Label */}
-                  <div className="mt-auto relative z-10">
-                    <p className={`text-lg font-bold leading-tight text-brand-black/80 max-w-[90%] ${!stat.bullet ? 'mt-auto' : ''}`}>
-                      {stat.label}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
+        <ol className={`${BODY_GAP} grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2`}>
+          {PRINCIPLES.map((p, i) => (
+            <PlateCard as="li" key={p.title} n={`0${i + 1}`} title={p.title} body={p.body} visual={p.visual} />
+          ))}
+        </ol>
       </div>
     </section>
   );

@@ -1,0 +1,121 @@
+{
+  "baselineLock": {
+    "oaMeasurements": [
+      {
+        "itemCount": 0,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      },
+      {
+        "itemCount": 1,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      },
+      {
+        "itemCount": 3,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      },
+      {
+        "itemCount": 5,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      },
+      {
+        "itemCount": 8,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      },
+      {
+        "itemCount": 25,
+        "cardHeight": 224,
+        "cardBottom": 367.8125,
+        "insetHeight": 176,
+        "insetBottom": 362.8125
+      }
+    ],
+    "allCardsSameHeight": true,
+    "allInsets176": true,
+    "allBaselinesAligned": true,
+    "legacyMeasurements": [
+      {
+        "itemCount": 1,
+        "height": 126.53125
+      },
+      {
+        "itemCount": 3,
+        "height": 168.53125
+      },
+      {
+        "itemCount": 8,
+        "height": 273.53125
+      }
+    ],
+    "legacyBroken": true
+  },
+  "overflowIndicator": {
+    "card_0": {
+      "scrollHeight": 174,
+      "clientHeight": 174,
+      "overflows": false,
+      "atBottomConditionOnLoad": true
+    },
+    "card_1": {
+      "scrollHeight": 174,
+      "clientHeight": 174,
+      "overflows": false,
+      "atBottomConditionOnLoad": true
+    },
+    "card_3": {
+      "scrollHeight": 174,
+      "clientHeight": 174,
+      "overflows": false,
+      "atBottomConditionOnLoad": true
+    },
+    "card_5": {
+      "scrollHeight": 176,
+      "clientHeight": 174,
+      "overflows": true,
+      "atBottomConditionOnLoad": true
+    },
+    "card_8": {
+      "scrollHeight": 272,
+      "clientHeight": 174,
+      "overflows": true,
+      "atBottomConditionOnLoad": false
+    },
+    "card_25": {
+      "scrollHeight": 816,
+      "clientHeight": 174,
+      "overflows": true,
+      "atBottomConditionOnLoad": false
+    },
+    "scrollDismissal": {
+      "scrollMax": 98,
+      "atBottomAfterScroll": true,
+      "chevronDismissedClass": true,
+      "chevronOpacity": "1"
+    },
+    "animation": {
+      "animationProperty": "1.4s ease-in-out infinite bobbingAnimation",
+      "targetLoop": "1.4s easeInOut",
+      "targetKeyframes": "y: [0, 2.5, 0]"
+    }
+  },
+  "tabularNumbers": {
+    "tabularDigitsWidthDifference": 0,
+    "tabularIsStrictlyEqual": true,
+    "proportionalWidthDifference": 12.46875
+  },
+  "fontWeights": {}
+}

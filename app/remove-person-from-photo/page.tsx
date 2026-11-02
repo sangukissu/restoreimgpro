@@ -10,7 +10,7 @@ import { RemovePersonFAQ } from "@/components/remove-person/faq"
 import { REMOVE_PERSON_FAQS } from "@/lib/feature-faqs"
 import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
-import { CTA } from "@/components/old-photo-restoration/CTA"
+import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
 
 export const metadata: Metadata = {
@@ -118,7 +118,7 @@ const faqJsonLd = {
 
 export default function RemovePersonFromPhotoPage() {
   return (
-    <div className="min-h-screen bg-brand-bg text-brand-black font-sans selection:bg-brand-orange selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-background text-ink font-sans selection:bg-primary selection:text-primary-foreground relative overflow-x-hidden transition-colors duration-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}

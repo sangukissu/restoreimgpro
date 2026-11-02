@@ -44,7 +44,7 @@ export function HeaderUser({ user, initialCreditBalance, onBuyCredits }: HeaderU
     <div className="flex items-center gap-3">
       {/* Credit Display */}
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/50 rounded-md">
+        <div className="flex items-center gap-2 px-2 py-1 bg-muted/50 rounded-md">
           <Coins className="h-4 w-4 text-amber-600" />
           <span className="text-sm font-medium text-foreground">
             {new Intl.NumberFormat("en-US").format(Number(credits || 0))}

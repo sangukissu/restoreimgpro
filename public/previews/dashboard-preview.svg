@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" style="background:#ffffff; font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;">
+  <defs>
+    <filter id="dashCardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.05"/>
+    </filter>
+    <filter id="dockShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#000000" flood-opacity="0.08"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Page Background -->
+  <rect width="1200" height="900" fill="#ffffff"/>
+
+  <!-- Top Title Strip -->
+  <g transform="translate(60, 40)">
+    <rect x="0" y="0" width="220" height="26" rx="13" fill="#f7f6f3" stroke="#e5e5e5" stroke-width="1"/>
+    <circle cx="12" cy="13" r="3.5" fill="#cd6928"/>
+    <text x="24" y="17" font-size="11.5" font-weight="500" fill="#6b6b6b">TARGET 3: DASHBOARD PANEL</text>
+
+    <text x="0" y="60" font-size="32" font-weight="500" letter-spacing="-0.03em" fill="#262422">
+      Dashboard Layout &amp; Panel Feel <tspan fill="#7d7d7d">max-w-[1080px]</tspan>
+    </text>
+    <text x="0" y="86" font-size="14.5" fill="#6b6b6b">
+      Centered container, 4-column stats band, squircle tool cards, dividerless table rows, and floating bottom dock navigation.
+    </text>
+  </g>
+
+  <!-- =========================================================================
+       MAIN DASHBOARD PANEL (MAX-W-[1080PX] EQUIVALENT)
+       ========================================================================= -->
+  <g transform="translate(60, 150)">
+    <!-- Container Outline (Visual representation of max-w-[1080px]) -->
+    <rect x="0" y="0" width="1080" height="660" rx="28" fill="#ffffff" stroke="#262422" stroke-opacity="0.1" stroke-width="1"/>
+
+    <!-- Dashboard Header Row -->
+    <g transform="translate(36, 28)">
+      <text x="0" y="24" font-size="24" font-weight="500" letter-spacing="-0.025em" fill="#262422">
+        Your archival studio, <tspan fill="#7d7d7d">ready for work.</tspan>
+      </text>
+      <text x="0" y="46" font-size="13" fill="#6b6b6b">
+        All restorations are encrypted and stored in your private Cloudflare R2 bucket.
+      </text>
+
+      <!-- Right Action Controls -->
+      <g transform="translate(800, 8)">
+        <rect x="0" y="0" width="96" height="34" rx="17" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.1" stroke-width="1"/>
+        <text x="14" y="21" font-size="12.5" font-weight="500" fill="#262422">30 Days ▾</text>
+
+        <rect x="106" y="0" width="102" height="34" rx="17" fill="#cd6928"/>
+        <text x="120" y="21" font-size="12.5" font-weight="500" fill="#ffffff">+ Upload</text>
+      </g>
+    </g>
+
+    <!-- 4-Column Stats Band -->
+    <g transform="translate(36, 92)">
+      <!-- Stat 1 -->
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="238" height="84" rx="18" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="16" y="26" font-size="12" fill="#6b6b6b">Photos restored</text>
+        <text x="180" y="26" font-size="11" font-weight="500" fill="#10b981">+12.4%</text>
+        <text x="16" y="60" font-size="28" font-weight="500" fill="#262422" font-family="'Geist Mono', monospace">1,284</text>
+      </g>
+
+      <!-- Stat 2 -->
+      <g transform="translate(256, 0)">
+        <rect x="0" y="0" width="238" height="84" rx="18" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="16" y="26" font-size="12" fill="#6b6b6b">Faces animated</text>
+        <text x="186" y="26" font-size="11" font-weight="500" fill="#10b981">+8.1%</text>
+        <text x="16" y="60" font-size="28" font-weight="500" fill="#262422" font-family="'Geist Mono', monospace">342</text>
+      </g>
+
+      <!-- Stat 3 -->
+      <g transform="translate(512, 0)">
+        <rect x="0" y="0" width="238" height="84" rx="18" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="16" y="26" font-size="12" fill="#6b6b6b">Archival storage</text>
+        <text x="174" y="26" font-size="11" fill="#7d7d7d">of 50 GB</text>
+        <text x="16" y="60" font-size="28" font-weight="500" fill="#262422" font-family="'Geist Mono', monospace">14.8 <tspan font-size="16" fill="#6b6b6b">GB</tspan></text>
+      </g>
+
+      <!-- Stat 4 -->
+      <g transform="translate(768, 0)">
+        <rect x="0" y="0" width="240" height="84" rx="18" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="16" y="26" font-size="12" fill="#6b6b6b">Credits balance</text>
+        <text x="190" y="26" font-size="11" font-weight="500" fill="#cd6928">PRO</text>
+        <text x="16" y="60" font-size="28" font-weight="500" fill="#262422" font-family="'Geist Mono', monospace">48 <tspan font-size="16" fill="#6b6b6b">rem</tspan></text>
+      </g>
+    </g>
+
+    <!-- 3 Squircle Tool Cards -->
+    <g transform="translate(36, 196)">
+      <!-- Tool 1: Restore -->
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="324" height="180" rx="22" fill="#ffffff" stroke="#262422" stroke-opacity="0.12" stroke-width="1" filter="url(#dashCardShadow)"/>
+        <!-- Recessed Inset -->
+        <rect x="6" y="6" width="312" height="110" rx="16" fill="#f7f6f3"/>
+        <circle cx="156" cy="61" r="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
+        <path d="M148 57 a8 8 0 1 1 14 6 l3 3" fill="none" stroke="#cd6928" stroke-width="2"/>
+        <text x="264" y="104" font-size="11" font-family="'Geist Mono', monospace" fill="#7d7d7d">1 credit</text>
+
+        <!-- Content -->
+        <text x="16" y="142" font-size="15" font-weight="500" fill="#262422">Restore Photo</text>
+        <text x="16" y="162" font-size="12.5" fill="#6b6b6b">Fix damage, scratches, and blur</text>
+        <text x="296" y="152" font-size="18" fill="#6b6b6b">›</text>
+      </g>
+
+      <!-- Tool 2: Animate -->
+      <g transform="translate(342, 0)">
+        <rect x="0" y="0" width="324" height="180" rx="22" fill="#ffffff" stroke="#262422" stroke-opacity="0.12" stroke-width="1" filter="url(#dashCardShadow)"/>
+        <!-- Recessed Inset -->
+        <rect x="6" y="6" width="312" height="110" rx="16" fill="#f7f6f3"/>
+        <circle cx="156" cy="61" r="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
+        <path d="M148 53 l18 9 l-18 9 z" fill="#cd6928"/>
+        <text x="260" y="104" font-size="11" font-family="'Geist Mono', monospace" fill="#7d7d7d">5 credits</text>
+
+        <!-- Content -->
+        <text x="16" y="142" font-size="15" font-weight="500" fill="#262422">Animate Portrait</text>
+        <text x="16" y="162" font-size="12.5" fill="#6b6b6b">Gentle eye blink, head tilt, smile</text>
+        <text x="296" y="152" font-size="18" fill="#6b6b6b">›</text>
+      </g>
+
+      <!-- Tool 3: Generational Portrait -->
+      <g transform="translate(684, 0)">
+        <rect x="0" y="0" width="324" height="180" rx="22" fill="#ffffff" stroke="#262422" stroke-opacity="0.12" stroke-width="1" filter="url(#dashCardShadow)"/>
+        <!-- Recessed Inset -->
+        <rect x="6" y="6" width="312" height="110" rx="16" fill="#f7f6f3"/>
+        <circle cx="156" cy="61" r="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1"/>
+        <path d="M148 68 v-2 a4 4 0 0 1 8 0 v2 M152 56 a3 3 0 1 0 0.01 0 M162 68 v-2 a3 3 0 0 0 -3 -3" fill="none" stroke="#cd6928" stroke-width="1.8"/>
+        <text x="254" y="104" font-size="11" font-family="'Geist Mono', monospace" fill="#7d7d7d">10 credits</text>
+
+        <!-- Content -->
+        <text x="16" y="142" font-size="15" font-weight="500" fill="#262422">Family Heritage</text>
+        <text x="16" y="162" font-size="12.5" fill="#6b6b6b">Reunite relatives across eras</text>
+        <text x="296" y="152" font-size="18" fill="#6b6b6b">›</text>
+      </g>
+    </g>
+
+    <!-- Dividerless Recent Studio Table Plate -->
+    <g transform="translate(36, 396)">
+      <rect x="0" y="0" width="1008" height="180" rx="20" fill="#f7f6f3" stroke="#262422" stroke-opacity="0.08" stroke-width="1"/>
+      <text x="20" y="28" font-size="14" font-weight="500" fill="#262422">Recent Studio Activity</text>
+      <text x="820" y="28" font-size="12" fill="#7d7d7d">Dividerless full-bleed rows</text>
+
+      <!-- Table Row 1 -->
+      <g transform="translate(0, 42)">
+        <rect x="0" y="0" width="1008" height="32" fill="transparent"/>
+        <circle cx="28" cy="16" r="3" fill="#10b981"/>
+        <text x="44" y="20" font-size="13" font-weight="400" fill="#262422">Grandparents_1952_Kodachrome.tiff</text>
+        <text x="840" y="20" font-size="12" fill="#7d7d7d" font-family="'Geist Mono', monospace">42.4 MB · 4K Master · 10m</text>
+        <line x1="20" y1="32" x2="988" y2="32" stroke="#262422" stroke-opacity="0.05" stroke-width="1"/>
+      </g>
+
+      <!-- Table Row 2 -->
+      <g transform="translate(0, 74)">
+        <rect x="0" y="0" width="1008" height="32" fill="#262422" fill-opacity="0.04"/>
+        <circle cx="28" cy="16" r="3" fill="#10b981"/>
+        <text x="44" y="20" font-size="13" font-weight="500" fill="#262422">High_School_Senior_Portrait_B&amp;W.png</text>
+        <text x="840" y="20" font-size="12" fill="#262422" font-family="'Geist Mono', monospace">18.1 MB · Colorized · 42m</text>
+        <line x1="20" y1="32" x2="988" y2="32" stroke="#262422" stroke-opacity="0.05" stroke-width="1"/>
+      </g>
+
+      <!-- Table Row 3 -->
+      <g transform="translate(0, 106)">
+        <rect x="0" y="0" width="1008" height="32" fill="transparent"/>
+        <circle cx="28" cy="16" r="3" fill="#f59e0b"/>
+        <text x="44" y="20" font-size="13" font-weight="400" fill="#262422">Military_Company_1944_Panoramic.tiff</text>
+        <text x="840" y="20" font-size="12" fill="#7d7d7d" font-family="'Geist Mono', monospace">124.6 MB · Denoise · 78%</text>
+        <line x1="20" y1="32" x2="988" y2="32" stroke="#262422" stroke-opacity="0.05" stroke-width="1"/>
+      </g>
+
+      <!-- Table Row 4 -->
+      <g transform="translate(0, 138)">
+        <rect x="0" y="0" width="1008" height="32" fill="transparent"/>
+        <circle cx="28" cy="16" r="3" fill="#10b981"/>
+        <text x="44" y="20" font-size="13" font-weight="400" fill="#262422">Victorian_Family_Tintype_1898.png</text>
+        <text x="840" y="20" font-size="12" fill="#7d7d7d" font-family="'Geist Mono', monospace">26.3 MB · Scratch Fix · 2h</text>
+      </g>
+    </g>
+
+    <!-- FLOATING BOTTOM DOCK NAVIGATION -->
+    <g transform="translate(325, 595)">
+      <rect x="0" y="0" width="430" height="46" rx="23" fill="#ffffff" fill-opacity="0.95" stroke="#262422" stroke-opacity="0.12" stroke-width="1" filter="url(#dockShadow)"/>
+
+      <!-- Item 1: Active (Aperture Pill) -->
+      <rect x="6" y="5" width="84" height="36" rx="18" fill="#262422"/>
+      <text x="24" y="27" font-size="12.5" font-weight="500" fill="#ffffff">Overview</text>
+
+      <!-- Item 2 -->
+      <text x="114" y="27" font-size="12.5" font-weight="500" fill="#6b6b6b">Restore</text>
+
+      <!-- Item 3 -->
+      <text x="194" y="27" font-size="12.5" font-weight="500" fill="#6b6b6b">Animate</text>
+
+      <!-- Item 4 -->
+      <text x="274" y="27" font-size="12.5" font-weight="500" fill="#6b6b6b">Archives</text>
+
+      <!-- Item 5 -->
+      <text x="356" y="27" font-size="12.5" font-weight="500" fill="#6b6b6b">Settings</text>
+    </g>
+  </g>
+
+  <!-- Bottom Legend -->
+  <g transform="translate(60, 850)">
+    <line x1="0" y1="0" x2="1080" y2="0" stroke="#f0f0f0" stroke-width="1"/>
+    <text x="0" y="22" font-size="12" font-weight="400" fill="#8c8c8c">
+      RestoreImgPro UI/UX Transformation · Dashboard Architecture · Floating Dock Bar · Weight Ceiling ≤ 500
+    </text>
+    <text x="960" y="22" font-size="12" font-weight="500" fill="#cd6928" font-family="'Geist Mono', monospace">
+      Target 3 of 5
+    </text>
+  </g>
+</svg>

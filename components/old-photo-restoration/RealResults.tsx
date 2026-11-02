@@ -1,6 +1,7 @@
-import Link from "next/link"
-import { CheckCircle2, AlertTriangle } from "lucide-react"
-import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
+import React from "react";
+import Link from "next/link";
+import { SECTION, COLUMN, BODY_GAP, SectionHead, SectionFoot } from "@/components/landing/section-head";
+import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
 
 /**
  * Before/after case studies built from BringBack demo outputs in /public
@@ -10,19 +11,22 @@ import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
  * of the four deliberately show limits — that is the point of the section.
  */
 type CaseStudy = {
-  id: string
-  title: string
-  mode: "Restore only" | "Restore + colorize"
-  before: { src: string; width: number; height: number; alt: string }
-  after: { src: string; width: number; height: number; alt: string }
-  repaired: string
-  check: string
-  link?: { href: string; label: string }
-}
+  id: string;
+  tag: string;
+  title: string;
+  mode: "Restore only" | "Restore + colorize";
+  isLimit?: boolean;
+  before: { src: string; width: number; height: number; alt: string };
+  after: { src: string; width: number; height: number; alt: string };
+  repaired: string;
+  check: string;
+  link?: { href: string; label: string };
+};
 
 const CASE_STUDIES: CaseStudy[] = [
   {
     id: "cracked-portrait",
+    tag: "Case Study // 01",
     title: "Cracked, chipped sepia portrait of a couple",
     mode: "Restore + colorize",
     before: {
@@ -44,6 +48,7 @@ const CASE_STUDIES: CaseStudy[] = [
   },
   {
     id: "faded-group",
+    tag: "Case Study // 02",
     title: "Faded, stained family group on a porch",
     mode: "Restore + colorize",
     before: {
@@ -65,8 +70,10 @@ const CASE_STUDIES: CaseStudy[] = [
   },
   {
     id: "tiny-scan",
+    tag: "Case Study // 03",
     title: "Dark, cracked snapshot from a tiny scan",
     mode: "Restore + colorize",
+    isLimit: true,
     before: {
       src: "/under-exposed.webp",
       width: 259,
@@ -87,8 +94,10 @@ const CASE_STUDIES: CaseStudy[] = [
   },
   {
     id: "early-digital",
+    tag: "Case Study // 04",
     title: "Early digital-camera photo: noise and low resolution",
     mode: "Restore only",
+    isLimit: true,
     before: {
       src: "/old-digi-camera.webp",
       width: 467,
@@ -107,121 +116,139 @@ const CASE_STUDIES: CaseStudy[] = [
       "The eyes now look toward the camera instead of to the side, an expression change the original did not have. Compare eye direction, hair, and skin texture before keeping a result.",
     link: { href: "/denoise-photos", label: "Denoise & unblur photos" },
   },
-]
-
-function ImagePanel({
-  image,
-  label,
-}: {
-  image: CaseStudy["before"]
-  label: "Before" | "After"
-}) {
-  return (
-    <figure className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100">
-      <img
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      <figcaption
-        className={`absolute bottom-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white ${
-          label === "After" ? "bg-brand-orange/90" : "bg-black/60"
-        }`}
-      >
-        {label}
-        <span className="hidden sm:inline">
-          {" "}· {image.width}×{image.height}px
-        </span>
-      </figcaption>
-    </figure>
-  )
-}
+];
 
 export function RealResults() {
   return (
-    <section id="real-results" className="py-24 px-4 sm:px-8 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-14">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Real Results <span className="text-brand-orange">//</span>
-            </div>
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              Old Photo Restoration <br />
-              <span className="text-gray-400">Before and After.</span>
-            </h2>
-          </div>
-          <div className="max-w-md">
-            <p className="text-lg text-gray-600 font-medium leading-relaxed">
+    <section id="real-results" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead
+          layout="center"
+          eyebrow="Archival Case Studies"
+          title={["Old photo restoration", "before and after."]}
+          lead={
+            <>
               Four BringBack outputs, including two where AI falls short. Each note says what was repaired and what was reconstructed, so you know what to check on your own photo. A restoration like these uses {FEATURE_CREDIT_COSTS.restore.credits} credit.
-            </p>
-          </div>
-        </div>
+            </>
+          }
+        />
 
-        <div className="bg-brand-surface p-3 sm:p-4 rounded-[2.2rem]">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {CASE_STUDIES.map((study) => (
-              <article
-                key={study.id}
-                className="bg-white rounded-[1.8rem] p-4 sm:p-6 border border-gray-100 shadow-sm flex flex-col gap-5"
-              >
-                <div className="grid grid-cols-2 gap-2">
-                  <ImagePanel image={study.before} label="Before" />
-                  <ImagePanel image={study.after} label="After" />
-                </div>
-
-                <div className="flex flex-col gap-4 px-1 sm:px-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-xl font-extrabold text-brand-black leading-snug mr-auto">
-                      {study.title}
-                    </h3>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-md">
-                      {study.mode}
-                    </span>
+        <div className={`${BODY_GAP} grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch`}>
+          {CASE_STUDIES.map((study) => (
+            <article
+              key={study.id}
+              className="relative isolate flex flex-col overflow-hidden plate-corners border border-edge/[0.06] bg-surface-2"
+            >
+              {/* Visual Frame: Padded inset directly inside the card */}
+              <div className="p-2 sm:p-2.5">
+                <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                  {/* Before Image */}
+                  <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface-3">
+                    <img
+                      src={study.before.src}
+                      alt={study.before.alt}
+                      width={study.before.width}
+                      height={study.before.height}
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                    <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-ink/75 backdrop-blur-md text-[10.5px] font-medium tracking-wide uppercase text-white shadow-xs">
+                      <span>Original</span>
+                      <span className="hidden sm:inline tabular-nums text-white/70"> · {study.before.width}×{study.before.height}</span>
+                    </div>
                   </div>
 
-                  <div className="flex gap-3">
-                    <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
-                    <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                      <strong className="text-brand-black">Repaired:</strong> {study.repaired}
-                    </p>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <AlertTriangle size={18} className="text-amber-500 shrink-0 mt-0.5" />
-                    <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                      <strong className="text-brand-black">Check before you keep it:</strong> {study.check}
-                      {study.link && (
-                        <>
-                          {" "}
-                          <Link
-                            href={study.link.href}
-                            className="font-bold text-brand-orange hover:text-brand-black transition-colors"
-                          >
-                            {study.link.label} →
-                          </Link>
-                        </>
-                      )}
-                    </p>
+                  {/* After Image */}
+                  <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface-3">
+                    <img
+                      src={study.after.src}
+                      alt={study.after.alt}
+                      width={study.after.width}
+                      height={study.after.height}
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                    <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary/90 backdrop-blur-md text-[10.5px] font-medium tracking-wide uppercase text-white shadow-xs">
+                      <span>Restored</span>
+                      <span className="hidden sm:inline tabular-nums text-white/80"> · {study.after.width}×{study.after.height}</span>
+                    </div>
                   </div>
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
+
+              {/* Content Area: Direct editorial flow without nested card boxes */}
+              <div className="flex flex-1 flex-col px-5 pb-6 pt-3 sm:px-6 sm:pb-7 sm:pt-4">
+                <header className="flex items-center justify-between gap-3">
+                  <span className="text-[12.5px] font-mono font-medium tabular-nums text-ink-7">
+                    {study.tag}
+                  </span>
+                  <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-ink-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                    {study.mode}
+                  </span>
+                </header>
+
+                <h3 className="text-ink text-[19px] sm:text-[21px] font-medium tracking-tight mt-3 mb-4 leading-snug">
+                  {study.title}
+                </h3>
+
+                <div className="h-px bg-edge/[0.06] mb-4" />
+
+                {/* Repaired Detail Note */}
+                <div>
+                  <div className="flex items-center gap-1.5 font-medium text-ink text-[12.5px] tracking-tight mb-1">
+                    <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
+                    Repaired Detail
+                  </div>
+                  <p className="bb-copy bb-copy-sm mt-1 max-w-[46rem] text-ink-5">
+                    {study.repaired}
+                  </p>
+                </div>
+
+                <div className="my-4 h-px bg-edge/[0.06]" />
+
+                {/* Check Before You Keep It Note */}
+                <div className="mt-auto">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-1.5 font-medium text-ink text-[12.5px] tracking-tight">
+                      <span className="size-1.5 rounded-full bg-primary inline-block" />
+                      Check Before You Keep It
+                    </div>
+                    {study.isLimit && (
+                      <span className="text-[10.5px] font-mono uppercase tracking-wider text-primary font-medium">
+                        // AI Limit
+                      </span>
+                    )}
+                  </div>
+                  <p className="bb-copy bb-copy-sm mt-1 max-w-[46rem] text-ink-5">
+                    {study.check}
+                  </p>
+                  {study.link && (
+                    <div className="mt-2.5">
+                      <Link
+                        href={study.link.href}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:text-ink transition-colors"
+                      >
+                        <span>{study.link.label}</span>
+                        <span>→</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
 
-        <p className="mt-8 text-sm text-gray-500 font-medium max-w-3xl">
-          Want to see how we judge results? Our{" "}
-          <Link href="/restoration-benchmark" className="font-bold text-brand-black underline decoration-brand-orange underline-offset-4">
-            restoration benchmark
-          </Link>{" "}
-          scores identity, damage repair, and invented detail on the same kinds of photos.
-        </p>
+        <SectionFoot
+          note={
+            <>
+              Want to see how we evaluate models objectively? Our restoration benchmark scores identity, damage repair, and invented detail across diverse historical prints.
+            </>
+          }
+          href="/restoration-benchmark"
+          label="Explore our restoration benchmark & methodology"
+        />
       </div>
     </section>
-  )
+  );
 }

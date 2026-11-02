@@ -117,11 +117,11 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
                <Link href="/">
-<div className="flex items-center justify-center border-brand-black/10 border rounded-lg bg-brand-surface text-white">
+                <div className="flex items-center justify-center border-edge/10 border rounded-lg bg-surface-2 text-ink">
                   <Image src="/bringback-logo.webp" alt="BringBack Logo" width={40} height={40} />
                 </div>                
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">BringBack AI</span>
+                  <span className="truncate font-medium">BringBack AI</span>
                   <span className="truncate text-xs">Old Photo Restoration</span>
                 </div>
               </Link>

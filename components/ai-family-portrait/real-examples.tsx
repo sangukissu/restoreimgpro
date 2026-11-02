@@ -2,13 +2,14 @@
 
 import React from "react"
 import Link from "next/link"
-import { Users, Heart, Calendar, Sparkles, ArrowRight, Layers, UserCheck } from "lucide-react"
+import { Users, Heart, Calendar, Sparkles, ArrowRight, Layers } from "lucide-react"
+import { PRIMARY_SM, ArrowChip } from "@/components/site/plates"
 
 const FAMILY_PORTRAIT_CASES = [
   {
     id: "case-1",
     category: "Separate Photos into One",
-    icon: <Users className="w-5 h-5 text-indigo-500" />,
+    icon: <Users className="w-5 h-5 text-primary" />,
     title: "Combine Up to 8 Separate Photos into One Family Portrait",
     story:
       "Create one family photo from individual pictures taken in different countries, at different events, or years apart. It is useful for long-distance families and occasions when everyone could not be photographed together.",
@@ -25,7 +26,7 @@ const FAMILY_PORTRAIT_CASES = [
   {
     id: "case-2",
     category: "3-Generation Reunion",
-    icon: <Calendar className="w-5 h-5 text-purple-500" />,
+    icon: <Calendar className="w-5 h-5 text-primary" />,
     title: "Combine Grandparents, Parents, and Children into One Portrait",
     story:
       "Build a multi-generation family portrait from separate grandparent, parent, and child photos—even when the generations never shared a camera. Restored ancestor photos can be combined with modern portraits in one family keepsake.",
@@ -42,7 +43,7 @@ const FAMILY_PORTRAIT_CASES = [
   {
     id: "case-3",
     category: "Memorial Portrait",
-    icon: <Heart className="w-5 h-5 text-rose-500" />,
+    icon: <Heart className="w-5 h-5 text-primary" />,
     title: "Add a Deceased Grandfather to a Family Portrait",
     story:
       "Create a memorial family portrait that brings a deceased parent or grandparent together with children and grandchildren. The result is a new commemorative portrait made from the family photos you provide, not a historical photograph.",
@@ -60,56 +61,45 @@ const FAMILY_PORTRAIT_CASES = [
 
 export function FamilyPortraitRealExamples() {
   return (
-    <section id="real-examples" className="py-16 sm:py-24 px-4 sm:px-8 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-        {/* Split Header */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 sm:gap-8 mb-12 sm:mb-16">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-1.5 bg-brand-black text-white px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-4 sm:mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> Common Use Cases <span className="text-brand-orange">//</span>
-            </div>
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black">
-              See Separate Source Photos <br />
-              <span className="text-gray-400"> Become One Family Portrait.</span>
-            </h2>
+    <section id="real-examples" className="w-full scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <div className="mx-auto max-w-2xl">
+            <div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Common use cases</div>
+            <h2 className="text-balance text-ink">See separate source photos <span className="text-ink-6">become one family portrait.</span></h2>
           </div>
-          <div className="max-w-sm">
-            <p className="text-base sm:text-lg text-gray-600 font-medium leading-relaxed">
-              Explore practical examples for long-distance families, multi-generation reunions, restored ancestor photos, and memorial family keepsakes.
-            </p>
-          </div>
+          <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Explore practical examples for long-distance families, multi-generation reunions, restored ancestor photos, and memorial family keepsakes.</div>
         </div>
 
-        {/* Visual Cards Suite */}
-        <div className="bg-brand-surface p-2 sm:p-4 rounded-[2rem] sm:rounded-[2.4rem]">
-          <div className="flex flex-col gap-6 sm:gap-8">
+        <div className="mt-12 plate-corners bg-surface-2 p-2 sm:mt-16 sm:p-2.5">
+          <div className="flex flex-col gap-2 sm:gap-2.5">
             {FAMILY_PORTRAIT_CASES.map((ex) => (
               <div
                 key={ex.id}
-                className="bg-white rounded-[1.6rem] sm:rounded-[2rem] p-5 sm:p-8 lg:p-10 border border-gray-100 shadow-sm transition-all hover:shadow-md"
+                className="plate-corners-sm bg-surface p-5 sm:p-8 lg:p-10 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]"
               >
                 {/* Category & Keyword Badge Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-gray-100 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-border/80 pb-4">
                   <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-surface border border-gray-100 flex items-center justify-center">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 plate-corners-xs bg-surface-2 border border-border/80 flex items-center justify-center">
                       {ex.icon}
                     </div>
-                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-brand-surface px-3 py-1 rounded-full text-gray-700">
+                    <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider bg-surface-2 px-3 py-1 rounded-full text-ink-5 border border-border/80">
                       {ex.category}
                     </span>
                   </div>
                 </div>
 
-                {/* Main Split Grid (Fully Responsive Flex & Grid Layout) */}
+                {/* Main Split Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-                  {/* Left Column: 4 Individual Input Photos Breakdown (Spans 5 Cols on LG) */}
+                  {/* Left Column: 4 Individual Input Photos Breakdown */}
                   <div className="lg:col-span-5 w-full flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-                        <Layers size={14} className="text-brand-orange" />
+                      <span className="text-xs font-medium uppercase tracking-wider text-ink-6 flex items-center gap-1.5">
+                        <Layers size={14} className="text-primary" />
                         Step 1: Upload Source Photos
                       </span>
-                      <span className="text-[10px] sm:text-[11px] font-bold bg-brand-surface px-2.5 py-0.5 rounded-md text-gray-500">
+                      <span className="text-[10px] sm:text-[11px] font-medium bg-surface-2 px-2.5 py-0.5 rounded-full text-ink-6 border border-border/80 tabular-nums">
                         upload up to 8 photos
                       </span>
                     </div>
@@ -118,7 +108,7 @@ export function FamilyPortraitRealExamples() {
                       {ex.inputs.map((input, i) => (
                         <div
                           key={i}
-                          className="relative rounded-xl sm:rounded-2xl overflow-hidden border border-gray-200 aspect-square bg-gray-900 shadow-sm group/inp"
+                          className="relative plate-corners-xs overflow-hidden border border-border/80 aspect-square bg-surface-3 shadow-xs group/inp"
                         >
                           <img
                             src={input.img}
@@ -126,7 +116,7 @@ export function FamilyPortraitRealExamples() {
                             className="w-full h-full object-cover group-hover/inp:scale-105 transition-transform duration-300"
                           />
 
-                          <div className="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur text-[10px] sm:text-xs font-extrabold text-brand-black px-2 py-1 rounded-lg truncate text-center shadow-sm">
+                          <div className="absolute bottom-2 left-2 right-2 bg-surface/95 backdrop-blur-sm text-[10px] sm:text-xs font-medium text-ink px-2 py-1 plate-corners-xs truncate text-center shadow-xs border border-border/80">
                             {input.label}
                           </div>
                         </div>
@@ -134,49 +124,47 @@ export function FamilyPortraitRealExamples() {
                     </div>
                   </div>
 
-                  {/* Right Column: Combined Family Portrait Result (Spans 7 Cols on LG) */}
+                  {/* Right Column: Combined Family Portrait Result */}
                   <div className="lg:col-span-7 w-full flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-brand-orange flex items-center gap-1.5">
+                      <span className="text-xs font-medium uppercase tracking-wider text-primary flex items-center gap-1.5">
                         <Sparkles size={14} />
                         Step 2: Generated Family Portrait
                       </span>
-                      <span className="text-[10px] sm:text-[11px] font-bold bg-brand-orange/10 px-2.5 py-0.5 rounded-md text-brand-orange">
+                      <span className="text-[10px] sm:text-[11px] font-medium bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full text-primary">
                         Shared Portrait Style
                       </span>
                     </div>
 
-                    <div className="relative rounded-2xl sm:rounded-[1.8rem] overflow-hidden border-2 sm:border-4 border-white shadow-lg bg-gray-900 w-full aspect-[4/3] flex flex-col justify-end">
+                    <div className="relative plate-corners-sm overflow-hidden border border-border/80 shadow-xs bg-surface-3 w-full aspect-[4/3] flex flex-col justify-end">
                       <img
                         src={ex.combinedImg}
                         alt={`Combined family portrait - ${ex.title}`}
                         className="w-full h-full object-cover"
                       />
 
-
-
-                      <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-black/80 backdrop-blur text-white p-2.5 sm:p-3 rounded-xl border border-white/20 text-[11px] sm:text-xs font-semibold text-center z-10">
+                      <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-ink/80 backdrop-blur-sm text-white p-2.5 sm:p-3 plate-corners-xs border border-white/20 text-[11px] sm:text-xs font-medium text-center z-10">
                         Composed Family Portrait created by BringBack AI
                       </div>
                     </div>
                   </div>
 
-                  {/* Bottom Story & CTA Row (Spans Full 12 Cols) */}
-                  <div className="lg:col-span-12 pt-5 sm:pt-6 border-t border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
+                  {/* Bottom Story & CTA Row */}
+                  <div className="lg:col-span-12 pt-5 sm:pt-6 border-t border-border/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
                     <div className="max-w-3xl">
-                      <h3 className="text-lg sm:text-xl font-extrabold text-brand-black mb-1.5 sm:mb-2">
+                      <h3 className="text-lg sm:text-xl font-medium text-ink mb-1.5 sm:mb-2">
                         {ex.title}
                       </h3>
-                      <p className="text-gray-600 font-medium text-xs sm:text-sm leading-relaxed">
+                      <p className="text-ink-5 font-normal text-xs sm:text-sm leading-relaxed">
                         {ex.story}
                       </p>
                     </div>
 
                     <Link href={ex.href} className="w-full md:w-auto shrink-0">
-                      <button className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-black text-white px-5 sm:px-6 py-3 sm:py-3.5 rounded-full font-bold text-xs sm:text-sm hover:bg-brand-orange transition-colors shadow-sm">
+                      <span className={PRIMARY_SM}>
                         <span>{ex.ctaText}</span>
-                        <ArrowRight size={15} />
-                      </button>
+                        <ArrowChip small />
+                      </span>
                     </Link>
                   </div>
                 </div>

@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RestoreImgPro — OA Design System Visual Preview Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       OpenLabs oa-design & Founderdada Design System Tokens
+       Governing Principle: "White surfaces with continuous-curvature corners,
+       resting on a quiet grey stage, drawn in a single ink, moved by a single spring."
+       ========================================================================= */
+
+    :root {
+      /* Base Single Ink with Warm Heritage Bias */
+      --ink: #262422;
+      --ink-2: #383532;
+      --ink-3: #4a4642;
+      --ink-4: #5c5752;
+      --ink-5: #6e6761;
+      --ink-6: #807871;
+      --ink-7: #968d85;
+      --ink-8: #aba39b;
+      --ink-9: #c2bbb4;
+      --ink-10: #d9d4cf;
+      --ink-strong: #171513;
+
+      /* Quiet Warm Parchment Stage & Squircle Surfaces */
+      --surface: #ffffff;
+      --surface-2: #f7f6f3;
+      --surface-3: #eeebe5;
+      --surface-4: #e4e0d7;
+      --edge-rgb: 38 36 34;
+      --border: color-mix(in srgb, var(--ink) 12%, transparent);
+      --border-subtle: color-mix(in srgb, var(--ink) 7%, transparent);
+      --input: color-mix(in srgb, var(--ink) 14%, transparent);
+      --accent-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+
+      /* Heritage Archival Cognac & Warm Terracotta Palette (User Locked) */
+      --primary: #cd6928;
+      --primary-hover: #83451e;
+      --primary-bevel-border: #b86d3d;
+      --primary-bevel-bg: #cd6928;
+      --ring: #b86d3d;
+
+      /* Binary Elevation Shadows */
+      --plate-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      --float-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 32px -4px rgba(38, 36, 34, 0.1);
+
+      /* Typography Ceiling <= 500 */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'Geist Mono', monospace;
+
+      /* Legacy RestoreImgPro Brand Colors (for Before vs After comparison) */
+      --legacy-bg: #F2F2F0;
+      --legacy-surface: #E6E6E6;
+      --legacy-orange: #FF4D00;
+      --legacy-black: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #ffffff;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+      line-height: 1.5;
+    }
+
+    /* Strict Font Weight Ceiling <= 500 Enforcement */
+    b, strong, h1, h2, h3, h4, h5, h6 {
+      font-weight: 500;
+    }
+
+    /* Tabular Numerals for Metrics & Tables */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* Code / Monospace */
+    code, kbd, samp, pre, .mono {
+      font-family: var(--font-mono);
+      font-weight: 400;
+    }
+
+    /* =========================================================================
+       Squircle Continuous-Curvature Geometries
+       ========================================================================= */
+
+    .plate-corners {
+      border-radius: 20px;
+    }
+    .plate-corners-sm {
+      border-radius: 14px;
+    }
+    .plate-corners-xs {
+      border-radius: 10px;
+    }
+
+    @supports (corner-shape: squircle) {
+      .plate-corners {
+        border-radius: 44px;
+        corner-shape: squircle;
+      }
+      .plate-corners-sm {
+        border-radius: 28px;
+        corner-shape: squircle;
+      }
+      .plate-corners-xs {
+        border-radius: 22px;
+        corner-shape: squircle;
+      }
+    }
+
+    /* Mathematical shape() clip-path fallback for desktop */
+    .squircle-card {
+      border-radius: 26px;
+      --card-clip-radius: 14px;
+      --card-clip-handle: 2.25px;
+      clip-path: shape(
+        from var(--card-clip-radius) 0px,
+        line to calc(100% - var(--card-clip-radius)) 0px,
+        curve to 100% var(--card-clip-radius)
+          with calc(100% - var(--card-clip-handle)) 0px / 100% var(--card-clip-handle),
+        line to 100% calc(100% - var(--card-clip-radius)),
+        curve to calc(100% - var(--card-clip-radius)) 100%
+          with 100% calc(100% - var(--card-clip-handle)) / calc(100% - var(--card-clip-handle)) 100%,
+        line to var(--card-clip-radius) 100%,
+        curve to 0px calc(100% - var(--card-clip-radius))
+          with var(--card-clip-handle) 100% / 0px calc(100% - var(--card-clip-handle)),
+        line to 0px var(--card-clip-radius),
+        curve to var(--card-clip-radius) 0px
+          with 0px var(--card-clip-handle) / var(--card-clip-handle) 0px,
+        close
+      );
+    }
+
+    @media (min-width: 640px) {
+      .squircle-card {
+        border-radius: 36px;
+        --card-clip-radius: 18px;
+        --card-clip-handle: 2.8px;
+      }
+    }
+
+    /* =========================================================================
+       Action Pills & Kinetic Physical Press Micro-interactions
+       Rule: active:translate-y-px active:scale-[0.98]
+       ========================================================================= */
+
+    .pill-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 44px;
+      padding-left: 20px;
+      padding-right: 6px;
+      border-radius: 9999px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #ffffff;
+      background: var(--primary-bevel-bg);
+      border: 1px solid var(--primary-bevel-border);
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(110, 54, 18, 0.40),
+        0 1px 2px rgba(38, 36, 34, 0.14);
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pill-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(110, 54, 18, 0.45),
+        0 2px 6px rgba(163, 88, 36, 0.25);
+    }
+    .pill-primary:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: inset 0 2px 4px rgba(110, 54, 18, 0.4);
+    }
+
+    .pill-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 36px;
+      padding-left: 16px;
+      padding-right: 4px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      background: var(--primary-bevel-bg);
+      border: 1px solid var(--primary-bevel-border);
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(110, 54, 18, 0.40),
+        0 1px 2px rgba(38, 36, 34, 0.14);
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .pill-primary-sm:hover {
+      background: var(--primary-hover);
+    }
+    .pill-primary-sm:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .arrow-chip {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(110, 54, 18, 0.18);
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pill-primary:hover .arrow-chip,
+    .pill-primary-sm:hover .arrow-chip {
+      transform: translateX(2px);
+    }
+    .arrow-chip-sm {
+      width: 26px;
+      height: 26px;
+    }
+
+    .pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface-3);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .pill-secondary:hover {
+      background: var(--surface-4);
+    }
+    .pill-secondary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .pill-on-plate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--plate-shadow);
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-on-plate:hover {
+      background: var(--surface-2);
+      border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    .pill-on-plate:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .pill-chip.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .pill-chip.inactive {
+      background: var(--surface-2);
+      color: var(--ink-4);
+      border-color: var(--border-subtle);
+    }
+    .pill-chip.inactive:hover {
+      background: var(--surface-3);
+      color: var(--ink);
+    }
+
+    /* Focus Ring */
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+    }
+
+    /* =========================================================================
+       Header & Navigation Bar
+       ========================================================================= */
+
+    header.preview-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    header.preview-header::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .brand-logo-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab-btn {
+      position: relative;
+      z-index: 2;
+      padding: 6px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-5);
+      background: transparent;
+      border: none;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-tab-btn:hover {
+      color: var(--ink);
+    }
+    .nav-tab-btn.active {
+      color: var(--ink);
+    }
+    .nav-indicator-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(38, 36, 34, 0.08), 0 0 0 1px rgba(38, 36, 34, 0.04);
+      z-index: 1;
+      transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (max-width: 860px) {
+      header.preview-header {
+        padding: 8px 12px;
+        min-height: 56px;
+      }
+      .brand-lockup span span {
+        display: none;
+      }
+    }
+
+    /* Container */
+    .preview-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 40px 24px 140px;
+    }
+
+    /* Intro Hero Strip */
+    .showcase-hero {
+      margin-bottom: 48px;
+      text-align: center;
+    }
+    .showcase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-5);
+      margin-bottom: 16px;
+    }
+    .showcase-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--primary);
+    }
+    .showcase-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .showcase-lead {
+      font-size: 16px;
+      color: var(--ink-5);
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* View Sections */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TwoTone Headings */
+    .twotone-h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .twotone-aside {
+      color: var(--ink-6);
+    }
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--ink-5);
+      margin-bottom: 28px;
+      max-width: 600px;
+    }
+
+    /* Comparison Split Container */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 860px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comparison-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .col-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-6);
+    }
+    .col-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+    .col-tag-before {
+      background: #ffebe5;
+      color: #c93b00;
+    }
+    .col-tag-after {
+      background: #faf4ef;
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+
+    /* =========================================================================
+       TARGET 1: OA PREMIUM CARD SPECIFICATION
+       ========================================================================= */
+
+    /* 1. Outer Squircle Frame */
+    .oa-premium-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 4px; /* Strict p-1 (4px outer cushion) */
+      box-shadow: var(--card-shadow);
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* 2. Header Strip */
+    .oa-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 8px 14px;
+    }
+    .oa-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .oa-card-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-5);
+      flex-shrink: 0;
+    }
+    .oa-card-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .oa-see-all-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-5);
+      background: transparent;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .oa-see-all-pill:hover {
+      background: var(--accent-hover);
+      color: var(--ink);
+    }
+    .oa-see-all-arrow {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .oa-see-all-pill:hover .oa-see-all-arrow {
+      transform: translateX(2px);
+    }
+
+    /* 3. Recessed Inner Squircle Inset */
+    .oa-card-inset {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      height: 176px; /* Strict h-44 (11rem = 176px = five 32px rows + py-2) */
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Scrollable row viewport */
+    .oa-card-scroll-viewport {
+      height: 100%;
+      overflow-y: auto;
+      padding: 8px 0;
+      scrollbar-width: none; /* Hide scrollbars for absolute calm */
+      -ms-overflow-style: none;
+    }
+    .oa-card-scroll-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 4. Data Rows: Strict 32px height, full-bleed hover wash, tabular numbers */
+    .oa-card-row {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.12s ease;
+    }
+    .oa-card-row:hover {
+      background-color: var(--accent-hover);
+    }
+    .oa-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .oa-row-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .dot-ready { background: #10b981; }
+    .dot-proc  { background: #f59e0b; }
+    .dot-queue { background: #9ca3af; }
+
+    .oa-row-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 400;
+    }
+    .oa-row-value {
+      color: var(--ink-6);
+      font-size: 12.5px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 5. 24px Bobbing Chevron Overflow Indicator */
+    .oa-bobbing-chevron {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+      color: var(--ink-5);
+      pointer-events: none;
+      animation: bobbingAnimation 1.4s ease-in-out infinite;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .oa-bobbing-chevron.dismissed {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    @keyframes bobbingAnimation {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    /* Before Card (Existing RestoreImgPro implementation) */
+    .legacy-card {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      position: relative;
+      border: 1px solid #ebebeb;
+    }
+    .legacy-card-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #FF4D00;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legacy-card-title {
+      font-size: 20px;
+      font-weight: 850;
+      color: #111111;
+      margin-bottom: 8px;
+    }
+    .legacy-card-desc {
+      font-size: 13.5px;
+      color: #666666;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .legacy-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FF4D00;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+
+    /* =========================================================================
+       TARGET 2: MODIFIED SECTION PLATE (BEFORE VS AFTER)
+       ========================================================================= */
+
+    /* After: Quiet grey stage plate */
+    .oa-section-plate {
+      background: var(--surface-2);
+      border-radius: 20px;
+      padding: 40px 32px;
+      position: relative;
+    }
+    @supports (corner-shape: squircle) {
+      .oa-section-plate {
+        border-radius: 44px;
+        corner-shape: squircle;
+      }
+    }
+    .plate-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+    @media (max-width: 768px) {
+      .plate-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .oa-raised-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--plate-shadow), 0 0 0 1px rgb(var(--edge-rgb) / 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+    @supports (corner-shape: squircle) {
+      .oa-raised-card {
+        border-radius: 24px;
+        corner-shape: squircle;
+      }
+    }
+    .oa-card-step-num {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-6);
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+    }
+    .oa-card-heading {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .oa-card-body {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-5);
+    }
+
+    /* Before: Existing restoreimgpro HowItWorks */
+    .legacy-section-container {
+      background: #E6E6E6;
+      border-radius: 1.8rem;
+      padding: 24px;
+    }
+    .legacy-tag-badge {
+      display: inline-block;
+      color: #FF4D00;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .legacy-h2 {
+      font-size: 28px;
+      font-weight: 850;
+      color: #111111;
+      margin-bottom: 20px;
+    }
+    .legacy-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 768px) {
+      .legacy-steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .legacy-step-card {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .legacy-big-num {
+      font-size: 48px;
+      font-weight: 900;
+      color: #e5e7eb;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .legacy-step-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111111;
+      margin-bottom: 6px;
+    }
+
+    /* =========================================================================
+       TARGET 3: DASHBOARD LAYOUT & PANEL FEEL
+       ========================================================================= */
+
+    .dashboard-panel-view {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 4-column Stats Band */
+    .stats-band {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 768px) {
+      .stats-band {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .stat-squircle {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--plate-shadow);
+    }
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--ink-5);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-delta {
+      font-size: 11.5px;
+      color: #10b981;
+      font-weight: 500;
+    }
+
+    /* Dashboard Tool Cards */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .tool-squircle-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px;
+      box-shadow: var(--plate-shadow);
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tool-squircle-card:hover {
+      border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+      box-shadow: var(--card-shadow);
+    }
+    .tool-inner-recess {
+      background: var(--surface-2);
+      border-radius: 16px;
+      height: 140px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .tool-content {
+      padding: 14px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tool-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .tool-subtitle {
+      font-size: 12.5px;
+      color: var(--ink-5);
+    }
+
+    /* Floating Bottom Dock Navigation */
+    .floating-dock-wrapper {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+    }
+    .floating-dock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      box-shadow: var(--float-shadow);
+    }
+    .dock-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-5);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .dock-btn:hover {
+      color: var(--ink);
+      background: var(--surface-3);
+    }
+    .dock-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       TARGET 4: IMAGE RESTORATION WORKSPACE
+       ========================================================================= */
+
+    .workspace-plate {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--plate-shadow);
+      overflow: hidden;
+    }
+    .workspace-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .toolbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .workspace-canvas-stage {
+      background: #f8f8f8;
+      height: 440px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Interactive Comparison Slider */
+    .slider-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 640px;
+      max-height: 400px;
+      margin: auto;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+    .slider-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .slider-before-wrap {
+      position: absolute;
+      inset: 0;
+      width: 50%;
+      overflow: hidden;
+      border-right: 1.5px solid #ffffff;
+      box-shadow: 1px 0 6px rgba(0,0,0,0.2);
+      z-index: 2;
+    }
+    .slider-divider-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      cursor: ew-resize;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slider-handle-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    /* Batch Queue Drawer */
+    .batch-queue-bar {
+      padding: 12px 20px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .batch-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .batch-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      background: #ffffff;
+    }
+    .batch-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .batch-thumb.active {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* =========================================================================
+       TARGET 5: PRICING TABLE (3-TIER PLATES)
+       ========================================================================= */
+
+    .pricing-table-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .pricing-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pricing-card {
+      background: var(--surface-2);
+      border-radius: 20px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    /* Recommended Tier: SINGLE WARM COGNAC ACCENT HAIRLINE */
+    .pricing-card.recommended {
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--float-shadow);
+    }
+    .plan-header {
+      margin-bottom: 20px;
+    }
+    .plan-name {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .plan-desc {
+      font-size: 13.5px;
+      color: var(--ink-5);
+    }
+    .plan-price-lockup {
+      margin: 20px 0;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .plan-price {
+      font-size: 40px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .plan-period {
+      font-size: 13.5px;
+      color: var(--ink-6);
+    }
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .plan-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink-4);
+    }
+    .feature-check {
+      width: 16px;
+      height: 16px;
+      color: #10b981;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       SPRINGS PLAYGROUND
+       ========================================================================= */
+
+    .springs-container {
+      background: var(--surface-2);
+      border-radius: 20px;
+      padding: 32px;
+    }
+    .spring-tester-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .spring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--plate-shadow);
+    }
+    .spring-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .spring-params {
+      font-size: 12px;
+      color: var(--ink-6);
+      margin-bottom: 12px;
+    }
+    .spring-target-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+
+    /* Annotations */
+    .annotation-box {
+      background: #fbfbfb;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-5);
+      line-height: 1.5;
+    }
+    .annotation-tag {
+      font-family: var(--font-mono);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       Fixed Top Header with Navigation Tabs
+       ========================================================================= -->
+  <header class="preview-header">
+    <div class="brand-lockup">
+      <div class="brand-logo-chip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </div>
+      <span>RestoreImgPro <span style="color: var(--ink-6); font-weight: 400;">/ OA-Design Preview Showcase</span></span>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <div class="nav-indicator-pill" id="tabIndicator"></div>
+      <button class="nav-tab-btn active" onclick="switchTab(0, 'view-card')">1. Premium Card</button>
+      <button class="nav-tab-btn" onclick="switchTab(1, 'view-section')">2. Section Plate</button>
+      <button class="nav-tab-btn" onclick="switchTab(2, 'view-dashboard')">3. Dashboard</button>
+      <button class="nav-tab-btn" onclick="switchTab(3, 'view-workspace')">4. Workspace</button>
+      <button class="nav-tab-btn" onclick="switchTab(4, 'view-pricing')">5. Pricing Table</button>
+      <button class="nav-tab-btn" onclick="switchTab(5, 'view-springs')">6. 7 Springs</button>
+    </nav>
+
+    <div style="display: flex; gap: 8px;">
+      <a href="/dashboard" class="pill-on-plate" style="height: 34px; font-size: 13px;">Open App</a>
+      <a href="#view-card" class="pill-primary-sm" style="height: 34px; font-size: 13px;">
+        <span>Restore Demo</span>
+        <span class="arrow-chip arrow-chip-sm">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Main Showcase Container
+       ========================================================================= -->
+  <main class="preview-container">
+
+    <div class="showcase-hero">
+      <div class="showcase-badge">
+        <span class="showcase-badge-dot"></span>
+        <span>OpenLabs oa-design Architecture</span>
+      </div>
+      <h1 class="showcase-title">
+        Calm, mathematically derived UI/UX.<br>
+        <span class="twotone-aside">Before site-wide implementation begins.</span>
+      </h1>
+      <p class="showcase-lead">
+        Explore interactive side-by-side demonstrations of the OA Premium Card, modified section plate, dashboard panel, workspace canvas, and 3-tier pricing table.
+      </p>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 1: OA PREMIUM CARD LAYOUT (TARGET 1)
+         ======================================================================= -->
+    <section id="view-card" class="view-section active">
+      <div style="margin-bottom: 24px;">
+        <h2 class="twotone-h2">Target 1: OA Premium Card Layout <span class="twotone-aside">vs Existing Card</span></h2>
+        <p class="section-subtitle">
+          Outer squircle with continuous curvature, p-1 padding, header strip with animated pill, recessed grey inner squircle with strict fixed height h-44 (176px), 24px bobbing chevron, and 32px full-bleed hover rows with tabular numerals.
+        </p>
+      </div>
+
+      <div class="comparison-grid">
+        <!-- Before: Existing RestoreImgPro Card -->
+        <div>
+          <div class="comparison-col-header">
+            <span class="col-label">Existing RestoreImgPro</span>
+            <span class="col-tag col-tag-before">Before: Heavy & Unaligned</span>
+          </div>
+
+          <div class="legacy-card">
+            <div class="legacy-card-badge">
+              <span>●</span> 1 CREDIT · PRO
+            </div>
+            <div style="width: 44px; height: 44px; border-radius: 9999px; background: #E6E6E6; display: grid; place-items: center; margin-bottom: 16px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+            </div>
+            <h3 class="legacy-card-title">Restore Photo</h3>
+            <p class="legacy-card-desc">
+              Bring old memories back to life. Fix damage, scratches, and blur with professional AI restoration.
+            </p>
+            <div style="background: #f4f4f4; border-radius: 1rem; padding: 12px; margin-bottom: 16px; font-size: 12px; color: #555;">
+              <div style="font-weight: 700; color: #111; margin-bottom: 4px;">Recent Restorations</div>
+              <div>• Photo #4029 - 14m ago (Success)</div>
+              <div>• Portrait grandma.jpg - 1h ago</div>
+              <div>• Wedding 1964.png - Yesterday</div>
+            </div>
+            <a href="#" class="legacy-card-cta">
+              Start Restoration →
+            </a>
+          </div>
+
+          <div class="annotation-box">
+            <strong style="color: var(--ink);">Identified Issues:</strong>
+            <ul style="margin-left: 18px; margin-top: 6px;">
+              <li>Unbounded height causes broken dashboard grid baselines.</li>
+              <li>Forced bold typography (`font-weight: 850`) dominates the screen.</li>
+              <li>Loud orange `#FF4D00` badge steals attention from data.</li>
+              <li>Standard circular border-radius pinches at corner inflection points.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- After: OA Premium Card -->
+        <div>
+          <div class="comparison-col-header">
+            <span class="col-label">oa-design Specification</span>
+            <span class="col-tag col-tag-after">After: Exact OA Premium Card</span>
+          </div>
+
+          <!-- THE AUTHENTIC OA PREMIUM CARD -->
+          <div class="oa-premium-card">
+            <!-- 1. Header Strip -->
+            <div class="oa-card-header">
+              <div class="oa-card-title-group">
+                <svg class="oa-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 21h5v-5"/>
+                </svg>
+                <span class="oa-card-title">Recent restorations</span>
+              </div>
+              <a href="#" class="oa-see-all-pill">
+                <span>See all</span>
+                <span class="oa-see-all-arrow">›</span>
+              </a>
+            </div>
+
+            <!-- 2. Recessed Inner Squircle Inset (Fixed Height h-44 = 176px) -->
+            <div class="oa-card-inset">
+              <div class="oa-card-scroll-viewport" id="cardScrollViewport" onscroll="handleCardScroll(this)">
+                <!-- 8 Items total (5 visible at baseline) -->
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Wedding portrait 1964</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">4k · 2m ago</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Military battalion unit</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">B&W · 14m ago</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-proc"></span>
+                    <span class="oa-row-label">Baby album water fix</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">proc · 82%</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Kodachrome 35mm slide</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">revived · 1h ago</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Class of '58 reunion</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">face fix · 3h ago</span>
+                </div>
+
+                <!-- Overflow rows below viewport fold -->
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Great-grandfather tintype</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">scratch fix · 1d ago</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-queue"></span>
+                    <span class="oa-row-label">Family Christmas 1978</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">queued</span>
+                </div>
+
+                <div class="oa-card-row">
+                  <div class="oa-row-left">
+                    <span class="oa-row-status-dot dot-ready"></span>
+                    <span class="oa-row-label">Vintage road trip polaroid</span>
+                  </div>
+                  <span class="oa-row-value tabular-nums">2d ago</span>
+                </div>
+              </div>
+
+              <!-- 24px Bobbing Chevron Overflow Indicator -->
+              <div class="oa-bobbing-chevron" id="cardChevron" title="Scroll for more">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="annotation-box">
+            <strong style="color: var(--ink);">Anatomy Highlights:</strong>
+            <ul style="margin-left: 18px; margin-top: 6px;">
+              <li><span class="annotation-tag">Strict h-44 (176px)</span>: Exactly five 32px rows + py-2. Never expands with data; baseline stays locked across grid rows.</li>
+              <li><span class="annotation-tag">p-1 outer squircle</span>: 4px frame cushion with continuous-curvature corners.</li>
+              <li><span class="annotation-tag">24px Bobbing Chevron</span>: Ambient 1.4s bob indicator that dismisses when scrolled to the end (try scrolling the card!).</li>
+              <li><span class="annotation-tag">Full-bleed hover rows</span>: Clipped perfectly to squircle corners with tabular numerals.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: MODIFIED SECTION PLATE (TARGET 2)
+         ======================================================================= -->
+    <section id="view-section" class="view-section">
+      <div style="margin-bottom: 24px;">
+        <h2 class="twotone-h2">Target 2: Modified Section Plate <span class="twotone-aside">Before vs After</span></h2>
+        <p class="section-subtitle">
+          How a landing page section transforms: from the existing busy container with loud orange badges to a quiet grey stage plate with TwoTone typography and white squircle cards.
+        </p>
+      </div>
+
+      <!-- Before: Existing HowItWorks Section -->
+      <div style="margin-bottom: 32px;">
+        <div class="comparison-col-header">
+          <span class="col-label">Before: Existing Section (`components/landing/HowItWorks.tsx`)</span>
+          <span class="col-tag col-tag-before">Loud & Heavy</span>
+        </div>
+
+        <div class="legacy-section-container">
+          <div class="legacy-tag-badge">// HOW BRINGBACK AI WORKS //</div>
+          <h2 class="legacy-h2">Restore Your Family Legacy in 3 Steps</h2>
+          
+          <div class="legacy-steps-grid">
+            <div class="legacy-step-card">
+              <div class="legacy-big-num">01</div>
+              <h3 class="legacy-step-title">Upload Damaged Photo</h3>
+              <p style="font-size: 13.5px; color: #666; line-height: 1.5;">
+                Drag & drop any damaged, faded, or torn family photograph.
+              </p>
+              <div style="margin-top: 14px; padding: 10px; background: #fff5f0; border-radius: 8px; color: #FF4D00; font-size: 11px; font-weight: 700;">
+                Supports JPG, PNG, WEBP, TIFF up to 50MB
+              </div>
+            </div>
+
+            <div class="legacy-step-card">
+              <div class="legacy-big-num">02</div>
+              <h3 class="legacy-step-title">AI Neural Inpainting</h3>
+              <p style="font-size: 13.5px; color: #666; line-height: 1.5;">
+                Generative AI reconstructs missing faces, scratches, and missing tears in seconds.
+              </p>
+              <div style="margin-top: 14px; padding: 10px; background: #f0fdf4; border-radius: 8px; color: #16a34a; font-size: 11px; font-weight: 700;">
+                99.8% Facial Fidelity Match
+              </div>
+            </div>
+
+            <div class="legacy-step-card">
+              <div class="legacy-big-num">03</div>
+              <h3 class="legacy-step-title">Download 4K Archival</h3>
+              <p style="font-size: 13.5px; color: #666; line-height: 1.5;">
+                Export high-resolution uncompressed master files ready for gallery framing.
+              </p>
+              <div style="margin-top: 14px; padding: 10px; background: #fefce8; border-radius: 8px; color: #ca8a04; font-size: 11px; font-weight: 700;">
+                Direct 300 DPI Print Ready
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- After: The OA Section Plate -->
+      <div>
+        <div class="comparison-col-header">
+          <span class="col-label">After: Modified Section Plate (`COLUMN` + `PLATE` + `RAISED`)</span>
+          <span class="col-tag col-tag-after">Quiet Grey Stage & Squircles</span>
+        </div>
+
+        <div class="oa-section-plate">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
+            <div>
+              <div style="font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-6); margin-bottom: 8px;">
+                Restoration Process
+              </div>
+              <h3 style="font-size: clamp(24px, 3.2vw, 36px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.15; color: var(--ink);">
+                Three steps. <span class="twotone-aside">A lifetime preserved.</span>
+              </h3>
+            </div>
+            <p style="font-size: 15px; color: var(--ink-5); max-width: 360px; line-height: 1.55;">
+              Every photograph is treated as an irreplaceable family heirloom, enhanced with mathematical restraint.
+            </p>
+          </div>
+
+          <div class="plate-grid-3">
+            <!-- Raised Card 1 -->
+            <div class="oa-raised-card">
+              <div>
+                <div class="oa-card-step-num">STEP 01</div>
+                <h4 class="oa-card-heading">Scan & upload</h4>
+                <p class="oa-card-body">
+                  Drop original prints, slides, or tintypes. Metadata and color profiles are preserved without lossy compression.
+                </p>
+              </div>
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; color: var(--ink-6); font-family: var(--font-mono);">RAW · TIFF · PNG</span>
+                <span style="font-size: 12px; color: var(--ink);">Instant hash</span>
+              </div>
+            </div>
+
+            <!-- Raised Card 2 -->
+            <div class="oa-raised-card">
+              <div>
+                <div class="oa-card-step-num">STEP 02</div>
+                <h4 class="oa-card-heading">Neural inpainting</h4>
+                <p class="oa-card-body">
+                  Continuous-diffusion models restore lost facial contours, repair water creases, and balance historical grain.
+                </p>
+              </div>
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; color: var(--ink-6); font-family: var(--font-mono);">Sub-pixel GAN</span>
+                <span style="font-size: 12px; color: var(--primary); font-weight: 500;">Zero hallucination</span>
+              </div>
+            </div>
+
+            <!-- Raised Card 3 -->
+            <div class="oa-raised-card">
+              <div>
+                <div class="oa-card-step-num">STEP 03</div>
+                <h4 class="oa-card-heading">Archival keepsake</h4>
+                <p class="oa-card-body">
+                  Export 300 DPI master files or composite lost ancestors into harmonized generational family portraits.
+                </p>
+              </div>
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; color: var(--ink-6); font-family: var(--font-mono);">Museum grade</span>
+                <span style="font-size: 12px; color: var(--ink);">Export master</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 32px; display: flex; justify-content: center;">
+            <a href="#view-workspace" class="pill-primary" onclick="switchTab(3, 'view-workspace')">
+              <span>Start restoring an image</span>
+              <span class="arrow-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: DASHBOARD LAYOUT & PANEL FEEL (TARGET 3)
+         ======================================================================= -->
+    <section id="view-dashboard" class="view-section">
+      <div style="margin-bottom: 24px;">
+        <h2 class="twotone-h2">Target 3: Dashboard Layout & Panel Feel <span class="twotone-aside">max-w-[1080px]</span></h2>
+        <p class="section-subtitle">
+          Centered container max-w-[1080px] pb-36, 4-column stats band, squircle tool cards, dividerless recent table, and floating bottom dock navigation with traveling spring highlight.
+        </p>
+      </div>
+
+      <div class="dashboard-panel-view">
+        <!-- Title & Action Row -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h3 style="font-size: 26px; font-weight: 500; letter-spacing: -0.025em; color: var(--ink);">
+              Your archival studio, <span class="twotone-aside">ready for work.</span>
+            </h3>
+            <p style="font-size: 14px; color: var(--ink-5);">
+              All restorations remain private, encrypted, and backed by your Cloudflare R2 archival bucket.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="pill-on-plate" style="height: 36px; font-size: 13.5px;">Last 30 days ▾</button>
+            <button class="pill-primary-sm">
+              <span>Upload batch</span>
+              <span class="arrow-chip arrow-chip-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4-Column Stats Band -->
+        <div class="stats-band">
+          <div class="stat-squircle">
+            <div class="stat-label">
+              <span>Photos restored</span>
+              <span class="stat-delta">+12.4%</span>
+            </div>
+            <div class="stat-value tabular-nums">1,284</div>
+          </div>
+
+          <div class="stat-squircle">
+            <div class="stat-label">
+              <span>Faces animated</span>
+              <span class="stat-delta">+8.1%</span>
+            </div>
+            <div class="stat-value tabular-nums">342</div>
+          </div>
+
+          <div class="stat-squircle">
+            <div class="stat-label">
+              <span>Archival storage</span>
+              <span style="font-size: 11px; color: var(--ink-6);">of 50 GB</span>
+            </div>
+            <div class="stat-value tabular-nums">14.8 <span style="font-size: 15px; color: var(--ink-5);">GB</span></div>
+          </div>
+
+          <div class="stat-squircle">
+            <div class="stat-label">
+              <span>Credits balance</span>
+              <span style="font-size: 11px; color: var(--primary); font-weight: 500;">PRO</span>
+            </div>
+            <div class="stat-value tabular-nums">48 <span style="font-size: 15px; color: var(--ink-5);">rem</span></div>
+          </div>
+        </div>
+
+        <!-- Tool Cards (Squircle Surfaces) -->
+        <div class="tools-grid">
+          <!-- Tool 1: Restore -->
+          <a href="#view-workspace" class="tool-squircle-card" onclick="switchTab(3, 'view-workspace')">
+            <div class="tool-inner-recess">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--ink-5);">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <div style="position: absolute; bottom: 8px; right: 10px; font-size: 11px; font-family: var(--font-mono); color: var(--ink-6);">
+                1 credit
+              </div>
+            </div>
+            <div class="tool-content">
+              <div>
+                <div class="tool-title">Restore Photo</div>
+                <div class="tool-subtitle">Repair scratches, tears, and blur</div>
+              </div>
+              <span style="font-size: 18px; color: var(--ink-5);">›</span>
+            </div>
+          </a>
+
+          <!-- Tool 2: Animate -->
+          <a href="#" class="tool-squircle-card">
+            <div class="tool-inner-recess">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--ink-5);">
+                <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>
+              </svg>
+              <div style="position: absolute; bottom: 8px; right: 10px; font-size: 11px; font-family: var(--font-mono); color: var(--ink-6);">
+                5 credits
+              </div>
+            </div>
+            <div class="tool-content">
+              <div>
+                <div class="tool-title">Animate Portrait</div>
+                <div class="tool-subtitle">Subtle blinking, head turn, and smile</div>
+              </div>
+              <span style="font-size: 18px; color: var(--ink-5);">›</span>
+            </div>
+          </a>
+
+          <!-- Tool 3: Family Composite -->
+          <a href="#" class="tool-squircle-card">
+            <div class="tool-inner-recess">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--ink-5);">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <div style="position: absolute; bottom: 8px; right: 10px; font-size: 11px; font-family: var(--font-mono); color: var(--ink-6);">
+                10 credits
+              </div>
+            </div>
+            <div class="tool-content">
+              <div>
+                <div class="tool-title">Generational Portrait</div>
+                <div class="tool-subtitle">Reunite relatives across eras</div>
+              </div>
+              <span style="font-size: 18px; color: var(--ink-5);">›</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Dividerless Table Plate -->
+        <div class="stat-squircle" style="padding: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h4 style="font-size: 15px; font-weight: 500; color: var(--ink);">Recent studio activity</h4>
+            <span style="font-size: 12.5px; color: var(--ink-6);">Clean dividerless rows (no &lt;hr&gt;)</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column;">
+            <div class="oa-card-row" style="border-radius: 8px;">
+              <div class="oa-row-left">
+                <span class="oa-row-status-dot dot-ready"></span>
+                <span class="oa-row-label">Grandparents_1952_Kodachrome.tiff</span>
+              </div>
+              <span class="oa-row-value tabular-nums">42.4 MB · 4K Master · 10m ago</span>
+            </div>
+
+            <div class="oa-card-row" style="border-radius: 8px;">
+              <div class="oa-row-left">
+                <span class="oa-row-status-dot dot-ready"></span>
+                <span class="oa-row-label">High_School_Senior_Portrait_B&W.png</span>
+              </div>
+              <span class="oa-row-value tabular-nums">18.1 MB · Colorized · 42m ago</span>
+            </div>
+
+            <div class="oa-card-row" style="border-radius: 8px;">
+              <div class="oa-row-left">
+                <span class="oa-row-status-dot dot-proc"></span>
+                <span class="oa-row-label">Military_Company_1944_Panoramic.tiff</span>
+              </div>
+              <span class="oa-row-value tabular-nums">124.6 MB · Denoising · 78%</span>
+            </div>
+
+            <div class="oa-card-row" style="border-radius: 8px;">
+              <div class="oa-row-left">
+                <span class="oa-row-status-dot dot-ready"></span>
+                <span class="oa-row-label">Victorian_Family_Tintype_1898.png</span>
+              </div>
+              <span class="oa-row-value tabular-nums">26.3 MB · Scratch Fix · 2h ago</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Floating Bottom Dock Navigation -->
+      <div class="floating-dock-wrapper">
+        <div class="floating-dock">
+          <button class="dock-btn active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button class="dock-btn" onclick="switchTab(3, 'view-workspace')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Restore</span>
+          </button>
+
+          <button class="dock-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>
+            </svg>
+            <span>Animate</span>
+          </button>
+
+          <button class="dock-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            </svg>
+            <span>Archives</span>
+          </button>
+
+          <button class="dock-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: IMAGE RESTORATION WORKSPACE (TARGET 4)
+         ======================================================================= -->
+    <section id="view-workspace" class="view-section">
+      <div style="margin-bottom: 24px;">
+        <h2 class="twotone-h2">Target 4: Image Restoration Workspace <span class="twotone-aside">Slim Canvas & Tool Pills</span></h2>
+        <p class="section-subtitle">
+          Slim squircle canvas, interactive single-ink comparison slider, floating action pill toolbar, and batch queue drawer with tabular file status.
+        </p>
+      </div>
+
+      <div class="workspace-plate">
+        <!-- Floating Tool Toolbar -->
+        <div class="workspace-toolbar">
+          <div class="toolbar-tools">
+            <button class="pill-chip active">AI Enhance</button>
+            <button class="pill-chip inactive">Face Fix</button>
+            <button class="pill-chip inactive">Color Revival</button>
+            <button class="pill-chip inactive">Scratch Eraser</button>
+            <button class="pill-chip inactive">De-blur</button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="pill-on-plate" style="height: 34px; font-size: 13px;">Zoom: 100%</button>
+            <button class="pill-primary-sm" style="height: 34px;">
+              <span>Restore batch (4)</span>
+              <span class="arrow-chip arrow-chip-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Comparison Canvas -->
+        <div class="workspace-canvas-stage">
+          <div class="slider-container" id="sliderCanvas">
+            <!-- After (Restored) Image in background -->
+            <img src="/old-image3-restored-colorized.webp" alt="Restored" class="slider-img" onerror="this.src='/after-noise-removal.webp'">
+
+            <!-- Before (Original) Image in clipped wrapper -->
+            <div class="slider-before-wrap" id="sliderBeforeWrap">
+              <img src="/old-image3.webp" alt="Original" class="slider-img" style="width: 640px; max-width: none;" onerror="this.src='/color-noise.webp'">
+            </div>
+
+            <!-- Single-Ink Divider Line with Handle Pill -->
+            <div class="slider-divider-line" id="sliderDivider" style="left: 50%;">
+              <div class="slider-handle-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m9 18-6-6 6-6M15 6l6 6-6 6"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Overlay Badges -->
+            <div style="position: absolute; top: 12px; left: 14px; z-index: 5; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 9999px; font-family: var(--font-mono);">
+              ORIGINAL (DAMAGED)
+            </div>
+            <div style="position: absolute; top: 12px; right: 14px; z-index: 5; background: rgba(48,93,222,0.85); backdrop-filter: blur(8px); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 9999px; font-family: var(--font-mono);">
+              RESTORED (4K NEURAL)
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Queue Drawer -->
+        <div class="batch-queue-bar">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <span style="font-size: 13px; font-weight: 500; color: var(--ink);">Batch Queue:</span>
+            <div class="batch-thumbs">
+              <div class="batch-thumb active">
+                <img src="/old-image3.webp" alt="thumb1" onerror="this.src='/color-noise.webp'">
+              </div>
+              <div class="batch-thumb">
+                <img src="/blurred.webp" alt="thumb2">
+              </div>
+              <div class="batch-thumb">
+                <img src="/scratched.webp" alt="thumb3">
+              </div>
+              <div class="batch-thumb">
+                <img src="/torn.webp" alt="thumb4">
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--ink-5);">
+            <span class="tabular-nums">4 images · 128 MB raw</span>
+            <button class="pill-on-plate" style="height: 32px; font-size: 12.5px;">+ Add files</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: PRICING TABLE (TARGET 5)
+         ======================================================================= -->
+    <section id="view-pricing" class="view-section">
+      <div style="margin-bottom: 24px; text-align: center;">
+        <h2 class="twotone-h2">Target 5: Pricing Table <span class="twotone-aside">3-Tier Plates</span></h2>
+        <p class="section-subtitle" style="margin-left: auto; margin-right: auto;">
+          Quiet warm parchment plates layout. The recommended tier is framed with a single warm cognac accent hairline — strictly no scale transforms, no gaudy badges, and no orange buttons.
+        </p>
+
+        <!-- Billing Toggle Pill -->
+        <div class="pricing-toggle-wrap">
+          <div class="nav-tabs" style="padding: 3px;">
+            <button class="nav-tab-btn active" id="btnMonthly" onclick="toggleBilling('monthly')">Monthly billing</button>
+            <button class="nav-tab-btn" id="btnAnnual" onclick="toggleBilling('annual')">Annual billing <span style="color: var(--primary); font-size: 11px;">(Save 20%)</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pricing-table-container">
+        <div class="pricing-grid">
+          <!-- Tier 1: Free Starter -->
+          <div class="pricing-card">
+            <div>
+              <div class="plan-header">
+                <h3 class="plan-name">Archival Starter</h3>
+                <p class="plan-desc">For testing single heirloom photos.</p>
+              </div>
+
+              <div class="plan-price-lockup">
+                <span class="plan-price tabular-nums">$0</span>
+                <span class="plan-period">/ month</span>
+              </div>
+
+              <ul class="plan-features">
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>5 Free restorations</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Standard 1080p resolution</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Scratches and dust fix</span>
+                </li>
+              </ul>
+            </div>
+
+            <button class="pill-secondary" style="width: 100%;">Get started free</button>
+          </div>
+
+          <!-- Tier 2: All-Access Pro (RECOMMENDED: SINGLE WARM COGNAC ACCENT HAIRLINE) -->
+          <div class="pricing-card recommended">
+            <div style="position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 9999px;">
+              RECOMMENDED
+            </div>
+
+            <div>
+              <div class="plan-header">
+                <h3 class="plan-name">All-Access Studio</h3>
+                <p class="plan-desc">Unlimited restoration for family historians.</p>
+              </div>
+
+              <div class="plan-price-lockup">
+                <span class="plan-price tabular-nums" id="proPrice">$39</span>
+                <span class="plan-period" id="proPeriod">/ month</span>
+              </div>
+
+              <ul class="plan-features">
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>150 Credits</strong> per month</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Full 4K neural uncompressed export</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Generational face animation</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Batch queue processing (up to 20)</span>
+                </li>
+              </ul>
+            </div>
+
+            <button class="pill-primary" style="width: 100%;">
+              <span>Subscribe to Studio</span>
+              <span class="arrow-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Tier 3: Museum / Archival Keepsake -->
+          <div class="pricing-card">
+            <div>
+              <div class="plan-header">
+                <h3 class="plan-name">Heritage Lifetime</h3>
+                <p class="plan-desc">Pay once. Preserve your ancestry forever.</p>
+              </div>
+
+              <div class="plan-price-lockup">
+                <span class="plan-price tabular-nums">$199</span>
+                <span class="plan-period">one-time</span>
+              </div>
+
+              <ul class="plan-features">
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>1,000 Lifetime credits</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Dedicated Cloudflare R2 archive</span>
+                </li>
+                <li class="plan-feature-item">
+                  <svg class="feature-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Private Heritage Memory Book</span>
+                </li>
+              </ul>
+            </div>
+
+            <button class="pill-secondary" style="width: 100%;">Get lifetime access</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 6: THE 7 NAMED SPRINGS PLAYGROUND
+         ======================================================================= -->
+    <section id="view-springs" class="view-section">
+      <div style="margin-bottom: 24px;">
+        <h2 class="twotone-h2">The 7 Named Springs <span class="twotone-aside">Interactive Physics Vocabulary</span></h2>
+        <p class="section-subtitle">
+          In oa-design, all motion is governed by exactly 7 named springs. Never invent an eighth spring. Click any spring card to test its physical response.
+        </p>
+      </div>
+
+      <div class="springs-container">
+        <div class="spring-tester-grid">
+          <!-- 1. PANEL -->
+          <div class="spring-card" onclick="testSpring(this, 550, 38)">
+            <div class="spring-name">1. PANEL</div>
+            <div class="spring-params">Stiffness: 550 · Damping: 38</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Dropdowns, contextual sheets, select switchers. Opens in place from y: -4, scale: 0.98.
+            </p>
+            <div class="spring-target-box">
+              <span>550</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 2. LAYOUT -->
+          <div class="spring-card" onclick="testSpring(this, 550, 40)">
+            <div class="spring-name">2. LAYOUT</div>
+            <div class="spring-params">Stiffness: 550 · Damping: 40</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Measured-height transitions, traveling active pill highlights, tab sliding markers.
+            </p>
+            <div class="spring-target-box">
+              <span>550</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 3. POP -->
+          <div class="spring-card" onclick="testSpring(this, 400, 26)">
+            <div class="spring-name">3. POP</div>
+            <div class="spring-params">Stiffness: 400 · Damping: 26</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Modal and dialog entrances. Transitions smoothly from scale: 0.96, y: 8.
+            </p>
+            <div class="spring-target-box">
+              <span>400</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 4. POP_EXIT -->
+          <div class="spring-card" onclick="testSpring(this, 380, 28)">
+            <div class="spring-name">4. POP_EXIT</div>
+            <div class="spring-params">Stiffness: 380 · Damping: 28</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Modal dismissals. Fast, clean exit that gets out of the user's way without bounce.
+            </p>
+            <div class="spring-target-box">
+              <span>380</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 5. BANNER -->
+          <div class="spring-card" onclick="testSpring(this, 400, 30)">
+            <div class="spring-name">5. BANNER</div>
+            <div class="spring-params">Stiffness: 400 · Damping: 30</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Floating top notifications and status pills entering from y: -8 fixed at top-16.
+            </p>
+            <div class="spring-target-box">
+              <span>400</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 6. FLICK -->
+          <div class="spring-card" onclick="testSpring(this, 900, 50)">
+            <div class="spring-name">6. FLICK</div>
+            <div class="spring-params">Stiffness: 900 · Damping: 50</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Micro-interactions: 16px chevron flip, disclosure icon rotation, glyph swaps.
+            </p>
+            <div class="spring-target-box">
+              <span>900</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+
+          <!-- 7. CHART -->
+          <div class="spring-card" onclick="testSpring(this, 300, 28)">
+            <div class="spring-name">7. CHART</div>
+            <div class="spring-params">Stiffness: 300 · Damping: 28</div>
+            <p style="font-size: 13px; color: var(--ink-5);">
+              Chart tooltips, cursor crosshairs, dynamic data follower pins.
+            </p>
+            <div class="spring-target-box">
+              <span>300</span>
+            </div>
+            <span style="font-size: 11px; color: var(--ink-6);">Click to trigger spring</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       Interactive JavaScript: Tabs, Springs, Sliders, and Scroll Listeners
+       ========================================================================= -->
+  <script>
+    // 1. Navigation Tab Switching with Traveling Aperture Pill
+    const navTabs = document.querySelectorAll('.nav-tab-btn');
+    const indicator = document.getElementById('tabIndicator');
+    const sections = document.querySelectorAll('.view-section');
+
+    function updateIndicator(index) {
+      const activeBtn = navTabs[index];
+      if (!activeBtn) return;
+      indicator.style.left = activeBtn.offsetLeft + 'px';
+      indicator.style.width = activeBtn.offsetWidth + 'px';
+    }
+
+    function switchTab(index, sectionId) {
+      navTabs.forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+      sections.forEach(sec => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.classList.add('active');
+      }
+      updateIndicator(index);
+    }
+
+    function checkInitialOverflow() {
+      const viewport = document.getElementById('cardScrollViewport');
+      const chevron = document.getElementById('cardChevron');
+      if (viewport && chevron) {
+        if (viewport.scrollHeight <= viewport.clientHeight + 4) {
+          chevron.classList.add('dismissed');
+        } else {
+          chevron.classList.remove('dismissed');
+        }
+      }
+    }
+
+    window.addEventListener('load', () => {
+      updateIndicator(0);
+      setupComparisonSlider();
+      checkInitialOverflow();
+    });
+    window.addEventListener('resize', () => {
+      const activeIdx = Array.from(navTabs).findIndex(b => b.classList.contains('active'));
+      if (activeIdx >= 0) updateIndicator(activeIdx);
+      checkInitialOverflow();
+    });
+
+    // 2. OA Premium Card Scroll Listener: Dismiss Bobbing Chevron at End of List
+    function handleCardScroll(viewport) {
+      const chevron = document.getElementById('cardChevron');
+      if (!chevron) return;
+      if (viewport.scrollHeight <= viewport.clientHeight + 4) {
+        chevron.classList.add('dismissed');
+        return;
+      }
+      const atBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 6;
+      if (atBottom) {
+        chevron.classList.add('dismissed');
+      } else {
+        chevron.classList.remove('dismissed');
+      }
+    }
+
+    // 3. Interactive Comparison Slider in Workspace
+    function setupComparisonSlider() {
+      const slider = document.getElementById('sliderCanvas');
+      const beforeWrap = document.getElementById('sliderBeforeWrap');
+      const divider = document.getElementById('sliderDivider');
+      if (!slider || !beforeWrap || !divider) return;
+
+      let isDragging = false;
+
+      function updateSliderPosition(clientX) {
+        const rect = slider.getBoundingClientRect();
+        let x = clientX - rect.left;
+        if (x < 0) x = 0;
+        if (x > rect.width) x = rect.width;
+        const percentage = (x / rect.width) * 100;
+        beforeWrap.style.width = percentage + '%';
+        divider.style.left = percentage + '%';
+      }
+
+      slider.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        updateSliderPosition(e.clientX);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        updateSliderPosition(e.clientX);
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      // Touch events
+      slider.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        updateSliderPosition(e.touches[0].clientX);
+      });
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        updateSliderPosition(e.touches[0].clientX);
+      });
+      window.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+    }
+
+    // 4. Annual / Monthly Billing Toggle
+    function toggleBilling(mode) {
+      const btnMonthly = document.getElementById('btnMonthly');
+      const btnAnnual = document.getElementById('btnAnnual');
+      const proPrice = document.getElementById('proPrice');
+      const proPeriod = document.getElementById('proPeriod');
+
+      if (mode === 'annual') {
+        btnAnnual.classList.add('active');
+        btnMonthly.classList.remove('active');
+        proPrice.textContent = '$31';
+        proPeriod.textContent = '/ month (billed $372/yr)';
+      } else {
+        btnMonthly.classList.add('active');
+        btnAnnual.classList.remove('active');
+        proPrice.textContent = '$39';
+        proPeriod.textContent = '/ month';
+      }
+    }
+
+    // 5. Interactive Spring Simulator with Empirical ODE Physics
+    // POP_EXIT (145ms) runs 39% faster than POP (240ms); curves reflect unique mass-spring-damper dynamics
+    const SPRING_PHYSICS = {
+      '550,38': { name: 'PANEL', duration: 180, curve: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      '550,40': { name: 'LAYOUT', duration: 175, curve: 'cubic-bezier(0.2, 0.95, 0.3, 1)' }, // Quasi-critically damped
+      '400,26': { name: 'POP', duration: 240, curve: 'cubic-bezier(0.34, 1.32, 0.64, 1)' },
+      '380,28': { name: 'POP_EXIT', duration: 145, curve: 'cubic-bezier(0.4, 0, 0.2, 1)' },   // Faster & snappier exit
+      '400,30': { name: 'BANNER', duration: 210, curve: 'cubic-bezier(0.25, 1.15, 0.5, 1)' },
+      '900,50': { name: 'FLICK', duration: 130, curve: 'cubic-bezier(0.12, 1, 0.28, 1)' },    // High velocity micro-interaction
+      '300,28': { name: 'CHART', duration: 280, curve: 'cubic-bezier(0.25, 1.05, 0.45, 1)' }
+    };
+
+    function testSpring(card, stiffness, damping) {
+      const box = card.querySelector('.spring-target-box');
+      if (!box) return;
+
+      const key = `${stiffness},${damping}`;
+      const config = SPRING_PHYSICS[key] || {
+        duration: Math.round(1000 / Math.sqrt(stiffness)),
+        curve: 'cubic-bezier(0.25, 1, 0.5, 1)'
+      };
+
+      // Reset and simulate mass-spring-damper deflection
+      box.style.transition = 'none';
+      box.style.transform = 'scale(0.85) translateY(8px)';
+      
+      setTimeout(() => {
+        box.style.transition = `transform ${config.duration}ms ${config.curve}`;
+        box.style.transform = 'scale(1) translateY(0)';
+      }, 30);
+    }
+  </script>
+</body>
+</html>

@@ -32,7 +32,8 @@
     "/features/father-and-child-portrait",
     "/features/merge-images",
     "/features/ai-image-combiner",
-    "/features/photo-joiner"
+    "/features/photo-joiner",
+    "/family-memory-book"
   ],
 
   "retiredBlogPaths": {

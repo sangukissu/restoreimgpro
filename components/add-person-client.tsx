@@ -1,12 +1,11 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
-import Image from "next/image"
-import { Camera, Coins, Download, Loader2, Plus, RefreshCw, Upload, UserPlus, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Download, UserPlus } from "lucide-react"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
+import { GenerationStage } from "@/components/workspace/stage"
 
 type Placement = "left" | "center-left" | "center" | "center-right" | "right"
 type Slot = "base" | "person"
@@ -16,9 +15,9 @@ const maxSizeBytes = 20 * 1024 * 1024
 
 const placements: { value: Placement; label: string }[] = [
   { value: "left", label: "Left" },
-  { value: "center-left", label: "Center left" },
-  { value: "center", label: "Center" },
-  { value: "center-right", label: "Center right" },
+  { value: "center-left", label: "Left of centre" },
+  { value: "center", label: "Centre" },
+  { value: "center-right", label: "Right of centre" },
   { value: "right", label: "Right" },
 ]
 
@@ -63,23 +62,6 @@ export default function AddPersonClient({
     onCancel: () => setActiveSlot(null),
     onAllProcessed: () => setActiveSlot(null),
   })
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>, slot: Slot) => {
-    const file = event.target.files?.[0]
-    event.target.value = ""
-    if (!file) return
-
-    try {
-      validateFile(file)
-      setError(null)
-      setActiveSlot(slot)
-      startCropping([file])
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Invalid file"
-      setError(message)
-      toast.error(message)
-    }
-  }
 
   const uploadToR2 = async (file: File, label: string) => {
     setUploadStatus(`Preparing ${label} upload...`)
@@ -204,190 +186,171 @@ export default function AddPersonClient({
     setError(null)
   }
 
-  const UploadZone = ({
-    slot,
-    title,
-    description,
-    file,
-    inputRef,
-    icon,
-  }: {
-    slot: Slot
-    title: string
-    description: string
-    file: File | null
-    inputRef: React.RefObject<HTMLInputElement | null>
-    icon: React.ReactNode
-  }) => (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-800">{icon}</div>
-        <div>
-          <h3 className="font-semibold text-gray-950">{title}</h3>
-          <p className="text-sm text-gray-500">{description}</p>
-        </div>
-      </div>
+  const pick = (files: File[], slot: Slot) => {
+    const file = files[0]
+    if (!file) return
+    try {
+      validateFile(file)
+      setError(null)
+      setActiveSlot(slot)
+      startCropping([file])
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Invalid file"
+      setError(message)
+      toast.error(message)
+    }
+  }
+
+  const basePreview = useMemo(() => (baseFile ? URL.createObjectURL(baseFile) : null), [baseFile])
+  const personPreview = useMemo(() => (personFile ? URL.createObjectURL(personFile) : null), [personFile])
+  useEffect(() => () => { if (basePreview) URL.revokeObjectURL(basePreview) }, [basePreview])
+  useEffect(() => () => { if (personPreview) URL.revokeObjectURL(personPreview) }, [personPreview])
+
+  const both = Boolean(baseFile && personFile)
+  const placementIndex = placements.findIndex((p) => p.value === placement)
+
+  /** Tap where they should stand: a small copy of the family photo with five spots across it. */
+  const placementPicker = (
+    <div>
       <div
-        role="button"
-        tabIndex={isLoading ? -1 : 0}
-        aria-disabled={isLoading}
-        onClick={() => !isLoading && inputRef.current?.click()}
-        onKeyDown={(event) => {
-          if (isLoading) return
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            inputRef.current?.click()
-          }
-        }}
-        className={`relative flex min-h-[260px] w-full flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-white p-5 text-center transition hover:border-gray-400 ${isLoading ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
+        role="radiogroup"
+        aria-label="Where should they stand?"
+        className="relative grid aspect-[16/10] grid-cols-5 overflow-hidden rounded-[14px] bg-surface-3 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)]"
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={acceptTypes}
-          onChange={(event) => handleFileChange(event, slot)}
-          className="hidden"
-          disabled={isLoading}
-        />
-        {file ? (
-          <>
-            <Image src={URL.createObjectURL(file)} alt={title} fill className="object-cover" />
-            <div className="absolute inset-0 bg-black/0 transition hover:bg-black/35" />
+        {basePreview ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={basePreview} alt="" className="absolute inset-0 size-full object-cover opacity-80" />
+        ) : null}
+        {placements.map((p, i) => {
+          const on = p.value === placement
+          return (
             <button
+              key={p.value}
               type="button"
-              onClick={(event) => {
-                event.stopPropagation()
-                if (slot === "base") setBaseFile(null)
-                if (slot === "person") setPersonFile(null)
-              }}
-              className="absolute right-3 top-3 rounded-full bg-white p-2 text-gray-700 shadow-sm hover:text-red-600"
-              aria-label={`Remove ${title}`}
+              role="radio"
+              aria-checked={on}
+              aria-label={p.label}
+              onClick={() => setPlacement(p.value)}
+              className={`relative flex items-end justify-center pb-2 transition-colors ${FOCUS} ${on ? "bg-white/35" : "hover:bg-white/20"} ${i ? "border-l border-white/40" : ""}`}
             >
-              <X className="h-4 w-4" />
+              <span
+                aria-hidden="true"
+                className={`grid size-7 place-items-center rounded-full text-white shadow-[0_1px_4px_rgb(0_0_0/0.35)] transition-transform ${on ? "scale-100 bg-primary" : "scale-75 bg-black/45"}`}
+              >
+                <UserPlus className="size-3.5" strokeWidth={2.2} />
+              </span>
             </button>
-          </>
-        ) : (
-          <div className="space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-              <Upload className="h-8 w-8 text-gray-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-gray-950">Upload photo</p>
-              <p className="text-sm text-gray-500">JPG, PNG, WebP up to 20MB</p>
-            </div>
-          </div>
-        )}
+          )
+        })}
+      </div>
+      <div className="mt-1.5 text-center text-[12.5px] text-ink-6">
+        {placementIndex >= 0 ? placements[placementIndex].label : "Centre"}
       </div>
     </div>
   )
 
+  let canvas: React.ReactNode
+  if (resultUrl && basePreview) {
+    canvas = <CanvasCompare before={basePreview} after={resultUrl} beforeLabel="Original" afterLabel="Person added" />
+  } else if (isLoading) {
+    canvas = (
+      <GenerationStage
+        scene="add"
+        images={[basePreview, personPreview]}
+        title={uploadStatus || "Adding the person to your photo"}
+        typical="usually under a minute"
+      />
+    )
+  } else {
+    const slot = (which: Slot, preview: string | null, label: string, title: string, hint: string) => (
+      <div className="flex min-w-0 flex-col">
+        <div className="mb-2 px-1 text-[13px] font-medium text-ink-5">{label}</div>
+        {preview ? (
+          <PhotoTile src={preview} alt={label} onRemove={() => (which === "base" ? setBaseFile(null) : setPersonFile(null))} />
+        ) : (
+          <DropZone compact onFiles={(files) => pick(files, which)} title={title} hint={hint} className="aspect-square [&>button]:h-full" />
+        )}
+      </div>
+    )
+    canvas = (
+      <div className="flex flex-1 items-center justify-center p-2 sm:p-6">
+        <div className="grid w-full max-w-[680px] grid-cols-2 items-start gap-2.5 sm:grid-cols-[3fr_2fr] sm:gap-4">
+          {slot("base", basePreview, "The family photo", "Add the family photo", "the group or scene")}
+          {slot("person", personPreview, "The person to add", "Add their photo", "one person on their own")}
+        </div>
+      </div>
+    )
+  }
+
+  const panel = resultUrl ? (
+    <>
+      <ToolHeader status title="They're in the photo" description="Drag the line to compare with the original before you download." />
+      <Step n={1} title="Add the family photo" state="done" />
+      <Step n={2} title="Add the person" state="done" />
+      <Step n={3} title="Choose where they stand" state="done">
+        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+      </Step>
+      <ResultActions>
+        <button type="button" onClick={handleDownload} className={BTN_PRIMARY}>
+          <Download className="size-4" />
+          Download photo
+        </button>
+        <button type="button" onClick={reset} className={`${BTN_QUIET} w-full`}>
+          Add someone to another photo
+        </button>
+      </ResultActions>
+    </>
+  ) : (
+    <>
+      <ToolHeader title="Add a person" description="Bring someone who was missing into a family photo." />
+      <Step n={1} title="Add the family photo" state={baseFile ? "done" : "active"}>
+        {baseFile ? null : <StepNote>The group or scene you want them in.</StepNote>}
+      </Step>
+      <Step n={2} title="Add the person" state={personFile ? "done" : baseFile ? "active" : "todo"}>
+        {personFile ? null : <StepNote>One person on their own, with the face clearly visible.</StepNote>}
+      </Step>
+      <Step n={3} title="Choose where they stand" state={both ? "active" : "todo"}>
+        {placementPicker}
+        <label className="mt-4 block">
+          <span className="mb-1.5 block text-[13px] text-ink-6">Anything else? (optional)</span>
+          <textarea
+            value={context}
+            onChange={(e) => setContext(e.target.value.slice(0, 200))}
+            maxLength={200}
+            rows={2}
+            placeholder="e.g. beside Grandma, behind the couple"
+            className={`w-full resize-none rounded-[14px] bg-surface px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`}
+          />
+        </label>
+      </Step>
+      {error ? (
+        <div className="mx-1 mb-1 rounded-[14px] bg-red-50 px-4 py-3 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <ActionBar
+        label="Add person"
+        cost={2}
+        credits={credits}
+        onAction={handleGenerate}
+        disabled={!both}
+        busy={isLoading}
+        busyLabel={uploadStatus || "Adding…"}
+        secondary={
+          (baseFile || personFile) && !isLoading ? (
+            <button type="button" onClick={reset} className={BTN_QUIET}>
+              Start over
+            </button>
+          ) : null
+        }
+      />
+    </>
+  )
+
   return (
-    <div className="space-y-8">
+    <>
       <CropDialog />
-
-      {resultUrl ? (
-        <div className="mx-auto max-w-3xl space-y-4 text-center">
-          <div className="overflow-hidden rounded-xl border bg-white">
-            <img src={resultUrl} alt="Add person result" className="h-auto w-full" />
-          </div>
-          <div className="flex flex-col justify-center gap-2 sm:flex-row">
-            <Button onClick={handleDownload} className="bg-black text-white hover:bg-gray-800">
-              <Download className="mr-2 h-4 w-4" />
-              Download
-            </Button>
-            {generationId ? (
-              <a
-                href={`/dashboard/memory-book?sourceType=add_person&sourceId=${generationId}`}
-                className="inline-flex h-10 items-center justify-center rounded-md border border-gray-300 px-4 text-sm font-medium hover:bg-gray-50"
-              >
-                Add to keepsake
-              </a>
-            ) : null}
-            <Button type="button" variant="outline" onClick={reset}>
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Create Another
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-          <div className="grid gap-6 md:grid-cols-2">
-            <UploadZone
-              slot="base"
-              title="Base Photo"
-              description="The scene or group photo"
-              file={baseFile}
-              inputRef={baseInputRef}
-              icon={<Camera className="h-5 w-5" />}
-            />
-            <UploadZone
-              slot="person"
-              title="Person to Add"
-              description="One person, alone in the photo"
-              file={personFile}
-              inputRef={personInputRef}
-              icon={<UserPlus className="h-5 w-5" />}
-            />
-          </div>
-
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <label className="block text-lg font-semibold text-black">Placement</label>
-              <div className="grid grid-cols-1 gap-2">
-                {placements.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    onClick={() => setPlacement(item.value)}
-                    className={`rounded-lg border-2 p-3 text-left text-sm font-semibold transition ${
-                      placement === item.value ? "border-black bg-gray-50" : "border-gray-200 hover:border-gray-300"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-lg font-semibold text-black">Context</label>
-              <Textarea
-                value={context}
-                onChange={(event) => setContext(event.target.value.slice(0, 200))}
-                placeholder="Optional: add him beside the woman in black dress, place behind the couple, match the seated group..."
-                className="min-h-28 resize-none"
-                maxLength={200}
-              />
-              <p className="text-xs text-gray-500">{context.length}/200</p>
-            </div>
-
-            {error ? <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-
-            <Button
-              onClick={credits < 2 ? () => window.dispatchEvent(new Event("open-payment-modal")) : handleGenerate}
-              disabled={isLoading || !baseFile || !personFile}
-              className={`h-12 w-full text-base font-semibold ${credits < 2 ? "bg-[#FF4D00] hover:bg-[#e64500]" : "bg-black hover:bg-gray-800"}`}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  {uploadStatus || "Generating..."}
-                </>
-              ) : credits < 2 ? (
-                <>
-                  <Coins className="mr-2 h-5 w-5" />
-                  Buy Credits to Generate
-                </>
-              ) : (
-                <>
-                  <Plus className="mr-2 h-5 w-5" />
-                  Add Person - 2 Credits
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
+      <Workspace canvas={canvas} panel={panel} />
+    </>
   )
 }

@@ -1,8 +1,8 @@
 
 "use client";
 
-import React, { useState } from 'react';
-import { Plus, Minus } from 'lucide-react';
+import React from 'react';
+import { FAQ as HomeFAQ } from "@/components/landing/FAQ";
 import { LIMITATIONS_COPY, PRIVACY_COPY } from '@/lib/site-copy';
 
 interface FAQItem {
@@ -57,93 +57,10 @@ const FAQS: FAQItem[] = [
   }
 ];
 
-const AccordionItem: React.FC<{
-  item: FAQItem;
-  isOpen: boolean;
-  toggle: () => void
-}> = ({ item, isOpen, toggle }) => {
-  return (
-    <div
-      onClick={toggle}
-      className={`bg-white rounded-[1.5rem] overflow-hidden transition-all duration-300 cursor-pointer group ${isOpen ? 'shadow-sm' : 'hover:bg-gray-50'}`}
-    >
-      <div className="p-6 flex justify-between items-center gap-4">
-        <h3 className="text-lg sm:text-xl font-bold text-brand-black leading-tight select-none">
-          {item.question}
-        </h3>
-
-        {/* Toggle Button */}
-        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 cursor-pointer ${isOpen ? 'bg-brand-orange text-white' : 'bg-gray-100 text-brand-black group-hover:bg-gray-200'
-          }`}>
-          {isOpen ? <Minus size={20} strokeWidth={2.5} /> : <Plus size={20} strokeWidth={2.5} />}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-          }`}
-      >
-        <div className="overflow-hidden">
-          <p className="px-6 pb-8 text-gray-600 font-medium leading-relaxed text-base sm:text-lg max-w-3xl">
-            {item.answer}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export const FAQ: React.FC = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const handleToggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
-  return (
-    <section id="faqs" className="w-full  px-4 sm:px-8 py-24 bg-brand-bg">
-      <div className="max-w-[1320px] mx-auto">
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
-
-          {/* Header Column */}
-          <div className="lg:col-span-5 sticky top-32">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-1 bg-brand-black text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-6 shadow-lg shadow-black/10">
-              <span className="text-brand-orange">//</span> FAQs <span className="text-brand-orange">//</span>
-            </div>
-
-            {/* Title */}
-            <h2 className="text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem] xl:text-[4rem] font-[850] tracking-tighter leading-[1.05] sm:leading-[0.95] text-brand-black mb-8">
-              Questions <br />
-              <span className="text-gray-400">& answers.</span>
-            </h2>
-
-            {/* Subtitle */}
-            <p className="text-lg text-gray-600 font-medium leading-relaxed max-w-md">
-              Everything you need to know about AI photo restoration and how BringBack works.
-            </p>
-          </div>
-
-          {/* Questions Column - The Frame */}
-          <div className="lg:col-span-7">
-            <div className="bg-brand-surface p-2 rounded-[1.8rem]">
-              <div className="flex flex-col gap-3">
-                {FAQS.map((faq, index) => (
-                  <AccordionItem
-                    key={index}
-                    item={faq}
-                    isOpen={openIndex === index}
-                    toggle={() => handleToggle(index)}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  );
-};
+export const FAQ: React.FC = () => (
+  <HomeFAQ
+    items={FAQS}
+    title={<>Questions about restoring <span className="text-ink-6">your family photos.</span></>}
+    subtitle="Everything you need to know about AI photo restoration and how BringBack works."
+  />
+);

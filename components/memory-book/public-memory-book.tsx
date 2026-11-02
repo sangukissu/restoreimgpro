@@ -109,14 +109,14 @@ export function PublicMemoryBook({
         <button
           type="button"
           onClick={openModal}
-          className="absolute bottom-6 right-6 z-30 font-manrope text-[12px] tracking-[0.12em] uppercase text-black/45 hover:text-black/80 transition-colors bg-[#f8f5ef]/60 backdrop-blur-sm px-3 py-1.5 rounded-full cursor-pointer"
+          className="absolute bottom-6 right-6 z-30  text-[12px] tracking-[0.12em] uppercase text-black/45 hover:text-black/80 transition-colors bg-[#f8f5ef]/60 backdrop-blur-sm px-3 py-1.5 rounded-full cursor-pointer"
         >
           + leave a note
         </button>
       ) : null}
 
       {justSent ? (
-        <p className="absolute bottom-6 right-6 z-30 font-serif italic text-[14px] text-[#315d55] pointer-events-none">
+        <p className="absolute bottom-6 right-6 z-30  italic text-[14px] text-[#315d55] pointer-events-none">
           your note is in the book.
         </p>
       ) : null}
@@ -126,7 +126,7 @@ export function PublicMemoryBook({
           showCloseButton
           className="bg-[#faf8f3] border-black/8 sm:max-w-md rounded-lg"
         >
-          <DialogTitle className="font-serif italic text-[20px] text-[#2b2826]">
+          <DialogTitle className=" italic text-[20px] text-[#2b2826]">
             Leave a note in the book
           </DialogTitle>
           <DialogDescription className="text-[13px] text-black/45">
@@ -140,7 +140,7 @@ export function PublicMemoryBook({
               onChange={(e) => setDisplayName(e.target.value)}
               maxLength={60}
               placeholder="Your name"
-              className="w-full bg-transparent border-b border-black/15 outline-none font-serif italic text-[16px] text-[#2b2826] py-2 placeholder:text-black/30 focus:border-[#315d55] transition-colors"
+              className="w-full bg-transparent border-b border-black/15 outline-none  italic text-[16px] text-[#2b2826] py-2 placeholder:text-black/30 focus:border-[#315d55] transition-colors"
             />
             <textarea
               value={note}
@@ -148,9 +148,9 @@ export function PublicMemoryBook({
               maxLength={160}
               rows={4}
               placeholder="Write something for the family…"
-              className="w-full resize-none bg-transparent border-b border-black/15 outline-none font-serif italic text-[16px] text-[#2b2826] py-2 placeholder:text-black/30 focus:border-[#315d55] transition-colors leading-snug"
+              className="w-full resize-none bg-transparent border-b border-black/15 outline-none  italic text-[16px] text-[#2b2826] py-2 placeholder:text-black/30 focus:border-[#315d55] transition-colors leading-snug"
             />
-            <p className="text-[10px] text-black/30 text-right font-manrope">
+            <p className="text-[10px] text-black/30 text-right ">
               {note.length}/160
             </p>
           </div>
@@ -163,7 +163,7 @@ export function PublicMemoryBook({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="font-manrope text-[12px] tracking-wide text-black/40 hover:text-black/70 transition-colors cursor-pointer"
+              className=" text-[12px] tracking-wide text-black/40 hover:text-black/70 transition-colors cursor-pointer"
             >
               cancel
             </button>
@@ -171,7 +171,7 @@ export function PublicMemoryBook({
               type="button"
               onClick={submitNote}
               disabled={sending}
-              className="font-manrope text-[12px] font-semibold tracking-wide text-[#315d55] hover:text-black transition-colors disabled:opacity-50 cursor-pointer"
+              className=" text-[12px] font-semibold tracking-wide text-[#315d55] hover:text-black transition-colors disabled:opacity-50 cursor-pointer"
             >
               {sending ? "Writing…" : "Add to the book →"}
             </button>

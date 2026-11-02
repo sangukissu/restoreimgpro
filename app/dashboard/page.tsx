@@ -1,36 +1,18 @@
 import { redirect } from "next/navigation"
-import { createClient } from "@/utils/supabase/server"
-import MainDashboardClient from "@/components/main-dashboard-client"
-import { getDashboardIdentity } from "@/lib/auth/dashboard-identity"
 
+/**
+ * The dashboard has no home page: it opens straight into the workspace on Restore, where most visits start.
+ * Query strings (?payment=success, ?buyPlan=…) are carried over so checkout returns still work.
+ */
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ payment?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const supabase = await createClient()
-  const user = await getDashboardIdentity()
-
-  if (!user) {
-    redirect("/login")
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(await searchParams)) {
+    for (const v of Array.isArray(value) ? value : value === undefined ? [] : [value]) params.append(key, v)
   }
-
-  // Fetch user credits from database
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("credits")
-    .eq("user_id", user.id)
-    .single()
-
-  const credits = profile?.credits || 0
-  const resolvedSearchParams = await searchParams
-  const isPaymentSuccess = resolvedSearchParams.payment === "success"
-
-  return (
-    <MainDashboardClient
-      user={{ email: user.email || "", id: user.id }}
-      initialCredits={credits}
-      isPaymentSuccess={isPaymentSuccess}
-    />
-  )
+  const query = params.toString()
+  redirect(`/dashboard/restore${query ? `?${query}` : ""}`)
 }

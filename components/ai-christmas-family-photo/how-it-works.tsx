@@ -1,39 +1,26 @@
-import { SectionLabel } from "@/components/ai-christmas-family-photo/section-label"
 import { CopyMessage } from "@/components/ai-christmas-family-photo/copy-message"
 import { CHRISTMAS_STEPS, FAMILY_PHOTO_REQUEST_MESSAGE } from "@/lib/christmas-family-photo"
 
 export function ChristmasHowItWorks() {
   return (
-    <section id="how-it-works" className="w-full bg-brand-bg px-4 py-20 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-[1320px]">
-        <div className="mb-12 max-w-4xl">
-          <SectionLabel>How It Works</SectionLabel>
-          <h2 className="text-[2.25rem] font-[850] leading-[1.05] tracking-tighter text-brand-black sm:text-[3.25rem] sm:leading-[0.95] lg:text-[3.75rem]">
-            Four steps from the group chat
-            <br />
-            <span className="text-gray-400">to the Christmas card.</span>
-          </h2>
+    <section id="how-it-works" className="w-full scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <div className="mx-auto max-w-2xl"><div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">How it works</div><h2 className="text-balance text-ink">Four steps from the group chat <span className="text-ink-6">to the Christmas card.</span></h2></div>
         </div>
 
-        <div className="rounded-[2.2rem] bg-brand-surface p-2 sm:p-3">
-          <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
-            {CHRISTMAS_STEPS.map((step, index) => (
-              <li key={step.title} className="rounded-[1.8rem] border border-gray-100 bg-white p-7 shadow-sm">
-                <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-orange text-lg font-extrabold text-white">
-                  {index + 1}
-                </span>
-                <h3 className="mb-3 text-lg font-extrabold leading-tight text-brand-black">{step.title}</h3>
-                <p className="text-sm font-medium leading-relaxed text-gray-600">{step.text}</p>
-              </li>
-            ))}
-          </ol>
+        <ol className="mt-12 grid list-none grid-cols-1 gap-3 p-0 sm:mt-16 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {CHRISTMAS_STEPS.map((step, index) => (
+            <li key={step.title} className="plate-corners bg-surface-2 p-6 transition-colors duration-150 hover:bg-surface-3 sm:p-7">
+              <div className="mb-8 flex items-center justify-between"><span className="text-[13px] tabular-nums text-ink-7">0{index + 1}</span><span className="grid size-9 place-items-center rounded-full bg-surface text-[13px] tabular-nums text-ink-5 shadow-[var(--plate-shadow)]">{index + 1}</span></div>
+              <h3>{step.title}</h3>
+              <p className="bb-copy bb-copy-sm mt-3">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4"><CopyMessage message={FAMILY_PHOTO_REQUEST_MESSAGE} /></div>
 
-          <div className="mt-3">
-            <CopyMessage message={FAMILY_PHOTO_REQUEST_MESSAGE} />
-          </div>
-        </div>
-
-        <p className="mt-6 max-w-3xl text-base font-medium leading-relaxed text-gray-600">
+        <p className="mt-6 max-w-3xl text-base font-normal leading-relaxed text-ink-5">
           Most bad results start with one bad photo: a tiny profile picture, sunglasses, or a
           beauty filter. Asking everyone for the same kind of photo is the single biggest thing you
           can do for a natural result. Children change fast, so use this year&apos;s photo for them.

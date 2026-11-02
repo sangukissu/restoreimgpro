@@ -193,80 +193,82 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
   }
 
   return (
-    <div className="min-h-screen bg-brand-bg">
+    <div className="min-h-screen flex flex-col bg-background text-ink selection:bg-primary">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostJsonLd) }}
       />
       <Navbar />
-      <main className="py-6">
+      <main className="pt-28 pb-16 flex-grow">
 
-        <div className="max-w-[1320px] mx-auto px-2 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
 
           {/* Back Link */}
-          <div className="mb-8">
-            <Link href="/blog" className="inline-flex items-center text-sm font-bold text-gray-500 hover:text-brand-black transition-colors uppercase tracking-wide">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+          <div className="mb-6">
+            <Link href="/blog" className="inline-flex items-center text-xs font-medium text-ink-6 hover:text-ink transition-colors uppercase tracking-[0.14em]">
+              <ArrowLeft className="size-3.5 mr-2" />
               Back to Blog
             </Link>
           </div>
 
           {/* Article Container */}
-          <div className="bg-brand-surface p-2 rounded-[2.5rem]">
+          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
 
             {/* Inner White Paper */}
-            <div className="bg-white rounded-[2rem]">
+            <div className="plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] overflow-hidden">
 
               {/* Hero Section */}
-              <div className="relative py-4 sm:py-8 px-4 sm:px-12 lg:px-20 border-b border-gray-100">
+              <div className="relative py-6 sm:py-10 px-4 sm:px-12 lg:px-20 border-b border-border/60">
                 <div className="max-w-4xl mx-auto">
 
                   {/* Meta Tags */}
-                  <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-500 mb-4 uppercase tracking-wide">
-                    <span className="bg-brand-orange/10 text-brand-orange px-3 py-1 rounded-full border border-brand-orange/20">{category}</span>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-ink-6 mb-4 uppercase tracking-wide tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-2 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-primary shadow-xs">
+                      {category}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="size-3.5" />
                       <span>{publishedDate}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="size-3.5" />
                       <span>{readTime}</span>
                     </div>
                   </div>
 
                   {/* Title */}
-                  <h1 className="text-2xl sm:text-5xl text-brand-black leading-[1.05] tracking-tight mb-4">
+                  <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-medium text-ink leading-[1.08] tracking-tight mb-4">
                     {post.title}
                   </h1>
 
                   {/* Excerpt */}
                   {post.excerpt && (
                     <div 
-                      className="text-md sm:text-xl text-gray-600 leading-relaxed mb-4 italic" 
+                      className="text-base sm:text-lg text-ink-5 leading-relaxed mb-4 italic font-normal" 
                       dangerouslySetInnerHTML={{ __html: post.excerpt }} 
                       suppressHydrationWarning 
                     />
                   )}
 
                   {/* Author & Share */}
-                  <div className="flex sm:items-center justify-between gap-6 pt-4 border-t border-gray-100">
-                    <div className="flex items-center gap-4">
+                  <div className="flex sm:items-center justify-between gap-6 pt-4 border-t border-border/60">
+                    <div className="flex items-center gap-3.5">
                       {post.author.node.avatar?.url ? (
                         <Image
                           src={post.author.node.avatar.url}
                           alt={post.author.node.name}
-                          width={48}
-                          height={48}
-                          className="rounded-full border-2 border-gray-100"
+                          width={44}
+                          height={44}
+                          className="rounded-full border border-border/80"
                         />
                       ) : (
-                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                          <User className="w-6 h-6 text-gray-400" />
+                        <div className="size-11 bg-surface-2 rounded-full flex items-center justify-center border border-border/80">
+                          <User className="size-5 text-ink-6" />
                         </div>
                       )}
                       <div>
-                        <p className="font-bold text-brand-black text-lg leading-none">{post.author.node.name}</p>
-                        <p className="text-sm text-gray-500 font-medium mt-1">Author</p>
+                        <p className="font-medium text-ink text-base leading-none">{post.author.node.name}</p>
+                        <p className="text-xs text-ink-6 font-normal mt-1">Author</p>
                       </div>
                     </div>
 
@@ -283,7 +285,7 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
               {/* Featured Image */}
               {post.featuredImage?.node?.sourceUrl && (
                 <div className="w-full flex justify-center px-4 sm:px-8 pt-8">
-                  <div className="relative w-full max-w-[1200px] bg-gray-100 rounded-[1.5rem] overflow-hidden">
+                  <div className="relative w-full max-w-[1200px] bg-surface-2 plate-corners-xs overflow-hidden">
                     <Image
                       src={post.featuredImage.node.sourceUrl}
                       alt={post.featuredImage.node.altText || post.title}
@@ -298,15 +300,15 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
               )}
 
               {/* Article Content */}
-              <div className="px-3 sm:px-8 lg:px-20 py-12">
+              <div className="px-4 sm:px-8 lg:px-20 py-12">
                 <div className="max-w-5xl mx-auto">
                   <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-10">
                     {toc.length > 1 && (
-                      <div className="lg:sticky lg:top-24 h-fit">
-                        <details open className="group rounded-2xl border border-gray-200 bg-white/90 backdrop-blur">
-                          <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-4 text-sm font-bold text-gray-900 uppercase tracking-wide [&::-webkit-details-marker]:hidden">
+                      <div className="lg:sticky lg:top-28 h-fit">
+                        <details open className="group plate-corners-xs border border-border/80 bg-surface shadow-xs">
+                          <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-3.5 text-xs font-medium text-ink-6 uppercase tracking-[0.14em] [&::-webkit-details-marker]:hidden">
                             On this page
-                            <ChevronDown aria-hidden="true" className="w-4 h-4 text-gray-500 transition-transform group-open:rotate-180" />
+                            <ChevronDown aria-hidden="true" className="size-3.5 text-ink-6 transition-transform group-open:rotate-180" />
                           </summary>
                           <div className="px-3 pb-4">
                             <nav className="flex flex-col">
@@ -314,9 +316,9 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
                                 <a
                                   key={item.id}
                                   href={`#${item.id}`}
-                                  className={`flex items-start gap-3 rounded-xl px-1 py-1 text-sm font-medium transition-colors ${item.level === 3 ? 'ml-4 text-gray-600 hover:text-brand-orange' : 'text-gray-800 hover:text-brand-orange hover:bg-gray-50'}`}
+                                  className={`flex items-start gap-2.5 rounded-lg px-2 py-1 text-xs font-normal transition-colors ${item.level === 3 ? 'ml-3 text-ink-6 hover:text-primary' : 'text-ink-5 hover:text-primary hover:bg-surface-2'}`}
                                 >
-                                  <span className="text-xs font-bold text-gray-400 pt-0.5">{String(index + 1).padStart(2, "0")}</span>
+                                  <span className="font-mono text-ink-6 tabular-nums shrink-0 pt-0.5">{String(index + 1).padStart(2, "0")}</span>
                                   <span className="leading-snug">{item.text}</span>
                                 </a>
                               ))}
@@ -326,7 +328,7 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
                       </div>
                     )}
                     <div>
-                      <BlogContentRenderer content={content} className="prose-lg prose-headings:font-bold prose-headings:text-brand-black prose-p:text-gray-600 prose-a:text-brand-orange prose-img:rounded-2xl" />
+                      <BlogContentRenderer content={content} className="prose-lg prose-headings:font-medium prose-headings:text-ink prose-p:text-ink-5 prose-p:font-normal prose-a:text-ink prose-a:underline prose-a:decoration-edge/25 prose-a:decoration-dashed hover:prose-a:decoration-edge/60 prose-img:plate-corners-sm" />
                     </div>
                   </div>
                 </div>
@@ -337,9 +339,12 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
 
         </div>
 
-        <CTA />
+        <div className="mt-16">
+          <CTA />
+        </div>
       </main>
       <Footer />
     </div>
   )
 }
+

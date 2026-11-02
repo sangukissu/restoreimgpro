@@ -165,7 +165,7 @@ export const FAMILY_PORTRAIT_FAQS: FAQItem[] = [
   {
     question: "How many people can I combine into one group photo?",
     answer:
-      "You can upload up to 8 reference photos, then specify a group of up to 12 people and up to 5 pets across those references. A single reference may contain more than one subject. Larger groups are more demanding, so use clear faces, choose 4:3 or 16:9, and review every identity carefully.",
+      "You can upload up to 8 reference photos, then specify up to 8 people and pets in total across those references. A single reference may contain more than one subject. Larger groups are more demanding, so use clear faces, choose 4:3 or 16:9, and review every identity carefully.",
   },
   {
     question: "Can I include my dog, cat, or another pet in the family portrait?",
@@ -218,37 +218,5 @@ export const FAMILY_PORTRAIT_FAQS: FAQItem[] = [
     question: "Is this better than free apps that merge photos?",
     answer:
       "Some tools make collages, while others generate a new scene. BringBack is built around identity references, explicit people and pet counts, 24 curated portrait themes, clothing control, four canvas ratios, and a My Media account where you can review and delete results.",
-  },
-]
-
-export const MEMORY_BOOK_FAQS: FAQItem[] = [
-  {
-    question: "Does creating or editing a Memory Book cost credits?",
-    answer:
-      "No. Editing, organizing, and typing captions inside your Memory Book does not spend generation credits. Access is included with the Family plan. Restoring, colorizing, or animating new photos still uses regular feature credit costs.",
-  },
-  {
-    question: "Is my Memory Book private?",
-    answer:
-      "Yes. Your Memory Book is 100% private by default and visible only to you. If you choose to share a keepsake link with relatives, you can generate a private share link or revoke it anytime.",
-  },
-  {
-    question: "How is Memory Book different from 'My Media'?",
-    answer:
-      "'My Media' is your raw media vault storing individual restored images and videos. 'Memory Book' allows you to group those media assets into structured albums with family stories, dates, locations, and lineage context.",
-  },
-  {
-    question: "Are original photos separated from AI restorations?",
-    answer:
-      "Yes. We believe in preserving historical truth. Your raw scanned originals are kept distinct from AI-restored versions so viewers can always compare original film texture against enhanced versions.",
-  },
-  {
-    question: "How are my files retained?",
-    answer: PRIVACY_COPY.faq,
-  },
-  {
-    question: "Can I export or print my Memory Book?",
-    answer:
-      "You can download high-resolution versions of all original and restored photos in your library at any time to print locally or compile into physical print albums.",
   },
 ]

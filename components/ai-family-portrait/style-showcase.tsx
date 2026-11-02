@@ -61,7 +61,7 @@ export function FamilyPortraitStyleShowcase() {
             {STYLE_PREVIEWS.map((style) => (
               <figure
                 key={`${copyIndex}-${style.name}`}
-                className="family-portrait-marquee-card relative aspect-[4/3] w-[240px] shrink-0 overflow-hidden rounded-[1.25rem] bg-gray-100 sm:w-[280px] lg:w-[300px]"
+                className="family-portrait-marquee-card relative aspect-[4/3] w-[240px] shrink-0 overflow-hidden plate-corners-sm bg-surface-2 sm:w-[280px] lg:w-[300px]"
               >
                 <Image
                   src={style.image}
@@ -74,7 +74,7 @@ export function FamilyPortraitStyleShowcase() {
                   className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/35 to-transparent px-3 pb-3 pt-10"
                   aria-hidden={copyIndex === 1}
                 >
-                  <figcaption className="text-sm font-semibold tracking-wide text-white drop-shadow-sm sm:text-[0.9375rem]">
+                  <figcaption className="text-sm font-medium tracking-wide text-white drop-shadow-xs sm:text-[0.9375rem]">
                     {style.name}
                   </figcaption>
                 </div>

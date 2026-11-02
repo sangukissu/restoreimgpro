@@ -57,7 +57,7 @@ export function CheckoutFeedback({ attemptId }: { attemptId: string }) {
     <Dialog open={visible} onOpenChange={(open) => { if (!open && !pending) dismiss() }}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-5 sm:max-w-xl sm:p-7" showCloseButton={false}>
         <DialogHeader className="text-left">
-          <DialogTitle className="text-xl font-semibold text-gray-900">What stopped you today?</DialogTitle>
+          <DialogTitle className="text-xl font-medium text-ink">What stopped you today?</DialogTitle>
           <DialogDescription className="text-sm text-gray-600">
             One quick answer helps us improve checkout. This is optional.
           </DialogDescription>

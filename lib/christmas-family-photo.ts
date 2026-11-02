@@ -146,7 +146,7 @@ export const FAMILY_PHOTO_REQUEST_MESSAGE =
 
 export const CARD_SHAPES = [
   { ratio: "4:3", use: "Most family Christmas cards", detail: "Landscape, fits 5×7 landscape cards with a small trim. Good for 3–7 people." },
-  { ratio: "16:9", use: "Big families, TV and online", detail: "Wide, gives 8–12 people room without squeezing anyone at the edges." },
+  { ratio: "16:9", use: "Big families, TV and online", detail: "Wide, gives 6–8 people room without squeezing anyone at the edges." },
   { ratio: "3:4", use: "Upright cards, couples", detail: "Portrait, suits a couple or small family on a folded card." },
   { ratio: "1:1", use: "Social media posts", detail: "Square, for Instagram and Facebook greetings." },
 ] as const
@@ -212,7 +212,7 @@ export const CHRISTMAS_FAQS: FAQItem[] = [
   {
     question: "How many people and pets can be in one Christmas photo?",
     answer:
-      "Upload up to 8 photos and include up to 12 people and 5 pets. One photo can contain more than one person, so a couple can send a single photo of the two of them. For large groups, choose the 4:3 or 16:9 shape.",
+      "Upload up to 8 photos and include up to 8 people and pets in total. One photo can contain more than one person, so a couple can send a single photo of the two of them. For large groups, choose the 4:3 or 16:9 shape.",
   },
   {
     question: "Is the AI Christmas family photo generator free?",

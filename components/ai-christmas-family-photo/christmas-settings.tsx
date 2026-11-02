@@ -1,30 +1,20 @@
 import Image from "next/image"
-import { SectionLabel } from "@/components/ai-christmas-family-photo/section-label"
 import { CHRISTMAS_SETTINGS } from "@/lib/christmas-family-photo"
 
 export function ChristmasSettings() {
   return (
-    <section id="christmas-settings" className="w-full bg-brand-bg px-4 py-20 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-[1320px]">
-        <div className="mb-12 max-w-4xl">
-          <SectionLabel>Christmas Settings</SectionLabel>
-          <h2 className="mb-6 text-[2.25rem] font-[850] leading-[1.05] tracking-tighter text-brand-black sm:text-[3.25rem] sm:leading-[0.95] lg:text-[3.75rem]">
-            Three Christmas scenes,
-            <br />
-            <span className="text-gray-400">one family in each.</span>
-          </h2>
-          <p className="max-w-3xl text-lg font-medium leading-relaxed text-gray-600">
-            Pick the scene that suits your card. Each one can coordinate everyone&apos;s outfits,
-            which hides the fact that one photo was taken on a beach in July and another in a
-            winter coat, or you can keep everyone&apos;s own clothes.
-          </p>
+    <section id="christmas-settings" className="w-full scroll-mt-24 py-16 sm:py-24">
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <div className="mx-auto max-w-2xl"><div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Christmas settings</div><h2 className="text-balance text-ink">Three Christmas scenes, <span className="text-ink-6">one family in each.</span></h2></div>
+          <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Pick the scene that suits your card. Each one can coordinate everyone&apos;s outfits, which hides the fact that one photo was taken on a beach in July and another in a winter coat, or you can keep everyone&apos;s own clothes.</div>
         </div>
 
-        <div className="rounded-[2.2rem] bg-brand-surface p-2 sm:p-3">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="mt-12 plate-corners bg-surface-2 p-2 sm:mt-16 sm:p-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:gap-2.5 md:grid-cols-3">
             {CHRISTMAS_SETTINGS.map((setting) => (
-              <article key={setting.id} className="overflow-hidden rounded-[1.8rem] border border-gray-100 bg-white shadow-sm">
-                <div className="relative aspect-[4/3] bg-gray-100">
+              <article key={setting.id} className="overflow-hidden plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                <div className="relative aspect-[4/3] bg-surface-2">
                   <Image
                     src={setting.image.src}
                     alt={setting.image.alt}
@@ -34,9 +24,9 @@ export function ChristmasSettings() {
                   />
                 </div>
                 <div className="p-6 sm:p-7">
-                  <h3 className="mb-2 text-xl font-extrabold text-brand-black">{setting.name}</h3>
-                  <p className="mb-4 text-sm font-medium leading-relaxed text-gray-600">{setting.description}</p>
-                  <p className="border-t border-gray-100 pt-4 text-sm font-semibold leading-relaxed text-brand-black">
+                  <h3 className="mb-2 text-xl font-medium text-ink">{setting.name}</h3>
+                  <p className="mb-4 text-sm font-normal leading-relaxed text-ink-5">{setting.description}</p>
+                  <p className="border-t border-border/80 pt-4 text-sm font-medium leading-relaxed text-ink">
                     {setting.bestFor}
                   </p>
                 </div>
