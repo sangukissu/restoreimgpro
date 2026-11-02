@@ -100,14 +100,7 @@ function AccountPanel({ user, credits, onBuyCredits }: { user: ShellUser; credit
           <Coins className="size-[17px] text-[#e08a4f]" strokeWidth={1.9} />
           Buy credits
         </button>
-        <Link href="/dashboard/referrals" className={`${row} text-white/85 hover:bg-white/[0.07]`}>
-          <Gift className="size-[17px] text-white/60" strokeWidth={1.9} />
-          Invite friends
-        </Link>
-        <Link href="/dashboard/memory-book" className={`${row} text-white/85 hover:bg-white/[0.07]`}>
-          <BookOpen className="size-[17px] text-white/60" strokeWidth={1.9} />
-          Memory Book
-        </Link>
+
         <Link href="/dashboard/account/delete" className={`${row} text-white/55 hover:bg-white/[0.07]`}>
           <UserX className="size-[17px] text-white/45" strokeWidth={1.9} />
           Delete account
