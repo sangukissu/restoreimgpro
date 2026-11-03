@@ -55,10 +55,10 @@ export function CheckoutFeedback({ attemptId }: { attemptId: string }) {
 
   return (
     <Dialog open={visible} onOpenChange={(open) => { if (!open && !pending) dismiss() }}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl p-5 sm:max-w-xl sm:p-7" showCloseButton={false}>
-        <DialogHeader className="text-left">
-          <DialogTitle className="text-xl font-medium text-ink">What stopped you today?</DialogTitle>
-          <DialogDescription className="text-sm text-gray-600">
+      <DialogContent className="no-scrollbar max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto rounded-[24px] border-edge/10 bg-surface p-5 text-ink shadow-[0_24px_80px_-20px_rgba(0,0,0,0.4)] sm:max-w-xl sm:p-7" showCloseButton={false}>
+        <DialogHeader className="gap-1.5 text-left">
+          <DialogTitle className="text-[24px] font-medium leading-[1.15] tracking-[-0.03em] text-ink">What stopped you today?</DialogTitle>
+          <DialogDescription className="text-[13.5px] leading-relaxed text-ink-5">
             One quick answer helps us improve checkout. This is optional.
           </DialogDescription>
         </DialogHeader>
@@ -75,7 +75,7 @@ export function CheckoutFeedback({ attemptId }: { attemptId: string }) {
                 onChange={() => setReason(value)}
                 className="peer sr-only"
               />
-              <span className="flex min-h-11 items-center rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700 transition-colors hover:border-gray-400 peer-checked:border-gray-900 peer-checked:bg-gray-900 peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gray-900">
+              <span className="flex min-h-11 items-center rounded-[14px] border border-edge/10 bg-surface-2 px-3.5 py-2.5 text-[13.5px] leading-snug text-ink-5 transition-[background-color,border-color,color,box-shadow] hover:bg-surface-3 hover:text-ink peer-checked:border-primary peer-checked:bg-primary/[0.055] peer-checked:text-ink peer-checked:shadow-[0_0_0_1px_var(--primary)] peer-focus-visible:outline-none peer-focus-visible:ring-[3px] peer-focus-visible:ring-primary/35">
                 {label}
               </span>
             </label>
@@ -83,8 +83,8 @@ export function CheckoutFeedback({ attemptId }: { attemptId: string }) {
         </fieldset>
 
         {reason && (
-          <label className="grid gap-2 text-sm font-medium text-gray-900">
-            <span>Anything else? <span className="font-normal text-gray-500">(optional)</span></span>
+          <label className="grid gap-2 text-[13.5px] font-medium text-ink">
+            <span>Anything else? <span className="font-normal text-ink-6">(optional)</span></span>
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
@@ -92,17 +92,17 @@ export function CheckoutFeedback({ attemptId }: { attemptId: string }) {
               rows={3}
               disabled={pending}
               placeholder="Tell us a little more"
-              className="w-full resize-none rounded-xl border border-gray-300 px-3 py-2 text-sm font-normal outline-none focus:border-gray-900"
+              className="w-full resize-none rounded-[14px] border border-edge/10 bg-surface-2 px-3.5 py-3 text-[13.5px] font-normal text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-6 focus:border-primary focus:ring-[3px] focus:ring-primary/20"
             />
           </label>
         )}
 
         {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-        <div className="flex items-center justify-end gap-3">
-          <button type="button" onClick={dismiss} disabled={pending} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:text-gray-900 disabled:opacity-50">
+        <div className="flex items-center justify-end gap-2.5">
+          <button type="button" onClick={dismiss} disabled={pending} className="h-10 rounded-full px-4 text-sm font-medium text-ink-5 outline-none transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-[3px] focus-visible:ring-primary/35 disabled:opacity-50">
             Skip
           </button>
-          <button type="button" onClick={submit} disabled={!reason || pending} className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={submit} disabled={!reason || pending} className="h-10 rounded-full bg-primary px-5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] outline-none transition-[background-color,scale] hover:bg-[#b96e32] active:scale-[0.99] focus-visible:ring-[3px] focus-visible:ring-primary/35 disabled:cursor-not-allowed disabled:opacity-50">
             {pending ? "Sending…" : "Send feedback"}
           </button>
         </div>
