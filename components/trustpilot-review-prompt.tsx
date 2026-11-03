@@ -23,7 +23,7 @@ export function TrustpilotReviewPrompt({ hasPurchased }: { hasPurchased: boolean
   if (!isHydrated || !hasPurchased || hasReviewed) return null
 
   return (
-    <div className="fixed bottom-24 right-3 z-50 w-[calc(100%-1.5rem)] max-w-sm sm:right-4 sm:max-w-md">
+    <div className="fixed bottom-24 right-3 z-50 w-[calc(100%-1.5rem)] max-w-sm sm:right-4 sm:max-w-md lg:bottom-4">
       <div className="rounded-[24px] border border-edge/10 bg-surface/95 p-5 text-ink shadow-[0_18px_48px_-12px_rgba(0,0,0,0.3)] backdrop-blur-xl">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">

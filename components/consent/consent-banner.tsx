@@ -77,53 +77,53 @@ export function ConsentBanner() {
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-desc"
     >
-      <div className="pointer-events-auto rounded-xl border border-black/10 bg-white/95 backdrop-blur-sm shadow-lg px-3 py-2.5">
-        <p id="cookie-consent-title" className="text-xs font-bold text-brand-black">
+      <div className="pointer-events-auto rounded-[24px] border border-edge/10 bg-surface p-5 text-ink shadow-[0_18px_48px_-12px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+        <p id="cookie-consent-title" className="text-[15px] font-medium tracking-[-0.02em] text-ink">
           Cookie preferences
         </p>
-        <p id="cookie-consent-desc" className="mt-0.5 text-[11px] leading-snug text-gray-600">
+        <p id="cookie-consent-desc" className="mt-1.5 text-[12.5px] leading-relaxed text-ink-5">
           We use essential cookies for login, security, and checkout. Optional: Google Analytics,
           Microsoft Clarity, and Crisp help chat.{" "}
-          <Link href="/privacy" className="underline font-medium text-brand-black">
+          <Link href="/privacy" className="font-medium text-ink underline decoration-edge/30 underline-offset-2">
             Privacy Policy
           </Link>
         </p>
 
         {manage && (
-          <div className="mt-2 space-y-2 border-t border-gray-100 pt-2 text-[11px]">
-            <label className="flex items-start gap-2 text-gray-500">
-              <input type="checkbox" checked disabled className="mt-0.5 scale-90 shrink-0" />
+          <div className="mt-4 space-y-3 border-t border-edge/10 pt-4 text-[12px]">
+            <label className="flex items-start gap-2.5 text-ink-5">
+              <input type="checkbox" checked disabled className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]" />
               <span>
-                <span className="font-semibold text-gray-700">Essential</span>
-                <span className="block text-gray-500 leading-snug">
+                <span className="font-medium text-ink">Essential</span>
+                <span className="block leading-relaxed text-ink-5">
                   Sign-in, security, and checkout — always on.
                 </span>
               </span>
             </label>
-            <label className="flex items-start gap-2 cursor-pointer">
+            <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
-                className="mt-0.5 scale-90 shrink-0"
+                className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]"
                 checked={draft.analytics}
                 onChange={(e) => setDraft((d) => ({ ...d, analytics: e.target.checked }))}
               />
               <span>
-                <span className="font-semibold text-brand-black">Analytics</span>
-                <span className="block text-gray-500 leading-snug">
+                <span className="font-medium text-ink">Analytics</span>
+                <span className="block leading-relaxed text-ink-5">
                   Google Analytics &amp; Microsoft Clarity. Not loaded unless you accept.
                 </span>
               </span>
             </label>
-            <label className="flex items-start gap-2 cursor-pointer">
+            <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
-                className="mt-0.5 scale-90 shrink-0"
+                className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]"
                 checked={draft.support}
                 onChange={(e) => setDraft((d) => ({ ...d, support: e.target.checked }))}
               />
               <span>
-                <span className="font-semibold text-brand-black">Help chat (Crisp)</span>
-                <span className="block text-gray-500 leading-snug">
+                <span className="font-medium text-ink">Help chat (Crisp)</span>
+                <span className="block leading-relaxed text-ink-5">
                   Support chat widget. Not loaded unless you accept.
                 </span>
               </span>
@@ -131,14 +131,14 @@ export function ConsentBanner() {
           </div>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               acceptAllConsent()
               close()
             }}
-            className="rounded-md bg-brand-black text-white px-2.5 py-1 text-[11px] font-bold hover:bg-black/90"
+            className="h-9 rounded-full bg-primary px-4 text-[12.5px] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] outline-none transition-[background-color,scale] hover:bg-[#b96e32] active:scale-[0.99] focus-visible:ring-[3px] focus-visible:ring-primary/35"
           >
             Accept all
           </button>
@@ -148,14 +148,14 @@ export function ConsentBanner() {
               rejectNonEssentialConsent()
               close()
             }}
-            className="rounded-md border border-gray-200 px-2.5 py-1 text-[11px] font-semibold text-gray-700 hover:bg-gray-50"
+            className="h-9 rounded-full border border-edge/10 bg-surface-2 px-4 text-[12.5px] font-medium text-ink outline-none transition-colors hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-primary/35"
           >
             Essential only
           </button>
           <button
             type="button"
             onClick={() => (manage ? saveCustom() : setManage(true))}
-            className="rounded-md px-2 py-1 text-[11px] font-semibold text-gray-500 hover:text-brand-black"
+            className="h-9 rounded-full px-2.5 text-[12.5px] font-medium text-ink-5 outline-none transition-colors hover:bg-surface-2 hover:text-ink focus-visible:ring-[3px] focus-visible:ring-primary/35"
           >
             {manage ? "Save" : "Customize"}
           </button>
