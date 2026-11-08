@@ -212,6 +212,11 @@ export default function PrivacyPage() {
                         no longer needed for processing
                       </li>
                       <li>
+                        <strong>Feedback:</strong> ratings, reasons and notes you send us are kept
+                        without your photo. If you choose to share a result for review, we keep a
+                        private copy for 14 days and then delete it
+                      </li>
+                      <li>
                         <strong>Account &amp; Data Deletion:</strong> You can permanently delete your account and all associated photographs at any time directly within the Android mobile app (under <em>Account &rarr; Delete Account</em>), through our online web deletion portal at{" "}
                         <a href="https://api.bringback.pro/delete-account" className="underline font-medium text-primary" target="_blank" rel="noopener noreferrer">
                           api.bringback.pro/delete-account

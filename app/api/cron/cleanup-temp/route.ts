@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server"
 import { deleteR2PrefixOlderThan } from "@/lib/r2"
+import { isAuthorizedCronRequest } from "@/lib/cron-auth"
+import { REVIEW_COPY_DAYS } from "@/lib/product-feedback"
+import { supabaseAdmin } from "@/utils/supabase/admin"
 
 // Cron jobs must never be cached or statically rendered.
 export const dynamic = "force-dynamic"
@@ -16,23 +19,6 @@ const TEMP_PREFIXES = ["temp/family-portraits/", "temp/restorations/", "temp/add
 const RETENTION_MS = 6 * 60 * 60 * 1000
 
 /**
- * Verify the request is authorized. Vercel Cron automatically sends the
- * configured CRON_SECRET as `Authorization: Bearer <CRON_SECRET>`. We also
- * accept the header via `x-vercel-cron-secret` for manual/ad-hoc invocation.
- */
-function isAuthorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET
-  if (!secret) {
-    // If no secret is configured, refuse to run rather than execute unguarded.
-    return false
-  }
-  const authHeader = request.headers.get("authorization") || ""
-  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : ""
-  const altHeader = request.headers.get("x-vercel-cron-secret") || ""
-  return bearer === secret || altHeader === secret
-}
-
-/**
  * Sweep stale temp staging objects from R2.
  *
  * Called hourly by Vercel Cron (see vercel.json). The 6h retention is enforced
@@ -40,7 +26,7 @@ function isAuthorized(request: Request): boolean {
  * missed/delayed run never deletes objects too early.
  */
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -61,6 +47,22 @@ export async function GET(request: Request) {
         }`
       )
     }
+  }
+
+  // Results people shared for review are promised to be gone after this window.
+  try {
+    const result = await deleteR2PrefixOlderThan("feedback-review/", REVIEW_COPY_DAYS * 86_400_000)
+    totals.scanned += result.scanned
+    totals.deleted += result.deleted
+    totals.skipped += result.skipped
+    totals.errors.push(...result.errors)
+    const { error } = await supabaseAdmin
+      .from("product_feedback")
+      .update({ review_key: null, review_expires_at: null })
+      .lt("review_expires_at", new Date().toISOString())
+    if (error) totals.errors.push(`Review copy cleanup failed: ${error.message}`)
+  } catch (err) {
+    totals.errors.push(`Review copy sweep failed: ${err instanceof Error ? err.message : String(err)}`)
   }
 
   if (totals.errors.length > 0) {

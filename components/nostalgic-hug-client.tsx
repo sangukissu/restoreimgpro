@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, DropZone, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 import CustomVideoPlayer from "@/components/custom-video-player"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { videoSrc } from "@/lib/media-src"
@@ -313,6 +314,7 @@ export default function NostalgicHugClient({ user, initialCredits, isPaymentSucc
                                 description={done ? "It's also saved in My Media." : "The video couldn't be made from these photos."}
                             />
                             <ResultActions>
+                                {done ? <ResultFeedback key={job?.id} tool="hug" generationId={job?.id} /> : null}
                                 {done ? (
                                     <button type="button" onClick={() => download(job!.videoUrl!)} className={BTN_PRIMARY}>
                                         <Download className="size-4" />

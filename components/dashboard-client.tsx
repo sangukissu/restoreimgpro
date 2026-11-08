@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ImageUpload, { type SelectedRestoreFile } from "@/components/image-upload"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, CanvasCompare, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { Download, Film } from "lucide-react"
-import FeedbackModal from "@/components/feedback-modal"
 import BatchComparisonWorkspace, { type BatchComparisonItem } from "@/components/batch-comparison-workspace"
 import {
   restoreImage,
@@ -14,7 +13,7 @@ import {
   type RestoreImageResponse,
 } from "@/lib/api-client"
 import { useToast } from "@/hooks/use-toast"
-import { useFeedback } from "@/hooks/use-feedback"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { trackEvent, identifyUser } from "@/lib/analytics"
 import { GenerationStage } from "@/components/workspace/stage"
@@ -86,16 +85,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
   const isRestoringRef = useRef(false)
   const trackedCompletionIds = useRef(new Set<string>())
   const lastReconcileAt = useRef(0)
-
-  const {
-    isModalOpen: isFeedbackModalOpen,
-    showFeedbackModal,
-    hideFeedbackModal,
-    submitFeedback,
-    skipFeedback,
-    trackRestoration,
-    trackFirstDownload,
-  } = useFeedback()
 
   const selectedUploadItems: SelectedRestoreFile[] = useMemo(
     () =>
@@ -324,13 +313,12 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
 
         if (!trackedCompletionIds.current.has(record.id)) {
           trackedCompletionIds.current.add(record.id)
-          await trackRestoration()
           trackEvent("restoration_completed", { restoration_id: record.id })
           toast.success("Image restored successfully")
         }
       }
     },
-    [items, toast, trackRestoration, recoverFromSingleItemFailure, resyncCredits],
+    [items, toast, recoverFromSingleItemFailure, resyncCredits],
   )
 
   useEffect(() => {
@@ -693,37 +681,9 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
       window.URL.revokeObjectURL(url)
 
       trackEvent("image_downloaded", { tool: "photo_restoration" })
-      await trackFirstDownload()
-
-      const feedbackResponse = await fetch("/api/feedback")
-      if (feedbackResponse.ok) {
-        const data = await feedbackResponse.json()
-        if (data.shouldShow) {
-          setTimeout(() => showFeedbackModal(), 1500)
-        }
-      }
     } catch (downloadError) {
       console.error("Error downloading image:", downloadError)
       toast.error("Failed to download image")
-    }
-  }
-
-  const handleFeedbackSubmit = async (rating: number, feedback: string) => {
-    try {
-      await submitFeedback(rating, feedback)
-      hideFeedbackModal()
-      toast.success("Thank you for your feedback!")
-    } catch {
-      toast.error("Failed to submit feedback. Please try again.")
-    }
-  }
-
-  const handleFeedbackSkip = async () => {
-    try {
-      await skipFeedback()
-      hideFeedbackModal()
-    } catch {
-      toast.error("Failed to skip feedback. Please try again.")
     }
   }
 
@@ -780,6 +740,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
                   <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
                 </Step>
                 <ResultActions>
+                  <ResultFeedback key={activeItem.restorationId} tool="restore" generationId={activeItem.restorationId} />
                   <button type="button" onClick={() => handleDownload(activeItem.restoredUrl!)} className={BTN_PRIMARY}>
                     <Download className="size-4" />
                     Download photo
@@ -813,13 +774,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
             onDownload={handleDownload}
           />
         )}
-
-      <FeedbackModal
-        isOpen={isFeedbackModalOpen}
-        onClose={hideFeedbackModal}
-        onSubmit={handleFeedbackSubmit}
-        onSkip={handleFeedbackSkip}
-      />
     </>
   )
 }

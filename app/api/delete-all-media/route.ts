@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { NextResponse } from "next/server";
-import { deleteImageFromR2, deleteVideoFromR2 } from "@/lib/r2";
+import { deleteImageFromR2, deleteR2Object, deleteVideoFromR2 } from "@/lib/r2";
+import { supabaseAdmin } from "@/utils/supabase/admin";
 
 export async function DELETE() {
   try {
@@ -174,6 +175,24 @@ export async function DELETE() {
             deletionResults.r2Errors.push(`${videoKey}: ${r2Error instanceof Error ? r2Error.message : 'Unknown error'}`);
           }
         }
+      }
+    }
+
+    // Copies shared for review are media too, so they go with everything else.
+    const { data: reviewCopies } = await supabase
+      .from("product_feedback")
+      .select("id, review_key")
+      .eq("user_id", user.id)
+      .not("review_key", "is", null);
+    for (const copy of reviewCopies ?? []) {
+      try {
+        await deleteR2Object(copy.review_key);
+        await supabaseAdmin
+          .from("product_feedback")
+          .update({ review_key: null, review_expires_at: null })
+          .eq("id", copy.id);
+      } catch (r2Error) {
+        console.error("Error deleting review copy", r2Error);
       }
     }
 

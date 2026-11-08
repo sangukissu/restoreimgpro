@@ -3,11 +3,11 @@
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Check, ChevronUp, Coins, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
+import { Check, ChevronUp, CircleHelp, Coins, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
-import { BRAND } from "@/lib/site-copy"
 import { DASHBOARD_TOOLS, creditsLabel, toolForPath } from "./tools"
 import { purgeCheckoutDrafts } from "@/lib/checkout-draft"
+import { HelpPanel } from "./help-panel"
 
 /*
  * The dashboard is one workspace, with no sidebar and no home page of cards. A slim bar on top (logo, help); under it
@@ -228,13 +228,20 @@ function ToolsPanel({ path, onNavigate }: { path: string; onNavigate: () => void
   )
 }
 
+type DockPanel = "account" | "tools" | "help"
+
 function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits: number; onBuyCredits?: () => void; path: string }) {
-  const [panel, setPanel] = useState<null | "account" | "tools">(null)
+  const [panel, setPanel] = useState<null | DockPanel>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const currentTool = toolForPath(path)
   const inWorkspace = path === "/dashboard" || Boolean(currentTool)
 
   useEffect(() => setPanel(null), [path])
+  useEffect(() => {
+    const open = () => setPanel("help")
+    window.addEventListener("open-help-panel", open)
+    return () => window.removeEventListener("open-help-panel", open)
+  }, [])
   useEffect(() => {
     if (!panel) return
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPanel(null)
@@ -247,8 +254,8 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
     }
   }, [panel])
 
-  const toggle = (p: "account" | "tools") => setPanel((cur) => (cur === p ? null : p))
-  const panelState = (p: "account" | "tools") =>
+  const toggle = (p: DockPanel) => setPanel((cur) => (cur === p ? null : p))
+  const panelState = (p: DockPanel) =>
     panel === p ? "opacity-100 translate-y-0 scale-100" : "pointer-events-none translate-y-2 scale-[0.98] opacity-0"
   const CurrentToolIcon = currentTool?.icon
 
@@ -266,6 +273,10 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
               onBuyCredits?.()
             }}
           />
+        </div>
+
+        <div role="dialog" aria-label="Help" inert={panel !== "help"} className={`${PANEL} ${panelState("help")}`} style={{ transitionTimingFunction: EASE }}>
+          <HelpPanel email={user.email} path={path} onDone={() => setPanel(null)} />
         </div>
 
         {currentTool ? (
@@ -306,6 +317,7 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
             active={path.startsWith("/dashboard/my-media")}
             showActiveLabel={!currentTool}
           />
+          <DockItem icon={CircleHelp} label="Help" active={panel === "help"} onClick={() => toggle("help")} expanded={panel === "help"} showActiveLabel={false} />
           <Sep />
           <button
             type="button"
@@ -363,9 +375,9 @@ export function DashboardShell({
           <img src="/bringback-logo.webp" alt="" width={28} height={28} className="size-7 rounded-full" />
           <span className="text-[16px] font-medium tracking-[-0.02em] text-ink">BringBack</span>
         </Link>
-        <a href={`mailto:${BRAND.supportEmail}`} className={`-mr-3 ${link}`}>
+        <button type="button" onClick={() => window.dispatchEvent(new Event("open-help-panel"))} className={`-mr-3 ${link}`}>
           Get help
-        </a>
+        </button>
       </header>
 
       {toolForPath(path) ? (

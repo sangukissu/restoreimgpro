@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ArrowRight, Check, LoaderCircle, Minus, ShieldCheck, X } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { ArrowRight, Check, LoaderCircle, Minus, ShieldCheck, Users, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { trackEvent } from "@/lib/analytics"
 import { saveActiveCheckoutDraft } from "@/lib/checkout-draft"
 import { PUBLIC_PLANS, type PlanTier, type PublicPlan } from "@/lib/pricing"
+import { MAX_PORTRAIT_SUBJECTS } from "@/lib/family-portrait/themes"
 
 interface PaymentPlanProps {
   onSuccess: (newCredits: number) => void
@@ -119,6 +121,8 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
   }, [plans, selectedPlanId])
 
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId)
+  const pathname = usePathname()
+  const showGroupLimit = pathname === "/dashboard/family-portrait" || pathname === "/dashboard/add-person"
 
   const handlePurchase = async () => {
     if (!selectedPlan) {
@@ -209,6 +213,14 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
       </header>
 
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1.5 text-ink sm:px-7 sm:pb-6">
+        {showGroupLimit ? (
+          <p className="mb-3 flex items-start gap-2.5 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 text-[13.5px] leading-[1.45] text-ink-4">
+            <Users className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.9} />
+            <span>
+              <span className="font-medium text-ink">Before you buy:</span> this tool works for up to {MAX_PORTRAIT_SUBJECTS} people in total. In bigger groups AI distorts faces, so a large group photo won&apos;t come out well.
+            </span>
+          </p>
+        ) : null}
         <div className="grid items-start gap-2.5 sm:grid-cols-3 sm:items-stretch" aria-label="Credit packs">
           {loadingPlans
             ? [0, 1, 2].map((item) => <div key={item} className="h-[104px] animate-pulse plate-corners bg-surface-2" />)

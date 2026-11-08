@@ -3,6 +3,7 @@
 import { Check, Download, Loader2, X } from "lucide-react"
 import { BTN_PRIMARY, BTN_QUIET, CanvasCompare, FOCUS, ResultActions, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 
 export type BatchComparisonItem = {
   clientId: string
@@ -137,6 +138,9 @@ export default function BatchComparisonWorkspace({
           </ul>
 
           <ResultActions>
+            {activeReady ? (
+              <ResultFeedback key={activeItem?.restorationId} tool="restore" generationId={activeItem?.restorationId} />
+            ) : null}
             <button
               type="button"
               disabled={!activeReady}

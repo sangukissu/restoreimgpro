@@ -48,6 +48,7 @@ async function collectR2Keys(userId: string): Promise<string[]> {
     { table: "remove_person_generations", columns: ["result_image_url"] },
     { table: "nostalgic_hug_generations", columns: ["sofa_image_url", "hug_image_url", "video_url"] },
     { table: "video_generations", columns: ["original_image_url", "video_url"] },
+    { table: "product_feedback", columns: ["review_key"] },
   ]
   for (const { table, columns } of candidateTables) {
     const selectColumns = columns.join(",")
@@ -171,8 +172,7 @@ export async function POST(request: NextRequest) {
     { table: "nostalgic_hug_generations" },
     { table: "video_generations" },
     { table: "family_portraits" },
-    { table: "user_feedback" },
-    { table: "user_feedback_tracking" },
+    { table: "product_feedback" },
     { table: "user_profiles" },
   ]
 

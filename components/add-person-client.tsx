@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 
 type Placement = "left" | "center-left" | "center" | "center-right" | "right"
 type Slot = "base" | "person"
@@ -314,6 +315,7 @@ export default function AddPersonClient({
         <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
       </Step>
       <ResultActions>
+        <ResultFeedback key={generationId} tool="add_person" generationId={generationId} />
         <button type="button" onClick={handleDownload} className={BTN_PRIMARY}>
           <Download className="size-4" />
           Download photo

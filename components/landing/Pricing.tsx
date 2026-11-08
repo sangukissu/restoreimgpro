@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { PUBLIC_PLANS, FEATURE_CREDIT_COSTS, type PlanTier } from "@/lib/pricing";
 import { CHRISTMAS_CTA_HREF } from "@/lib/christmas-family-photo";
 import { DASHBOARD_CTA } from "@/lib/site-copy";
+import { MAX_PORTRAIT_SUBJECTS as MAX_PEOPLE } from "@/lib/family-portrait/themes";
 import { SECTION, COLUMN, BODY_GAP, SectionHead } from "./section-head";
 
 /** The tool each marketing page sells, so a pack bought from that page lands buyers in it. */
@@ -282,7 +283,11 @@ export const Pricing: React.FC = () => {
 
         </div>
 
-        <div className="mt-8 text-center text-[14.5px] leading-[1.55] text-ink-6 sm:mt-10">
+        <p className="mx-auto mt-8 max-w-2xl text-pretty text-center text-[14.5px] leading-[1.55] text-ink-5 sm:mt-10">
+          <span className="font-medium text-ink">Before you buy:</span> family portraits and Add Person work for up to {MAX_PEOPLE} people in total. In bigger groups AI distorts faces, so they aren&apos;t a good fit for large group photos.
+        </p>
+
+        <div className="mt-3 text-center text-[14.5px] leading-[1.55] text-ink-6">
           30-day money-back guarantee · Credits never expire · No subscription
         </div>
       </div>

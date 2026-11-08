@@ -115,6 +115,29 @@ export async function usersById(ids: (string | null | undefined)[]) {
   return map
 }
 
+export type ProductFeedbackRow = {
+  id: string
+  user_id: string
+  kind: "result" | "help"
+  tool: string | null
+  verdict: "like" | "dislike" | null
+  reason: string | null
+  note: string | null
+  page_path: string | null
+  review_key: string | null
+  created_at: string
+}
+
+export async function getProductFeedback() {
+  const { data, error } = await supabaseAdmin
+    .from("product_feedback")
+    .select("id, user_id, kind, tool, verdict, reason, note, page_path, review_key, created_at")
+    .order("created_at", { ascending: false })
+    .limit(5000)
+  if (error) fail("product_feedback", error)
+  return (data ?? []) as ProductFeedbackRow[]
+}
+
 export async function getUserDetail(userId: string) {
   const [summary, auth, payments, checkouts, generations, emails, audit] = await Promise.all([
     supabaseAdmin.from("admin_user_summary").select("*").eq("id", userId).maybeSingle(),

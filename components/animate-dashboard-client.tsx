@@ -7,6 +7,7 @@ import CustomVideoPlayer from './custom-video-player'
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 import { videoSrc } from "@/lib/media-src"
 import { trackEvent } from "@/lib/analytics"
 
@@ -533,6 +534,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
       </Step>
       <ResultActions>
+        <ResultFeedback key={currentGeneration?.id} tool="animate" generationId={currentGeneration?.id} />
         <button type="button" onClick={() => handleDownloadVideo(currentGeneration!.videoUrl!)} className={BTN_PRIMARY}>
           <Download className="size-4" />
           Download video

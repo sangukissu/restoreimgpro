@@ -12,6 +12,7 @@ import type { AspectRatio } from "@/components/family-portrait/generation-step"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, DropZone, FOCUS, MenuSelect, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { trackEvent, identifyUser } from "@/lib/analytics"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 
 const ACCEPTED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -537,6 +538,7 @@ export default function FamilyPortraitClient({
           <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
         </Step>
         <ResultActions>
+          <ResultFeedback key={familyPortraitId} tool="family_portrait" generationId={familyPortraitId} />
           <button type="button" onClick={handleDownload} className={BTN_PRIMARY}>
             <Download className="size-4" />
             Download portrait

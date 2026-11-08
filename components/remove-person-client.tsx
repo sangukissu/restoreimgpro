@@ -6,6 +6,7 @@ import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, Resu
 import { useToast } from "@/hooks/use-toast"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { GenerationStage } from "@/components/workspace/stage"
+import { ResultFeedback } from "@/components/workspace/result-feedback"
 
 type Tool = "brush" | "eraser"
 
@@ -578,6 +579,7 @@ export default function RemovePersonClient({
         <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
       </Step>
       <ResultActions>
+        <ResultFeedback key={generationId} tool="remove_person" generationId={generationId} />
         <button type="button" onClick={handleDownload} className={BTN_PRIMARY}>
           <Download className="size-4" />
           Download photo
