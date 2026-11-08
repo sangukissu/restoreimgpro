@@ -18,6 +18,7 @@ config/url-policy.json
    └─→ app/features/page.tsx excludes retired paths from internal links
 ```
 
+
 Add a path to `retiredKeywordPaths` → it redirects, leaves the sitemap, and loses its internal link **in one edit**. Remove it → it comes back everywhere.
 
 **Both maps are excluded from the sitemap**, including `retiredBlogPaths`. Those blog slugs cannot appear today because the WordPress API no longer returns them — but that is a property of the CMS, not a guarantee. Republishing one of those posts would otherwise put a 301'd URL straight back into the sitemap. `app/sitemap.ts` filters WordPress slugs through `isRetired('/blog/' + slug)` for exactly that reason.
