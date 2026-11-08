@@ -1,12 +1,22 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { motion } from "framer-motion"
 import { useToast } from "@/hooks/use-toast"
-import { Download, Loader2, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { BTN_PRIMARY, BTN_QUIET, FOCUS } from "@/components/workspace/kit"
 import { PageHeader } from "@/components/dashboard/app-shell"
+import { MediaGallery, type MediaItem } from "@/components/my-media/media-gallery"
 import Link from "next/link"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
+
+/** What each kind of photo is called in the gallery. */
+const PHOTO_LABEL: Record<string, string> = {
+  restoration: "Restored photo",
+  "family-portrait": "Family portrait",
+  "add-person": "Person added",
+  "remove-person": "Person removed",
+}
 
 interface MyMediaClientProps {
   user: {
@@ -47,7 +57,6 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
 
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
   const [isDeletingAllMedia, setIsDeletingAllMedia] = useState(false)
-  const [deletingImageKey, setDeletingImageKey] = useState<string | null>(null)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -318,42 +327,25 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
   }
 
 
-  const handleDeleteImage = async (image: {
-    id: string
-    url: string | null
-    type: string
-    title: string
-  }) => {
-    const confirmed = window.confirm(
-      `Delete this ${image.title.toLowerCase()}? Published Family Heritage keepsakes keep their own preserved copies.`,
-    )
-    if (!confirmed) return
-
-    const itemKey = `${image.type}:${image.id}`
-    setDeletingImageKey(itemKey)
-
+  /** The viewer has already asked "Delete this photo?", so this just deletes and reports back. */
+  const deleteItem = async (item: MediaItem) => {
     try {
       const response = await fetch('/api/delete-media', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: image.id,
-          sourceType: image.type,
-        }),
+        body: JSON.stringify({ id: item.id, sourceType: item.type }),
       })
-
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.error || 'Failed to delete image')
+        throw new Error(errorData.error || 'Failed to delete photo')
       }
-
-      setMediaImages((current) => current.filter((item) => !(item.id === image.id && item.type === image.type)))
-      toast.success('Image deleted')
+      setMediaImages((current) => current.filter((x) => !(x.id === item.id && x.type === item.type)))
+      toast.success('Photo deleted')
+      return true
     } catch (error) {
       console.error('Error deleting image:', error)
-      toast.error(error instanceof Error ? error.message : 'Failed to delete image')
-    } finally {
-      setDeletingImageKey(null)
+      toast.error(error instanceof Error ? error.message : 'Failed to delete photo')
+      return false
     }
   }
 
@@ -379,27 +371,57 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
   const [filter, setFilter] = useState<"all" | "photos" | "videos">("all")
   const imageSrc = (url: string) => (url.startsWith("images/") ? `/api/image-proxy?key=${encodeURIComponent(url)}` : url)
   const videoSrc = (url: string) => `/api/video-proxy?key=${encodeURIComponent(url)}`
-  const when = (iso: string) => {
-    const d = new Date(iso)
-    const sameYear = d.getFullYear() === new Date().getFullYear()
-    return d.toLocaleDateString(undefined, sameYear ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" })
-  }
   const total = (mediaImages?.length ?? 0) + (mediaVideos?.length ?? 0)
+  const fileName = (label: string, iso: string, ext: string) =>
+    `bringback-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date(iso).toISOString().slice(0, 10)}.${ext}`
 
-  type Tile =
-    | { kind: "photo"; key: string; created_at: string; image: (typeof mediaImages)[number] }
-    | { kind: "video"; key: string; created_at: string; video: (typeof mediaVideos)[number] }
+  const items: MediaItem[] = useMemo(
+    () =>
+      [
+        ...(filter !== "videos"
+          ? (mediaImages ?? []).map((image): MediaItem => {
+              const label = PHOTO_LABEL[image.type] ?? image.title
+              return {
+                key: `p:${image.type}:${image.id}`,
+                id: image.id,
+                kind: "photo",
+                type: image.type,
+                label,
+                created_at: image.created_at,
+                src: image.url ? imageSrc(image.url) : null,
+                failed: image.status === "failed",
+                downloadName: fileName(label, image.created_at, "jpg"),
+                deletable: true,
+              }
+            })
+          : []),
+        ...(filter !== "photos"
+          ? (mediaVideos ?? []).map((video): MediaItem => {
+              const label = video.type === "nostalgic-hug" ? "Nostalgic hug" : "Animated photo"
+              return {
+                key: `v:${video.type}:${video.id}`,
+                id: video.id,
+                kind: "video",
+                type: video.type ?? "animation",
+                label,
+                created_at: video.created_at,
+                src: video.video_url ? videoSrc(video.video_url) : null,
+                failed: video.status === "failed",
+                downloadName: fileName(label, video.created_at, "mp4"),
+                deletable: false,
+              }
+            })
+          : []),
+      ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filter, mediaImages, mediaVideos],
+  )
 
-  const tiles: Tile[] = [
-    ...(filter !== "videos" ? (mediaImages ?? []).map((image) => ({ kind: "photo" as const, key: `p:${image.type}:${image.id}`, created_at: image.created_at, image })) : []),
-    ...(filter !== "photos" ? (mediaVideos ?? []).map((video) => ({ kind: "video" as const, key: `v:${video.type}:${video.id}`, created_at: video.created_at, video })) : []),
-  ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-
-  const ICON_BTN = `grid size-8 shrink-0 place-items-center sm:size-9 rounded-full text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-40 ${FOCUS}`
-  const SEG = (on: boolean) =>
-    `inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-colors ${FOCUS} ${
-      on ? "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]" : "text-ink-5 hover:text-ink"
-    }`
+  const FILTERS = [
+    { id: "all" as const, label: "All", count: total },
+    { id: "photos" as const, label: "Photos", count: mediaImages?.length ?? 0 },
+    { id: "videos" as const, label: "Videos", count: mediaVideos?.length ?? 0 },
+  ]
 
   return (
     <div className="mx-auto w-full max-w-[1120px] px-3 pt-5 sm:px-6 sm:pt-8">
@@ -418,83 +440,37 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
 
       {total ? (
         <div className="mt-5 inline-flex gap-1 rounded-full bg-surface-2 p-1" role="tablist" aria-label="Show">
-          {(["all", "photos", "videos"] as const).map((f) => (
-            <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={SEG(filter === f)}>
-              {f === "all" ? "All" : f === "photos" ? `Photos · ${mediaImages?.length ?? 0}` : `Videos · ${mediaVideos?.length ?? 0}`}
-            </button>
-          ))}
+          {FILTERS.map((f) => {
+            const on = filter === f.id
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setFilter(f.id)}
+                className={`relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14.5px] font-medium transition-colors duration-200 ${FOCUS} ${on ? "text-ink" : "text-ink-5 hover:text-ink"}`}
+              >
+                {on ? (
+                  <motion.span
+                    layoutId="my-media-filter"
+                    transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                    className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_1px_rgb(var(--edge-rgb)/0.08)]"
+                  />
+                ) : null}
+                <span className="relative">{f.label}</span>
+                {f.id !== "all" ? <span className="relative tabular-nums text-ink-6">{f.count}</span> : null}
+              </button>
+            )
+          })}
         </div>
       ) : null}
 
-      {tiles.length ? (
-        <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-2 rounded-[24px] bg-surface-2 p-1.5 sm:grid-cols-3 sm:gap-2.5 sm:rounded-[30px] sm:p-2 lg:grid-cols-4">
-          {tiles.map((t) => {
-            if (t.kind === "video") {
-              const v = t.video
-              return (
-                <li key={t.key} className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
-                  <div className="relative aspect-square bg-surface-3">
-                    {v.video_url ? (
-                      <video src={videoSrc(v.video_url)} className="absolute inset-0 size-full object-cover" controls playsInline preload="metadata" />
-                    ) : (
-                      <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-6">
-                        <span className="flex items-center gap-2">
-                          <Loader2 className="size-4 animate-spin" /> Still being made
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1 px-2.5 py-2 sm:px-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13.5px] font-medium text-ink">{v.type === "nostalgic-hug" ? "Nostalgic Hug" : v.preset_name || "Animation"}</div>
-                      <div className="whitespace-nowrap text-[12px] text-ink-6">{when(v.created_at)}</div>
-                    </div>
-                    {v.video_url ? (
-                      <button type="button" aria-label="Download video" title="Download" onClick={() => handleDownload(videoSrc(v.video_url!), `video-${v.id}.mp4`)} className={ICON_BTN}>
-                        <Download className="size-4" />
-                      </button>
-                    ) : null}
-                  </div>
-                </li>
-              )
-            }
-            const image = t.image
-            const deleting = deletingImageKey === `${image.type}:${image.id}`
-            return (
-              <li key={t.key} className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
-                <div className="relative aspect-square bg-surface-3">
-                  {image.url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageSrc(image.url)} alt={image.title} loading="lazy" className="absolute inset-0 size-full object-cover" />
-                  ) : (
-                    <div className="absolute inset-0 grid place-items-center text-[13px] text-ink-6">
-                      {image.status === "failed" ? "Couldn't be made" : (
-                        <span className="flex items-center gap-2">
-                          <Loader2 className="size-4 animate-spin" /> Still being made
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-0 px-2.5 py-2 sm:gap-0.5 sm:px-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-medium text-ink">{image.title}</div>
-                    <div className="whitespace-nowrap text-[12px] text-ink-6">{when(image.created_at)}</div>
-                  </div>
-                  {image.url ? (
-                    <button type="button" aria-label="Download photo" title="Download" onClick={() => handleDownload(imageSrc(image.url!), `image-${image.id}.jpg`)} className={ICON_BTN}>
-                      <Download className="size-4" />
-                    </button>
-                  ) : null}
-                  <button type="button" aria-label="Delete photo" title="Delete" onClick={() => handleDeleteImage(image)} disabled={deleting} className={ICON_BTN}>
-                    {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                  </button>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
+      {items.length ? (
+        <MediaGallery items={items} onDelete={deleteItem} onDownload={(item) => item.src && handleDownload(item.src, item.downloadName)} />
+      ) : null}
+
+      {!items.length ? (
         <div className="mt-6 rounded-[24px] bg-surface-2 px-6 py-14 text-center">
           <div className="text-[16px] font-medium text-ink">{total ? "Nothing in this view yet" : "Nothing here yet"}</div>
           <div className="mx-auto mt-1.5 max-w-sm text-[14px] leading-[1.5] text-ink-6">
@@ -506,7 +482,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             </Link>
           ) : null}
         </div>
-      )}
+      ) : null}
 
       {showDeleteConfirmation ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="delete-all-title">
