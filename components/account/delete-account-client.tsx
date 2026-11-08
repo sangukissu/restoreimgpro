@@ -3,9 +3,17 @@
 import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { AlertTriangle, Loader2, ShieldOff, Trash2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { FOCUS } from "@/components/workspace/kit"
 
 const HOLD_SECONDS = 5
+const PLATE = "plate-corners bg-surface-2 p-2 sm:p-2.5"
+const INSET = "plate-corners-sm bg-surface p-5 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:p-6"
+
+const DELETED_ITEMS = [
+  "Your profile, account and login",
+  "Every restored photo, family portrait, animation and video you made",
+  "Your credit balance and feedback history",
+]
 
 export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
   const router = useRouter()
@@ -77,53 +85,54 @@ export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
   }
 
   return (
-    <div className="mt-8 space-y-8">
-      <section className="rounded-2xl border border-[#e7d9c1] bg-[#fbf6ec] p-6">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#a14a2b]" />
-          <div>
-            <h2 className="text-base font-semibold text-[#1f2421]">
-              What will be deleted
-            </h2>
-            <ul className="mt-3 space-y-1.5 text-sm text-[#1f2421]/75">
-              <li>• Your profile, account, and login credentials</li>
-              <li>• Every restored image, family portrait, animation, and video you created</li>
-              <li>• Your credit balance and feedback history</li>
-            </ul>
+    <div className="mt-7 space-y-3 sm:mt-8">
+      <section className={PLATE}>
+        <div className={INSET}>
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="size-[18px] shrink-0 text-red-600 dark:text-red-400" strokeWidth={2} />
+            <h2 className="!text-[17px] !leading-[1.3] !tracking-[-0.015em]">What will be deleted</h2>
           </div>
+          <ul className="m-0 mt-3.5 flex list-none flex-col gap-2 p-0">
+            {DELETED_ITEMS.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-[14.5px] leading-[1.45] text-ink-4">
+                <span aria-hidden="true" className="mt-[9px] size-1 shrink-0 rounded-full bg-ink-7" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-
-
-      <section className="rounded-2xl border border-[#e0d6c2] bg-white p-6">
-        <label htmlFor="confirm-email" className="block text-sm font-semibold text-[#1f2421]">
-          Type your email to confirm
-        </label>
-        <p className="mt-1 text-xs text-[#1f2421]/60">
-          Your email is <span className="font-mono font-medium text-[#1f2421]">{userEmail}</span>
-        </p>
-        <input
-          id="confirm-email"
-          type="email"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          value={typedEmail}
-          onChange={(e) => setTypedEmail(e.target.value)}
-          disabled={submitting}
-          placeholder={userEmail}
-          className="mt-3 w-full rounded-lg border border-[#d8cdb6] bg-white px-4 py-3 text-sm text-[#1f2421] outline-none transition focus:border-[#1f2421] focus:ring-2 focus:ring-[#1f2421]/10 disabled:opacity-50"
-        />
-        {typedEmail.length > 0 && !emailMatches && (
-          <p className="mt-2 text-xs text-[#a14a2b]">
-            Email does not match. Type it exactly as shown.
+      <section className={PLATE}>
+        <div className={INSET}>
+          <label htmlFor="confirm-email" className="block text-[15px] font-medium text-ink">
+            Type your email to confirm
+          </label>
+          <p className="mt-1 break-words !text-[13.5px] !leading-[1.45] !text-ink-6">
+            Your email is <span className="font-medium text-ink">{userEmail}</span>
           </p>
-        )}
+          <input
+            id="confirm-email"
+            type="email"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={typedEmail}
+            onChange={(e) => setTypedEmail(e.target.value)}
+            disabled={submitting}
+            placeholder={userEmail}
+            className={`mt-3.5 h-12 w-full rounded-[14px] bg-surface-2 px-4 text-[15px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] disabled:opacity-50 ${FOCUS}`}
+          />
+          {typedEmail.length > 0 && !emailMatches ? (
+            <p role="alert" className="mt-2 !text-[13.5px] !leading-[1.45] !text-red-700 dark:!text-red-300">
+              That doesn&apos;t match. Type it exactly as shown.
+            </p>
+          ) : null}
+        </div>
       </section>
 
-      <section>
-        <Button
+      <section className="pt-2">
+        <button
           type="button"
           onMouseDown={startHold}
           onMouseUp={cancelHold}
@@ -133,14 +142,11 @@ export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
           onTouchCancel={cancelHold}
           disabled={!canSubmit}
           aria-disabled={!canSubmit}
-          className="relative h-14 w-full overflow-hidden rounded-full bg-[#1f2421] text-[15px] font-semibold text-white transition-all hover:bg-[#2d352f] disabled:cursor-not-allowed disabled:bg-[#9aa39a]"
-          style={{
-            background:
-              isHolding && emailMatches
-                ? `linear-gradient(to right, #1f2421 ${holdProgress * 100}%, #9aa39a ${holdProgress * 100}%)`
-                : undefined,
-          }}
+          className={`relative h-12 w-full select-none overflow-hidden rounded-full text-[15px] font-medium transition-colors duration-150 disabled:cursor-not-allowed ${FOCUS} ${
+            canSubmit || submitting ? "bg-red-700 text-white hover:bg-red-800" : "bg-surface-3 text-ink-6"
+          }`}
         >
+          <span aria-hidden="true" className="absolute inset-y-0 left-0 bg-black/30" style={{ width: `${holdProgress * 100}%` }} />
           <span className="relative z-10 flex items-center justify-center gap-2">
             {submitting ? (
               <>
@@ -150,7 +156,7 @@ export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
             ) : isHolding ? (
               <>
                 <ShieldOff className="size-4" />
-                Keep holding… {Math.max(0, HOLD_SECONDS - Math.ceil(holdProgress * HOLD_SECONDS))}s
+                Keep holding… {Math.max(0, HOLD_SECONDS - Math.floor(holdProgress * HOLD_SECONDS))}s
               </>
             ) : emailMatches ? (
               <>
@@ -158,19 +164,16 @@ export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
                 Hold for {HOLD_SECONDS} seconds to delete
               </>
             ) : (
-              <>Type your email to enable</>
+              <>Type your email to continue</>
             )}
           </span>
-        </Button>
-        {error && (
-          <p className="mt-4 rounded-lg border border-[#a14a2b]/30 bg-[#a14a2b]/5 px-4 py-3 text-sm text-[#a14a2b]">
+        </button>
+        {error ? (
+          <div className="mt-3 rounded-[14px] bg-red-50 px-4 py-3 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300" role="alert">
             {error}
-          </p>
-        )}
-        <p className="mt-3 text-center text-xs text-[#1f2421]/50">
-          This action is irreversible. We will email a final receipt once it
-          completes.
-        </p>
+          </div>
+        ) : null}
+        <p className="mt-3 text-center !text-[13.5px] !leading-[1.45] !text-ink-6">This can&apos;t be undone.</p>
       </section>
     </div>
   )

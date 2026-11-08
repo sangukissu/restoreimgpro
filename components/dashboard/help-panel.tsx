@@ -1,13 +1,59 @@
 "use client"
 
-import { useState } from "react"
-import { Check } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Check, CircleHelp } from "lucide-react"
 import { HELP_TOPICS, MAX_HELP_MESSAGE_LENGTH } from "@/lib/product-feedback"
 
 const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-white/50"
 
-/** The dock's Help panel: choose a topic, write a message, and get a real reply by email. */
-export function HelpPanel({ email, path, onDone }: { email: string; path: string; onDone: () => void }) {
+/** The header's help icon and the panel it opens. */
+export function HelpMenu({ email, path }: { email: string; path: string }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => setOpen(false), [path])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false)
+    const onDown = (event: PointerEvent) => !rootRef.current?.contains(event.target as Node) && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onDown)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onDown)
+    }
+  }, [open])
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-label="Get help"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className={`grid size-9 place-items-center rounded-full outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-primary/35 ${
+          open ? "bg-surface-2 text-ink" : "text-ink-5 hover:bg-surface-2 hover:text-ink"
+        }`}
+      >
+        <CircleHelp className="size-5" strokeWidth={1.8} />
+      </button>
+      <div
+        role="dialog"
+        aria-label="Help"
+        inert={!open}
+        className={`absolute right-0 top-full z-50 mt-2 w-[min(calc(100vw-1.5rem),400px)] origin-top-right rounded-[24px] bg-[#23211f]/97 p-2 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_18px_48px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-[opacity,translate,scale] duration-200 motion-reduce:transition-none ${
+          open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-1 scale-[0.98] opacity-0"
+        }`}
+      >
+        <HelpPanel email={email} path={path} onDone={() => setOpen(false)} />
+      </div>
+    </div>
+  )
+}
+
+/** Choose a topic, write a message, and get a real reply by email. */
+function HelpPanel({ email, path, onDone }: { email: string; path: string; onDone: () => void }) {
   const [topic, setTopic] = useState("")
   const [message, setMessage] = useState("")
   const [sending, setSending] = useState(false)
@@ -42,8 +88,8 @@ export function HelpPanel({ email, path, onDone }: { email: string; path: string
         <span className="grid size-9 place-items-center rounded-full bg-white/[0.14]">
           <Check className="size-[18px] text-[#e08a4f]" strokeWidth={2.4} />
         </span>
-        <p className="mt-3 text-[15px] font-medium text-white">Got it. We&apos;ll reply soon.</p>
-        <p className="mt-1 break-words text-[13px] leading-[1.45] text-white/60">The answer will come to {email}.</p>
+        <h2 className="mt-3 !text-[19px] !leading-[1.25] !tracking-[-0.02em] !text-white">Got it. We&apos;ll reply soon.</h2>
+        <p className="mt-1 break-words !text-[13.5px] !leading-[1.45] !text-white/60">The answer will come to {email}.</p>
         <button
           type="button"
           onClick={() => {
@@ -63,8 +109,8 @@ export function HelpPanel({ email, path, onDone }: { email: string; path: string
   return (
     <div className="p-1.5 text-white">
       <div className="px-2 pb-3 pt-1.5">
-        <p className="text-[15px] font-medium text-white">How can we help?</p>
-        <p className="mt-0.5 text-[12.5px] text-white/55">A real person reads this and replies by email.</p>
+        <h2 className="!text-[19px] !leading-[1.25] !tracking-[-0.02em] !text-white">How can we help?</h2>
+        <p className="mt-1 !text-[13.5px] !leading-[1.45] !text-white/60">A real person reads this and replies by email.</p>
       </div>
       <div role="radiogroup" aria-label="Topic" className="flex flex-wrap gap-1.5 px-2">
         {HELP_TOPICS.map((option) => {
@@ -96,7 +142,7 @@ export function HelpPanel({ email, path, onDone }: { email: string; path: string
           className={`w-full resize-none rounded-[14px] bg-white/[0.08] px-3 py-2.5 text-[14px] text-white placeholder:text-white/40 ${FOCUS}`}
         />
         {error ? (
-          <p role="alert" className="mt-1.5 text-[13px] text-[#f0a884]">
+          <p role="alert" className="mt-1.5 !text-[13px] !leading-[1.45] !text-[#f0a884]">
             {error}
           </p>
         ) : null}

@@ -214,7 +214,7 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
 
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1.5 text-ink sm:px-7 sm:pb-6">
         {showGroupLimit ? (
-          <p className="mb-3 flex items-start gap-2.5 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 text-[13.5px] leading-[1.45] text-ink-4">
+          <p className="mb-3 flex items-start gap-2.5 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 !text-[13.5px] !leading-[1.45] !text-ink-4">
             <Users className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.9} />
             <span>
               <span className="font-medium text-ink">Before you buy:</span> this tool works for up to {MAX_PORTRAIT_SUBJECTS} people in total. In bigger groups AI distorts faces, so a large group photo won&apos;t come out well.

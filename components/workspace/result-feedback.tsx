@@ -97,7 +97,7 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
   return (
     <section aria-label="Rate this result" className="rounded-[16px] bg-surface-2 px-3.5 py-2">
       <div className="flex min-h-10 items-center justify-between gap-3">
-        <p aria-live="polite" className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium text-ink">
+        <p aria-live="polite" className="flex min-w-0 items-center gap-2 !text-[14px] !font-medium !leading-[1.3] !text-ink">
           {stage === "done" ? <Check className="size-4 shrink-0 text-primary" strokeWidth={2.4} /> : null}
           {heading}
         </p>
@@ -108,7 +108,7 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
       </div>
 
       {stage === "done" && verdict === "dislike" ? (
-        <p className="pb-1.5 text-[13px] leading-[1.45] text-ink-5">
+        <p className="pb-1.5 !text-[13px] !leading-[1.45] !text-ink-5">
           We read every report, and it decides what we fix next.
         </p>
       ) : null}
@@ -168,7 +168,7 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
             </label>
 
             {error ? (
-              <p role="alert" className="mt-2 text-[13px] text-red-700 dark:text-red-300">
+              <p role="alert" className="mt-2 !text-[13px] !leading-[1.45] !text-red-700 dark:!text-red-300">
                 {error}
               </p>
             ) : null}

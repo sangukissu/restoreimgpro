@@ -3,11 +3,11 @@
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Check, ChevronUp, CircleHelp, Coins, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
+import { Check, ChevronUp, Coins, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { DASHBOARD_TOOLS, creditsLabel, toolForPath } from "./tools"
 import { purgeCheckoutDrafts } from "@/lib/checkout-draft"
-import { HelpPanel } from "./help-panel"
+import { HelpMenu } from "./help-panel"
 
 /*
  * The dashboard is one workspace, with no sidebar and no home page of cards. A slim bar on top (logo, help); under it
@@ -228,7 +228,7 @@ function ToolsPanel({ path, onNavigate }: { path: string; onNavigate: () => void
   )
 }
 
-type DockPanel = "account" | "tools" | "help"
+type DockPanel = "account" | "tools"
 
 function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits: number; onBuyCredits?: () => void; path: string }) {
   const [panel, setPanel] = useState<null | DockPanel>(null)
@@ -237,11 +237,6 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
   const inWorkspace = path === "/dashboard" || Boolean(currentTool)
 
   useEffect(() => setPanel(null), [path])
-  useEffect(() => {
-    const open = () => setPanel("help")
-    window.addEventListener("open-help-panel", open)
-    return () => window.removeEventListener("open-help-panel", open)
-  }, [])
   useEffect(() => {
     if (!panel) return
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPanel(null)
@@ -273,10 +268,6 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
               onBuyCredits?.()
             }}
           />
-        </div>
-
-        <div role="dialog" aria-label="Help" inert={panel !== "help"} className={`${PANEL} ${panelState("help")}`} style={{ transitionTimingFunction: EASE }}>
-          <HelpPanel email={user.email} path={path} onDone={() => setPanel(null)} />
         </div>
 
         {currentTool ? (
@@ -317,7 +308,6 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
             active={path.startsWith("/dashboard/my-media")}
             showActiveLabel={!currentTool}
           />
-          <DockItem icon={CircleHelp} label="Help" active={panel === "help"} onClick={() => toggle("help")} expanded={panel === "help"} showActiveLabel={false} />
           <Sep />
           <button
             type="button"
@@ -375,9 +365,7 @@ export function DashboardShell({
           <img src="/bringback-logo.webp" alt="" width={28} height={28} className="size-7 rounded-full" />
           <span className="text-[16px] font-medium tracking-[-0.02em] text-ink">BringBack</span>
         </Link>
-        <button type="button" onClick={() => window.dispatchEvent(new Event("open-help-panel"))} className={`-mr-3 ${link}`}>
-          Get help
-        </button>
+        <HelpMenu email={user.email} path={path} />
       </header>
 
       {toolForPath(path) ? (

@@ -16,17 +16,11 @@ export default async function DeleteAccountPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 py-10 md:px-8 md:py-14">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8a6a44]">
-        Danger zone
-      </p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.02em] text-[#1f2421] md:text-4xl">
-        Delete your account
-      </h1>
-      <p className="mt-3 text-base text-[#1f2421]/65">
-        This is permanent. Once you confirm, your account and every piece of
-        data tied to it is removed. There is no recovery, no email support
-        restore, and no undo button.
+    <div className="mx-auto w-full max-w-[560px] px-4 pb-32 pt-6 sm:pt-10">
+      <h1 className="!text-[30px] !leading-[1.12] !tracking-[-0.03em] sm:!text-[36px]">Delete your account</h1>
+      <p className="mt-3 text-pretty !text-[15.5px] !leading-[1.55] !text-ink-5">
+        This is permanent. Once you confirm, your account and all of its data
+        are removed, and we can&apos;t bring them back.
       </p>
 
       <DeleteAccountClient userEmail={user.email} />
