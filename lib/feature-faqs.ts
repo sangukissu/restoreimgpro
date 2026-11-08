@@ -23,6 +23,11 @@ export const ADD_PERSON_FAQS: FAQItem[] = [
       "For best results, upload a clear, front-facing reference photo with good lighting. Photos taken from a similar camera angle and lighting direction as the target group scene yield the most authentic results. If identity details feel slightly off, compare side-by-side in your dashboard before downloading.",
   },
   {
+    question: "How many people can be in the photo?",
+    answer:
+      "Up to 8 people in total, including the person you add. In bigger groups, every AI model we have tested starts to distort some faces, and they can look melted when you zoom in. If your photo has more than that, we stop before using any credits. Try cropping to a smaller group.",
+  },
+  {
     question: "What is the difference between 'Add Person' and 'AI Family Portrait'?",
     answer:
       "'Add Person' takes an existing group photo you choose and inserts a specific individual into that exact scene. 'AI Family Portrait' generates an entirely new group scene from scratch using individual photos of separate family members.",
@@ -160,6 +165,11 @@ export const DENOISE_FAQS: FAQItem[] = [
 ]
 
 export const FAMILY_PORTRAIT_FAQS: FAQItem[] = [
+  {
+    question: "Does it work for a large family group?",
+    answer:
+      "Up to 8 people and pets in total. Past that, every AI model we have tested starts to distort some faces, and they can look melted when you zoom in. If your photos add up to more than that, we stop before using any credits, so you do not pay for a result that will not hold up.",
+  },
   {
     question: "Can I create a family photo from individual photos?",
     answer:

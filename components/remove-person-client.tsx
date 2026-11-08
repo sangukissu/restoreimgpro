@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Brush, Download, Eraser, Redo2, Trash2, Undo2 } from "lucide-react"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
+import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { GenerationStage } from "@/components/workspace/stage"
 
 type Tool = "brush" | "eraser"
@@ -455,6 +456,38 @@ export default function RemovePersonClient({
     setGenerationId(null)
     setError(null)
   }
+
+  useEffect(() => setCredits(userCredits), [userCredits])
+
+  useCheckoutDraft({
+    tool: "remove-person",
+    userId: user.id,
+    capture: async () => {
+      if (!file || isLoading || resultUrl) return null
+      const files = [file]
+      const mask = maskCanvasRef.current
+      if (mask && hasMask) {
+        files.push(new File([await canvasToBlob(mask, "image/png")], "mask.png", { type: "image/png" }))
+      }
+      return { files, settings: { instruction, brushSize } }
+    },
+    restore: async ({ files, settings }) => {
+      const [photo, savedMask] = files
+      if (!photo) return
+      await loadFile(photo)
+      if (typeof settings.instruction === "string") setInstruction(settings.instruction.slice(0, 240))
+      if (typeof settings.brushSize === "number" && settings.brushSize >= 8 && settings.brushSize <= 140) {
+        setBrushSize(settings.brushSize)
+      }
+      const maskCanvas = maskCanvasRef.current
+      if (savedMask && maskCanvas) {
+        const bitmap = await createImageBitmap(savedMask)
+        maskCanvas.getContext("2d")?.drawImage(bitmap, 0, 0)
+        bitmap.close()
+        setHasMask(true)
+      }
+    },
+  })
 
   const SEG = (on: boolean) =>
     `inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors ${FOCUS} ${

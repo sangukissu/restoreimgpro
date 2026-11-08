@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { Pricing } from "@/components/landing/Pricing"
+import { SeasonalCtaTracker } from "@/components/analytics/seasonal-cta-tracker"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import FamilyPortraitFAQ from "@/components/ai-family-portrait/faq"
 import { ChristmasHero } from "@/components/ai-christmas-family-photo/hero"
@@ -12,6 +13,7 @@ import { ChristmasHowItWorks } from "@/components/ai-christmas-family-photo/how-
 import { ChooseMethod } from "@/components/ai-christmas-family-photo/choose-method"
 import { ChristmasCardGuide } from "@/components/ai-christmas-family-photo/card-guide"
 import { ChristmasFinalCTA } from "@/components/ai-christmas-family-photo/final-cta"
+import { ChristmasFreeAI } from "@/components/ai-christmas-family-photo/free-ai"
 import {
   CHRISTMAS_FAQS,
   CHRISTMAS_HERO_IMAGE,
@@ -23,9 +25,9 @@ import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
 
 // Every title, heading and anchor on this page carries "Christmas": the generic
 // family-portrait terms belong to /ai-family-portrait. See lib/christmas-family-photo.ts.
-const TITLE = "AI Christmas Family Photo Generator From Separate Photos"
+const TITLE = "AI Christmas Family Photo From Separate Photos"
 const DESCRIPTION =
-  "Create a Christmas family photo from separate photos. Upload up to 8 photos, pick a Christmas scene, and get one family photo for this year's card."
+  "Put everyone in one Christmas family photo, even if you live apart. Upload separate photos of up to 8 people and pets. Pay once, no subscription."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -108,6 +110,8 @@ export default function Page() {
         <Navbar />
       </header>
 
+      <SeasonalCtaTracker page="christmas-family-photo" />
+
       <main>
         {/* 1. Hero: H1 + Christmas CTA (wizard opens on the Christmas Holiday theme) */}
         <ChristmasHero />
@@ -121,24 +125,26 @@ export default function Page() {
         <ChristmasHowItWorks />
         {/* 6. Honest routing to Add Person / memorial / year-round portrait */}
         <ChooseMethod />
-        {/* 7. Card shapes, print pixels, December timeline, review checklist */}
+        {/* 7. Card shapes, paper sizes, timeline, checklist, greetings, posting dates */}
         <ChristmasCardGuide />
         {/* 8. Pricing */}
         <Pricing />
-        {/* 9. FAQ */}
+        {/* 9. Can free AI do this */}
+        <ChristmasFreeAI />
+        {/* 10. FAQ */}
         <FamilyPortraitFAQ
           faqs={CHRISTMAS_FAQS}
           intro={
             <>
               Practical answers about making a{" "}
               <strong className="font-medium text-ink">Christmas family photo</strong> from
-              separate photos: people, pets, outfits, printing and pricing.
+              separate photos: people, pets, printing and pricing.
             </>
           }
         />
-        {/* 10. Cross-sell */}
+        {/* 11. Cross-sell */}
         <ProductCrossSell />
-        {/* 11. Final CTA */}
+        {/* 12. Final CTA */}
         <ChristmasFinalCTA />
       </main>
 

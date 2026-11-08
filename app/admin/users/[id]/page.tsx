@@ -197,38 +197,6 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
         </Panel>
       </Section>
 
-      {detail.books.length > 0 && (
-        <Section title="Memory books">
-          <Panel>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Updated</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {detail.books.map((b) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="text-sm">
-                      {b.title || "Untitled"}
-                      {b.honoree && <span className="text-gray-500"> · {b.honoree}</span>}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={b.status} />
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-sm">{formatDate(b.created_at)}</TableCell>
-                    <TableCell className="whitespace-nowrap text-sm">{timeAgo(b.updated_at, now)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Panel>
-        </Section>
-      )}
-
       <Section title="Emails sent" description="Everything sent to this user from the admin panel.">
         <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {detail.emails.length === 0 && <li className="p-8 text-center text-sm text-gray-500">No emails sent yet.</li>}

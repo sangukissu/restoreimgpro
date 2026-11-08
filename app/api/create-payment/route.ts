@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
+import { buildCheckoutSuccessUrl, sanitizeCheckoutReturnPath } from "@/lib/checkout-return"
 
 export async function POST(request: NextRequest) {
   try {
@@ -62,7 +63,10 @@ export async function POST(request: NextRequest) {
           quantity: 1,
         },
       ],
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?payment=success`,
+      return_url: buildCheckoutSuccessUrl(
+        process.env.NEXT_PUBLIC_APP_URL!,
+        sanitizeCheckoutReturnPath(body?.returnTo),
+      ),
       payment_link: true,
       metadata: {
         user_id: user.id,

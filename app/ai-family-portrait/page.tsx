@@ -12,6 +12,7 @@ import FamilyPortraitFAQ from "@/components/ai-family-portrait/faq"
 import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { FamilyPortraitFinalCTA } from "@/components/ai-family-portrait/final-cta"
+import { SeasonalNote } from "@/components/site/seasonal-note"
 import {
   FAMILY_PORTRAIT_HOW_TO,
   FAMILY_PORTRAIT_HOW_TO_STEPS,
@@ -134,6 +135,16 @@ export default function Page() {
         <FamilyPortrait />
         {/* 4. Family portraits with pets */}
         <PetFamilyPortraits />
+        {/* Christmas block: keep it short, the Christmas pages own these queries */}
+        <SeasonalNote
+          title={["Making this year's", "Christmas photo?"]}
+          body="Our Christmas page has festive scenes, card sizes and post dates for family who live apart."
+          links={[
+            { href: "/ai-christmas-family-photo", label: "Make a Christmas family photo" },
+            { href: "/christmas-memorial-family-photo", label: "Include someone who has died" },
+            { href: "/restore-old-photo-christmas-gift", label: "Restore an old photo as a gift" },
+          ]}
+        />
         {/* 5. Why choose BringBack */}
         <FamilyPortraitUseCases />
         {/* 6. Pricing */}

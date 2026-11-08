@@ -3,10 +3,11 @@
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Check, ChevronUp, Coins, Gift, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
+import { Check, ChevronUp, Coins, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { BRAND } from "@/lib/site-copy"
 import { DASHBOARD_TOOLS, creditsLabel, toolForPath } from "./tools"
+import { purgeCheckoutDrafts } from "@/lib/checkout-draft"
 
 /*
  * The dashboard is one workspace, with no sidebar and no home page of cards. A slim bar on top (logo, help); under it
@@ -111,6 +112,7 @@ function AccountPanel({ user, credits, onBuyCredits }: { user: ShellUser; credit
     try {
       const res = await fetch("/api/auth/signout", { method: "POST", headers: { "Content-Type": "application/json" } })
       if (res.ok) {
+        await purgeCheckoutDrafts()
         window.location.href = "/login"
         return
       }

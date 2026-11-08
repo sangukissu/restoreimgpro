@@ -88,8 +88,7 @@ export function DeleteAccountClient({ userEmail }: { userEmail: string }) {
             <ul className="mt-3 space-y-1.5 text-sm text-[#1f2421]/75">
               <li>• Your profile, account, and login credentials</li>
               <li>• Every restored image, family portrait, animation, and video you created</li>
-              <li>• Any memory books, including drafts and assets</li>
-              <li>• Your credit balance, referral codes, and feedback history</li>
+              <li>• Your credit balance and feedback history</li>
             </ul>
           </div>
         </div>

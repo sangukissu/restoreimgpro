@@ -116,6 +116,28 @@ function timingSafeEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufferA, bufferB)
 }
 
+/**
+ * What a discounted sale really brought in, in US cents and before tax, so revenue stays comparable
+ * with list prices. Sales without a discount keep the list price. Dodo reports amounts in the
+ * smallest currency unit, and total_amount includes tax.
+ */
+function resolveAmountPaidCents(paymentData: any, listPriceCents: number): number {
+  const discounted =
+    (Array.isArray(paymentData.discounts) && paymentData.discounts.length > 0) || Boolean(paymentData.discount_id)
+  if (!discounted) return listPriceCents
+
+  const usdAmounts =
+    paymentData.currency === "USD"
+      ? { gross: paymentData.total_amount, tax: paymentData.tax }
+      : paymentData.settlement_currency === "USD"
+        ? { gross: paymentData.settlement_amount, tax: paymentData.settlement_tax }
+        : null
+  if (!usdAmounts || !Number.isInteger(usdAmounts.gross)) return listPriceCents
+
+  const net = usdAmounts.gross - (Number.isInteger(usdAmounts.tax) ? usdAmounts.tax : 0)
+  return net >= 0 ? Math.min(net, listPriceCents) : listPriceCents
+}
+
 async function handlePaymentSucceeded(webhookData: any, webhookId: string) {
   try {
     const paymentData = webhookData.data
@@ -153,6 +175,7 @@ async function handlePaymentSucceeded(webhookData: any, webhookId: string) {
       if (amountCents === 0 || isNaN(amountCents)) {
         return
       }
+      const amountPaidCents = resolveAmountPaidCents(paymentData, amountCents)
 
       if (credits === 0 || isNaN(credits)) {
         return
@@ -168,7 +191,7 @@ async function handlePaymentSucceeded(webhookData: any, webhookId: string) {
         .insert({
           user_id: userId,
           dodo_payment_id: paymentId,
-          amount_cents: amountCents,
+          amount_cents: amountPaidCents,
           credits_purchased: credits,
           status: "completed",
           payment_plan_id: planId,
@@ -183,8 +206,12 @@ async function handlePaymentSucceeded(webhookData: any, webhookId: string) {
       payment = newPayment
     } else {
       // Update existing payment
-      payment = existingPayment
-      await supabase.from("payments").update({ status: "completed" }).eq("id", payment.id)
+      const amountPaidCents = resolveAmountPaidCents(paymentData, existingPayment.amount_cents)
+      payment = { ...existingPayment, amount_cents: amountPaidCents }
+      await supabase
+        .from("payments")
+        .update({ status: "completed", amount_cents: amountPaidCents })
+        .eq("id", payment.id)
     }
 
     // Use credits_purchased from the payment record instead of hardcoded 5
@@ -243,9 +270,6 @@ async function handlePaymentSucceeded(webhookData: any, webhookId: string) {
         return
       }
     }
-
-    // Process referral rewards if this is the user's first purchase
-    await processReferralReward(payment.user_id, payment.amount_cents)
 
     // Log the webhook event for tracking using the proper webhook_events table
     await logWebhookEvent(
@@ -349,27 +373,6 @@ async function handlePaymentCancelled(webhookData: any, webhookId: string) {
 
   } catch (error) {
     // Payment cancelled handling error
-  }
-}
-
-// Helper function to process referral rewards
-async function processReferralReward(userId: string, amountCents: number) {
-  try {
-    // Call the database function to process referral reward
-    const { data, error } = await supabase.rpc('process_referral_reward', {
-      p_user_id: userId,
-      p_purchase_amount_cents: amountCents
-    })
-
-    if (error) {
-      console.error('Error processing referral reward:', error)
-      return false
-    }
-
-    return data || false
-  } catch (error) {
-    console.error('Error in processReferralReward:', error)
-    return false
   }
 }
 

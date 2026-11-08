@@ -15,7 +15,6 @@ export type CreditFeatureKey =
   | "removePerson"
   | "animate"
   | "nostalgicHug"
-  | "memoryBook"
 
 export const FEATURE_CREDIT_COSTS: Record<
   CreditFeatureKey,
@@ -32,11 +31,6 @@ export const FEATURE_CREDIT_COSTS: Record<
     credits: 19,
     label: "Nostalgic hug video",
     notes: "Full hug/reunion video flow deducts 19 credits on start.",
-  },
-  memoryBook: {
-    credits: 0,
-    label: "Family Memory Book",
-    notes: "Included with the Family pack; editing is free once unlocked.",
   },
 }
 
@@ -58,7 +52,6 @@ export interface PublicPlan {
   includesAnimation: boolean
   /** Whether this pack can fund at least one nostalgic hug (19 credits) */
   includesHug: boolean
-  includesMemoryBook: boolean
   ctaLabel: string
   schemaName: string
 }
@@ -81,7 +74,6 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     ],
     includesAnimation: false,
     includesHug: false,
-    includesMemoryBook: false,
     ctaLabel: "Start with restorations",
     schemaName: "BringBack Restoration Starter",
   },
@@ -102,7 +94,6 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     ],
     includesAnimation: true,
     includesHug: true, // 20 credits covers one 19-credit hug run
-    includesMemoryBook: false,
     ctaLabel: "Bring memories to life",
     schemaName: "BringBack Value Pack",
   },
@@ -124,7 +115,6 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     ],
     includesAnimation: true,
     includesHug: true,
-    includesMemoryBook: true,
     ctaLabel: "Preserve family history",
     schemaName: "BringBack Family Pack",
   },
@@ -143,7 +133,6 @@ export function formatCredits(n: number): string {
 
 export function featureCostLine(key: CreditFeatureKey): string {
   const f = FEATURE_CREDIT_COSTS[key]
-  if (f.credits === 0) return `${f.label}: free to edit (Family pack)`
   return `${f.label}: ${formatCredits(f.credits)}`
 }
 

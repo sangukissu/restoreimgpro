@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { supabaseAdmin } from "@/utils/supabase/admin";
+import {
+  buildCheckoutCancelUrl,
+  buildCheckoutSuccessUrl,
+  sanitizeCheckoutReturnPath,
+} from "@/lib/checkout-return";
 
 // Infer Dodo Payments base URL by environment
 function getDodoBaseURL() {
@@ -62,6 +67,7 @@ export async function POST(request: NextRequest) {
     if (!selectedPlanId) {
       return NextResponse.json({ error: "planId is required" }, { status: 400 });
     }
+    const returnPath = sanitizeCheckoutReturnPath(body?.returnTo);
 
     // Load plan
     const { data: plan, error: planError } = await supabase
@@ -110,8 +116,8 @@ export async function POST(request: NextRequest) {
           quantity: 1,
         },
       ],
-      return_url: `${appURL}/dashboard?payment=success`,
-      cancel_url: `${appURL}/dashboard?checkout=cancelled&attempt=${attemptId}`,
+      return_url: buildCheckoutSuccessUrl(appURL, returnPath),
+      cancel_url: buildCheckoutCancelUrl(appURL, returnPath, attemptId),
       ...(user.email ? { customer: { email: user.email } } : {}),
       feature_flags: { allow_discount_code: true, allow_customer_editing_email: true },
       metadata: {

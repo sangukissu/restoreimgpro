@@ -7,6 +7,7 @@ import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
+import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, tooManyPeopleMessage } from '@/lib/photo-people-check'
 
 // Configure Fal AI client
 fal.config({
@@ -127,8 +128,8 @@ export async function POST(req: NextRequest) {
     const aspectRatio = requestedAspectRatio
     const imageSize = IMAGE_SIZE_BY_ASPECT_RATIO[aspectRatio]
 
-    if (!Number.isInteger(personCount) || personCount < 1 || personCount > 12) {
-      return NextResponse.json({ error: 'Person count must be an integer from 1 to 12.' }, { status: 400 })
+    if (!Number.isInteger(personCount) || personCount < 1 || personCount > MAX_PORTRAIT_SUBJECTS) {
+      return NextResponse.json({ error: `Person count must be an integer from 1 to ${MAX_PORTRAIT_SUBJECTS}.` }, { status: 400 })
     }
     if (!Number.isInteger(petCount) || petCount < 0 || petCount > 5) {
       return NextResponse.json({ error: 'Pet count must be an integer from 0 to 5.' }, { status: 400 })
@@ -195,6 +196,21 @@ export async function POST(req: NextRequest) {
         const message = e instanceof Error ? e.message : 'Unknown image upload error'
         return NextResponse.json({ error: `Failed to prepare image: ${message}` }, { status: 400 })
       }
+    }
+
+    // The person count above is what the user typed; group photos can hold far more. Stop before
+    // any credits are used if the photos really contain too many people.
+    const peopleCounts = await Promise.all(uploadedUrls.map(countPeopleInPhoto))
+    const peopleInPhotos = peopleCounts.reduce<number>((sum, count) => sum + (count ?? 0), 0)
+    if (peopleInPhotos + petCount > MAX_PORTRAIT_SUBJECTS) {
+      return NextResponse.json(
+        {
+          error: tooManyPeopleMessage(peopleInPhotos + petCount),
+          code: TOO_MANY_PEOPLE_CODE,
+          details: { count: peopleInPhotos + petCount, limit: MAX_PORTRAIT_SUBJECTS },
+        },
+        { status: 422 }
+      )
     }
 
     // Build advanced prompt with explicit indexed reference image binding (Input Image 1..N)

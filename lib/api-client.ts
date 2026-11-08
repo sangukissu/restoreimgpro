@@ -209,35 +209,6 @@ export async function analyzeRestoredImage(originalUrl: string | null, restoredU
   }
 }
 
-export interface RerestoreResponse {
-  success: boolean
-  imageUrl?: string
-  error?: string
-}
-
-export async function rerestoreImage(imageUrl: string, prompt: string, originalUrl?: string): Promise<RerestoreResponse> {
-  try {
-    const payload: Record<string, any> = { imageUrl, prompt }
-    if (originalUrl) payload.originalUrl = originalUrl
-
-    const response = await fetch("/api/rerestore", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      return { success: false, error: data.error || "Failed to re-restore image" }
-    }
-
-    return { success: true, imageUrl: data.restoredImageUrl }
-  } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : "Unknown error occurred" }
-  }
-}
-
 export interface RestoreBatchSubmitItem {
   clientId: string
   key: string

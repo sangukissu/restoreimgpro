@@ -802,7 +802,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. If you love it, use 1 credit per restoration to download the watermark-free, high-resolution file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free, high-resolution file."
         }
       ]
     },
@@ -1004,7 +1004,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. If you love it, use 1 credit per restoration to download the watermark-free, high-resolution file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free, high-resolution file."
         }
       ]
     },
@@ -1207,7 +1207,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download instantly",
-          "description": "Review the side-by-side result in your account. Use 1 credit per restoration to download the watermark-free, high-resolution file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free, high-resolution file."
         }
       ]
     },
@@ -1867,7 +1867,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. If you love it, use 1 credit per restoration to download the watermark-free, high-resolution file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free, high-resolution file."
         }
       ]
     },
@@ -2068,7 +2068,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. If you love it, use 1 credit per restoration (or the feature cost shown at checkout) to download the watermark-free, high-resolution file."
+          "description": "Each restoration uses 1 credit, and other tools use the cost shown in the tool. Compare the result side by side with your original in your account, then download the watermark-free, high-resolution file."
         }
       ]
     },
@@ -2269,7 +2269,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. Use 1 credit per restoration to download the watermark-free file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free file."
         }
       ]
     },
@@ -2470,7 +2470,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           "stepNumber": 3,
           "title": "Preview and Download",
-          "description": "Review the side-by-side result in your account. If you love it, use 1 credit per restoration to download the watermark-free file."
+          "description": "Each restoration uses 1 credit. Compare the result side by side with your original in your account, then download the watermark-free file."
         }
       ]
     },

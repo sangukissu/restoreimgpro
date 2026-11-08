@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Check, Download, Minus, Plus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
+import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getThemeById } from "@/lib/family-portrait/themes"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
@@ -22,6 +23,8 @@ const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024
 const MAX_REFERENCE_PHOTOS = 8
 /** A family portrait joins people from separate photos, so it needs at least two. */
 const MIN_REFERENCE_PHOTOS = 2
+const MAX_PETS = 5
+const ASPECT_RATIOS: AspectRatio[] = ["1:1", "3:4", "4:3", "16:9"]
 
 function fileIdentity(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`
@@ -319,6 +322,40 @@ export default function FamilyPortraitClient({
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews])
 
+  useCheckoutDraft({
+    tool: "family-portrait",
+    userId: user.id,
+    capture: () =>
+      files.length > 0 && !isLoading
+        ? {
+            files,
+            settings: {
+              themeId,
+              personCount,
+              petCount,
+              clothingMode,
+              aspectRatio,
+              stage: resultUrl ? "setting" : stage,
+            },
+          }
+        : null,
+    restore: ({ files: savedFiles, settings }) => {
+      const photos = savedFiles.slice(0, MAX_REFERENCE_PHOTOS)
+      const savedPeople = Number(settings.personCount)
+      const people = Number.isInteger(savedPeople)
+        ? Math.min(MAX_PORTRAIT_SUBJECTS, Math.max(1, savedPeople))
+        : Math.max(1, photos.length)
+      const savedPets = Number(settings.petCount)
+      setFiles(photos)
+      setPersonCount(people)
+      setPetCount(Number.isInteger(savedPets) ? Math.min(MAX_PETS, MAX_PORTRAIT_SUBJECTS - people, Math.max(0, savedPets)) : 0)
+      if (FAMILY_PORTRAIT_THEMES.some((t) => t.id === settings.themeId)) setThemeId(settings.themeId as string)
+      if (settings.clothingMode === "preserve" || settings.clothingMode === "restyle") setClothingMode(settings.clothingMode)
+      if (ASPECT_RATIOS.includes(settings.aspectRatio as AspectRatio)) setAspectRatio(settings.aspectRatio as AspectRatio)
+      setStage(settings.stage === "setting" && photos.length >= MIN_REFERENCE_PHOTOS ? "setting" : "people")
+    },
+  })
+
   const theme = getThemeById(themeId)
   const wideRequired = totalSubjectCount > 6
   const narrowDisabled = personCount >= 3
@@ -543,12 +580,13 @@ export default function FamilyPortraitClient({
         </Step>
         <Step n={2} title="Who's in it" state={hasFiles ? "active" : "todo"}>
           <div className="grid gap-1.5">
-            {stepper("People", personCount, 1, Math.min(12, personCount + room), setPersonCount)}
-            {stepper("Pets", petCount, 0, Math.min(5, petCount + room), setPetCount)}
+            {stepper("People", personCount, 1, Math.min(MAX_PORTRAIT_SUBJECTS, personCount + room), setPersonCount)}
+            {stepper("Pets", petCount, 0, Math.min(MAX_PETS, petCount + room), setPetCount)}
           </div>
           <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">
             Count everyone across all the photos. Up to {MAX_PORTRAIT_SUBJECTS} in total
             {room === 0 ? " — you've reached it." : ` (${totalSubjectCount} of ${MAX_PORTRAIT_SUBJECTS}).`}
+            {" "}In bigger groups AI distorts faces, so we stop before using any credits.
           </div>
         </Step>
         <Step n={3} title="Choose a setting" state="todo" />
@@ -593,7 +631,7 @@ export default function FamilyPortraitClient({
             ]}
           />
           <div className="mt-3 grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Shape">
-            {(["1:1", "3:4", "4:3", "16:9"] as AspectRatio[]).map((ratio) => {
+            {ASPECT_RATIOS.map((ratio) => {
               const disabled = wideRequired ? ratio !== "16:9" : (ratio === "1:1" || ratio === "3:4") && narrowDisabled
               const on = aspectRatio === ratio
               const label = ratio === "1:1" ? "Square" : ratio === "3:4" ? "Tall" : ratio === "4:3" ? "Wide" : "Extra wide"

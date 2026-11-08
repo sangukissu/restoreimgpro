@@ -116,17 +116,12 @@ export async function usersById(ids: (string | null | undefined)[]) {
 }
 
 export async function getUserDetail(userId: string) {
-  const [summary, auth, payments, checkouts, generations, books, emails, audit] = await Promise.all([
+  const [summary, auth, payments, checkouts, generations, emails, audit] = await Promise.all([
     supabaseAdmin.from("admin_user_summary").select("*").eq("id", userId).maybeSingle(),
     supabaseAdmin.auth.admin.getUserById(userId),
     supabaseAdmin.from("payments").select(PAYMENT_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false }),
     supabaseAdmin.from("checkout_attempts").select(CHECKOUT_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false }),
     supabaseAdmin.from("admin_generations").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100),
-    supabaseAdmin
-      .from("memory_books")
-      .select("id, title, honoree, status, created_at, updated_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false }),
     supabaseAdmin.from("admin_email_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
     supabaseAdmin.from("admin_audit_log").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(50),
   ])
@@ -139,7 +134,6 @@ export async function getUserDetail(userId: string) {
     payments: (payments.data ?? []) as PaymentRow[],
     checkouts: (checkouts.data ?? []) as CheckoutRow[],
     generations: (generations.data ?? []) as GenerationRow[],
-    books: (books.data ?? []) as { id: string; title: string | null; honoree: string | null; status: string; created_at: string; updated_at: string }[],
     emails: (emails.data ?? []) as EmailLogRow[],
     audit: (audit.data ?? []) as AuditRow[],
   }

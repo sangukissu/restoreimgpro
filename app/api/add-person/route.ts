@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import mime from "mime"
-import { GoogleGenAI, Part } from "@google/genai"
-import sharp from "sharp"
+import type { Part } from "@google/genai"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
 import { uploadR2ObjectToFal, validateOwnedTempAddPersonKey } from "@/lib/restore-helpers"
+import {
+  MAX_PEOPLE_IN_PHOTO,
+  TOO_MANY_PEOPLE_CODE,
+  countPeopleInPhoto,
+  fetchAndCompressImage,
+  getGenAI,
+  tooManyPeopleMessage,
+  type CompressedImage,
+} from "@/lib/photo-people-check"
 
 fal.config({
   credentials: process.env.FAL_KEY,
@@ -80,70 +88,6 @@ function getFalErrorDetails(error: any) {
   }
 }
 
-
-// Lazy-initialize the Gemini client only when the pre-check actually runs.
-// We avoid constructing it at module load so that a missing GEMINI_API_KEY in
-// non-prod environments doesn't break unrelated code paths.
-let _genAI: GoogleGenAI | null | undefined
-function getGenAI(): GoogleGenAI | null {
-  if (_genAI !== undefined) return _genAI
-  if (!process.env.GEMINI_API_KEY) {
-    _genAI = null
-    return _genAI
-  }
-  _genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-  return _genAI
-}
-
-interface CompressedImage {
-  data: Buffer
-  mimeType: "image/jpeg" | "image/png"
-  originalBytes: number
-  compressedBytes: number
-}
-
-// Fetches the image at `url` and downscales it to fit within MAX_DIMENSION on
-// the longer edge, encoded as JPEG quality 82. This keeps the inline payload
-// to Gemini small (<300KB typical) so each pre-check call stays cheap.
-async function fetchAndCompressImage(url: string): Promise<CompressedImage> {
-  const MAX_DIMENSION = 768
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 8000) // 8s timeout
-  let buffer: ArrayBuffer
-  let contentType: string | null = null
-  try {
-    const response = await fetch(url, { signal: controller.signal })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`)
-    }
-    buffer = await response.arrayBuffer()
-    contentType = response.headers.get("content-type") || mime.getType(url) || null
-  } finally {
-    clearTimeout(timeout)
-  }
-
-  const originalBytes = buffer.byteLength
-  const input = Buffer.from(buffer)
-  const isPng = contentType ? contentType.includes("png") : false
-
-  const pipeline = sharp(input).rotate().resize({
-    width: MAX_DIMENSION,
-    height: MAX_DIMENSION,
-    fit: "inside",
-    withoutEnlargement: true,
-  })
-
-  const compressed = isPng
-    ? await pipeline.png({ compressionLevel: 9 }).toBuffer()
-    : await pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer()
-
-  return {
-    data: compressed,
-    mimeType: isPng ? "image/png" : "image/jpeg",
-    originalBytes,
-    compressedBytes: compressed.byteLength,
-  }
-}
 
 export type PrecheckVerdict =
   | { status: "ok"; count: number; confidence: number; reason: string }
@@ -336,7 +280,10 @@ export async function POST(req: NextRequest) {
     // return a 503 instead of falling through to Fal. Sending to Fal
     // without this gate produces degenerate outputs and wastes credits.
     const [baseUrl, personUrl] = uploadedUrls
-    const verdict = await precheckSecondImage(personUrl)
+    const [verdict, peopleInBase] = await Promise.all([
+      precheckSecondImage(personUrl),
+      countPeopleInPhoto(baseUrl),
+    ])
     console.info(
       "[add-person] precheck verdict",
       verdict?.status,
@@ -397,7 +344,17 @@ export async function POST(req: NextRequest) {
         { status: 422 },
       )
     }
-    // verdict.status === "ok" — proceed to Fal
+    // verdict.status === "ok". Stop crowded photos here, before any credits are used.
+    if (peopleInBase !== null && peopleInBase + 1 > MAX_PEOPLE_IN_PHOTO) {
+      return NextResponse.json(
+        {
+          error: tooManyPeopleMessage(peopleInBase + 1),
+          code: TOO_MANY_PEOPLE_CODE,
+          details: { count: peopleInBase + 1, limit: MAX_PEOPLE_IN_PHOTO },
+        },
+        { status: 422 },
+      )
+    }
 
     let falOutput: any
     try {

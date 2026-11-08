@@ -8,6 +8,7 @@ import { ActionBar, BTN_PRIMARY, BTN_QUIET, DropZone, FOCUS, ResultActions, Step
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { GenerationStage } from "@/components/workspace/stage"
 import { videoSrc } from "@/lib/media-src"
+import { trackEvent } from "@/lib/analytics"
 
 type AppState = "upload" | "processing" | "results"
 
@@ -117,6 +118,16 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
+  const reportedOutcomeRef = useRef<string | null>(null)
+
+  useEffect(() => setCredits(initialCredits), [initialCredits])
+
+  // Live updates and the status check can both report the end of a job; only the first one counts.
+  const reportOutcome = useCallback((outcome: "completed" | "failed", id: string, presetId: string) => {
+    if (reportedOutcomeRef.current === id) return
+    reportedOutcomeRef.current = id
+    trackEvent(`animation_generation_${outcome}`, { generation_id: id, preset_id: presetId })
+  }, [])
 
   // Check for preloaded image from sessionStorage on mount
   useEffect(() => {
@@ -189,11 +200,13 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
           )
 
           if (updatedGeneration.status === 'completed') {
+            reportOutcome('completed', currentGeneration.id, currentGeneration.preset_id)
             setAppState('results')
             toast.success('Video is ready')
           }
 
           if (updatedGeneration.status === 'failed') {
+            reportOutcome('failed', currentGeneration.id, currentGeneration.preset_id)
             // Leave "processing", or the loader stays up and the failure is never shown.
             setAppState('upload')
             setError(updatedGeneration.error_message || 'Video generation failed')
@@ -206,7 +219,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [currentGeneration, toast])
+  }, [currentGeneration, reportOutcome, toast])
 
   // A backstop for the live updates: if one is missed (a dropped connection, or the job finishing just before
   // the page subscribed), a quiet check every few seconds still brings the result in.
@@ -214,6 +227,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     (currentGeneration.status === 'uploading' || currentGeneration.status === 'generating')
     ? currentGeneration.id
     : null
+  const activePresetId = currentGeneration?.preset_id ?? ''
   useEffect(() => {
     if (!activeId) return
     let stopped = false
@@ -223,9 +237,11 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         if (!res.ok || stopped) return
         const data = (await res.json()) as { status?: VideoGeneration['status']; videoUrl?: string | null; error?: string }
         if (data.status === 'completed' && data.videoUrl) {
+          reportOutcome('completed', activeId, activePresetId)
           setCurrentGeneration((prev) => (prev && prev.id === activeId ? { ...prev, status: 'completed', videoUrl: videoSrc(data.videoUrl) ?? undefined } : prev))
           setAppState('results')
         } else if (data.status === 'failed') {
+          reportOutcome('failed', activeId, activePresetId)
           setCurrentGeneration((prev) => (prev && prev.id === activeId ? { ...prev, status: 'failed' } : prev))
           setAppState('upload')
           setError(data.error || 'Video generation failed')
@@ -333,6 +349,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     try {
       // Start video generation
       const generationId = await generateVideo(selectedFile, selectedPreset)
+      trackEvent("animation_generation_started", { generation_id: generationId, preset_id: selectedPreset.id })
 
       const newGeneration: VideoGeneration = {
         id: generationId,

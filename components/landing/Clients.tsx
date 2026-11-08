@@ -150,7 +150,7 @@ export const Clients: React.FC = () => {
                 
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-brand-black mb-3">Built for Family Archives</h3>
                 <p className="text-gray-600 font-medium leading-relaxed text-base max-w-xl">
-                  Restore → reunite → optional motion → private Memory Book. One continuous project across specialized tools—not a generic one-off photo editor.
+                  Restore → reunite → optional motion. One continuous project across specialized tools—not a generic one-off photo editor.
                 </p>
               </div>
 
@@ -162,8 +162,6 @@ export const Clients: React.FC = () => {
                   <span className="bg-brand-surface text-brand-black px-3.5 py-1.5 rounded-full border border-gray-200">2. Combine Family</span>
                   <ArrowRight size={14} className="text-gray-300" />
                   <span className="bg-brand-surface text-brand-black px-3.5 py-1.5 rounded-full border border-gray-200">3. Optional Motion</span>
-                  <ArrowRight size={14} className="text-gray-300" />
-                  <span className="bg-brand-orange text-white px-3.5 py-1.5 rounded-full shadow-sm">4. Memory Book</span>
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SeasonalNote } from "@/components/site/seasonal-note"
 import {
   ArrowRight,
   Check,
@@ -283,6 +284,7 @@ export function MarketingFeaturePage({ page, variant }: { page: MarketingPageDat
       {variant === "app" && "appStoreFriction" in page && page.appStoreFriction ? <AppStoreSection friction={page.appStoreFriction} /> : null}
       <QualitySection page={page} variant={variant} />
       {variant === "feature" ? <PhotoGuide page={page as FeaturePageData} /> : null}
+      {"seasonalNote" in page && page.seasonalNote ? <SeasonalNote {...page.seasonalNote} /> : null}
 
       <section id="how-it-works" className={SECTION}>
         <div className={COLUMN}>

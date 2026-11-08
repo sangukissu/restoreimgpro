@@ -60,6 +60,12 @@ For the "low volume but distinct query" case, ask: *does an existing page alread
 
 **Not touched (the feature itself, to go when the feature is removed):** `/dashboard/memory-book`, `/m/[shareId]` shared books, the `/api/memory-book` routes, in-app "Add to keepsake" buttons, the dashboard sidebar link, and the Memory Book sections of `/privacy` (the legal policy must keep describing data that still exists).
 
+### 2026-11-08 · Added two Christmas pages and an offer shell (seasonal, permanent URLs)
+
+- `/christmas-memorial-family-photo` owns the Christmas memorial intent. `/features/add-deceased-loved-one-to-photo` keeps the year-round tool intent, and each links to the other.
+- `/restore-old-photo-christmas-gift` owns the restored-photo gift intent, including old Christmas photos. Never add a second URL for those, and never use the `/restore/` prefix.
+- `/christmas-offer` is live but `noindex` and outside the sitemap until `CHRISTMAS_OFFER` is set in `lib/christmas-offer.ts`. That one value changes both.
+
 ### 2026-10-06 · Added `/ai-christmas-family-photo` (seasonal, permanent URL)
 
 **Why a separate URL:** the SERP for "ai christmas family photo generator" is made of dedicated tool landing pages (Family Photo Maker, FamilyPortrait AI, Media.io, Mew Design, TogetherLens), so Google treats Christmas family photos as their own intent, not a section of a generic family-portrait page.
@@ -204,7 +210,7 @@ Current mapping in `proxy.ts` (`RESTORE_SLUG_REDIRECTS`):
 | Group | Count | Notes |
 |---|---:|---|
 | Core money pages | 8 | `/`, restoration, animation, family portrait, add/remove person, colorize, denoise |
-| Seasonal landing pages | 1 | `/ai-christmas-family-photo` (added 2026-10-06, permanent URL) |
+| Seasonal landing pages | 3 | `/ai-christmas-family-photo` (added 2026-10-06), `/christmas-memorial-family-photo` and `/restore-old-photo-christmas-gift` (added 2026-11-08), all permanent URLs. `/christmas-offer` is not counted while noindex |
 | Pricing / examples / compare hub / features hub / guides hub | 5 | |
 | Guides | 6 | |
 | Compare — alternative pages | 14 | incl. `pixreunion-alternative`, `kinpict-alternative` |

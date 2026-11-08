@@ -4,6 +4,12 @@ import { DASHBOARD_CTA, PRIVACY_COPY } from "@/lib/site-copy";
 
 export interface FeaturePageData {
   slug: string;
+  /** Short seasonal block below the examples. Does not touch the page title. */
+  seasonalNote?: {
+    title: readonly [string, string];
+    body: string;
+    links: readonly { href: string; label: string }[];
+  };
   parentBreadcrumb?: {
     name: string;
     href: string;
@@ -122,6 +128,11 @@ export const featuresData: Record<string, FeaturePageData> = {
 
   "add-deceased-loved-one-to-photo": {
     slug: "/features/add-deceased-loved-one-to-photo",
+    seasonalNote: {
+      title: ["Thinking about", "Christmas?"],
+      body: "If you're thinking about Christmas, we've written a gentler guide for that time of year.",
+      links: [{ href: "/christmas-memorial-family-photo", label: "A Christmas family picture that includes someone you miss" }],
+    },
     parentBreadcrumb: {
       name: "Add Person to Photo",
       href: "/add-person-to-photo",

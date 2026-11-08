@@ -55,9 +55,11 @@ const ROUTE_SOURCES = {
   "/ai-photo-animation": ["app/ai-photo-animation", "components/ai-photo-animation", "components/pages/animate-*", "lib/animation-videos.ts", "public/videos/thumbs"],
   "/ai-family-portrait": ["app/ai-family-portrait", "components/ai-family-portrait"],
   "/ai-christmas-family-photo": ["app/ai-christmas-family-photo", "components/ai-christmas-family-photo", "lib/christmas-family-photo.ts"],
+  "/christmas-memorial-family-photo": ["app/christmas-memorial-family-photo", "lib/christmas-memorial-page.ts"],
+  "/restore-old-photo-christmas-gift": ["app/restore-old-photo-christmas-gift", "lib/restore-christmas-gift-page.ts", "public/christmas-gift-note.pdf"],
+  "/christmas-offer": ["app/christmas-offer", "lib/christmas-offer.ts", "lib/pricing.ts"],
   "/add-person-to-photo": ["app/add-person-to-photo", "components/add-person"],
   "/remove-person-from-photo": ["app/remove-person-from-photo", "components/remove-person"],
-  "/family-memory-book": ["app/family-memory-book", "components/memory-book-page"],
   "/colorize-photos": ["app/colorize-photos", "components/pages/colorize-*"],
   "/denoise-photos": ["app/denoise-photos", "components/pages/denoise-*", "components/pages/deblur-*"],
   "/pricing": ["app/pricing", "lib/pricing.ts"],
@@ -84,6 +86,10 @@ const ROUTE_SOURCES = {
 }
 
 function lastCommitDate(pathspecs) {
+  // Uncommitted content (including a brand-new page) ships with the next commit.
+  const pending = execFileSync("git", ["status", "--porcelain", "--", ...pathspecs], { encoding: "utf8" }).trim()
+  if (pending) return new Date().toLocaleDateString("en-CA")
+
   const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", ...pathspecs], {
     encoding: "utf8",
   }).trim()

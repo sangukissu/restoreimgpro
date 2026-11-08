@@ -1,7 +1,11 @@
 import { CheckCircle2 } from "lucide-react"
 import {
+  CARD_GREETINGS,
   CARD_SHAPES,
   CHRISTMAS_TIMELINE,
+  POSTING_DATES,
+  POSTING_DATES_CHECKED,
+  PRINT_PARTNER,
   PRINT_SIZES,
   REVIEW_CHECKLIST,
 } from "@/lib/christmas-family-photo"
@@ -12,7 +16,7 @@ export function ChristmasCardGuide() {
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <div className="mx-auto max-w-2xl"><div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Christmas card guide</div><h2 className="text-balance text-ink">From separate family photos <span className="text-ink-6">to a printed Christmas card.</span></h2></div>
-          <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Choose the card shape before you create the photo, because cropping a group afterwards usually cuts someone off. Then check the file is big enough for the print size.</div>
+          <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Choose the card shape before you create the photo, because cropping a group afterwards usually cuts someone off. Then choose your words and post before your last date.</div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-16 lg:grid-cols-2">
@@ -40,15 +44,15 @@ export function ChristmasCardGuide() {
                 </table>
               </div>
 
-              <h3 className="mb-3 mt-8 text-xl font-medium tracking-tight text-ink">Pixels you need to print sharply</h3>
+              <h3 className="mb-3 mt-8 text-xl font-medium tracking-tight text-ink">Common card and print sizes</h3>
               <p className="mb-4 text-sm font-normal leading-relaxed text-ink-5">
-                About 300 pixels per inch. Check the downloaded file&apos;s dimensions before ordering.
+                Look at your printer&apos;s preview before you order, because every printer trims a little differently.
               </p>
-              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {PRINT_SIZES.map((print) => (
                   <li key={print.size} className="plate-corners-sm bg-surface-2 p-3 sm:p-3.5">
                     <p className="text-sm font-medium text-ink">{print.size}</p>
-                    <p className="text-sm font-mono text-ink-5 tabular-nums">{print.pixels}</p>
+                    <p className="text-sm text-ink-5">{print.use}</p>
                   </li>
                 ))}
               </ul>
@@ -89,6 +93,54 @@ export function ChristmasCardGuide() {
             </div>
           </div>
         </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
+            <div className="h-full plate-corners-sm bg-surface p-6 sm:p-8 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+              <h3 className="mb-5 text-xl font-medium tracking-tight text-ink">Words for the card</h3>
+              <ul className="space-y-3">
+                {CARD_GREETINGS.map((greeting) => (
+                  <li key={greeting} className="border-b border-edge/10 pb-3 text-[15px] leading-relaxed text-ink-2 last:border-0 last:pb-0">{greeting}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
+            <div className="h-full plate-corners-sm bg-surface p-6 sm:p-8 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+              <h3 className="mb-5 text-xl font-medium tracking-tight text-ink">Last posting dates</h3>
+              <div className="space-y-5">
+                {POSTING_DATES.map((group) => (
+                  <div key={group.country}>
+                    <p className="mb-1.5 text-sm font-medium text-ink">
+                      {group.country},{" "}
+                      <a href={group.href} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">{group.carrier}</a>
+                    </p>
+                    <ul>
+                      {group.services.map((service) => (
+                        <li key={service.name} className="flex items-baseline justify-between gap-4 py-1 text-sm text-ink-5">
+                          <span>{service.name}</span>
+                          <span className="shrink-0 font-medium tabular-nums text-ink">{service.date}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-5 text-sm font-normal leading-relaxed text-ink-5">
+                These are each carrier&apos;s own recommended dates for this Christmas, checked on {POSTING_DATES_CHECKED}. They can change, and rural addresses may need longer. Anywhere else, please check with your own post office.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {PRINT_PARTNER ? (
+          <p className="mt-6 text-center text-[15px] leading-relaxed text-ink-5">
+            {PRINT_PARTNER.note}{" "}
+            <a href={PRINT_PARTNER.href} target="_blank" rel="nofollow noopener noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
+              Print with {PRINT_PARTNER.name}
+            </a>
+          </p>
+        ) : null}
       </div>
     </section>
   )

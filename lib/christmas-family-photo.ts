@@ -11,14 +11,15 @@
  *     generator", "family photo from individual photos"). Never use those here
  *     without the Christmas modifier, in metadata, headings or anchor text.
  *   - Adding one person to a real photo → /add-person-to-photo; a loved one who
- *     has passed → /features/add-deceased-loved-one-to-photo. One line each.
+ *     has died → /christmas-memorial-family-photo; an old photo as a gift →
+ *     /restore-old-photo-christmas-gift. One line each.
  *
  * IMAGES: every image below is a temporary placeholder. Replace with real
  * Christmas Holiday / Winter Snow Day / Cozy Living Room outputs and their
  * input photos, then run `npm run sitemap:lastmod`.
  */
 import { DASHBOARD_CTA } from "@/lib/site-copy"
-import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
+import { FAMILY_PLAN, FEATURE_CREDIT_COSTS, PRO_PLAN, STARTER_PLAN } from "@/lib/pricing"
 import { getThemeById } from "@/lib/family-portrait/themes"
 import type { FAQItem } from "@/lib/feature-faqs"
 
@@ -56,7 +57,7 @@ export const CHRISTMAS_EXAMPLE = {
 
 export const CHRISTMAS_ANSWER = {
   question: "How do you make a Christmas family photo from separate photos?",
-  answer: `Ask each person for one recent, clear photo where their face is easy to see. Upload up to 8 photos, set how many people and pets belong in the picture, and choose the Christmas Holiday setting. BringBack creates one new Christmas family photo with everyone in the same scene and light. Check every face, then download it for your card. Each photo uses ${portraitCredits} credits.`,
+  answer: `To make a Christmas family photo from separate photos, upload one clear photo of each person or pet, up to 8 in total, and choose a Christmas scene. BringBack creates one group picture. Check every face against your originals before you use it. Each attempt costs ${portraitCredits} credits, and packs start at ${STARTER_PLAN.priceDisplay} for ${STARTER_PLAN.credits} credits, paid once with no subscription. You download the image, then print or send it yourself.`,
 }
 
 export const CHRISTMAS_SITUATIONS = [
@@ -105,9 +106,9 @@ const SETTING_IMAGES: Record<(typeof SETTING_IDS)[number], PageImage> = {
 }
 
 const SETTING_USE: Record<(typeof SETTING_IDS)[number], string> = {
-  "christmas-magic": "The classic Christmas card: tree, lights, presents and red and green knitwear.",
+  "christmas-magic": "The classic Christmas card: tree, lights, presents and red and green knitwear. This is the one true Christmas scene.",
   "winter-snow-day": "Seasonal without being overtly Christmas, so it suits a \"Season's Greetings\" or New Year card.",
-  "cozy-fireplace": "A quieter, warm living-room scene if you'd rather not go full tree and tinsel.",
+  "cozy-fireplace": "A quieter choice: a fireplace and soft neutral knitwear, with no tree or decorations.",
 }
 
 export const CHRISTMAS_SETTINGS = SETTING_IDS.map((id) => {
@@ -128,7 +129,7 @@ export const CHRISTMAS_STEPS = [
   },
   {
     title: "Choose the Christmas setting and the people count",
-    text: "Upload up to 8 photos, set how many people (up to 12) and pets (up to 5) belong in the picture, and pick Christmas Holiday, Winter Snow Day or Cozy Living Room.",
+    text: "Upload up to 8 photos, set how many people and pets belong in the picture (up to 8 in total), and pick Christmas Holiday, Winter Snow Day or Cozy Living Room.",
   },
   {
     title: "Match the clothes and the card shape",
@@ -145,17 +146,70 @@ export const FAMILY_PHOTO_REQUEST_MESSAGE =
   "Hi all! I'm making a Christmas family photo with everyone in it. Could you each send me one photo of yourself by [date]? Please make it: recent, face clearly visible and looking at the camera, taken in daylight or a well-lit room, no sunglasses or hats, no filters or beauty mode, waist-up if you can. Please send the original file (HD or \"send as document\"), not a screenshot. Thank you!"
 
 export const CARD_SHAPES = [
-  { ratio: "4:3", use: "Most family Christmas cards", detail: "Landscape, fits 5×7 landscape cards with a small trim. Good for 3–7 people." },
+  { ratio: "4:3", use: "Most family Christmas cards", detail: "Landscape, close to most card shapes, so expect a small trim at the edges. Good for 3–7 people." },
   { ratio: "16:9", use: "Big families, TV and online", detail: "Wide, gives 6–8 people room without squeezing anyone at the edges." },
   { ratio: "3:4", use: "Upright cards, couples", detail: "Portrait, suits a couple or small family on a folded card." },
   { ratio: "1:1", use: "Social media posts", detail: "Square, for Instagram and Facebook greetings." },
 ] as const
 
+/** General paper sizes only. Never publish pixel counts or print-sharpness promises here. */
 export const PRINT_SIZES = [
-  { size: "4×6 in photo card", pixels: "1200 × 1800 px" },
-  { size: "5×7 in card", pixels: "1500 × 2100 px" },
-  { size: "8×10 in print", pixels: "2400 × 3000 px" },
+  { size: "4×6 in", use: "Flat photo cards and postcards" },
+  { size: "5×7 in", use: "A usual size for Christmas cards in the US" },
+  { size: "A6 or A5", use: "Common card sizes in the UK, Europe and Australia" },
+  { size: "8×10 in", use: "A print for a frame on the wall" },
 ] as const
+
+export const CARD_GREETINGS = [
+  "Merry Christmas from all of us, near and far.",
+  "All in one picture, wherever we are this year.",
+  "Wishing you peace and joy this Christmas, from our family to yours.",
+  "Season's greetings from the whole family, dog included.",
+] as const
+
+/**
+ * Recommended last posting dates for cards sent within each country. Re-read
+ * every carrier's own page each year before changing these or the checked date.
+ */
+export const POSTING_DATES_CHECKED = "8 November 2026"
+
+export const POSTING_DATES = [
+  {
+    country: "United States",
+    carrier: "USPS",
+    href: "https://about.usps.com/newsroom/national-releases/2026/0922-usps-recommends-2026-holiday-mailing-shipping-dates.htm",
+    services: [
+      { name: "First-Class Mail", date: "17 Dec" },
+      { name: "Priority Mail", date: "18 Dec" },
+      { name: "Priority Mail Express", date: "19 Dec" },
+    ],
+  },
+  {
+    country: "United Kingdom",
+    carrier: "Royal Mail",
+    href: "https://www.royalmail.com/christmas/last-posting-dates",
+    services: [
+      { name: "2nd Class", date: "18 Dec" },
+      { name: "1st Class", date: "21 Dec" },
+      { name: "Special Delivery Guaranteed", date: "23 Dec" },
+    ],
+  },
+  {
+    country: "Australia",
+    carrier: "Australia Post",
+    href: "https://auspost.com.au/christmas",
+    services: [
+      { name: "Cards, interstate", date: "18 Dec" },
+      { name: "Cards, same state", date: "21 Dec" },
+    ],
+  },
+] as const
+
+/**
+ * Print partner slot on the card guide. Nothing renders while this is null.
+ * The owner picks the partner; check its terms and Christmas cut-offs first.
+ */
+export const PRINT_PARTNER: { name: string; href: string; note: string } | null = null
 
 export const CHRISTMAS_TIMELINE = [
   { when: "Early November", what: "Send the photo request to the family group chat." },
@@ -203,54 +257,68 @@ export const METHOD_COMPARISON = [
   },
 ] as const
 
+export const CHRISTMAS_FREE_AI = [
+  {
+    title: "One person, one portrait",
+    text: "ChatGPT and Gemini can make a good single portrait if you write a careful prompt.",
+  },
+  {
+    title: "Several people from separate photos",
+    text: "That gets harder, and faces can blend or change. BringBack is built for that job, with no prompt to write.",
+  },
+  {
+    title: "Whichever tool you use",
+    text: "If a free tool gets it right for your family, use it. Either way, compare every face before you print.",
+  },
+] as const
+
 export const CHRISTMAS_FAQS: FAQItem[] = [
   {
-    question: "Can I make a Christmas family photo if we're never in the same place?",
-    answer:
-      "Yes. That's what this is for. Each person sends one photo of themselves, and BringBack creates one new Christmas scene with everyone in it, sharing the same light and setting. Nobody needs to travel or be photographed at the same time.",
+    question: "How many people can be in the photo?",
+    answer: "Up to 8 in total, including pets.",
   },
   {
-    question: "How many people and pets can be in one Christmas photo?",
-    answer:
-      "Upload up to 8 photos and include up to 8 people and pets in total. One photo can contain more than one person, so a couple can send a single photo of the two of them. For large groups, choose the 4:3 or 16:9 shape.",
+    question: "Do we need to be in the same photo?",
+    answer: "No. Upload a separate photo of each person.",
   },
   {
-    question: "Is the AI Christmas family photo generator free?",
-    answer: `No. BringBack is pay-once, with no free tier and no subscription. A Christmas family photo uses ${portraitCredits} credits. The ${STARTER_PLAN.priceDisplay} ${STARTER_PLAN.name} pack includes ${STARTER_PLAN.credits} credits, enough for ${starterPortraits} attempts, and credits never expire, so leftovers work next Christmas too.`,
+    question: "Can I include my dog?",
+    answer: "Yes. A pet counts toward the 8.",
+  },
+  {
+    question: "How much does it cost?",
+    answer: `Each attempt costs ${portraitCredits} credits. ${STARTER_PLAN.name} is ${STARTER_PLAN.priceDisplay} for ${STARTER_PLAN.credits} credits, ${PRO_PLAN.name} is ${PRO_PLAN.priceDisplay} for ${PRO_PLAN.credits}, and ${FAMILY_PLAN.name} is ${FAMILY_PLAN.priceDisplay} for ${FAMILY_PLAN.credits}. It's one payment, and nothing renews.`,
+  },
+  {
+    question: "Is it free?",
+    answer: "No. BringBack is pay-once, with no free tier and no subscription. You can sign in and choose your scene before you pay.",
+  },
+  {
+    question: "Will everyone look like themselves?",
+    answer: "AI can change small details, especially from small or blurry photos. Compare each face with the original. Credits are only used after a successful result.",
+  },
+  {
+    question: "Can I print it?",
+    answer: "Yes. You download the file and print it at home or at a photo counter. Common paper sizes are in the card guide above. Look at your printer's preview before you order.",
+  },
+  {
+    question: "Does anything get shipped?",
+    answer: "No. You get a digital file.",
   },
   {
     question: "Can everyone wear matching Christmas sweaters?",
-    answer:
-      "Yes. The Christmas Holiday setting coordinates outfits in red and dark green knitwear and tartan by default. If you'd rather keep everyone's own clothes, switch the clothing option to preserve them. Coordinated outfits also hide the fact that the photos were taken in different seasons.",
-  },
-  {
-    question: "Will it look like a real photo or a collage?",
-    answer:
-      "It's generated as one new scene, with shared lighting, scale and perspective, not cutouts pasted onto a background. Quality still depends on the photos you upload, so check every face before printing. It's an AI-created image, and many families say so on the card.",
-  },
-  {
-    question: "Will the AI change what my family looks like?",
-    answer:
-      "It can, especially from small, blurry or filtered photos. Faces may come out slightly smoother, younger or different. Use clear, unfiltered photos, compare each face with the original, and generate again with a better photo if someone doesn't look like themselves.",
-  },
-  {
-    question: "What size should I download for printing Christmas cards?",
-    answer:
-      "Aim for about 300 pixels per inch: roughly 1500 × 2100 pixels for a 5×7 card and 1200 × 1800 for a 4×6. Check the downloaded file's dimensions before ordering, and leave a little space around the group because printers trim the edges.",
+    answer: "Yes. The Christmas Holiday scene coordinates outfits in red and dark green knitwear and tartan by default. To keep everyone's own clothes, switch the clothing option to preserve them.",
   },
   {
     question: "We took a Christmas photo, but one person is missing. Should I use this?",
-    answer:
-      "Usually not. If most of the family is already in a real photo, add the missing person to it instead with Add Person. You keep the real moment, and only one person is placed into the scene.",
+    answer: "Usually not. If most of the family is already in a real photo, add the missing person to it with Add Person. You keep the real moment, and only one person is placed into the scene.",
   },
   {
-    question: "Can I include someone who has passed away?",
-    answer:
-      "Yes. A clear photo of them can be used alongside everyone else's. Show the result privately to the people closest to them before it goes on a card. If you'd rather place them into a real family photo, use the add-a-deceased-loved-one tool instead.",
+    question: "Can I include someone who has died?",
+    answer: "Yes, and we've written a separate, gentler page about it, linked above. Please show the picture privately to the people closest to them before it goes on a card.",
   },
   {
-    question: "Can I use the same page next year?",
-    answer:
-      "Yes. Your results stay in My Media until you delete them, and unused credits never expire. Many families make a new photo each December as children grow.",
+    question: "Can I use it again next year?",
+    answer: "Yes. Your pictures stay in My Media until you delete them, and unused credits don't expire.",
   },
 ]

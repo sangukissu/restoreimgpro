@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Check, Copy } from "lucide-react"
 
-export function CopyMessage({ message }: { message: string }) {
+export function CopyMessage({ message, label = "Send this to the family group chat" }: { message: string; label?: string }) {
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -20,7 +20,7 @@ export function CopyMessage({ message }: { message: string }) {
     <div className="plate-corners-sm bg-surface p-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:p-8">
       <div className="mb-4 flex items-center justify-between gap-4">
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-primary">
-          Send this to the family group chat
+          {label}
         </p>
         <button
           type="button"

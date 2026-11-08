@@ -7,7 +7,7 @@ import { FAMILY_PORTRAIT_THEMES } from "@/lib/family-portrait/themes"
 export const metadata = {
   title: "Family Portrait – Combine Individual Photos",
   description:
-    "Combine up to 4 individual portraits into one cohesive family photo using BringBack's AI compositor. Choose aspect ratio and get a high‑quality image in seconds.",
+    "Combine up to 8 people and pets from separate photos into one cohesive family photo using BringBack's AI compositor. Choose aspect ratio and get a high‑quality image in seconds.",
 }
 
 export default async function FamilyPortraitPage({

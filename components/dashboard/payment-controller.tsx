@@ -1,13 +1,14 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { DashboardShell } from "@/components/dashboard/app-shell"
 import PaymentModal from "@/components/payment-modal"
 import PaymentSuccessModal from "@/components/payment-success-modal"
 import { CheckoutFeedback } from "@/components/dashboard/checkout-feedback"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useCredits } from "@/hooks/use-credits"
 import { trackConversion } from "@/lib/analytics"
+import { purgeCheckoutDrafts } from "@/lib/checkout-draft"
 
 interface PaymentControllerProps {
   user: {
@@ -55,9 +56,29 @@ export default function PaymentController({ user, initialCreditBalance, children
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false)
   const [checkoutMessage, setCheckoutMessage] = useState("")
   const searchParams = useSearchParams()
+  const router = useRouter()
   const cancelledAttemptId = searchParams.get("checkout") === "cancelled" ? searchParams.get("attempt") : null
 
-  const { credits } = useCredits(initialCreditBalance)
+  const { credits, refreshCredits } = useCredits(initialCreditBalance)
+  const refreshCreditsRef = useRef(refreshCredits)
+  refreshCreditsRef.current = refreshCredits
+  const previousCreditsRef = useRef(Number(credits || 0))
+
+  // Tool pages read their balance from the server render, so a top-up has to re-run it.
+  // router.refresh() keeps client state, including any restored photos.
+  useEffect(() => {
+    const current = Number(credits || 0)
+    if (current > previousCreditsRef.current) router.refresh()
+    previousCreditsRef.current = current
+  }, [credits, router])
+
+  useEffect(() => {
+    void purgeCheckoutDrafts(user.id)
+  }, [user.id])
+
+  useEffect(() => {
+    if (searchParams.get("checkout") === "cancelled") clearCheckoutMarker()
+  }, [searchParams])
 
   useEffect(() => {
     const planId = searchParams.get("buyPlan")
@@ -102,9 +123,13 @@ export default function PaymentController({ user, initialCreditBalance, children
             setCheckoutMessage("")
             setShowPaymentSuccess(true)
             setTimeout(() => setShowPaymentSuccess(false), 5000)
+            // Credits land just after the checkout is marked complete, so look again shortly.
+            void refreshCreditsRef.current()
+            setTimeout(() => void refreshCreditsRef.current(), 3000)
             return
           }
           if (["failed", "cancelled", "requires_payment_method"].includes(status.payment_status)) {
+            clearCheckoutMarker()
             setCheckoutMessage("Payment wasn't completed. You can try again or contact support@bringback.pro.")
             return
           }

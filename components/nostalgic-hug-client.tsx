@@ -10,6 +10,7 @@ import { GenerationStage } from "@/components/workspace/stage"
 import CustomVideoPlayer from "@/components/custom-video-player"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { videoSrc } from "@/lib/media-src"
+import { trackEvent } from "@/lib/analytics"
 
 type HugStatus = "uploading" | "generating" | "completed" | "failed"
 
@@ -35,6 +36,7 @@ interface NostalgicHugClientProps {
 
 export default function NostalgicHugClient({ user, initialCredits, isPaymentSuccess, resumeJob }: NostalgicHugClientProps) {
     const [credits, setCredits] = useState(initialCredits)
+    useEffect(() => setCredits(initialCredits), [initialCredits])
     const [loading, setLoading] = useState(false)
     const [job, setJob] = useState<HugJob | null>(resumeJob ?? null)
     const making = job?.status === "uploading" || job?.status === "generating"
@@ -49,10 +51,12 @@ export default function NostalgicHugClient({ user, initialCredits, isPaymentSucc
             // The live update and the check can both report the end; only the first one counts.
             if (status === "completed" && url) {
                 stopped = true
+                trackEvent("hug_generation_completed", { generation_id: activeId })
                 setJob((j) => (j && j.id === activeId ? { ...j, status, videoUrl: videoSrc(url) } : j))
                 toast.success("Your hug video is ready")
             } else if (status === "failed") {
                 stopped = true
+                trackEvent("hug_generation_failed", { generation_id: activeId })
                 setJob((j) => (j && j.id === activeId ? { ...j, status } : j))
                 // The server has already returned the credits; show the balance it now has.
                 setCredits((c) => c + 19)
@@ -229,6 +233,7 @@ export default function NostalgicHugClient({ user, initialCredits, isPaymentSucc
             }
 
             setCredits(data.creditsRemaining)
+            trackEvent("hug_generation_started", { generation_id: data.generationId })
             // Stay here: the stage keeps showing the two photos until the video is ready.
             setJob({ id: data.generationId, status: "generating", created_at: new Date().toISOString(), imageA: previewA, imageB: previewB })
         } catch (error: any) {

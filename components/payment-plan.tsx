@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Check, LoaderCircle, Minus, ShieldCheck, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { trackEvent } from "@/lib/analytics"
+import { saveActiveCheckoutDraft } from "@/lib/checkout-draft"
 import { PUBLIC_PLANS, type PlanTier, type PublicPlan } from "@/lib/pricing"
 
 interface PaymentPlanProps {
@@ -86,7 +87,10 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
         if (cancelled) return
         setPlans(data)
         if (data.length > 0) {
-          const requestedPlan = data.find((plan: PaymentPlanOption) => plan.id === initialPlanId)
+          // Marketing links know the pack tier, not the database id, so either can preselect a plan.
+          const requestedPlan = data.find(
+            (plan: PaymentPlanOption) => plan.id === initialPlanId || getPlanTier(plan) === initialPlanId,
+          )
           const starter = data.find((plan: PaymentPlanOption) => plan.credits === 4)
           setSelectedPlanId(requestedPlan?.id || starter?.id || data[0].id)
         }
@@ -129,7 +133,10 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
       const response = await fetch("/api/checkout/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: selectedPlan.id }),
+        body: JSON.stringify({
+          planId: selectedPlan.id,
+          returnTo: `${window.location.pathname}${window.location.search}`,
+        }),
       })
       if (!response.ok) throw new Error("Failed to create checkout session")
       const { id: session_id, url } = await response.json()
@@ -154,6 +161,8 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
       } catch {
         // Analytics must not prevent checkout.
       }
+
+      await saveActiveCheckoutDraft()
 
       toast.dismiss(loadingToastId)
       window.location.href = url
@@ -251,12 +260,6 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
                               </span>
                             )
                           })}
-                          {publicPlan?.includesMemoryBook ? (
-                            <span className="mt-2 flex items-start gap-2 text-[12.5px] leading-[1.4] text-ink-5">
-                              <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                              <span>Family Memory Book included</span>
-                            </span>
-                          ) : null}
                         </span>
                       </span>
                     </span>

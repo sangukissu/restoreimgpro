@@ -5,6 +5,7 @@ import { Download, UserPlus } from "lucide-react"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
+import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { GenerationStage } from "@/components/workspace/stage"
 
 type Placement = "left" | "center-left" | "center" | "center-right" | "right"
@@ -205,6 +206,28 @@ export default function AddPersonClient({
   const personPreview = useMemo(() => (personFile ? URL.createObjectURL(personFile) : null), [personFile])
   useEffect(() => () => { if (basePreview) URL.revokeObjectURL(basePreview) }, [basePreview])
   useEffect(() => () => { if (personPreview) URL.revokeObjectURL(personPreview) }, [personPreview])
+  useEffect(() => setCredits(userCredits), [userCredits])
+
+  useCheckoutDraft({
+    tool: "add-person",
+    userId: user.id,
+    capture: () => {
+      if (isLoading || resultUrl || (!baseFile && !personFile)) return null
+      return {
+        files: [baseFile, personFile].filter((file): file is File => Boolean(file)),
+        settings: { hasBase: Boolean(baseFile), hasPerson: Boolean(personFile), placement, context },
+      }
+    },
+    restore: ({ files, settings }) => {
+      const [first, second] = files
+      const base = settings.hasBase ? first : undefined
+      const person = settings.hasPerson ? (settings.hasBase ? second : first) : undefined
+      if (base) setBaseFile(base)
+      if (person) setPersonFile(person)
+      if (placements.some((option) => option.value === settings.placement)) setPlacement(settings.placement as Placement)
+      if (typeof settings.context === "string") setContext(settings.context.slice(0, 200))
+    },
+  })
 
   const both = Boolean(baseFile && personFile)
   const placementIndex = placements.findIndex((p) => p.value === placement)
@@ -304,7 +327,7 @@ export default function AddPersonClient({
     <>
       <ToolHeader title="Add a person" description="Bring someone who was missing into a family photo." />
       <Step n={1} title="Add the family photo" state={baseFile ? "done" : "active"}>
-        {baseFile ? null : <StepNote>The group or scene you want them in.</StepNote>}
+        {baseFile ? null : <StepNote>The group or scene you want them in. Up to 8 people in total works best. In bigger groups AI distorts faces, so we stop before using any credits.</StepNote>}
       </Step>
       <Step n={2} title="Add the person" state={personFile ? "done" : baseFile ? "active" : "todo"}>
         {personFile ? null : <StepNote>One person on their own, with the face clearly visible.</StepNote>}

@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server"
 import { updateSession } from "@/utils/supabase/middleware"
 import urlPolicy from "@/config/url-policy.json"
-import { securityMiddleware, validateOrigin, detectSuspiciousActivity, isProtectedMemoryBookCrawler } from "@/middleware/security"
+import { securityMiddleware, validateOrigin, detectSuspiciousActivity } from "@/middleware/security"
 
 /**
  * The retired /restore/* pSEO cluster (149 pages, deleted 2026-06-08).
@@ -94,38 +94,10 @@ export async function proxy(request: NextRequest) {
     return Response.redirect(redirectUrl, 301)
   }
 
-  const isProtectedMemoryBookRoute =
-    request.nextUrl.pathname.startsWith("/m/") ||
-    request.nextUrl.pathname.startsWith("/api/memory-books/share/")
-
-  if (isProtectedMemoryBookRoute && isProtectedMemoryBookCrawler(request)) {
-    return new Response("Not Found", {
-      status: 404,
-      headers: {
-        "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate",
-        "Referrer-Policy": "no-referrer",
-        "Cache-Control": "private, no-store",
-        Vary: "Cookie",
-      },
-    })
-  }
-
   // Apply security middleware first
   const securityResponse = securityMiddleware(request)
   if (securityResponse.status !== 200) {
     return securityResponse
-  }
-
-  if (isProtectedMemoryBookRoute) {
-    securityResponse.headers.set(
-      "X-Robots-Tag",
-      "noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate"
-    )
-    securityResponse.headers.set("Referrer-Policy", "no-referrer")
-    if (request.nextUrl.pathname.startsWith("/m/")) {
-      securityResponse.headers.set("Cache-Control", "private, no-store")
-    }
-    securityResponse.headers.set("Vary", "Cookie")
   }
 
   const contentLanguage = LOCALIZED_CONTENT_LANGUAGE[normalizedPath.split('/')[1] ?? '']
@@ -135,9 +107,7 @@ export async function proxy(request: NextRequest) {
 
   // Check for suspicious activity on sensitive routes
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    const isTrustedCallbackRoute =
-      request.nextUrl.pathname.includes('/webhook') ||
-      request.nextUrl.pathname === '/api/memory-books/worker'
+    const isTrustedCallbackRoute = request.nextUrl.pathname.includes('/webhook')
 
     if (!isTrustedCallbackRoute && detectSuspiciousActivity(request)) {
       return new Response('Forbidden', { status: 403 })

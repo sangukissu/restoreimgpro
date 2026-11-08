@@ -1,11 +1,10 @@
 import { MetadataRoute } from "next"
 
 // Paths that should never be crawlable by any user agent (dashboard, API,
-// share links, auth, admin).
+// auth, admin).
 //
 // "/dashboard" has no trailing slash so the bare /dashboard URL is covered too
-// (robots rules are prefix matches). "/api/" already covers the memory-book
-// share API.
+// (robots rules are prefix matches).
 //
 // "/_next/" must NOT be listed here. It holds the CSS/JS Google needs to render
 // pages and every next/image URL (/_next/image?url=...), including blog
@@ -15,7 +14,6 @@ import { MetadataRoute } from "next"
 const PRIVATE_PATHS = [
   "/api/",
   "/dashboard",
-  "/m/",
   "/private/",
   "/auth/",
   "/admin/",

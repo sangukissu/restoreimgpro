@@ -27,17 +27,13 @@ const files = [
   "app/dashboard/remove-person/page.tsx",
   "app/dashboard/nostalgic-hug/page.tsx",
   "app/dashboard/my-media/page.tsx",
-  "app/dashboard/referrals/page.tsx",
-  "components/referral-dashboard.tsx",
 
   // 3. Ancillary Customer-Facing Pages
   "app/terms/page.tsx",
   "app/privacy/page.tsx",
   "app/refunds/page.tsx",
   "app/examples/page.tsx",
-  "app/features/page.tsx",
-  "app/referral/page.tsx",
-  "components/referral-public-page.tsx"
+  "app/features/page.tsx"
 ];
 
 const bannedWeightRegex = /font-(?:semibold|bold|extrabold|black|\[(?:600|650|700|750|800|850|900)\])/g;

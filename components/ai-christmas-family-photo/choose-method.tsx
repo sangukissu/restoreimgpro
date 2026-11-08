@@ -48,11 +48,15 @@ export function ChooseMethod() {
         </div>
 
         <p className="mt-6 max-w-3xl text-base font-normal leading-relaxed text-ink-5">
-          Remembering someone who has passed this Christmas? You can{" "}
-          <Link href="/features/add-deceased-loved-one-to-photo" className="font-medium text-primary underline-offset-4 hover:underline">
-            add a deceased loved one to a family photo
-          </Link>{" "}
-          you already took. Need a family portrait for any other time of year? Use the{" "}
+          Someone missing because they have died? We&apos;ve written a{" "}
+          <Link href="/christmas-memorial-family-photo" className="font-medium text-primary underline-offset-4 hover:underline">
+            gentler page about including them at Christmas
+          </Link>
+          . Giving an old photo instead?{" "}
+          <Link href="/restore-old-photo-christmas-gift" className="font-medium text-primary underline-offset-4 hover:underline">
+            Restore an old family photo as a Christmas gift
+          </Link>
+          . Need a family portrait for any other time of year? Use the{" "}
           <Link href="/ai-family-portrait" className="font-medium text-primary underline-offset-4 hover:underline">
             AI family portrait generator
           </Link>{" "}

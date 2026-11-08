@@ -4,10 +4,31 @@ import React from "react";
 import { Check, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { PRIMARY, SECONDARY, ArrowChip } from "@/components/site/plates";
-import { PUBLIC_PLANS, FEATURE_CREDIT_COSTS } from "@/lib/pricing";
+import { usePathname } from "next/navigation";
+import { PUBLIC_PLANS, FEATURE_CREDIT_COSTS, type PlanTier } from "@/lib/pricing";
+import { CHRISTMAS_CTA_HREF } from "@/lib/christmas-family-photo";
+import { DASHBOARD_CTA } from "@/lib/site-copy";
 import { SECTION, COLUMN, BODY_GAP, SectionHead } from "./section-head";
 
+/** The tool each marketing page sells, so a pack bought from that page lands buyers in it. */
+const TOOL_BY_PAGE: Record<string, string> = {
+  "/ai-christmas-family-photo": CHRISTMAS_CTA_HREF,
+  "/ai-family-portrait": DASHBOARD_CTA.familyPortrait,
+  "/add-person-to-photo": DASHBOARD_CTA.addPerson,
+  "/features/add-deceased-loved-one-to-photo": DASHBOARD_CTA.addPerson,
+  "/christmas-memorial-family-photo": DASHBOARD_CTA.addPerson,
+  "/remove-person-from-photo": DASHBOARD_CTA.removePerson,
+  "/ai-photo-animation": DASHBOARD_CTA.animate,
+};
+
+function buyHref(pathname: string | null, tier: PlanTier) {
+  const tool = TOOL_BY_PAGE[pathname?.replace(/\/+$/, "") ?? ""] ?? DASHBOARD_CTA.restore;
+  const destination = `${tool}${tool.includes("?") ? "&" : "?"}buyPlan=${tier}`;
+  return `${DASHBOARD_CTA.login}?next=${encodeURIComponent(destination)}`;
+}
+
 export const Pricing: React.FC = () => {
+  const pathname = usePathname();
   const starter = PUBLIC_PLANS[0];
   const pro = PUBLIC_PLANS[1];
   const family = PUBLIC_PLANS[2];
@@ -90,7 +111,7 @@ export const Pricing: React.FC = () => {
               </div>
 
               <Link
-                href="/login"
+                href={buyHref(pathname, "starter")}
                 className={`${SECONDARY} w-full justify-center`}
               >
                 <span>{starter.ctaLabel}</span>
@@ -170,7 +191,7 @@ export const Pricing: React.FC = () => {
 
               {/* Standardized Primary Button */}
               <Link
-                href="/login"
+                href={buyHref(pathname, "pro")}
                 className={`${PRIMARY} w-full justify-between`}
               >
                 <span>{pro.ctaLabel}</span>
@@ -250,7 +271,7 @@ export const Pricing: React.FC = () => {
               </div>
 
               <Link
-                href="/login"
+                href={buyHref(pathname, "family")}
                 className={`${SECONDARY} w-full justify-center`}
               >
                 <span>{family.ctaLabel}</span>

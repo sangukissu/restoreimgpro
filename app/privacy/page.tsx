@@ -7,7 +7,7 @@ import { CookieSettingsButton } from "@/components/consent/cookie-settings-butto
 export const metadata: Metadata = {
   title: "Privacy Policy - BringBack",
   description:
-    "How BringBack collects, processes, and retains data for photo restoration, animation, family tools, and Memory Book — including processors and cookie choices.",
+    "How BringBack collects, processes, and retains data for photo restoration, animation, and family tools — including processors and cookie choices.",
   robots: "index, follow",
   alternates: {
     canonical: "/privacy",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Privacy Policy - BringBack",
     description:
-      "How BringBack handles photos, accounts, payments, analytics, and Memory Book keepsakes.",
+      "How BringBack handles photos, accounts, payments, and analytics.",
     type: "website",
     url: "https://bringback.pro/privacy",
   },
@@ -155,9 +155,6 @@ export default function PrivacyPage() {
                       <li>
                         <strong>Support messages:</strong> if you contact us via email or web chat
                       </li>
-                      <li>
-                        <strong>Memory Book content:</strong> captions, names, dates, and structure you save into a web keepsake
-                      </li>
                     </ul>
 
                     <h3 className="font-medium text-ink text-lg mb-2">Web Processors</h3>
@@ -215,11 +212,6 @@ export default function PrivacyPage() {
                         no longer needed for processing
                       </li>
                       <li>
-                        <strong>Memory Book:</strong> intentionally persistent while you keep the
-                        keepsake or account; unpublished drafts may expire after inactivity as
-                        described in-product
-                      </li>
-                      <li>
                         <strong>Account &amp; Data Deletion:</strong> You can permanently delete your account and all associated photographs at any time directly within the Android mobile app (under <em>Account &rarr; Delete Account</em>), through our online web deletion portal at{" "}
                         <a href="https://api.bringback.pro/delete-account" className="underline font-medium text-primary" target="_blank" rel="noopener noreferrer">
                           api.bringback.pro/delete-account
@@ -252,7 +244,6 @@ export default function PrivacyPage() {
                     <ul className="list-disc pl-6 space-y-2 text-ink-5">
                       <li>Access, correct, or delete personal data where applicable</li>
                       <li>Export or delete media from My Media</li>
-                      <li>Revoke Memory Book share links and delete keepsakes</li>
                       <li>Withdraw analytics/support/media consent</li>
                       <li>Contact us about international transfer questions for your region</li>
                     </ul>

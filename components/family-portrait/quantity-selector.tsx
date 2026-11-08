@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Users, Dog, AlertCircle, Plus, Minus, Shirt, ShieldCheck } from "lucide-react"
-import type { ClothingMode } from "@/lib/family-portrait/themes"
+import { MAX_PORTRAIT_SUBJECTS, type ClothingMode } from "@/lib/family-portrait/themes"
 import ReferencePhotoGallery from "@/components/family-portrait/reference-photo-gallery"
 
 interface QuantitySelectorProps {
@@ -92,8 +92,8 @@ export default function QuantitySelector({
 
                 <button
                   type="button"
-                  onClick={() => onChangePersonCount(Math.min(12, personCount + 1))}
-                  disabled={personCount >= 12}
+                  onClick={() => onChangePersonCount(Math.min(MAX_PORTRAIT_SUBJECTS - petCount, personCount + 1))}
+                  disabled={personCount + petCount >= MAX_PORTRAIT_SUBJECTS}
                   className="w-10 h-10 rounded-full border border-border/80 bg-surface-2 flex items-center justify-center text-ink hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed text-base font-medium transition-colors"
                   aria-label="Increase person count"
                 >

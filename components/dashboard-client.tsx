@@ -81,6 +81,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
   const [batchId, setBatchId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [userCredits, setUserCredits] = useState(initialCredits)
+  useEffect(() => setUserCredits(initialCredits), [initialCredits])
   const { toast } = useToast()
   const isRestoringRef = useRef(false)
   const trackedCompletionIds = useRef(new Set<string>())

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { enqueueMemoryBookJob } from "@/lib/memory-book/server"
+import { deleteR2Object } from "@/lib/r2"
 
 export const maxDuration = 60
+
+const R2_DELETE_BATCH_SIZE = 25
 
 type CountedTable = { count: number }
 
@@ -40,14 +42,12 @@ async function deleteRows(
 async function collectR2Keys(userId: string): Promise<string[]> {
   const keys: string[] = []
   const candidateTables = [
-    { table: "image_restorations", columns: ["restored_image_url", "thumbnail_url"] },
-    { table: "family_portraits", columns: ["image_url", "thumbnail_url"] },
-    { table: "add_person_generations", columns: ["image_url", "thumbnail_url"] },
-    { table: "remove_person_generations", columns: ["image_url", "thumbnail_url"] },
-    { table: "nostalgic_hug_generations", columns: ["image_url", "thumbnail_url"] },
-    { table: "video_generations", columns: ["video_url", "thumbnail_url"] },
-    { table: "memory_book_assets", columns: ["preview_locator", "preserved_key", "thumbnail_locator"] },
-    { table: "memory_book_media_derivatives", columns: ["source_locator", "preview_locator", "thumbnail_small_key", "thumbnail_medium_key"] },
+    { table: "image_restorations", columns: ["restored_image_url", "original_image_url"] },
+    { table: "family_portraits", columns: ["composed_image_url"] },
+    { table: "add_person_generations", columns: ["composed_image_url"] },
+    { table: "remove_person_generations", columns: ["result_image_url"] },
+    { table: "nostalgic_hug_generations", columns: ["sofa_image_url", "hug_image_url", "video_url"] },
+    { table: "video_generations", columns: ["original_image_url", "video_url"] },
   ]
   for (const { table, columns } of candidateTables) {
     const selectColumns = columns.join(",")
@@ -59,13 +59,28 @@ async function collectR2Keys(userId: string): Promise<string[]> {
     for (const row of data || []) {
       for (const col of columns) {
         const value = (row as unknown as Record<string, unknown>)[col]
-        if (typeof value === "string" && value.length > 0) {
+        // Older rows can hold full URLs on other hosts; only bare keys live in R2.
+        if (typeof value === "string" && value.length > 0 && !/^https?:\/\//.test(value)) {
           keys.push(value)
         }
       }
     }
   }
-  return keys
+  return [...new Set(keys)]
+}
+
+async function deleteStoredFiles(keys: string[]): Promise<string[]> {
+  const failures: string[] = []
+  for (let i = 0; i < keys.length; i += R2_DELETE_BATCH_SIZE) {
+    const batch = keys.slice(i, i + R2_DELETE_BATCH_SIZE)
+    const results = await Promise.allSettled(batch.map((key) => deleteR2Object(key)))
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        failures.push(`${batch[index]}: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`)
+      }
+    })
+  }
+  return failures
 }
 
 export async function POST(request: NextRequest) {
@@ -140,26 +155,22 @@ export async function POST(request: NextRequest) {
     return count ?? 0
   })()
 
+  // The rows below are the only record of which files belong to this user, so read them first.
+  let r2Keys: string[] = []
+  try {
+    r2Keys = await collectR2Keys(user.id)
+  } catch (e) {
+    errors.push(`r2 collection threw: ${e instanceof Error ? e.message : String(e)}`)
+  }
+
   // Step 2: Delete user-owned rows. Order is FK-safe (children before parents).
   const deletionTargets: Array<{ table: string; column?: string }> = [
-    { table: "memory_book_jobs" },
-    { table: "memory_book_assets" },
-    { table: "memory_book_revisions" },
-    { table: "memory_book_reactions" },
-    { table: "memory_book_pin_attempts" },
-    { table: "memory_book_media_derivatives" },
-    { table: "memory_books" },
-    { table: "memory_book_entitlements" },
     { table: "image_restorations" },
     { table: "add_person_generations" },
     { table: "remove_person_generations" },
     { table: "nostalgic_hug_generations" },
     { table: "video_generations" },
     { table: "family_portraits" },
-    { table: "second_pass_usage" },
-    { table: "referrals" },
-    { table: "referral_analytics" },
-    { table: "referral_codes" },
     { table: "user_feedback" },
     { table: "user_feedback_tracking" },
     { table: "user_profiles" },
@@ -174,26 +185,13 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Step 3: Collect R2 keys and queue delete_storage jobs
+  // Step 3: Delete the user's stored files.
   try {
-    const r2Keys = await collectR2Keys(user.id)
-    for (const key of r2Keys) {
-      try {
-        await enqueueMemoryBookJob({
-          userId: user.id,
-          jobType: "delete_storage",
-          idempotencyKey: `delete-storage:${user.id}:${key}`,
-          payload: { storageKey: key },
-        })
-      } catch (e) {
-        errors.push(
-          `delete_storage enqueue (${key}): ${e instanceof Error ? e.message : String(e)}`
-        )
-      }
-    }
-    rowsDeleted.r2_keys_queued = r2Keys.length
+    const failures = await deleteStoredFiles(r2Keys)
+    errors.push(...failures.map((failure) => `r2 delete (${failure})`))
+    rowsDeleted.r2_files_deleted = r2Keys.length - failures.length
   } catch (e) {
-    errors.push(`r2 collection threw: ${e instanceof Error ? e.message : String(e)}`)
+    errors.push(`r2 delete threw: ${e instanceof Error ? e.message : String(e)}`)
   }
 
   // Step 4: Delete the auth.users row. This MUST be last — once the user is gone,

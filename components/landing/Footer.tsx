@@ -82,6 +82,12 @@ export const Footer: React.FC = () => {
                 Family portrait
               </Link>
               <Link
+                href="/ai-christmas-family-photo"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
+                Christmas family photo
+              </Link>
+              <Link
                 href="/add-person-to-photo"
                 className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
               >

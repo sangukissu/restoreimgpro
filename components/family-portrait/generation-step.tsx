@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Coins, Loader2, Download, BookOpen, ExternalLink, RefreshCw } from "lucide-react"
+import { Coins, Loader2, Download, ExternalLink, RefreshCw } from "lucide-react"
 import { getThemeById } from "@/lib/family-portrait/themes"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 
@@ -201,16 +201,6 @@ export default function GenerationStep({
                 <Download className="h-4 w-4" />
                 Download
               </Button>
-
-              {familyPortraitId ? (
-                <a
-                  href={`/dashboard/memory-book?sourceType=family_portrait&sourceId=${familyPortraitId}`}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-900 transition-colors hover:bg-gray-50 sm:px-5 sm:text-sm"
-                >
-                  <BookOpen className="h-4 w-4 text-[#FF4D00]" />
-                  Keepsake
-                </a>
-              ) : null}
 
               <a
                 href={resultUrl}

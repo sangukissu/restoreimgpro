@@ -6,7 +6,7 @@ export function ChristmasSettings() {
     <section id="christmas-settings" className="w-full scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <div className="mx-auto max-w-2xl"><div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Christmas settings</div><h2 className="text-balance text-ink">Three Christmas scenes, <span className="text-ink-6">one family in each.</span></h2></div>
+          <div className="mx-auto max-w-2xl"><div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Christmas settings</div><h2 className="text-balance text-ink">One Christmas scene, <span className="text-ink-6">two quieter winter ones.</span></h2></div>
           <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Pick the scene that suits your card. Each one can coordinate everyone&apos;s outfits, which hides the fact that one photo was taken on a beach in July and another in a winter coat, or you can keep everyone&apos;s own clothes.</div>
         </div>
 

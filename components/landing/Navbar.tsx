@@ -17,6 +17,7 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { label: "Features", href: "/features" },
   { label: "Restore", href: "/old-photo-restoration" },
+  { label: "Christmas", href: "/ai-christmas-family-photo" },
   { label: "Compare", href: "/compare" },
   { label: "Pricing", href: "/pricing" },
   { label: "Blog", href: "/blog" },
