@@ -256,12 +256,14 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
               <ChevronUp className={`ml-auto size-4 shrink-0 transition-transform duration-200 ${panel === "tools" ? "rotate-180" : ""}`} strokeWidth={2} />
             </button>
           ) : null}
-          <DockItem href="/dashboard" icon={House} label="Home" active={inWorkspace && !panel} showActiveLabel={!currentTool} />
+          {/* Active state follows the page only. Tying it to an open panel hid the active label, so the dock
+              shrank and every item jumped left whenever Account or Tools opened. */}
+          <DockItem href="/dashboard" icon={House} label="Home" active={inWorkspace} showActiveLabel={!currentTool} />
           <DockItem
             href="/dashboard/my-media"
             icon={Images}
             label="My Media"
-            active={path.startsWith("/dashboard/my-media") && !panel}
+            active={path.startsWith("/dashboard/my-media")}
             showActiveLabel={!currentTool}
           />
           <Sep />
