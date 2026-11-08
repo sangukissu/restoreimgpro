@@ -216,7 +216,9 @@ function Dock({ user, credits, onBuyCredits, path }: { user: ShellUser; credits:
 
   return (
     <nav aria-label="Dashboard" className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3">
-      <div ref={rootRef} className="pointer-events-auto relative w-full max-w-[520px] lg:w-auto">
+      {/* On a tool page the current-tool button stretches to fill a full-width bar. Elsewhere there is nothing to
+          stretch, so the bar hugs its items and stays centred instead of leaving a gap on the right. */}
+      <div ref={rootRef} className={`pointer-events-auto relative max-w-[520px] lg:w-auto ${currentTool ? "w-full" : "w-auto"}`}>
         <div role="dialog" aria-label="Account" inert={panel !== "account"} className={`${PANEL} ${panelState("account")}`} style={{ transitionTimingFunction: EASE }}>
           <AccountPanel
             user={user}
