@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Check, ChevronUp, Coins, Gift, House, Images, LogOut, Plus, UserX, type LucideIcon } from "lucide-react"
+import { BookOpen, Check, ChevronUp, Coins, Gift, House, Images, LogOut, Monitor, Moon, Plus, Sun, UserX, type LucideIcon } from "lucide-react"
+import { useTheme } from "next-themes"
 import { BRAND } from "@/lib/site-copy"
 import { DASHBOARD_TOOLS, creditsLabel, toolForPath } from "./tools"
 
@@ -67,6 +68,41 @@ function DockItem({
   )
 }
 
+const THEMES = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+] as const
+
+/** Light / dark / system, so the theme can be changed without leaving the dashboard. */
+function ThemeRow({ className }: { className: string }) {
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const current = mounted ? theme ?? "system" : null
+  return (
+    <div className={`${className} justify-between`}>
+      <span className="text-white/85">Theme</span>
+      <div role="radiogroup" aria-label="Theme" className="flex gap-0.5 rounded-full bg-white/[0.08] p-0.5">
+        {THEMES.map(({ value, label, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={current === value}
+            aria-label={label}
+            title={label}
+            onClick={() => setTheme(value)}
+            className={`grid size-8 place-items-center rounded-full transition-colors ${FOCUS} ${current === value ? "bg-white/[0.18] text-white" : "text-white/55 hover:text-white"}`}
+          >
+            <Icon className="size-[15px]" strokeWidth={2} />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function AccountPanel({ user, credits, onBuyCredits }: { user: ShellUser; credits: number; onBuyCredits?: () => void }) {
   const [leaving, setLeaving] = useState(false)
   const row = `flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[14px] transition-colors ${FOCUS}`
@@ -100,7 +136,7 @@ function AccountPanel({ user, credits, onBuyCredits }: { user: ShellUser; credit
           <Coins className="size-[17px] text-[#e08a4f]" strokeWidth={1.9} />
           Buy credits
         </button>
-
+        <ThemeRow className={row} />
         <Link href="/dashboard/account/delete" className={`${row} text-white/55 hover:bg-white/[0.07]`}>
           <UserX className="size-[17px] text-white/45" strokeWidth={1.9} />
           Delete account
