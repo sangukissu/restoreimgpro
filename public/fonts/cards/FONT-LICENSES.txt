@@ -1,0 +1,10 @@
+Typefaces in this folder were obtained through the Fontsource project and remain
+the property of their respective authors.
+
+SIL Open Font License 1.1 (https://openfontlicense.org):
+Fraunces, Playfair Display, Cormorant Garamond, DM Serif Display, Abril Fatface,
+Pinyon Script, Caveat, Limelight, Poiret One, Bebas Neue, Old Standard TT,
+UnifrakturMaguntia, Josefin Sans.
+
+Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0):
+Homemade Apple, Special Elite.
