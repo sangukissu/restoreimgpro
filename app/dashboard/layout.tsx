@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { createClient } from "@/utils/supabase/server"
 import { Suspense } from "react"
-import { DashboardSkeleton } from "@/components/ui/skeleton"
+import { WorkspaceSkeleton } from "@/components/workspace/skeletons"
 import PaymentController from "@/components/dashboard/payment-controller"
 import { TrustpilotReviewPrompt } from "@/components/trustpilot-review-prompt"
 import { getDashboardIdentity } from "@/lib/auth/dashboard-identity"
@@ -58,7 +58,7 @@ export default async function DashboardLayout({
 
   return (
     <PaymentController user={layoutUser} initialCreditBalance={initialCreditBalance}>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         {children}
       </Suspense>
       <TrustpilotReviewPrompt hasPurchased={hasPurchased} />
