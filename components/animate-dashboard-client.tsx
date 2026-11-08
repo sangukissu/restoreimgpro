@@ -7,6 +7,7 @@ import CustomVideoPlayer from './custom-video-player'
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { createClient as createSupabaseClient } from "@/utils/supabase/client"
 import { GenerationStage } from "@/components/workspace/stage"
+import { videoSrc } from "@/lib/media-src"
 
 type AppState = "upload" | "processing" | "results"
 
@@ -17,6 +18,8 @@ interface AnimateDashboardClientProps {
   }
   initialCredits: number
   isPaymentSuccess: boolean
+  /** A video still being made when the page loaded (after a refresh, or coming back later). */
+  resumeJob?: Omit<VideoGeneration, "video_id" | "videoUrl"> | null
 }
 
 interface VideoGeneration {
@@ -96,8 +99,8 @@ const ANIMATION_PRESETS: AnimationPreset[] = [
 
 
 
-export default function AnimateDashboardClient({ user, initialCredits, isPaymentSuccess }: AnimateDashboardClientProps) {
-  const [appState, setAppState] = useState<AppState>("upload")
+export default function AnimateDashboardClient({ user, initialCredits, isPaymentSuccess, resumeJob }: AnimateDashboardClientProps) {
+  const [appState, setAppState] = useState<AppState>(resumeJob ? "processing" : "upload")
   const [credits, setCredits] = useState(initialCredits)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null)
@@ -106,7 +109,9 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
   const [showAllPresets, setShowAllPresets] = useState(false)
 
   const [isProcessing, setIsProcessing] = useState(false)
-  const [currentGeneration, setCurrentGeneration] = useState<VideoGeneration | null>(null)
+  const [currentGeneration, setCurrentGeneration] = useState<VideoGeneration | null>(
+    resumeJob ? { ...resumeJob, video_id: resumeJob.id } : null,
+  )
   const [generations, setGenerations] = useState<VideoGeneration[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -189,6 +194,8 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
           }
 
           if (updatedGeneration.status === 'failed') {
+            // Leave "processing", or the loader stays up and the failure is never shown.
+            setAppState('upload')
             setError(updatedGeneration.error_message || 'Video generation failed')
             toast.error(updatedGeneration.error_message || 'Video generation failed')
           }
@@ -200,6 +207,40 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
       supabase.removeChannel(channel)
     }
   }, [currentGeneration, toast])
+
+  // A backstop for the live updates: if one is missed (a dropped connection, or the job finishing just before
+  // the page subscribed), a quiet check every few seconds still brings the result in.
+  const activeId = currentGeneration && !currentGeneration.id.startsWith('temp-') &&
+    (currentGeneration.status === 'uploading' || currentGeneration.status === 'generating')
+    ? currentGeneration.id
+    : null
+  useEffect(() => {
+    if (!activeId) return
+    let stopped = false
+    const check = async () => {
+      try {
+        const res = await fetch(`/api/fal/animate/status?id=${encodeURIComponent(activeId)}`, { cache: 'no-store' })
+        if (!res.ok || stopped) return
+        const data = (await res.json()) as { status?: VideoGeneration['status']; videoUrl?: string | null; error?: string }
+        if (data.status === 'completed' && data.videoUrl) {
+          setCurrentGeneration((prev) => (prev && prev.id === activeId ? { ...prev, status: 'completed', videoUrl: videoSrc(data.videoUrl) ?? undefined } : prev))
+          setAppState('results')
+        } else if (data.status === 'failed') {
+          setCurrentGeneration((prev) => (prev && prev.id === activeId ? { ...prev, status: 'failed' } : prev))
+          setAppState('upload')
+          setError(data.error || 'Video generation failed')
+        }
+      } catch {
+        /* the next check will try again */
+      }
+    }
+    const id = window.setInterval(check, 8000)
+    check()
+    return () => {
+      stopped = true
+      window.clearInterval(id)
+    }
+  }, [activeId])
 
 
 
@@ -428,6 +469,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         images={[currentGeneration?.originalImageUrl || selectedImageUrl]}
         title={status === "uploading" ? "Uploading your photo" : "Creating your video"}
         typical="usually 1 to 3 minutes"
+        startedAt={currentGeneration?.created_at}
       />
     )
   } else if (failed) {

@@ -27,13 +27,17 @@ const SCENE_H = "clamp(200px, 40vh, 380px)"
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
-function useElapsed() {
+/** Seconds since `since` (a job picked up again after a reload keeps its real age), or since mount. */
+function useElapsed(since?: string) {
   const [seconds, setSeconds] = useState(0)
   useEffect(() => {
-    const start = Date.now()
-    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000)
+    const from = since ? Date.parse(since) : NaN
+    const start = Number.isFinite(from) && from <= Date.now() ? from : Date.now()
+    const tick = () => setSeconds(Math.max(0, Math.floor((Date.now() - start) / 1000)))
+    tick()
+    const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)
-  }, [])
+  }, [since])
   return seconds
 }
 
@@ -139,7 +143,10 @@ export function GenerationStage({
   mask,
   title,
   typical,
+  startedAt,
 }: {
+  /** When the job began, so the clock stays true after a reload. Defaults to when the stage appeared. */
+  startedAt?: string
   scene: StageScene
   /** The family's own photos for this job, first one used for the ambient light. */
   images: (string | null | undefined)[]
@@ -150,7 +157,7 @@ export function GenerationStage({
   typical?: string
 }) {
   const list = images.filter((x): x is string => Boolean(x))
-  const elapsed = useElapsed()
+  const elapsed = useElapsed(startedAt)
   const first = list[0]
   const stageRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
