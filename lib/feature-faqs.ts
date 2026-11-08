@@ -108,33 +108,54 @@ export const COLORIZE_FAQS: FAQItem[] = [
 
 export const DENOISE_FAQS: FAQItem[] = [
   {
-    question: "How does AI photo denoising work?",
+    question: "How do I unblur and sharpen an old photo?",
     answer:
-      "Our AI analyzes the patterns of noise in your photo and distinguishes between unwanted grain and important image details.",
+      "Upload the photo to the BringBack Restore workspace, let it clean the noise and soften the blur, then drag the before/after slider to compare. Download only if the faces and details look right to you.",
   },
   {
-    question: "What types of noise can BringBack remove?",
-    answer:
-      "We can remove high-ISO grain, color noise, digital artifacts, compression artifacts, and low-light noise.",
+    question: "What is the difference between noise, grain, and blur?",
+    answer: [
+      "Noise is random speckle, often colored, from low light or old digital sensors.",
+      "Film grain is the fine texture of analog film, more visible in fast film, enlargements, and scans.",
+      "Blur is lost sharpness from focus, motion, or low resolution. It is a different problem from noise, and it is harder to fix.",
+    ],
   },
   {
-    question: "Will denoising make my photos look plastic or fake?",
+    question: "Is denoising a separate tool from photo restoration?",
     answer:
-      "No! Our AI is specifically designed to maintain natural texture and detail while removing noise.",
+      "No. BringBack has one Restore tool that can fix noise and grain, blur, fading, scratches, tears, and missing color. This page is the starting point for noisy and grainy photos. If your photo also has other problems, the same tool can handle them in the same run, so you do not need to switch tools or pay for each fix separately.",
+  },
+  {
+    question: "What types of noise can BringBack reduce?",
+    answer:
+      "Low-light grain, color noise, old digital camera noise, compression artifacts, and film grain. The showcase above shows a real before and after for each type, so you can judge the result on a photo similar to yours.",
+  },
+  {
+    question: "Will denoising make my photo look plastic or over-smoothed?",
+    answer:
+      "It is designed to keep skin texture, hair, fabric, and edges rather than blur everything flat. Heavy noise is still a tradeoff: the stronger the cleanup, the more texture can soften. Compare against the original and keep the version that looks natural to you.",
+  },
+  {
+    question: "Can it recover a face that is badly out of focus?",
+    answer: `Only partly. ${LIMITATIONS_COPY.faces}`,
   },
   {
     question: "How much does photo denoising cost?",
-    answer:
-      "We offer 4 high-quality photo denoising cleanups for just $4.99 — no subscription required.",
+    answer: `Cleaning up a noisy photo costs ${FEATURE_CREDIT_COSTS.denoise.credits} credit. The ${STARTER_PLAN.name} is ${STARTER_PLAN.priceDisplay} one-time for ${STARTER_PLAN.credits} credits, with no subscription, and credits never expire.`,
   },
   {
-    question: "Does BringBack preserve fine details when denoising?",
+    question: "Does the result change the character of my original photo?",
     answer:
-      "Yes. Our AI is trained to remove noise while intelligently retaining key details like textures and edges.",
+      "Denoising reduces grain and noise but is not meant to restyle the photo. You can compare the result with your original before you download, and keep whichever you prefer.",
   },
   {
-    question: "Is my uploaded photo secure?",
+    question: "Is my uploaded photo private?",
     answer: PRIVACY_COPY.faq,
+  },
+  {
+    question: "What if I am not happy with the result?",
+    answer:
+      "BringBack offers a 30-day money-back guarantee. See the Refund Policy for how to request a refund, and email support@bringback.pro if you need help.",
   },
 ]
 

@@ -6,7 +6,7 @@ import { DenoiseHowItWorksSection } from "@/components/pages/denoise-how-it-work
 import DenoiseFeaturesSection from "@/components/pages/denoise-features-section"
 import DenoiseTechnologySection from "@/components/pages/denoise-technology-section"
 import DenoiseFAQSection from "@/components/pages/denoise-faq-section"
-import { DENOISE_FAQS } from "@/lib/feature-faqs"
+import { DENOISE_FAQS, faqAnswerText } from "@/lib/feature-faqs"
 import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { CTA } from "@/components/landing/CTA"
@@ -103,12 +103,13 @@ const howToJsonLd = {
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": "https://bringback.pro/denoise-photos#faq",
   mainEntity: DENOISE_FAQS.map((faq) => ({
     "@type": "Question",
     name: faq.question,
     acceptedAnswer: {
       "@type": "Answer",
-      text: faq.answer,
+      text: faqAnswerText(faq.answer),
     },
   })),
 }

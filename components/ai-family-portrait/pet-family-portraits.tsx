@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { PRIMARY, ArrowChip } from "@/components/site/plates"
+import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head"
 
 const PET_PORTRAIT_GUIDANCE = [
   {
@@ -22,73 +23,32 @@ const PET_PORTRAIT_GUIDANCE = [
 
 export function PetFamilyPortraits() {
   return (
-    <section id="family-portraits-with-pets" className="w-full scroll-mt-24 py-16 sm:py-24">
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <div className="mx-auto max-w-2xl">
-            <div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Family & pets</div>
-            <h2 className="text-balance text-ink">Create one family portrait <span className="text-ink-6">with the pets you love.</span></h2>
-          </div>
-          <div className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Bring dogs, cats, and other companion animals into the same newly composed portrait as relatives photographed at a different time or place.</div>
-        </div>
-
-        <div className="mt-12 plate-corners bg-surface-2 p-2 sm:mt-16 sm:p-2.5">
-          <div className="grid overflow-hidden plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] lg:grid-cols-[1.08fr_0.92fr]">
-            <figure className="flex min-h-full flex-col bg-[#E7DED1]">
-              <Image
-                src="/family-portrait-with-pets.webp"
-                alt="Four family members with a golden retriever and tabby cat in one family portrait"
-                width={1448}
-                height={1086}
-                sizes="(max-width: 1023px) 100vw, 54vw"
-                className="h-full min-h-[300px] w-full flex-1 object-cover sm:min-h-[420px]"
-              />
-              <figcaption className="bg-surface px-5 py-3 text-sm font-normal text-ink-6 sm:px-7 border-t border-border/80">
-                Example composition: four people, one dog, and one cat in a shared studio portrait.
-              </figcaption>
-            </figure>
-
-            <div className="p-6 sm:p-9 lg:p-10 xl:p-12">
-              <h3 className="text-2xl font-medium tracking-tight text-ink sm:text-3xl">
-                Prepare clear pet references
-              </h3>
-              <p className="mt-4 text-base font-normal leading-relaxed text-ink-5">
-                Upload relatives and pets from separate photos, then set the people and pet counts
-                independently. BringBack accepts up to eight reference photos and supports up to
-                five pets in one portrait.
-              </p>
-
-              <ol className="mt-7 border-y border-border/80">
-                {PET_PORTRAIT_GUIDANCE.map((item, index) => (
-                  <li
-                    key={item.title}
-                    className="grid grid-cols-[2rem_1fr] gap-3 border-b border-border/80 py-5 last:border-b-0"
-                  >
-                    <span className="pt-0.5 text-sm font-mono tabular-nums font-medium text-primary">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <h4 className="font-medium leading-snug text-ink">{item.title}</h4>
-                      <p className="mt-1.5 text-sm font-normal leading-relaxed text-ink-5">
-                        {item.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <p className="mt-6 border-l-2 border-primary pl-4 text-sm font-normal leading-relaxed text-ink-5">
-                AI may reinterpret coat markings, eye color, body size, collars, or paws. Compare
-                the finished portrait with every source photo before printing or sharing it.
-              </p>
-
-              <div className="mt-8">
-                <Link href="/dashboard/family-portrait" className={PRIMARY}>
-                  <span>Create a family portrait with pets</span>
-                  <ArrowChip />
-                </Link>
-              </div>
+    <section id="family-portraits-with-pets" className={SECTION}>
+      <div className={COLUMN}>
+        <SectionHead eyebrow="Family & pets" title={["Create one family portrait", "with the pets you love."]} lead="Bring dogs, cats, and other companion animals into the same newly composed portrait as relatives photographed at a different time or place." />
+        <div className={`${BODY_GAP} grid items-center gap-8 plate-corners bg-surface-2 p-3 sm:p-4 lg:grid-cols-12 lg:gap-12`}>
+          <figure className="lg:col-span-7">
+            <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface">
+              <Image src="/family-portrait-with-pets.webp" alt="Four family members with a golden retriever and tabby cat in one family portrait" fill sizes="(max-width: 1023px) 100vw, 700px" className="object-cover" />
             </div>
+            <figcaption className="mt-3 px-2 text-[13px] text-ink-6">Example composition: four people, one dog, and one cat in a shared studio portrait.</figcaption>
+          </figure>
+          <div className="px-3 pb-4 sm:px-5 lg:col-span-5 lg:py-6 lg:pr-8">
+            <h3 className="text-balance text-ink">Prepare clear pet references</h3>
+            <p className="bb-copy bb-copy-sm mt-3">Upload relatives and pets from separate photos, then set the people and pet counts independently. BringBack accepts up to eight reference photos and supports up to five pets in one portrait.</p>
+            <ol className="mt-6 space-y-5">
+              {PET_PORTRAIT_GUIDANCE.map((item, index) => (
+                <li key={item.title} className="grid grid-cols-[1.75rem_1fr] gap-2">
+                  <span className="pt-0.5 text-[13px] tabular-nums text-ink-7">{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h4 className="text-[15px] font-medium leading-snug text-ink">{item.title}</h4>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink-5">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 text-[13px] leading-relaxed text-ink-6">AI may reinterpret coat markings, eye color, body size, collars, or paws. Compare the finished portrait with every source photo before printing or sharing it.</p>
+            <Link href="/dashboard/family-portrait" className={`${PRIMARY} mt-7`}><span>Create a family portrait with pets</span><ArrowChip /></Link>
           </div>
         </div>
       </div>
