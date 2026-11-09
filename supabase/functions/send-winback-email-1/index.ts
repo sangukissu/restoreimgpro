@@ -92,11 +92,11 @@ function getCheckoutUrl(planId: string): string {
 const getEmailBody = (firstName: string | null, planId: string | null): string => {
     const greeting = firstName ? `Hi ${firstName},` : 'Hi there,'
     const context = planId
-        ? "You started checkout on BringBack earlier but didn't finish. If something got in the way, just reply to this email — I read the replies myself."
-        : "You signed up for BringBack but haven't made a purchase yet. If something is holding you back, just reply to this email — I read the replies myself."
+        ? "I saw you got as far as checkout on BringBack and stopped. No pressure at all."
+        : "Thank you for signing up to BringBack. I'm Harvansh, and I built it."
     const question = planId
-        ? 'Was it the price, uncertainty about how your photo would turn out, or a payment problem? A short reply would help me improve the experience.'
-        : 'Was it the price or uncertainty about how your photo would turn out? A short reply would help me improve the experience.'
+        ? "If it was the price, a payment problem, or not knowing how your photo would turn out, just reply and tell me. I read every message myself."
+        : "If you're not sure how your photo would turn out, just reply and tell me about it. I read every message myself."
     const action = planId
         ? `Continue with the pack you chose:
 ${getCheckoutUrl(planId)}`
@@ -108,15 +108,15 @@ ${context}
 
 ${question}
 
-If you decide to try it, credit packs are a one-time purchase with no subscription, and your credits don't expire. Web purchases are covered by our 30-day refund policy: ${APP_URL}/refunds
+Credit packs are a one-time purchase, your credits don't expire, and web purchases have a 30-day refund: ${APP_URL}/refunds
 
-If price was the hesitation, use code COMEBACK10 for 10% off the Pro or Family pack at checkout. The $4.99 Starter pack isn't included.
+If price is the hesitation, code COMEBACK10 takes 10% off the Pro or Family pack. The $4.99 Starter pack isn't included.
 
 ${action}
 
-Best,
+Warmly,
 Harvansh
-Founder, BringBack`
+BringBack`
 }
 
 serve(async (req: Request) => {

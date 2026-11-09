@@ -75,7 +75,7 @@ async function sendEmailWithRetry(email: string, subject: string, text: string) 
 // Combines restoration + family photo creator use cases.
 // A final check-in with the Pro and Family discount.
 
-const EMAIL_SUBJECT = 'one last check-in'
+const EMAIL_SUBJECT = 'One last note from me'
 
 function getCheckoutUrl(planId: string): string {
     const loginUrl = new URL('/login', APP_URL)
@@ -88,8 +88,8 @@ function getCheckoutUrl(planId: string): string {
 const getEmailBody = (firstName: string | null, planId: string | null): string => {
     const greeting = firstName ? `Hi ${firstName},` : 'Hi there,'
     const paymentNote = planId
-        ? "If a payment method didn't work, please reply and tell me. I read every reply and it helps me make BringBack better."
-        : 'If something held you back, please reply and tell me. I read every reply and it helps me make BringBack better.'
+        ? "If a payment didn't work, just reply and I'll help. I read every message myself."
+        : "If something held you back, just reply and tell me. I read every message myself."
     const action = planId
         ? `Continue with the pack you chose:
 ${getCheckoutUrl(planId)}`
@@ -97,21 +97,19 @@ ${getCheckoutUrl(planId)}`
 ${new URL('/login?next=%2Fdashboard', APP_URL).toString()}`
     return `${greeting}
 
-It's been a couple of days since my last note, so this is the last reminder I'll send you.
+This is the last reminder I'll send you, so no rush at all if the timing wasn't right.
 
-Whether you wanted to restore a faded memory or bring family members together into a photo who never got to share the frame — no rush at all if the timing just wasn't right.
-
-If cost was the issue, use code WELCOME15 for 15% off the Pro or Family pack at checkout. The $4.99 Starter pack isn't included.
+If cost is the issue, code WELCOME15 takes 15% off the Pro or Family pack. The $4.99 Starter pack isn't included.
 
 ${paymentNote} There's no subscription, and credits don't expire.
 
 ${action}
 
-If you don't need it right now, no hard feelings at all — thanks for checking out the site either way.
+Thank you for looking at BringBack either way.
 
-Best,
+Warmly,
 Harvansh
-Founder, BringBack`
+BringBack`
 }
 
 serve(async (req: Request) => {

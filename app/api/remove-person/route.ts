@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
 import { uploadR2ObjectToFal, validateOwnedTempRemovePersonKey } from "@/lib/restore-helpers"
+import { changeCredits, recordFailedGeneration } from "@/lib/credits"
 
 fal.config({
   credentials: process.env.FAL_KEY,
@@ -92,6 +93,9 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    const recordFailure = (reason: string) =>
+      recordFailedGeneration("remove_person_generations", user.id, reason, { instruction: instruction || null, aspect_ratio: aspectRatio })
+
     let falOutput: any
     try {
       const result = await fal.subscribe("google/nano-banana-2.1/edit", {
@@ -109,6 +113,7 @@ export async function POST(req: NextRequest) {
       falOutput = result.data
     } catch (falError: any) {
       const message = falError?.message || "Fal generation failed"
+      await recordFailure(message)
       if (message.includes("authentication") || message.includes("401")) {
         return NextResponse.json({ error: "Authentication failed with generation service." }, { status: 401 })
       }
@@ -126,11 +131,13 @@ export async function POST(req: NextRequest) {
 
     const generatedImageUrl = falOutput?.images?.[0]?.url
     if (!generatedImageUrl || typeof generatedImageUrl !== "string") {
+      await recordFailure("No image returned from generation service")
       return NextResponse.json({ error: "No image returned from generation service" }, { status: 502 })
     }
 
     const imageResp = await fetch(generatedImageUrl)
     if (!imageResp.ok) {
+      await recordFailure(`Failed to download generated image (${imageResp.status})`)
       return NextResponse.json({ error: "Failed to download generated image" }, { status: 502 })
     }
 
@@ -156,11 +163,7 @@ export async function POST(req: NextRequest) {
       console.error("Remove person generation insert failed:", insertError)
     }
 
-    const creditsRemaining = (userProfile.credits ?? 0) - 2
-    await supabaseAdmin
-      .from("user_profiles")
-      .update({ credits: creditsRemaining })
-      .eq("user_id", user.id)
+    const creditsRemaining = (await changeCredits(user.id, -2)) ?? (userProfile.credits ?? 0) - 2
 
     return NextResponse.json({
       imageUrl: `/api/image-proxy?key=${encodeURIComponent(finalImageKey)}`,

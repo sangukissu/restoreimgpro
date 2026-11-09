@@ -1,3 +1,5 @@
+import type { AuditRow } from "./types"
+
 export function formatMoney(cents: number, currency = "USD") {
   try {
     return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(cents / 100)
@@ -42,4 +44,43 @@ export function newIdempotencyKey() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+export function plural(n: number, one: string, many = `${one}s`) {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`
+}
+
+/** One plain sentence for each audit entry. */
+export function describeAudit(row: AuditRow) {
+  const d = row.details as Record<string, unknown>
+  const text = (key: string) => (typeof d[key] === "string" ? (d[key] as string) : "")
+  const num = (key: string) => (typeof d[key] === "number" ? (d[key] as number) : 0)
+  switch (row.action) {
+    case "credits.add":
+      return `Added ${plural(num("amount"), "credit")}, ${num("before")} to ${num("after")}. ${text("reason")}`
+    case "credits.remove":
+      return `Removed ${plural(num("amount"), "credit")}, ${num("before")} to ${num("after")}. ${text("reason")}`
+    case "credits.set":
+      return `Set balance to ${num("after")}, was ${num("before")}. ${text("reason")}`
+    case "email.send":
+      return `Email "${text("subject")}" ${text("outcome") || "started"}`
+    case "email.test":
+      return `Test of "${text("subject")}" ${text("outcome") || "started"}`
+    case "email.group":
+      return `Group email "${text("subject")}" to ${text("segment")}: ${num("sent")} sent, ${num("failed")} failed`
+    case "email.auto":
+      return `Automatic email "${text("subject")}": ${num("sent")} sent, ${num("failed")} failed`
+    case "photos.viewed":
+      return `Viewed ${plural(num("count"), "photo")}${text("scope") ? ` (${text("scope")})` : ""}`
+    case "photo.opened":
+      return "Opened a photo at full size"
+    case "case.done":
+      return `Marked done: ${text("ref")}`
+    case "case.reopened":
+      return `Reopened: ${text("ref")}`
+    case "account.delete":
+      return `Deleted account ${text("email")}: ${text("outcome") || "started"}. ${text("reason")}`
+    default:
+      return row.action
+  }
 }

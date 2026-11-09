@@ -53,6 +53,7 @@ export default async function MyMediaPage({
     .from("family_portraits")
     .select("id, composed_image_url, created_at, status")
     .eq("user_id", user.id)
+    .eq("status", "completed")
     .order("created_at", { ascending: false });
 
   // Fetch Add Person generations
@@ -60,6 +61,7 @@ export default async function MyMediaPage({
     .from("add_person_generations")
     .select("id, composed_image_url, created_at, status")
     .eq("user_id", user.id)
+    .eq("status", "completed")
     .order("created_at", { ascending: false });
 
   // Fetch Remove Person/Object generations
@@ -67,6 +69,7 @@ export default async function MyMediaPage({
     .from("remove_person_generations")
     .select("id, result_image_url, created_at, status")
     .eq("user_id", user.id)
+    .eq("status", "completed")
     .order("created_at", { ascending: false });
 
   // Combine and sort videos

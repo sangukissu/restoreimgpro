@@ -1,34 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Copy, Check } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, Check, Copy } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { ActionResult } from "@/lib/admin/types"
-
-/** Native <select> so values arrive in plain FormData. */
-export function NativeSelect({ className, children, ...props }: React.ComponentProps<"select">) {
-  return (
-    <select
-      className={cn(
-        "h-9 rounded-md border border-input bg-white px-3 text-sm text-brand-black shadow-xs",
-        "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-}
-
-export function ActionMessage({ result }: { result: ActionResult }) {
-  if (!result) return null
-  return (
-    <p role="status" className={cn("text-sm", result.ok ? "text-emerald-700" : "text-red-600")}>
-      {result.message}
-    </p>
-  )
-}
 
 export function CopyTextButton({ text, className }: { text: string; className?: string }) {
   const [copied, setCopied] = React.useState(false)
@@ -42,14 +17,22 @@ export function CopyTextButton({ text, className }: { text: string; className?: 
     }
   }
   return (
+    <button type="button" onClick={onCopy} className={cn("inline-grid size-8 shrink-0 place-items-center rounded-full text-ink-6 hover:bg-surface-2", className)} aria-label="Copy" title={copied ? "Copied" : "Copy"}>
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+    </button>
+  )
+}
+
+/** Returns to wherever the row was tapped; a shared link falls back to Users. */
+export function BackLink() {
+  const router = useRouter()
+  return (
     <button
       type="button"
-      onClick={onCopy}
-      className={cn("inline-flex items-center justify-center rounded p-1 text-gray-500 hover:bg-gray-100", className)}
-      aria-label="Copy to clipboard"
-      title={copied ? "Copied!" : "Copy"}
+      onClick={() => (window.history.length > 1 ? router.back() : router.push("/admin/users"))}
+      className="-ml-1 inline-flex h-9 items-center gap-1 rounded-full pr-2 text-[14px] text-ink-5 hover:text-ink"
     >
-      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      <ArrowLeft className="size-4" /> Back
     </button>
   )
 }

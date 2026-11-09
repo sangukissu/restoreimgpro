@@ -217,6 +217,11 @@ export default function PrivacyPage() {
                         private copy for 14 days and then delete it
                       </li>
                       <li>
+                        <strong>Support access:</strong> our support staff can open your photos and
+                        results when helping with your account or a problem with a result. Every
+                        time they do, it is recorded in an internal log
+                      </li>
+                      <li>
                         <strong>Account &amp; Data Deletion:</strong> You can permanently delete your account and all associated photographs at any time directly within the Android mobile app (under <em>Account &rarr; Delete Account</em>), through our online web deletion portal at{" "}
                         <a href="https://api.bringback.pro/delete-account" className="underline font-medium text-primary" target="_blank" rel="noopener noreferrer">
                           api.bringback.pro/delete-account

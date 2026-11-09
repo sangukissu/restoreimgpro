@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadVideoToR2, downloadVideoFromUrl } from "@/lib/r2"
 import { logError } from "@/lib/error-handling"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
+import { changeCredits } from "@/lib/credits"
 
 const HUG_CREDITS = FEATURE_CREDIT_COSTS.nostalgicHug.credits
 
@@ -33,12 +34,6 @@ async function failAndRefundHug(
     return { ok: true as const, message: "Already failed — refund skipped" }
   }
 
-  const { data: profile } = await supabase
-    .from("user_profiles")
-    .select("credits")
-    .eq("user_id", generation.user_id)
-    .single()
-
   // Mark failed first so concurrent webhooks do not double-refund
   const { data: updated, error: updateError } = await supabase
     .from("nostalgic_hug_generations")
@@ -55,12 +50,7 @@ async function failAndRefundHug(
     return { ok: true as const, message: "Status already terminal" }
   }
 
-  if (profile) {
-    await supabase
-      .from("user_profiles")
-      .update({ credits: (profile.credits ?? 0) + HUG_CREDITS })
-      .eq("user_id", generation.user_id)
-  }
+  await changeCredits(generation.user_id, HUG_CREDITS)
 
   logError(new Error(`Nostalgic hug failed: ${reason}`), {
     generationId,

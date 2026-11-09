@@ -13,15 +13,15 @@ const MAX_PER_RUN = 100
 const SUBJECT = "How did your photo turn out?"
 const BODY = `Hi {{name}},
 
-I'm Harvansh, and I built BringBack. You recently made your first paid photo here, so I wanted to ask one thing:
+Thank you for trusting BringBack with your photos. I'm Harvansh, and I built it.
 
 What's the one thing that didn't work the way you hoped?
 
-Just hit reply. I read every answer myself, and it decides what I fix next.
+Just reply. I read every answer myself, and it decides what I fix next. I'll only ask once.
 
-I'll only send this once.
-
-Harvansh`
+Warmly,
+Harvansh
+BringBack`
 
 /**
  * Asks each new customer one question, about a day after their first purchase. The window runs from
@@ -84,6 +84,13 @@ export async function GET(request: Request) {
     },
     "system:first-result-email",
   )
+
+  const { error: auditError } = await supabaseAdmin.from("admin_audit_log").insert({
+    actor_email: "system:first-result-email",
+    action: "email.auto",
+    details: { subject: SUBJECT, sent: outcome.sent, failed: outcome.failed },
+  })
+  if (auditError) console.error("[first-result-email] audit write failed", auditError.message)
 
   return NextResponse.json({ ok: true, ...outcome })
 }

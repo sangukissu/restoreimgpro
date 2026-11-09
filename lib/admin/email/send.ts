@@ -28,7 +28,8 @@ export function appUrl() {
 
 export function adminEmailSender() {
   return {
-    from: process.env.ADMIN_EMAIL_FROM?.trim() || "Harvansh from BringBack <updates@bringback.pro>",
+    // The subdomain is the one the winback emails send from. Resend rejected the bare domain as unverified.
+    from: process.env.ADMIN_EMAIL_FROM?.trim() || "Harvansh from BringBack <harvansh@updates.bringback.pro>",
     replyTo: process.env.ADMIN_EMAIL_REPLY_TO?.trim() || "support@bringback.pro",
   }
 }

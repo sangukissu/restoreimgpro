@@ -1,110 +1,113 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
-export function StatCard({ label, value, hint, href, alert }: { label: string; value: string | number; hint?: string; href?: string; alert?: boolean }) {
-  const body = (
-    <div
-      className={cn(
-        "h-full rounded-2xl border bg-white p-4",
-        alert ? "border-red-200" : "border-gray-200",
-        href && "transition-colors hover:border-gray-300 hover:bg-gray-50"
-      )}
-    >
-      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</div>
-      <div className={cn("mt-1 text-2xl font-bold tabular-nums", alert ? "text-red-600" : "text-brand-black")}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-gray-500">{hint}</div>}
-    </div>
-  )
-  return href ? <Link href={href}>{body}</Link> : body
+/* The admin's own small kit, on the site's system: white page, parchment plates, one ink, cognac for the main action. */
+
+export const H1 = "!text-[22px] !font-medium !leading-7 !tracking-[-0.02em] text-ink sm:!text-[26px] sm:!leading-8"
+export const H2 = "!text-[15px] !font-medium !leading-5 !tracking-[-0.01em] text-ink"
+export const RING = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35"
+export const BTN_MAIN = `inline-flex h-12 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 text-[15px] font-medium text-white transition-[background-color,scale,opacity] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 ${RING}`
+export const BTN_SOFT = `inline-flex h-12 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-2 px-5 text-[15px] font-medium text-ink transition-[background-color,scale] duration-150 hover:bg-surface-3 active:scale-[0.98] disabled:opacity-50 ${RING}`
+export const BTN_SMALL = `inline-flex h-10 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-4 text-[14px] font-medium text-ink-3 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] transition-colors hover:bg-surface-3 disabled:opacity-50 ${RING}`
+export const FIELD = "w-full rounded-[14px] bg-surface-2 px-3.5 text-[16px] text-ink outline-none placeholder:text-ink-7 focus:ring-[3px] focus:ring-primary/35"
+
+export type Tone = "good" | "warn" | "bad" | "idle"
+
+const DOT: Record<Tone, string> = {
+  good: "bg-emerald-600",
+  warn: "bg-amber-500",
+  bad: "bg-red-600",
+  idle: "bg-ink-9",
 }
 
-export function Section({ title, description, actions, children }: { title: string; description?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+/** Status is an 8px dot and a plain word, never a coloured badge. */
+export function Dot({ tone, className }: { tone: Tone; className?: string }) {
+  return <span aria-hidden="true" className={cn("inline-block size-2 shrink-0 rounded-full", DOT[tone], className)} />
+}
+
+const STATUS_TONES: Record<string, Tone> = {
+  completed: "good",
+  sent: "good",
+  customer: "good",
+  recovered: "good",
+  pending: "warn",
+  abandoned: "warn",
+  stuck: "warn",
+  checkout_abandoned: "warn",
+  paid_no_generation: "warn",
+  failed: "bad",
+  generation_failed: "bad",
+}
+
+export function toneFor(status: string): Tone {
+  return STATUS_TONES[status] ?? "idle"
+}
+
+export function Status({ status, label, className }: { status: string; label?: string; className?: string }) {
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold text-brand-black">{title}</h2>
-          {description && <p className="text-sm text-gray-500">{description}</p>}
-        </div>
-        {actions}
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-5", className)}>
+      <Dot tone={toneFor(status)} />
+      {label ?? status.replace(/_/g, " ")}
+    </span>
+  )
+}
+
+export function PageHead({ title, aside }: { title: string; aside?: React.ReactNode }) {
+  return (
+    <header className="flex items-center justify-between gap-3">
+      <h1 className={H1}>{title}</h1>
+      {aside}
+    </header>
+  )
+}
+
+/** One parchment plate. Rows inside are divided by hairlines, never by nested cards. */
+export function Plate({ className, children }: { className?: string; children: React.ReactNode }) {
+  return <div className={cn("rounded-[20px] bg-surface-2 px-3.5 sm:rounded-[24px] sm:px-5", className)}>{children}</div>
+}
+
+export const ROW = "border-t border-edge/[0.08] first:border-t-0"
+
+export function RowLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <Link href={href} className={cn("flex min-w-0 flex-1 items-center gap-3 py-3 outline-none focus-visible:rounded-lg focus-visible:ring-[3px] focus-visible:ring-primary/35", className)}>
+      {children}
+    </Link>
+  )
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="py-10 text-center text-[14px] text-ink-6">{children}</div>
+}
+
+export function Section({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cn("space-y-2", className)}>
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <h2 className={H2}>{title}</h2>
+        {aside}
       </div>
       {children}
     </section>
   )
 }
 
-export function Panel({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("overflow-x-auto rounded-2xl border border-gray-200 bg-white", className)}>{children}</div>
-}
-
-export function MigrationNotice() {
+export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Alert>
-      <AlertTitle>The admin panel needs its database migration</AlertTitle>
-      <AlertDescription>
-        Run <code>supabase/migrations/20261022_admin_panel.sql</code> in the Supabase SQL editor, then reload this page.
-      </AlertDescription>
-    </Alert>
-  )
-}
-
-/** Pill links that set one query param while keeping the others. */
-export function FilterTabs({
-  base,
-  param = "status",
-  current,
-  keep = {},
-  options,
-}: {
-  base: string
-  param?: string
-  current: string
-  keep?: Record<string, string | undefined>
-  options: { value: string; label: string; count?: number }[]
-}) {
-  const href = (value: string) => {
-    const sp = new URLSearchParams()
-    for (const [key, v] of Object.entries(keep)) if (v && key !== param) sp.set(key, v)
-    if (value) sp.set(param, value)
-    const qs = sp.toString()
-    return qs ? `${base}?${qs}` : base
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {options.map((o) => (
-        <Link
-          key={o.value || "all"}
-          href={href(o.value)}
-          className={cn(
-            "rounded-full border px-3 py-1 text-xs transition-colors",
-            current === o.value
-              ? "border-brand-black bg-brand-black text-white"
-              : "border-gray-200 bg-white text-gray-600 hover:text-brand-black"
-          )}
-        >
-          {o.label}
-          {o.count !== undefined && <span className="ml-1 tabular-nums opacity-70">{o.count.toLocaleString()}</span>}
-        </Link>
-      ))}
+    <div className="min-w-0">
+      <dt className="text-[13px] text-ink-6">{label}</dt>
+      <dd className="break-words text-[15px] text-ink">{children}</dd>
     </div>
   )
 }
 
-export function EmptyRow({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
+export function MigrationNotice() {
   return (
-    <tr>
-      <td colSpan={colSpan} className="p-8 text-center text-sm text-gray-500">
-        {children}
-      </td>
-    </tr>
-  )
-}
-
-export function UserLink({ id, email }: { id: string; email?: string | null }) {
-  return (
-    <Link href={`/admin/users/${id}`} className="font-medium text-brand-black hover:underline">
-      {email || id}
-    </Link>
+    <Plate className="py-6">
+      <h2 className={H2}>One step left</h2>
+      <div className="mt-1 text-[15px] leading-6 text-ink-5">
+        Run <code className="break-all text-ink">supabase/migrations/20261109_admin_workspace.sql</code> in the Supabase SQL editor, then reload this page.
+      </div>
+    </Plate>
   )
 }

@@ -1,0 +1,610 @@
+"use client"
+
+import { useEffect, useMemo, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
+import { Check, Coins, HeartHandshake, Mail } from "lucide-react"
+import { BTN_MAIN, BTN_SOFT, BTN_SMALL, FIELD, RING } from "@/components/admin/AdminUi"
+import { Sheet } from "@/components/admin/Sheet"
+import {
+  adjustCreditsAction,
+  deleteAccountAction,
+  makeItRightAction,
+  sendSegmentEmailAction,
+  sendTestEmailAction,
+  sendUserEmailAction,
+  setHandledAction,
+} from "@/app/admin/actions"
+import { ADMIN_EMAIL_TEMPLATES, fillTemplateContext, findTemplate, type TemplateContext } from "@/lib/admin/email/templates"
+import { fillPlaceholders, renderEmailHtml } from "@/lib/admin/email/render"
+import { newIdempotencyKey, plural } from "@/lib/admin/format"
+import type { ActionPreset } from "@/lib/admin/presets"
+import type { ActionResult } from "@/lib/admin/types"
+import { cn } from "@/lib/utils"
+
+export type EmailContext = { sender: { from: string; replyTo: string }; appUrl: string }
+export type CaseUser = { id: string; email: string; greeting: string; credits: number; isAdmin: boolean }
+
+type Vars = { name: string; email: string; credits: number }
+
+// ---------------------------------------------------------------------------
+// Small parts
+// ---------------------------------------------------------------------------
+
+function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={cn("inline-flex h-10 items-center rounded-full px-4 text-[14px] transition-colors", on ? "bg-ink text-surface" : "bg-surface-2 text-ink-4 hover:bg-surface-3", RING)}
+    >
+      {children}
+    </button>
+  )
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <div className="text-[13px] text-ink-6">{children}</div>
+}
+
+function Message({ result }: { result: ActionResult | null }) {
+  if (!result) return null
+  return (
+    <div role="status" className={cn("pb-2 text-[14px] leading-5", result.ok ? "text-emerald-700" : "text-red-600")}>
+      {result.message}
+    </div>
+  )
+}
+
+function Done({ message }: { message: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-10 text-center">
+      <span className="grid size-11 place-items-center rounded-full bg-surface-2 text-ink">
+        <Check className="size-5" />
+      </span>
+      <div className="text-[15px] leading-6 text-ink">{message}</div>
+    </div>
+  )
+}
+
+function Summary({ rows }: { rows: { label: string; value: React.ReactNode }[] }) {
+  return (
+    <dl className="rounded-[16px] bg-surface-2 px-3.5">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-baseline justify-between gap-4 border-t border-edge/[0.08] py-2.5 first:border-t-0">
+          <dt className="shrink-0 text-[14px] text-ink-6">{r.label}</dt>
+          <dd className="min-w-0 break-words text-right text-[15px] text-ink">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** Closes the sheet and refreshes the page shortly after a success, so the tick is seen. */
+function useFinish(onClose: () => void) {
+  const router = useRouter()
+  return () => {
+    router.refresh()
+    setTimeout(onClose, 1100)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Credit fields, shared by Give credits and Make it right
+// ---------------------------------------------------------------------------
+
+const REASONS = ["Result went wrong", "Job failed", "Goodwill", "Paid but credits not delivered"]
+
+function creditOutcome(mode: string, amount: number, before: number) {
+  if (mode === "add") return before + amount
+  if (mode === "remove") return before - amount
+  return amount
+}
+
+function CreditFields({
+  amount,
+  setAmount,
+  reason,
+  setReason,
+  suggested,
+}: {
+  amount: string
+  setAmount: (v: string) => void
+  reason: string
+  setReason: (v: string) => void
+  suggested: number
+}) {
+  const chips = [...new Set([suggested, 1, 2, 5, 10, 19].filter((n) => n > 0))]
+  const reasons = reason && !REASONS.includes(reason) ? [reason, ...REASONS] : REASONS
+  return (
+    <>
+      <div className="space-y-2">
+        <Label>How many credits</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {chips.map((n) => (
+            <Pill key={n} on={amount === String(n)} onClick={() => setAmount(String(n))}>
+              {n}
+            </Pill>
+          ))}
+        </div>
+        <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Credits" placeholder="Or type a number" className={`${FIELD} h-12`} />
+      </div>
+      <div className="space-y-2">
+        <Label>Why (goes in the audit log)</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {reasons.map((r) => (
+            <Pill key={r} on={reason === r} onClick={() => setReason(r)}>
+              {r}
+            </Pill>
+          ))}
+        </div>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} aria-label="Reason" placeholder="Or write your own" className={`${FIELD} h-12`} />
+      </div>
+    </>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Email draft
+// ---------------------------------------------------------------------------
+
+function useDraft(initial: string, context: TemplateContext) {
+  const start = findTemplate(initial)
+  const [templateKey, setTemplateKey] = useState(start.key)
+  const [subject, setSubject] = useState(fillTemplateContext(start.subject, context))
+  const [body, setBody] = useState(fillTemplateContext(start.body, context))
+  const apply = (key: string, ctx: TemplateContext = context) => {
+    const t = findTemplate(key)
+    setTemplateKey(t.key)
+    setSubject(fillTemplateContext(t.subject, ctx))
+    setBody(fillTemplateContext(t.body, ctx))
+  }
+  return { templateKey, subject, setSubject, body, setBody, apply }
+}
+
+type Draft = ReturnType<typeof useDraft>
+
+function DraftFields({ draft, context }: { draft: Draft; context: TemplateContext }) {
+  return (
+    <>
+      <div className="space-y-2">
+        <Label>Start from</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {ADMIN_EMAIL_TEMPLATES.map((t) => (
+            <Pill key={t.key} on={draft.templateKey === t.key} onClick={() => draft.apply(t.key, context)}>
+              {t.label}
+            </Pill>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label>Subject</Label>
+        <input value={draft.subject} onChange={(e) => draft.setSubject(e.target.value)} maxLength={200} aria-label="Subject" className={`${FIELD} h-12`} />
+      </div>
+      <div className="space-y-2">
+        <Label>Message</Label>
+        {/* Tall enough for the whole letter, so the sheet is the only thing that scrolls. */}
+        <textarea value={draft.body} onChange={(e) => draft.setBody(e.target.value)} rows={Math.max(8, draft.body.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 36)), 1))} aria-label="Message" className={`${FIELD} resize-none py-3 leading-6`} />
+      </div>
+    </>
+  )
+}
+
+function EmailPreview({ subject, body, vars, appUrl, to, from }: { subject: string; body: string; vars: Vars; appUrl: string; to: string; from: string }) {
+  const full = { ...vars, app_url: appUrl }
+  const html = useMemo(() => renderEmailHtml(fillPlaceholders(body, full)), [body, full.name, full.email, full.credits, full.app_url]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="space-y-2">
+      <Summary
+        rows={[
+          { label: "To", value: to },
+          { label: "From", value: from },
+          { label: "Subject", value: fillPlaceholders(subject, full) },
+        ]}
+      />
+      <iframe title="Email preview" srcDoc={html} sandbox="" className="h-[340px] w-full rounded-[16px] bg-white shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]" />
+    </div>
+  )
+}
+
+const hasBlanks = (text: string) => /\{\{\s*(tool|credits_added)\s*\}\}/.test(text)
+
+// ---------------------------------------------------------------------------
+// Give credits
+// ---------------------------------------------------------------------------
+
+function CreditFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPreset; onClose: () => void }) {
+  const [step, setStep] = useState<"edit" | "review" | "done">("edit")
+  const [mode, setMode] = useState<"add" | "remove" | "set">("add")
+  const [amount, setAmount] = useState(preset.credits ? String(preset.credits) : "")
+  const [reason, setReason] = useState(preset.reason)
+  const [key] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+
+  const n = Number(amount)
+  const valid = amount !== "" && Number.isInteger(n) && (mode === "set" || n > 0) && !!reason.trim() && (mode !== "remove" || n <= user.credits)
+  const after = creditOutcome(mode, n, user.credits)
+
+  const confirm = () =>
+    start(async () => {
+      const r = await adjustCreditsAction({ userId: user.id, mode, amount: n, reason, expectedBefore: user.credits, idempotencyKey: key, ref: preset.ref, confirmed: true })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      }
+    })
+
+  const footer =
+    step === "edit" ? (
+      <button type="button" disabled={!valid} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>
+        Review
+      </button>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("edit")} className={BTN_SOFT}>
+            Back
+          </button>
+          <button type="button" disabled={pending} onClick={confirm} className={BTN_MAIN}>
+            {pending ? "Saving…" : "Confirm"}
+          </button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title="Change credits" footer={footer}>
+      {step === "edit" && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Balance: {user.credits}</Label>
+            <div className="flex gap-1.5">
+              <Pill on={mode === "add"} onClick={() => setMode("add")}>Add</Pill>
+              <Pill on={mode === "remove"} onClick={() => setMode("remove")}>Remove</Pill>
+              <Pill on={mode === "set"} onClick={() => setMode("set")}>Set to</Pill>
+            </div>
+          </div>
+          <CreditFields amount={amount} setAmount={setAmount} reason={reason} setReason={setReason} suggested={preset.credits} />
+          {mode === "remove" && n > user.credits && <div className="text-[14px] text-red-600">They only have {user.credits}.</div>}
+        </div>
+      )}
+      {step === "review" && (
+        <Summary
+          rows={[
+            { label: "Customer", value: user.email },
+            { label: "Change", value: mode === "set" ? `Set to ${n}` : `${mode === "add" ? "Add" : "Remove"} ${plural(n, "credit")}` },
+            { label: "Balance", value: `${user.credits} to ${after}` },
+            { label: "Reason", value: reason },
+          ]}
+        />
+      )}
+      {step === "done" && <Done message={result?.message ?? "Saved."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Email one customer
+// ---------------------------------------------------------------------------
+
+function EmailFlow({ user, preset, context, onClose, initial }: { user: CaseUser; preset: ActionPreset; context: EmailContext; onClose: () => void; initial: string }) {
+  const tplContext = { tool: preset.tool }
+  const draft = useDraft(initial, tplContext)
+  const [step, setStep] = useState<"write" | "review" | "done">("write")
+  const [key, setKey] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+  const vars = { name: user.greeting, email: user.email, credits: user.credits }
+  const payload = { subject: draft.subject, body: draft.body, templateKey: draft.templateKey, idempotencyKey: key, confirmed: true }
+  const valid = !!draft.subject.trim() && !!draft.body.trim() && !hasBlanks(draft.subject + draft.body)
+
+  const send = () =>
+    start(async () => {
+      const r = await sendUserEmailAction({ ...payload, userId: user.id, ref: preset.ref })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      } else setKey(newIdempotencyKey())
+    })
+  const test = () => start(async () => setResult(await sendTestEmailAction({ ...payload, userId: user.id })))
+
+  const footer =
+    step === "write" ? (
+      <button type="button" disabled={!valid} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>
+        Review
+      </button>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("write")} className={BTN_SOFT}>Back</button>
+          <button type="button" disabled={pending} onClick={test} className={BTN_SOFT}>Test to me</button>
+          <button type="button" disabled={pending} onClick={send} className={BTN_MAIN}>{pending ? "Sending…" : "Send"}</button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title={`Email ${user.email}`} footer={footer}>
+      {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={tplContext} /></div>}
+      {step === "review" && <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={user.email} from={context.sender.from} />}
+      {step === "done" && <Done message={result?.message ?? "Sent."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Make it right
+// ---------------------------------------------------------------------------
+
+function MakeRightFlow({ user, preset, context, onClose }: { user: CaseUser; preset: ActionPreset; context: EmailContext; onClose: () => void }) {
+  const [step, setStep] = useState<"credits" | "write" | "review" | "done">("credits")
+  const [amount, setAmount] = useState(preset.credits ? String(preset.credits) : "")
+  const [reason, setReason] = useState(preset.reason)
+  const [key, setKey] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+
+  const n = Number(amount)
+  const tplContext = { tool: preset.tool, credits_added: plural(n, "credit") }
+  const draft = useDraft(preset.template || "result_went_wrong", tplContext)
+  const after = user.credits + n
+  const vars = { name: user.greeting, email: user.email, credits: after }
+  const creditsValid = Number.isInteger(n) && n > 0 && !!reason.trim()
+  const emailValid = !!draft.subject.trim() && !!draft.body.trim()
+
+  const toWrite = () => {
+    // The amount may have changed, so the letter is refilled from the chosen template.
+    draft.apply(draft.templateKey, tplContext)
+    setStep("write")
+  }
+
+  const confirm = () =>
+    start(async () => {
+      const r = await makeItRightAction({
+        ref: preset.ref,
+        credit: { userId: user.id, mode: "add", amount: n, reason, expectedBefore: user.credits, idempotencyKey: key, confirmed: true },
+        email: { subject: draft.subject, body: draft.body, templateKey: draft.templateKey, idempotencyKey: key, confirmed: true },
+      })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      } else if (!r.message.startsWith("The credits were added")) setKey(newIdempotencyKey())
+    })
+
+  const footer =
+    step === "credits" ? (
+      <button type="button" disabled={!creditsValid} onClick={toWrite} className={`${BTN_MAIN} w-full`}>Next: the email</button>
+    ) : step === "write" ? (
+      <div className="grid grid-cols-[auto_1fr] gap-2">
+        <button type="button" onClick={() => setStep("credits")} className={BTN_SOFT}>Back</button>
+        <button type="button" disabled={!emailValid} onClick={() => setStep("review")} className={BTN_MAIN}>Review</button>
+      </div>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("write")} className={BTN_SOFT}>Back</button>
+          <button type="button" disabled={pending} onClick={confirm} className={BTN_MAIN}>{pending ? "Working…" : "Confirm both"}</button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title="Make it right" footer={footer}>
+      {step === "credits" && <div className="space-y-4"><Label>Balance: {user.credits}</Label><CreditFields amount={amount} setAmount={setAmount} reason={reason} setReason={setReason} suggested={preset.credits} /></div>}
+      {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={tplContext} /></div>}
+      {step === "review" && (
+        <div className="space-y-3">
+          <Summary rows={[{ label: "Credits", value: `Add ${plural(n, "credit")}` }, { label: "Balance", value: `${user.credits} to ${after}` }, { label: "Reason", value: reason }]} />
+          <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={user.email} from={context.sender.from} />
+        </div>
+      )}
+      {step === "done" && <Done message={result?.message ?? "Done."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// The action bar on a user page
+// ---------------------------------------------------------------------------
+
+const BAR_BTN = "flex h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium transition-[background-color,scale] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-white/50 lg:flex-none lg:px-4"
+
+export function CaseActions({ user, preset, context, emailTemplate }: { user: CaseUser; preset: ActionPreset; context: EmailContext; emailTemplate: string }) {
+  const [flow, setFlow] = useState<null | "credits" | "email" | "right">(null)
+  const close = () => setFlow(null)
+  return (
+    <>
+      <div className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 lg:static lg:justify-start lg:px-0">
+        <div className="flex h-[56px] w-full max-w-[520px] items-center gap-1 rounded-[28px] bg-[#23211f]/95 p-[7px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_14px_36px_-8px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:w-auto lg:shadow-none">
+          {preset.makeRight && user.email && (
+            <button type="button" onClick={() => setFlow("right")} className={cn(BAR_BTN, "flex-[1.5] bg-primary text-white")}>
+              <HeartHandshake className="size-4 shrink-0" />
+              <span className="truncate">Make it right</span>
+            </button>
+          )}
+          <button type="button" onClick={() => setFlow("credits")} className={cn(BAR_BTN, "text-white/85 hover:bg-white/10")}>
+            <Coins className="size-4 shrink-0" />
+            <span className="truncate">Credits</span>
+          </button>
+          {user.email && (
+            <button type="button" onClick={() => setFlow("email")} className={cn(BAR_BTN, preset.makeRight ? "text-white/85 hover:bg-white/10" : "bg-primary text-white")}>
+              <Mail className="size-4 shrink-0" />
+              <span className="truncate">Email</span>
+            </button>
+          )}
+        </div>
+      </div>
+      {flow === "credits" && <CreditFlow user={user} preset={preset} onClose={close} />}
+      {flow === "email" && <EmailFlow user={user} preset={preset} context={context} onClose={close} initial={preset.template || emailTemplate} />}
+      {flow === "right" && <MakeRightFlow user={user} preset={preset} context={context} onClose={close} />}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Done toggle
+// ---------------------------------------------------------------------------
+
+export function DoneButton({ refId, userId, handled }: { refId: string; userId: string | null; handled: boolean }) {
+  const router = useRouter()
+  const [pending, start] = useTransition()
+  const [error, setError] = useState("")
+  const toggle = () =>
+    start(async () => {
+      const r = await setHandledAction({ ref: refId, userId, handled: !handled })
+      if (r.ok) router.refresh()
+      else setError(r.message)
+    })
+  return (
+    <button type="button" onClick={toggle} disabled={pending} title={error || undefined} className={BTN_SMALL}>
+      {handled ? "Reopen" : "Done"}
+    </button>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Group email
+// ---------------------------------------------------------------------------
+
+export type GroupOption = { key: string; label: string; count: number; template: string; sample: Vars | null }
+
+export function GroupEmailButton({ group, context, maxRecipients }: { group: GroupOption; context: EmailContext; maxRecipients: number }) {
+  const [open, setOpen] = useState(false)
+  const tooMany = group.count > maxRecipients
+  return (
+    <>
+      <button type="button" disabled={group.count === 0 || tooMany} onClick={() => setOpen(true)} title={tooMany ? `The limit per send is ${maxRecipients.toLocaleString()}` : undefined} className={BTN_SMALL}>
+        Write
+      </button>
+      {open && <GroupFlow group={group} context={context} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function GroupFlow({ group, context, onClose }: { group: GroupOption; context: EmailContext; onClose: () => void }) {
+  const draft = useDraft(group.template, {})
+  const [step, setStep] = useState<"write" | "review" | "done">("write")
+  const [typed, setTyped] = useState("")
+  const [key, setKey] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+  const vars = group.sample ?? { name: "there", email: "someone@example.com", credits: 0 }
+  const payload = { subject: draft.subject, body: draft.body, templateKey: draft.templateKey, idempotencyKey: key, segment: group.key, confirmed: true }
+
+  const send = () =>
+    start(async () => {
+      const r = await sendSegmentEmailAction({ ...payload, confirmCount: Number(typed) })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      } else setKey(newIdempotencyKey())
+    })
+  const test = () => start(async () => setResult(await sendTestEmailAction(payload)))
+
+  const footer =
+    step === "write" ? (
+      <button type="button" disabled={!draft.subject.trim() || !draft.body.trim() || hasBlanks(draft.subject + draft.body)} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>Review</button>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("write")} className={BTN_SOFT}>Back</button>
+          <button type="button" disabled={pending} onClick={test} className={BTN_SOFT}>Test to me</button>
+          <button type="button" disabled={pending || Number(typed) !== group.count} onClick={send} className={BTN_MAIN}>{pending ? "Sending…" : `Send to ${group.count.toLocaleString()}`}</button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title={group.label} footer={footer}>
+      {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={{}} /></div>}
+      {step === "review" && (
+        <div className="space-y-3">
+          <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={`${plural(group.count, "person", "people")}, one copy each`} from={context.sender.from} />
+          <div className="space-y-2">
+            <Label>Type {group.count} to confirm</Label>
+            <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Confirm count" className={`${FIELD} h-12`} />
+          </div>
+        </div>
+      )}
+      {step === "done" && <Done message={result?.message ?? "Sent."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Delete an account on request
+// ---------------------------------------------------------------------------
+
+export function DeleteAccountButton({ user }: { user: CaseUser }) {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState("")
+  const [reason, setReason] = useState("Customer asked")
+  const [key] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  useEffect(() => {
+    if (result?.ok) {
+      const t = setTimeout(() => router.push("/admin/users"), 1100)
+      return () => clearTimeout(t)
+    }
+  }, [result, router])
+  if (user.isAdmin || !user.email) return null
+
+  const confirm = () => start(async () => setResult(await deleteAccountAction({ userId: user.id, confirmEmail: typed, reason, idempotencyKey: key })))
+  const matches = typed.trim().toLowerCase() === user.email.toLowerCase()
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="px-1 text-[14px] text-ink-6 underline-offset-2 hover:underline">
+        Delete this account
+      </button>
+      {open && (
+        <Sheet
+          open
+          onOpenChange={setOpen}
+          title="Delete this account"
+          footer={
+            result?.ok ? undefined : (
+              <>
+                <Message result={result} />
+                <button type="button" disabled={pending || !matches || !reason.trim()} onClick={confirm} className={`${BTN_MAIN} w-full !bg-red-600`}>
+                  {pending ? "Deleting…" : "Delete forever"}
+                </button>
+              </>
+            )
+          }
+        >
+          {result?.ok ? (
+            <Done message={result.message} />
+          ) : (
+            <div className="space-y-4">
+              <div className="text-[15px] leading-6 text-ink-4">This removes their login, photos, results and credits. It can&apos;t be undone. Payment records stay, without their name or email.</div>
+              <div className="space-y-2">
+                <Label>Why (goes in the audit log)</Label>
+                <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} aria-label="Reason" className={`${FIELD} h-12`} />
+              </div>
+              <div className="space-y-2">
+                <Label>Type {user.email} to confirm</Label>
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="none" autoCorrect="off" aria-label="Confirm email" className={`${FIELD} h-12`} />
+              </div>
+            </div>
+          )}
+        </Sheet>
+      )}
+    </>
+  )
+}

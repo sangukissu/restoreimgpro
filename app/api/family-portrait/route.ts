@@ -8,6 +8,7 @@ import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-
 import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
 import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, tooManyPeopleMessage } from '@/lib/photo-people-check'
+import { changeCredits, recordFailedGeneration } from '@/lib/credits'
 
 // Configure Fal AI client
 fal.config({
@@ -223,6 +224,9 @@ export async function POST(req: NextRequest) {
       imageCount: uploadedUrls.length,
     })
 
+    const recordFailure = (reason: string) =>
+      recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length })
+
     // Compose the uploaded identity references with GPT Image 2.
     let falOutput: any
     try {
@@ -241,6 +245,7 @@ export async function POST(req: NextRequest) {
       falOutput = result.data
     } catch (falError: any) {
       const msg = falError?.message || 'Fal generation failed'
+      await recordFailure(msg)
       if (msg.includes('authentication') || msg.includes('401')) {
         return NextResponse.json({ error: 'Authentication failed with generation service.' }, { status: 401 })
       }
@@ -257,11 +262,13 @@ export async function POST(req: NextRequest) {
     }
 
     if (!falOutput || !falOutput.images || !Array.isArray(falOutput.images) || falOutput.images.length === 0) {
+      await recordFailure('No image returned from generation service')
       return NextResponse.json({ error: 'No image returned from generation service' }, { status: 502 })
     }
 
     const generatedImageUrl: string = falOutput.images[0].url
     if (!generatedImageUrl || typeof generatedImageUrl !== 'string') {
+      await recordFailure('Invalid generation response')
       return NextResponse.json({ error: 'Invalid generation response' }, { status: 502 })
     }
 
@@ -297,11 +304,7 @@ export async function POST(req: NextRequest) {
       .select('id')
     const familyPortraitId = fpRows?.[0]?.id
 
-    const remaining = (userProfile.credits ?? 0) - 2
-    await supabaseAdmin
-      .from('user_profiles')
-      .update({ credits: remaining })
-      .eq('user_id', user.id)
+    const remaining = (await changeCredits(user.id, -2)) ?? (userProfile.credits ?? 0) - 2
 
     return NextResponse.json({ imageUrl: responseImageUrl, familyPortraitId, creditsRemaining: remaining, success: true, creditsDeducted: 2 })
   } catch (error) {

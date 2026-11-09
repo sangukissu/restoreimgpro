@@ -1,27 +1,29 @@
 import { cache } from "react"
 import { supabaseAdmin } from "@/utils/supabase/admin"
+import { JOB_SOURCES, jobCost, jobFacts } from "./media"
 import type {
-  ActivityEvent,
   AdminUserSummary,
   AuditRow,
   CheckoutRow,
+  DeletionRow,
   EmailLogRow,
+  FeedbackRow,
+  FeedbackStats,
+  FocusDetail,
   GenerationRow,
+  JobDetail,
   LifecycleStage,
   Overview,
   PaymentRow,
+  QueueRow,
+  WebhookRow,
 } from "./types"
 
 export const PAGE_SIZE = 25
 
-/** A checkout opened longer ago than this without completing counts as abandoned. */
-export const ABANDONED_AFTER_MS = 30 * 60 * 1000
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const PAYMENT_COLUMNS = "id, user_id, dodo_payment_id, amount_cents, credits_purchased, status, payment_plan_id, created_at"
-const CHECKOUT_COLUMNS =
-  "id, user_id, session_id, plan_id, price_cents, country_code, created_at, completed_at, failed_at, reminder_sent_at, exit_reason, exit_note, feedback_at"
 
 /** One clock reading per request, so every row on a page agrees on "now". */
 export const getRequestNow = cache(() => Date.now())
@@ -58,9 +60,9 @@ function paged<T>(rows: T[] | null, count: number | null, page: number, pageSize
   return { rows: rows ?? [], total, page, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
 }
 
-/** Whether 20261022_admin_panel.sql has been applied. */
+/** Whether 20261109_admin_workspace.sql has been run. */
 export const isAdminSchemaReady = cache(async () => {
-  const { error } = await supabaseAdmin.from("admin_audit_log").select("id", { head: true, count: "exact" }).limit(1)
+  const { error } = await supabaseAdmin.from("admin_queue").select("ref", { head: true, count: "exact" }).limit(1)
   return !isMissingRelation(error)
 })
 
@@ -69,6 +71,28 @@ export const getOverview = cache(async (): Promise<Overview> => {
   if (error) fail("admin_overview", error)
   return data as Overview
 })
+
+// ---------------------------------------------------------------------------
+// Today
+// ---------------------------------------------------------------------------
+
+export async function countQueue() {
+  const { count, error } = await supabaseAdmin.from("admin_queue").select("ref", { head: true, count: "exact" })
+  if (error) fail("admin_queue", error)
+  return count ?? 0
+}
+
+export async function listQueue(page: number): Promise<Paged<QueueRow>> {
+  const { from, to } = pageRange(page)
+  const { data, error, count } = await supabaseAdmin
+    .from("admin_queue")
+    .select("*", { count: "exact" })
+    .order("at", { ascending: false })
+    .order("ref", { ascending: true })
+    .range(from, to)
+  if (error) fail("admin_queue", error)
+  return paged(data as QueueRow[], count, page)
+}
 
 // ---------------------------------------------------------------------------
 // Users
@@ -104,7 +128,7 @@ export async function listUsers(opts: {
   return paged(data as AdminUserSummary[], count, opts.page)
 }
 
-/** id → summary for the handful of users shown on one page of payments/activity/etc. */
+/** id to summary for the handful of users shown on one page of a list. */
 export async function usersById(ids: (string | null | undefined)[]) {
   const unique = [...new Set(ids.filter((id): id is string => !!id))]
   const map = new Map<string, AdminUserSummary>()
@@ -115,38 +139,27 @@ export async function usersById(ids: (string | null | undefined)[]) {
   return map
 }
 
-export type ProductFeedbackRow = {
-  id: string
-  user_id: string
-  kind: "result" | "help"
-  tool: string | null
-  verdict: "like" | "dislike" | null
-  reason: string | null
-  note: string | null
-  page_path: string | null
-  review_key: string | null
-  created_at: string
-}
-
-export async function getProductFeedback() {
-  const { data, error } = await supabaseAdmin
-    .from("product_feedback")
-    .select("id, user_id, kind, tool, verdict, reason, note, page_path, review_key, created_at")
-    .order("created_at", { ascending: false })
-    .limit(5000)
-  if (error) fail("product_feedback", error)
-  return (data ?? []) as ProductFeedbackRow[]
+export type UserProfileDates = {
+  winback_email_1_sent_at: string | null
+  winback_email_2_sent_at: string | null
+  first_result_email_sent_at: string | null
 }
 
 export async function getUserDetail(userId: string) {
-  const [summary, auth, payments, checkouts, generations, emails, audit] = await Promise.all([
+  const [summary, auth, profile, payments, checkouts, generations, emails, audit, feedback] = await Promise.all([
     supabaseAdmin.from("admin_user_summary").select("*").eq("id", userId).maybeSingle(),
     supabaseAdmin.auth.admin.getUserById(userId),
+    supabaseAdmin
+      .from("user_profiles")
+      .select("winback_email_1_sent_at, winback_email_2_sent_at, first_result_email_sent_at")
+      .eq("user_id", userId)
+      .maybeSingle(),
     supabaseAdmin.from("payments").select(PAYMENT_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false }),
-    supabaseAdmin.from("checkout_attempts").select(CHECKOUT_COLUMNS).eq("user_id", userId).order("created_at", { ascending: false }),
-    supabaseAdmin.from("admin_generations").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100),
-    supabaseAdmin.from("admin_email_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
-    supabaseAdmin.from("admin_audit_log").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(50),
+    supabaseAdmin.from("admin_checkouts").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+    supabaseAdmin.from("admin_generations").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(200),
+    supabaseAdmin.from("admin_email_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100),
+    supabaseAdmin.from("admin_audit_log").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(100),
+    supabaseAdmin.from("admin_feedback").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
   ])
   if (summary.error) fail("admin_user_summary", summary.error)
   if (!summary.data) return null
@@ -154,29 +167,96 @@ export async function getUserDetail(userId: string) {
   return {
     summary: summary.data as AdminUserSummary,
     auth: auth.data?.user ?? null,
+    profile: (profile.data ?? null) as UserProfileDates | null,
     payments: (payments.data ?? []) as PaymentRow[],
     checkouts: (checkouts.data ?? []) as CheckoutRow[],
     generations: (generations.data ?? []) as GenerationRow[],
     emails: (emails.data ?? []) as EmailLogRow[],
     audit: (audit.data ?? []) as AuditRow[],
+    feedback: (feedback.data ?? []) as FeedbackRow[],
   }
 }
 
+export type UserDetail = NonNullable<Awaited<ReturnType<typeof getUserDetail>>>
+
 // ---------------------------------------------------------------------------
-// Activity, payments, checkouts, generations
+// The item a user page was opened on
 // ---------------------------------------------------------------------------
 
-export async function listActivity(page: number): Promise<Paged<ActivityEvent>> {
-  const { from, to } = pageRange(page)
-  const { data, error, count } = await supabaseAdmin
-    .from("admin_activity")
-    .select("*", { count: "exact" })
-    .order("at", { ascending: false })
-    .order("key", { ascending: true })
-    .range(from, to)
-  if (error) fail("admin_activity", error)
-  return paged(data as ActivityEvent[], count, page)
+async function isHandled(ref: string) {
+  const { data } = await supabaseAdmin.from("admin_handled").select("ref").eq("ref", ref).maybeSingle()
+  return !!data
 }
+
+export async function getJob(tool: string, id: string, userId: string): Promise<{ job: JobDetail; row: Record<string, unknown> } | null> {
+  const source = JOB_SOURCES[tool]
+  if (!source || !isUuid(id)) return null
+  const [generation, record] = await Promise.all([
+    supabaseAdmin.from("admin_generations").select("*").eq("tool", tool).eq("id", id).eq("user_id", userId).maybeSingle(),
+    supabaseAdmin.from(source.table).select(["id", "status", ...source.columns].join(", ")).eq("id", id).eq("user_id", userId).maybeSingle(),
+  ])
+  if (generation.error) fail("admin_generations", generation.error)
+  if (record.error) fail(source.table, record.error)
+  if (!generation.data || !record.data) return null
+  const g = generation.data as GenerationRow
+  const row = record.data as unknown as Record<string, unknown>
+  return {
+    row,
+    job: {
+      tool,
+      id,
+      status: g.status,
+      state: g.state,
+      created_at: g.created_at,
+      updated_at: g.updated_at,
+      error_message: g.error_message,
+      cost: jobCost(tool),
+      ...jobFacts(tool, row),
+    },
+  }
+}
+
+export async function getFocus(ref: string | undefined, userId: string): Promise<FocusDetail | null> {
+  if (!ref) return null
+  const [kind, first, second] = ref.split(":")
+
+  if (kind === "job" && first && second) {
+    const found = await getJob(first, second, userId)
+    return found ? { kind: "job", ref, handled: await isHandled(ref), job: found.job } : null
+  }
+  if (!first || !isUuid(first)) return null
+
+  if (kind === "payment") {
+    const [{ data, error }, webhooks, handled] = await Promise.all([
+      supabaseAdmin.from("payments").select(PAYMENT_COLUMNS).eq("id", first).eq("user_id", userId).maybeSingle(),
+      supabaseAdmin.from("webhook_events").select("id, event_type, processed, created_at").eq("payment_id", first).order("created_at", { ascending: false }),
+      isHandled(ref),
+    ])
+    if (error) fail("payments", error)
+    return data ? { kind: "payment", ref, handled, payment: data as PaymentRow, webhooks: (webhooks.data ?? []) as WebhookRow[] } : null
+  }
+  if (kind === "checkout") {
+    const [{ data, error }, handled] = await Promise.all([
+      supabaseAdmin.from("admin_checkouts").select("*").eq("id", first).eq("user_id", userId).maybeSingle(),
+      isHandled(ref),
+    ])
+    if (error) fail("admin_checkouts", error)
+    return data ? { kind: "checkout", ref, handled, checkout: data as CheckoutRow } : null
+  }
+  if (kind === "feedback") {
+    const { data, error } = await supabaseAdmin.from("admin_feedback").select("*").eq("id", first).eq("user_id", userId).maybeSingle()
+    if (error) fail("admin_feedback", error)
+    if (!data) return null
+    const feedback = data as FeedbackRow
+    const linked = feedback.tool && feedback.generation_id ? await getJob(feedback.tool, feedback.generation_id, userId) : null
+    return { kind: "feedback", ref, handled: !!feedback.handled_at, feedback, job: linked?.job ?? null }
+  }
+  return null
+}
+
+// ---------------------------------------------------------------------------
+// Payments and checkouts
+// ---------------------------------------------------------------------------
 
 export const PAYMENT_FILTERS = ["", "completed", "pending", "failed"] as const
 
@@ -189,64 +269,20 @@ export async function listPayments(status: string, page: number): Promise<Paged<
   return paged(data as PaymentRow[], count, page)
 }
 
-export async function countPayments(status: string) {
-  let query = supabaseAdmin.from("payments").select("id", { count: "exact", head: true })
-  if (status) query = query.eq("status", status)
-  const { error, count } = await query
-  if (error) fail("payments", error)
-  return count ?? 0
-}
+export const CHECKOUT_FILTERS = ["", "abandoned", "open", "failed", "completed", "recovered"] as const
 
-export const CHECKOUT_FILTERS = ["", "abandoned", "completed", "failed", "open"] as const
-
-function checkoutQuery<Q extends { is: (c: string, v: null) => Q; not: (c: string, op: string, v: null) => Q; lt: (c: string, v: string) => Q; gte: (c: string, v: string) => Q }>(
-  query: Q,
-  status: string,
-  now: number
-) {
-  const cutoff = new Date(now - ABANDONED_AFTER_MS).toISOString()
-  switch (status) {
-    case "abandoned":
-      return query.is("completed_at", null).is("failed_at", null).lt("created_at", cutoff)
-    case "open":
-      return query.is("completed_at", null).is("failed_at", null).gte("created_at", cutoff)
-    case "completed":
-      return query.not("completed_at", "is", null)
-    case "failed":
-      return query.not("failed_at", "is", null)
-    default:
-      return query
-  }
-}
-
-export async function listCheckouts(status: string, page: number, now: number): Promise<Paged<CheckoutRow>> {
+export async function listCheckouts(state: string, page: number): Promise<Paged<CheckoutRow>> {
   const { from, to } = pageRange(page)
-  const { data, error, count } = await checkoutQuery(
-    supabaseAdmin.from("checkout_attempts").select(CHECKOUT_COLUMNS, { count: "exact" }),
-    status,
-    now
-  )
-    .order("created_at", { ascending: false })
-    .range(from, to)
-  if (error) fail("checkout_attempts", error)
+  let query = supabaseAdmin.from("admin_checkouts").select("*", { count: "exact" })
+  if (state) query = query.eq("state", state)
+  const { data, error, count } = await query.order("created_at", { ascending: false }).range(from, to)
+  if (error) fail("admin_checkouts", error)
   return paged(data as CheckoutRow[], count, page)
 }
 
-export async function countCheckouts(status: string, now: number) {
-  const { error, count } = await checkoutQuery(
-    supabaseAdmin.from("checkout_attempts").select("id", { count: "exact", head: true }),
-    status,
-    now
-  )
-  if (error) fail("checkout_attempts", error)
-  return count ?? 0
-}
-
-export function checkoutState(c: CheckoutRow, now: number) {
-  if (c.completed_at) return "completed"
-  if (c.failed_at) return "failed"
-  return now - new Date(c.created_at).getTime() > ABANDONED_AFTER_MS ? "abandoned" : "open"
-}
+// ---------------------------------------------------------------------------
+// Generations
+// ---------------------------------------------------------------------------
 
 export const GENERATION_FILTERS = ["", "failed", "stuck", "in_progress", "completed"] as const
 
@@ -263,17 +299,45 @@ export async function listGenerations(opts: { state: string; tool: string; page:
   return paged(data as GenerationRow[], count, opts.page)
 }
 
-export async function countGenerations(state: string, tool: string) {
-  let query = supabaseAdmin.from("admin_generations").select("id", { count: "exact", head: true })
-  if (state) query = query.eq("state", state)
-  if (tool) query = query.eq("tool", tool)
-  const { error, count } = await query
-  if (error) fail("admin_generations", error)
-  return count ?? 0
+// ---------------------------------------------------------------------------
+// Feedback
+// ---------------------------------------------------------------------------
+
+export const FEEDBACK_FILTERS = ["open", "done", "reports", "help", "likes"] as const
+
+export async function listFeedback(filter: string, page: number): Promise<Paged<FeedbackRow>> {
+  const { from, to } = pageRange(page)
+  let query = supabaseAdmin.from("admin_feedback").select("*", { count: "exact" })
+  const needsReply = "kind.eq.help,and(kind.eq.result,verdict.eq.dislike)"
+  switch (filter) {
+    case "done":
+      query = query.or(needsReply).not("handled_at", "is", null)
+      break
+    case "reports":
+      query = query.eq("kind", "result").eq("verdict", "dislike")
+      break
+    case "help":
+      query = query.eq("kind", "help")
+      break
+    case "likes":
+      query = query.eq("kind", "result").eq("verdict", "like")
+      break
+    default:
+      query = query.or(needsReply).is("handled_at", null)
+  }
+  const { data, error, count } = await query.order("created_at", { ascending: false }).range(from, to)
+  if (error) fail("admin_feedback", error)
+  return paged(data as FeedbackRow[], count, page)
+}
+
+export async function getFeedbackStats(): Promise<FeedbackStats> {
+  const { data, error } = await supabaseAdmin.rpc("admin_feedback_stats")
+  if (error) fail("admin_feedback_stats", error)
+  return data as FeedbackStats
 }
 
 // ---------------------------------------------------------------------------
-// Email + audit logs
+// Email and audit logs
 // ---------------------------------------------------------------------------
 
 export async function listEmailLogs(page: number): Promise<Paged<EmailLogRow>> {
@@ -287,13 +351,67 @@ export async function listEmailLogs(page: number): Promise<Paged<EmailLogRow>> {
   return paged(data as EmailLogRow[], count, page)
 }
 
-export async function listAuditLog(page: number): Promise<Paged<AuditRow>> {
+export const AUDIT_FILTERS = ["", "credits", "email", "photos", "account", "case"] as const
+
+export async function listAuditLog(filter: string, page: number): Promise<Paged<AuditRow>> {
   const { from, to } = pageRange(page)
-  const { data, error, count } = await supabaseAdmin
-    .from("admin_audit_log")
-    .select("*", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, to)
+  let query = supabaseAdmin.from("admin_audit_log").select("*", { count: "exact" })
+  if (filter === "photos") query = query.like("action", "photo%")
+  else if (filter) query = query.like("action", `${filter}.%`)
+  const { data, error, count } = await query.order("created_at", { ascending: false }).range(from, to)
   if (error) fail("admin_audit_log", error)
   return paged(data as AuditRow[], count, page)
+}
+
+export async function listDeletions(page: number): Promise<Paged<DeletionRow>> {
+  const { from, to } = pageRange(page)
+  const { data, error, count } = await supabaseAdmin
+    .from("deletion_audit_log")
+    .select("id, user_id, email_at_deletion, status, error_message, created_at, completed_at", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(from, to)
+  if (error) fail("deletion_audit_log", error)
+  return paged(data as DeletionRow[], count, page)
+}
+
+// ---------------------------------------------------------------------------
+// Search across everything
+// ---------------------------------------------------------------------------
+
+export type SearchHit = { key: string; title: string; sub: string; href: string }
+
+export async function searchEverything(raw: string): Promise<SearchHit[]> {
+  const q = cleanSearch(raw)
+  if (!q) return []
+  const hits: SearchHit[] = []
+
+  if (isUuid(q)) {
+    const [user, jobs, payment, checkout, feedback] = await Promise.all([
+      supabaseAdmin.from("admin_user_summary").select("id, email").eq("id", q).maybeSingle(),
+      supabaseAdmin.from("admin_generations").select("id, user_id, tool, state").eq("id", q),
+      supabaseAdmin.from("payments").select("id, user_id, status").eq("id", q).maybeSingle(),
+      supabaseAdmin.from("checkout_attempts").select("id, user_id, plan_id").eq("id", q).maybeSingle(),
+      supabaseAdmin.from("product_feedback").select("id, user_id, kind").eq("id", q).maybeSingle(),
+    ])
+    if (user.data) hits.push({ key: `u${user.data.id}`, title: user.data.email || user.data.id, sub: "User", href: `/admin/users/${user.data.id}` })
+    for (const j of jobs.data ?? []) {
+      hits.push({ key: `j${j.id}`, title: `Job ${j.tool}`, sub: j.state, href: `/admin/users/${j.user_id}?focus=job:${j.tool}:${j.id}` })
+    }
+    if (payment.data) hits.push({ key: `p${payment.data.id}`, title: "Payment", sub: payment.data.status, href: `/admin/users/${payment.data.user_id}?focus=payment:${payment.data.id}` })
+    if (checkout.data) hits.push({ key: `c${checkout.data.id}`, title: "Checkout", sub: checkout.data.plan_id ?? "", href: `/admin/users/${checkout.data.user_id}?focus=checkout:${checkout.data.id}` })
+    if (feedback.data) hits.push({ key: `f${feedback.data.id}`, title: feedback.data.kind === "help" ? "Help message" : "Feedback", sub: "", href: `/admin/users/${feedback.data.user_id}?focus=feedback:${feedback.data.id}` })
+    return hits
+  }
+
+  const [payments, users] = await Promise.all([
+    supabaseAdmin.from("payments").select("id, user_id, status, dodo_payment_id").eq("dodo_payment_id", q),
+    supabaseAdmin.from("admin_user_summary").select("id, email, name, credits").or(`email.ilike.*${q}*,name.ilike.*${q}*`).order("created_at", { ascending: false }).limit(25),
+  ])
+  for (const p of payments.data ?? []) {
+    hits.push({ key: `p${p.id}`, title: "Payment", sub: `${p.dodo_payment_id} · ${p.status}`, href: `/admin/users/${p.user_id}?focus=payment:${p.id}` })
+  }
+  for (const u of users.data ?? []) {
+    hits.push({ key: `u${u.id}`, title: u.email || u.id, sub: `${u.name || "No name"} · ${u.credits} credits`, href: `/admin/users/${u.id}` })
+  }
+  return hits
 }

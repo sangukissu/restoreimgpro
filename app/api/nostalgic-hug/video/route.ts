@@ -3,6 +3,7 @@ import { fal } from '@fal-ai/client'
 import { createClient } from '@/utils/supabase/server'
 import { supabaseAdmin } from '@/utils/supabase/admin'
 import { uploadImageToR2 } from '@/lib/r2'
+import { changeCredits } from '@/lib/credits'
 
 fal.config({
     credentials: process.env.FAL_KEY,
@@ -99,17 +100,14 @@ export async function POST(req: NextRequest) {
                 .eq("id", generation.id)
 
             // Deduct full flow credits immediately (19)
-            await supabaseAdmin
-                .from('user_profiles')
-                .update({ credits: (userProfile.credits ?? 0) - 19 })
-                .eq('user_id', user.id)
+            const creditsRemaining = (await changeCredits(user.id, -19)) ?? (userProfile.credits ?? 0) - 19
 
             return NextResponse.json({
                 success: true,
                 generationId: generation.id,
                 requestId: requestId,
                 status: "generating",
-                creditsRemaining: (userProfile.credits ?? 0) - 19,
+                creditsRemaining,
                 message: "Video generation started. Check My Media for progress."
             })
 

@@ -1,7 +1,9 @@
 /**
- * Starting points for one-to-one founder emails from the admin panel.
- * Bodies are plain text: blank lines split paragraphs, URLs become links,
- * **text** is bold. Placeholders: {{name}}, {{email}}, {{credits}}, {{app_url}}.
+ * Starting points for emails from the admin. Everything is editable before sending.
+ * Bodies are plain text: blank lines split paragraphs, URLs become links, **text** is bold.
+ *
+ * Filled when the email is sent: {{name}}, {{email}}, {{credits}}, {{app_url}}.
+ * Filled when the template is opened, from the job at hand: {{tool}}, {{credits_added}}.
  */
 export type AdminEmailTemplate = {
   key: string
@@ -10,100 +12,114 @@ export type AdminEmailTemplate = {
   body: string
 }
 
-const SIGN_OFF = "Harvansh\nFounder, BringBack"
+const SIGN_OFF = "Warmly,\nHarvansh\nBringBack"
+
+const letter = (...paragraphs: string[]) => ["Hi {{name}},", ...paragraphs, SIGN_OFF].join("\n\n")
 
 export const ADMIN_EMAIL_TEMPLATES: AdminEmailTemplate[] = [
+  { key: "blank", label: "Blank", subject: "", body: letter("") },
   {
-    key: "blank",
-    label: "Blank",
-    subject: "",
-    body: `Hey {{name}},\n\n\n\n${SIGN_OFF}`,
-  },
-  {
-    key: "welcome",
-    label: "Welcome / just signed up",
-    subject: "quick hello from BringBack",
-    body: [
-      "Hey {{name}},",
-      "I'm Harvansh, the founder of BringBack. I saw you just signed up and wanted to say thanks personally.",
-      "Whose photo are you hoping to bring back? If you're not sure how it'll turn out, or anything feels unclear, just reply to this email. I read every reply myself.",
-      "You can start here: {{app_url}}/dashboard",
-      SIGN_OFF,
-    ].join("\n\n"),
-  },
-  {
-    key: "tried_free",
-    label: "Tried free, never paid",
-    subject: "how did your first restoration turn out?",
-    body: [
-      "Hey {{name}},",
-      "You tried BringBack on a photo a little while ago. I'd love to know honestly: did the result look right to you?",
-      "If it did and you have more photos to restore, credits are here: {{app_url}}/pricing",
-      "If it didn't, reply and tell me what looked off. I'll take a look at it myself.",
-      SIGN_OFF,
-    ].join("\n\n"),
-  },
-  {
-    key: "abandoned_checkout",
-    label: "Abandoned checkout",
-    subject: "anything stop you at checkout?",
-    body: [
-      "Hey {{name}},",
-      "I noticed you got as far as checkout but didn't finish. Totally fine, but I'd love to know why. Was it the price, a question about the results, or something not working?",
-      "If something broke, reply and I'll sort it out personally. If you had a question, ask away.",
-      "Here's the link if you want to pick up where you left off: {{app_url}}/pricing",
-      SIGN_OFF,
-    ].join("\n\n"),
-  },
-  {
-    key: "purchase_thanks",
-    label: "Thanks for purchasing",
-    subject: "thank you for trusting BringBack",
-    body: [
-      "Hey {{name}},",
-      "Thank you for buying credits. As a solo founder this genuinely means a lot.",
-      "A tip for the best results: scan or photograph the original flat, in good light, without glare, and upload the highest resolution you have.",
-      "If any result isn't right, reply here and I'll make it right.",
-      "Your dashboard: {{app_url}}/dashboard",
-      SIGN_OFF,
-    ].join("\n\n"),
-  },
-  {
-    key: "paid_no_generation",
-    label: "Paid but hasn't started",
-    subject: "your credits are waiting",
-    body: [
-      "Hey {{name}},",
-      "You have {{credits}} credits ready, but you haven't restored a photo yet. Did you get stuck on the upload or anything else?",
-      "Reply and tell me where you got stuck, and I'll help you through it.",
-      "Start here: {{app_url}}/dashboard/restore",
-      SIGN_OFF,
-    ].join("\n\n"),
-  },
-  {
-    key: "feedback",
-    label: "Ask for feedback",
-    subject: "how did your photos turn out?",
-    body: [
-      "Hey {{name}},",
-      "I'd love to hear honestly how your photos turned out. Which results would you actually keep or share, and which ones missed?",
-      "Your feedback directly shapes what I fix next. Just hit reply.",
-      SIGN_OFF,
-    ].join("\n\n"),
+    key: "result_went_wrong",
+    label: "Result went wrong",
+    subject: "I'm sorry about your photo",
+    body: letter(
+      "Your {{tool}} result wasn't good enough, and I'm sorry. These photos matter, and you deserved better.",
+      "I've put {{credits_added}} back on your account, so you can try again at no cost. You now have {{credits}} ready.",
+      "Pick up here whenever you like: {{app_url}}/dashboard",
+      "If it still doesn't look right, just reply and I'll look at it myself."
+    ),
   },
   {
     key: "generation_failed",
-    label: "Job failed – apology",
-    subject: "sorry about your photo",
-    body: [
-      "Hey {{name}},",
-      "Your last photo ran into a problem on our side, and I'm sorry about that. Failed jobs don't use up your credits.",
-      "I'm looking into what went wrong. Reply to this email and I'll personally make sure your next one goes through.",
-      SIGN_OFF,
-    ].join("\n\n"),
+    label: "Job failed",
+    subject: "Your photo didn't finish",
+    body: letter(
+      "Your {{tool}} didn't finish, and I'm sorry about that. The problem was on our side, not yours.",
+      "Your account has {{credits}} ready, so you can try again here: {{app_url}}/dashboard",
+      "If it happens again, just reply and I'll sort it out myself."
+    ),
+  },
+  {
+    key: "credits_added",
+    label: "Credits added",
+    subject: "A little something on your account",
+    body: letter(
+      "I've added {{credits_added}} to your BringBack account. You now have {{credits}} ready to use.",
+      "Whenever you're ready: {{app_url}}/dashboard"
+    ),
+  },
+  {
+    key: "help_reply",
+    label: "Reply to a message",
+    subject: "About your message",
+    body: letter("Thank you for writing in.", "", "If there's anything else, just reply. I read every message myself."),
+  },
+  {
+    key: "welcome",
+    label: "Welcome",
+    subject: "Welcome to BringBack",
+    body: letter(
+      "Thank you for trusting us with your family's photos. I'm Harvansh, and I built BringBack.",
+      "Whose photo are you hoping to bring back? Just reply and tell me. I read every message myself.",
+      "You can start here: {{app_url}}/dashboard"
+    ),
+  },
+  {
+    key: "abandoned_checkout",
+    label: "Stopped at checkout",
+    subject: "Did something get in the way?",
+    body: letter(
+      "I saw you got as far as checkout and stopped. No pressure at all.",
+      "If something went wrong, or you weren't sure how your photo would turn out, just reply and I'll help.",
+      "Your pack is here whenever you're ready: {{app_url}}/pricing"
+    ),
+  },
+  {
+    key: "payment_failed",
+    label: "Payment failed",
+    subject: "Your payment didn't go through",
+    body: letter(
+      "Your payment didn't go through, and you haven't been charged for it. Sometimes a bank simply declines a new website.",
+      "You can try again here: {{app_url}}/pricing",
+      "If it keeps failing, just reply and I'll help you get it sorted."
+    ),
+  },
+  {
+    key: "purchase_thanks",
+    label: "Thank you",
+    subject: "Thank you for choosing BringBack",
+    body: letter(
+      "Thank you for your purchase. It means a great deal to me.",
+      "One tip for the best results: photograph the print flat, in good light, with no glare.",
+      "If any result isn't right, just reply and I'll make it right. Your photos are here: {{app_url}}/dashboard"
+    ),
+  },
+  {
+    key: "paid_no_generation",
+    label: "Paid, hasn't started",
+    subject: "Your credits are ready",
+    body: letter(
+      "You have {{credits}} ready, but you haven't made a photo yet. Did you get stuck on anything?",
+      "Just reply and I'll walk you through it. Or start here: {{app_url}}/dashboard/restore"
+    ),
+  },
+  {
+    key: "feedback",
+    label: "Ask how it went",
+    subject: "How did your photo turn out?",
+    body: letter("What's the one thing that didn't work the way you hoped?", "Just reply. I read every answer myself, and it decides what I fix next."),
   },
 ]
 
 export function findTemplate(key: string | null | undefined) {
   return ADMIN_EMAIL_TEMPLATES.find((t) => t.key === key) ?? ADMIN_EMAIL_TEMPLATES[0]
+}
+
+export type TemplateContext = { tool?: string; credits_added?: string }
+
+/** Fills what's known about the job at hand, leaving send-time placeholders for the server. */
+export function fillTemplateContext(text: string, context: TemplateContext) {
+  return text
+    .replace(/\{\{\s*tool\s*\}\}/g, context.tool || "photo")
+    .replace(/\{\{\s*credits_added\s*\}\}/g, context.credits_added || "some credits")
 }

@@ -4,6 +4,7 @@ import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { VideoGenerationError, createError, logError, withErrorHandling } from "@/lib/error-handling"
 import { uploadImageToR2 } from "@/lib/r2"
+import { changeCredits } from "@/lib/credits"
 
 // Configure Fal AI client
 fal.config({
@@ -216,10 +217,7 @@ export async function POST(request: NextRequest) {
         .eq("id", videoGeneration.id)
 
       // Deduct credits immediately after successful submission
-      await supabaseAdmin
-        .from("user_profiles")
-        .update({ credits: userProfile.credits - 10 })
-        .eq("user_id", user.id)
+      const creditsRemaining = (await changeCredits(user.id, -10)) ?? userProfile.credits - 10
 
       // Return the generation ID for polling
       return NextResponse.json({
@@ -228,7 +226,7 @@ export async function POST(request: NextRequest) {
         requestId: requestId,
         status: "generating",
         preset: preset.name,
-        creditsRemaining: userProfile.credits - 10,
+        creditsRemaining,
         message: "Video generation started. Use the polling endpoint to check status."
       })
 

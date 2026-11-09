@@ -1,10 +1,9 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Navbar } from "@/components/landing/Navbar"
 import AdminNav from "@/components/admin/AdminNav"
 import { MigrationNotice } from "@/components/admin/AdminUi"
 import { requireAdminPage } from "@/lib/admin/guard"
-import { isAdminSchemaReady } from "@/lib/admin/data"
+import { countQueue, isAdminSchemaReady } from "@/lib/admin/data"
 
 export const dynamic = "force-dynamic"
 
@@ -16,21 +15,15 @@ export const metadata: Metadata = {
 }
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const actor = await requireAdminPage()
+  await requireAdminPage()
   const ready = await isAdminSchemaReady()
+  const openCount = ready ? await countQueue() : 0
 
   return (
-    <div className="min-h-screen bg-brand-bg flex flex-col">
-      <Navbar />
-      <main className="flex-1 py-8 px-4 sm:px-8">
-        <div className="max-w-[1320px] mx-auto space-y-6">
-          <header>
-            <h1 className="text-2xl sm:text-3xl font-bold text-brand-black">Admin</h1>
-            <p className="text-sm text-gray-500">Signed in as {actor.email}. Hidden from everyone else.</p>
-          </header>
-          <AdminNav />
-          {ready ? children : <MigrationNotice />}
-        </div>
+    <div className="min-h-dvh bg-surface lg:flex">
+      <AdminNav openCount={openCount} />
+      <main className="min-w-0 flex-1 px-3 pb-28 pt-4 sm:px-6 sm:pt-6 lg:pb-10 lg:pt-8">
+        <div className="mx-auto max-w-[1040px] space-y-4">{ready ? children : <MigrationNotice />}</div>
       </main>
     </div>
   )

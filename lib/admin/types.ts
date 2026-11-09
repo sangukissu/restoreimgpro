@@ -8,12 +8,15 @@ export type LifecycleStage =
 
 export const LIFECYCLE_LABELS: Record<LifecycleStage, string> = {
   signed_up: "Signed up",
-  tried_free: "Tried free, never paid",
+  tried_free: "Tried free",
   checkout_abandoned: "Abandoned checkout",
   paid_no_generation: "Paid, never generated",
   customer: "Paying customer",
   generation_failed: "Latest job failed",
 }
+
+/** "Tried free" has no members now that there is no free tier, so it isn't offered as a filter. */
+export const VISIBLE_STAGES: LifecycleStage[] = ["signed_up", "checkout_abandoned", "paid_no_generation", "customer", "generation_failed"]
 
 export function isStage(value: string | undefined | null): value is LifecycleStage {
   return !!value && value in LIFECYCLE_LABELS
@@ -63,6 +66,9 @@ export type PaymentRow = {
   created_at: string
 }
 
+export type CheckoutState = "completed" | "failed" | "open" | "recovered" | "abandoned"
+
+/** Row of the admin_checkouts view. */
 export type CheckoutRow = {
   id: string
   user_id: string
@@ -77,6 +83,7 @@ export type CheckoutRow = {
   exit_reason: string | null
   exit_note: string | null
   feedback_at: string | null
+  state: CheckoutState
 }
 
 /** Row of the admin_generations view. */
@@ -89,14 +96,6 @@ export type GenerationRow = {
   error_message: string | null
   created_at: string
   updated_at: string | null
-}
-
-export type ActivityEvent = {
-  key: string
-  kind: "signup" | "purchase" | "checkout_abandoned" | "generation_failed"
-  at: string
-  user_id: string
-  detail: string
 }
 
 export type EmailLogRow = {
@@ -124,6 +123,54 @@ export type AuditRow = {
   created_at: string
 }
 
+export type DeletionRow = {
+  id: string
+  user_id: string | null
+  email_at_deletion: string | null
+  status: string
+  error_message: string | null
+  created_at: string
+  completed_at: string | null
+}
+
+export type WebhookRow = { id: string; event_type: string; processed: boolean; created_at: string }
+
+/** Row of the admin_feedback view. */
+export type FeedbackRow = {
+  id: string
+  user_id: string
+  kind: "result" | "help"
+  tool: string | null
+  generation_id: string | null
+  verdict: "like" | "dislike" | null
+  reason: string | null
+  note: string | null
+  page_path: string | null
+  review_key: string | null
+  review_expires_at: string | null
+  created_at: string
+  handled_at: string | null
+  handled_by: string | null
+}
+
+export type FeedbackStats = {
+  help: number
+  by_tool: { tool: string; likes: number; dislikes: number; top_reason: string | null; top_count: number | null }[]
+}
+
+export type QueueKind = "help" | "report" | "credit_not_returned" | "job_failed" | "job_stuck" | "payment_failed"
+
+/** Row of the admin_queue view. `ref` doubles as the focus value on the user page. */
+export type QueueRow = {
+  ref: string
+  kind: QueueKind
+  at: string
+  user_id: string
+  tool: string | null
+  reason: string | null
+  detail: string
+}
+
 export type Overview = {
   total_users: number
   signups_24h: number
@@ -137,8 +184,52 @@ export type Overview = {
   generations_stuck: number
   generations_failed_7d: number
   outstanding_credits: number
+  abandoned_checkouts: number
+  queue_open: number
   stage_counts: Partial<Record<LifecycleStage, number>>
 }
 
-/** Result shape for server actions driven by useActionState. */
-export type ActionResult = { ok: boolean; message: string } | null
+export type JobDetail = {
+  tool: string
+  id: string
+  status: string
+  state: GenerationRow["state"]
+  created_at: string
+  updated_at: string | null
+  error_message: string | null
+  cost: number
+  facts: { label: string; value: string }[]
+  /** null when this tool doesn't track returned credits. */
+  credit: "returned" | "not_returned" | null
+}
+
+export type FocusDetail =
+  | { kind: "job"; ref: string; handled: boolean; job: JobDetail }
+  | { kind: "payment"; ref: string; handled: boolean; payment: PaymentRow; webhooks: WebhookRow[] }
+  | { kind: "checkout"; ref: string; handled: boolean; checkout: CheckoutRow }
+  | { kind: "feedback"; ref: string; handled: boolean; feedback: FeedbackRow; job: JobDetail | null }
+
+export type MediaItem = {
+  label: string
+  kind: "image" | "video"
+  /** Sized for the screen. */
+  src: string
+  /** Full-size link. Opening it is written to the audit log. */
+  full: string
+  ref?: string
+}
+
+export type HistoryEvent = {
+  key: string
+  at: string
+  title: string
+  detail?: string
+  /** Signed credit change, when one is known. */
+  credits?: number
+  tone: "good" | "warn" | "bad" | "idle"
+  /** Value for ?focus= when this event can be opened. */
+  ref?: string
+}
+
+/** Result shape for admin server actions. */
+export type ActionResult = { ok: boolean; message: string }

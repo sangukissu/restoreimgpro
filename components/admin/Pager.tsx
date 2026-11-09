@@ -1,12 +1,14 @@
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export function parsePage(value: string | undefined) {
   return Math.max(1, Number.parseInt(value ?? "1", 10) || 1)
 }
 
-/** Prev / next links that keep the page's other query params (filters, search, sort). */
+const STEP = "inline-flex h-11 items-center gap-1 rounded-full bg-surface-2 px-4 text-[14px] font-medium text-ink-3 transition-colors hover:bg-surface-3"
+
+/** Previous and next, keeping the page's filters. */
 export function Pager({
   basePath,
   params,
@@ -36,25 +38,20 @@ export function Pager({
   const last = Math.min(total, page * pageSize)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
-      <span className="tabular-nums">
+    <div className="flex items-center justify-between gap-2 pt-1">
+      <span className="text-[13px] tabular-nums text-ink-6">
         {first.toLocaleString()}–{last.toLocaleString()} of {total.toLocaleString()} {noun}
       </span>
-      <div className="flex items-center gap-2">
-        <Button asChild variant="outline" size="sm" className={page <= 1 ? "pointer-events-none opacity-50" : ""}>
-          <Link href={href(page - 1)} aria-disabled={page <= 1} scroll={false}>
-            <ChevronLeft className="size-4" /> Prev
+      {totalPages > 1 && (
+        <div className="flex items-center gap-1.5">
+          <Link href={href(page - 1)} aria-label="Previous page" aria-disabled={page <= 1} className={cn(STEP, page <= 1 && "pointer-events-none opacity-40")}>
+            <ChevronLeft className="size-4" />
           </Link>
-        </Button>
-        <span className="tabular-nums">
-          Page {page} of {totalPages}
-        </span>
-        <Button asChild variant="outline" size="sm" className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>
-          <Link href={href(page + 1)} aria-disabled={page >= totalPages} scroll={false}>
-            Next <ChevronRight className="size-4" />
+          <Link href={href(page + 1)} aria-label="Next page" aria-disabled={page >= totalPages} className={cn(STEP, page >= totalPages && "pointer-events-none opacity-40")}>
+            <ChevronRight className="size-4" />
           </Link>
-        </Button>
-      </div>
+        </div>
+      )}
     </div>
   )
 }
