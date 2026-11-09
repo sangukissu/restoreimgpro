@@ -1,6 +1,7 @@
 "use client"
 
 import { FONT as F } from "@/lib/christmas-card/fonts"
+import { catalogEntry } from "@/lib/christmas-card/catalog"
 import type { CardDesign, DesignProps } from "@/lib/christmas-card/types"
 import { Bg, CX, Foil, Grain, H, Photo, Snow, T, W, fir, rng, star, useSvgId } from "./art"
 
@@ -120,10 +121,7 @@ const family = { key: "family", label: "Signed by", placeholder: "The Sharma fam
 
 export const MODERN_DESIGNS: CardDesign[] = [
   {
-    id: "north-light",
-    name: "North Light",
-    blurb: "Aurora over a silent forest, and all of you beneath it.",
-    collection: "Modern",
+    ...catalogEntry("north-light"),
     photos: [{ label: "Your family", windowWidth: 1165 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Peace on Earth", line: "However far apart we are, it's the same sky.", family: "From all of us" },
@@ -137,10 +135,7 @@ export const MODERN_DESIGNS: CardDesign[] = [
     Front: NorthLight,
   },
   {
-    id: "big-noel",
-    name: "Big Noël",
-    blurb: "One word, one photograph. Nothing to get in the way.",
-    collection: "Modern",
+    ...catalogEntry("big-noel"),
     photos: [{ label: "Your family", windowWidth: 1575 }],
     fields: [greeting, line, family, { key: "year", label: "Year" }],
     defaults: { greeting: "Noël", line: "Wishing you a season of small, good things.", family: "The whole family", year: "2026" },
@@ -154,10 +149,7 @@ export const MODERN_DESIGNS: CardDesign[] = [
     Front: BigNoel,
   },
   {
-    id: "two-inks",
-    name: "Two Inks",
-    blurb: "Risograph on uncoated stock, slightly and deliberately off-register.",
-    collection: "Modern",
+    ...catalogEntry("two-inks"),
     photos: [{ label: "Your family", windowWidth: 1223 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Jolly", line: "Merry Christmas and a very happy new year", family: "From all of us" },

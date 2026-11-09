@@ -1,6 +1,7 @@
 "use client"
 
 import { FONT as F } from "@/lib/christmas-card/fonts"
+import { catalogEntry } from "@/lib/christmas-card/catalog"
 import type { CardDesign, DesignProps, Palette } from "@/lib/christmas-card/types"
 import { Bg, CX, Grain, H, Photo, Snow, T, W, stampEdge, star, useSvgId } from "./art"
 
@@ -189,10 +190,7 @@ const family = { key: "family", label: "Signed by", placeholder: "With love, the
 
 export const MEMORY_DESIGNS: CardDesign[] = [
   {
-    id: "par-avion",
-    name: "Par Avion",
-    blurb: "A stamp from home, postmarked for whoever couldn't be there.",
-    collection: "Memories",
+    ...catalogEntry("par-avion"),
     photos: [{ label: "Your family", windowWidth: 1103 }],
     fields: [
       { key: "greeting", label: "Greeting" },
@@ -212,10 +210,7 @@ export const MEMORY_DESIGNS: CardDesign[] = [
     Front: Airmail,
   },
   {
-    id: "slide-night",
-    name: "Slide Night",
-    blurb: "The projector comes out. Your family, in a cardboard slide mount.",
-    collection: "Memories",
+    ...catalogEntry("slide-night"),
     photos: [{ label: "Your family", windowWidth: 1095 }],
     fields: [
       { key: "greeting", label: "Greeting" },
@@ -234,10 +229,7 @@ export const MEMORY_DESIGNS: CardDesign[] = [
     Front: Slide,
   },
   {
-    id: "on-the-line",
-    name: "On the Line",
-    blurb: "Three prints, pegged up under the fairy lights.",
-    collection: "Memories",
+    ...catalogEntry("on-the-line"),
     photos: [
       { label: "The big one", windowWidth: 960 },
       { label: "Left print", windowWidth: 476 },
@@ -260,10 +252,7 @@ export const MEMORY_DESIGNS: CardDesign[] = [
     Front: Line,
   },
   {
-    id: "family-gazette",
-    name: "The Family Gazette",
-    blurb: "Your year, reported on the front page.",
-    collection: "Memories",
+    ...catalogEntry("family-gazette"),
     photos: [{ label: "Front page photo", windowWidth: 1285 }],
     fields: [
       { key: "family", label: "Family name", placeholder: "Sharma", maxLength: 24 },

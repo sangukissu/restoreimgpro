@@ -1,6 +1,7 @@
 "use client"
 
 import { FONT as F } from "@/lib/christmas-card/fonts"
+import { catalogEntry } from "@/lib/christmas-card/catalog"
 import type { CardDesign, DesignProps, Palette } from "@/lib/christmas-card/types"
 import { Bg, CX, Foil, Grain, H, Holly, Photo, Selburose, Snow, T, W, archPath, fir, lancetPath, rng, star, useSvgId } from "./art"
 
@@ -278,10 +279,7 @@ const family = { key: "family", label: "Signed by", placeholder: "With love, the
 
 export const PRINT_DESIGNS: CardDesign[] = [
   {
-    id: "julekort",
-    name: "Julekort",
-    blurb: "A two-colour Norwegian block print, knitwear and all.",
-    collection: "Printmaking",
+    ...catalogEntry("julekort"),
     photos: [{ label: "Your family", windowWidth: 1195 }],
     fields: [greeting, line],
     defaults: { greeting: "God Jul", line: "Peace to your house this Christmas" },
@@ -295,10 +293,7 @@ export const PRINT_DESIGNS: CardDesign[] = [
     Front: Julekort,
   },
   {
-    id: "atomic-noel",
-    name: "Atomic Noël",
-    blurb: "1957. A tinsel tree and a very good sofa.",
-    collection: "Printmaking",
+    ...catalogEntry("atomic-noel"),
     photos: [{ label: "Your family", windowWidth: 1111 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Merry & Bright", line: "Peace on earth, good snacks to all.", family: "From all of us" },
@@ -312,10 +307,7 @@ export const PRINT_DESIGNS: CardDesign[] = [
     Front: Atomic,
   },
   {
-    id: "rose-window",
-    name: "Rose Window",
-    blurb: "Your family, set in leaded glass and lit from behind.",
-    collection: "Printmaking",
+    ...catalogEntry("rose-window"),
     photos: [{ label: "Your family", windowWidth: 1165 }],
     fields: [greeting, line, family],
     defaults: { greeting: "O Holy Night", line: "May the peace of Christmas fill your home.", family: "With love from all of us" },
@@ -329,10 +321,7 @@ export const PRINT_DESIGNS: CardDesign[] = [
     Front: RoseWindow,
   },
   {
-    id: "holly-gilt",
-    name: "Holly & Gilt",
-    blurb: "An engraved Victorian wreath, with real weight to it.",
-    collection: "Printmaking",
+    ...catalogEntry("holly-gilt"),
     photos: [{ label: "Your family", windowWidth: 1056 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Merry Christmas", line: "With every good wish for the season and the year to come.", family: "The whole family" },
@@ -346,10 +335,7 @@ export const PRINT_DESIGNS: CardDesign[] = [
     Front: HollyGilt,
   },
   {
-    id: "grand-hotel",
-    name: "Grand Hotel",
-    blurb: "Gilded Art Deco, for a family that dresses for dinner.",
-    collection: "Printmaking",
+    ...catalogEntry("grand-hotel"),
     photos: [{ label: "Your family", windowWidth: 1145 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Merry Christmas", line: "And a most glamorous new year", family: "From all of us" },

@@ -1,6 +1,7 @@
 "use client"
 
 import { FONT as F } from "@/lib/christmas-card/fonts"
+import { catalogEntry } from "@/lib/christmas-card/catalog"
 import type { CardDesign, DesignProps, Palette } from "@/lib/christmas-card/types"
 import { Bauble, Bg, CX, Foil, Frangipani, Grain, H, Photo, Snow, T, W, archPath, fir, rng, star, useCard, useSvgId } from "./art"
 
@@ -308,10 +309,7 @@ const TREE_SLOTS = Array.from({ length: 8 }, (_, i) => ({ label: `Person ${i + 1
 
 export const HOME_DESIGNS: CardDesign[] = [
   {
-    id: "the-24th-door",
-    name: "The 24th Door",
-    blurb: "An advent calendar, open at the only door that matters.",
-    collection: "Close to home",
+    ...catalogEntry("the-24th-door"),
     photos: [{ label: "Your family", windowWidth: 1190 }],
     fields: [greeting],
     defaults: { greeting: "Worth the wait" },
@@ -325,10 +323,7 @@ export const HOME_DESIGNS: CardDesign[] = [
     Front: Advent,
   },
   {
-    id: "all-on-one-tree",
-    name: "All on One Tree",
-    blurb: "One photo of each person, up to eight, all on the same tree.",
-    collection: "Close to home",
+    ...catalogEntry("all-on-one-tree"),
     photos: TREE_SLOTS,
     fields: [
       greeting,
@@ -345,10 +340,7 @@ export const HOME_DESIGNS: CardDesign[] = [
     Front: OneTree,
   },
   {
-    id: "parol",
-    name: "Parol",
-    blurb: "The star lantern that lights up Manila and every porch in Kerala.",
-    collection: "Close to home",
+    ...catalogEntry("parol"),
     photos: [{ label: "Your family", windowWidth: 1175 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Maligayang Pasko", line: "Sending the warmth of home to wherever you are.", family: "" },
@@ -362,10 +354,7 @@ export const HOME_DESIGNS: CardDesign[] = [
     Front: Parol,
   },
   {
-    id: "southern-summer",
-    name: "Southern Summer",
-    blurb: "For everyone having Christmas lunch in a swimsuit.",
-    collection: "Close to home",
+    ...catalogEntry("southern-summer"),
     photos: [{ label: "Your family", windowWidth: 1195 }],
     fields: [greeting, line, family],
     defaults: { greeting: "Merry Christmas", line: "From down under, with sunscreen on", family: "" },
@@ -379,10 +368,7 @@ export const HOME_DESIGNS: CardDesign[] = [
     Front: Summer,
   },
   {
-    id: "one-candle",
-    name: "One Candle",
-    blurb: "A quiet card, for a Christmas when someone is missed.",
-    collection: "Close to home",
+    ...catalogEntry("one-candle"),
     photos: [{ label: "Their photo (optional)", windowWidth: 600, optional: true }],
     fields: [
       { key: "greeting", label: "Words", multiline: true },

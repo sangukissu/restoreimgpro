@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { createRoot } from "react-dom/client"
 import { flushSync } from "react-dom"
@@ -13,7 +14,9 @@ import { cardToJpeg, cardToShareImage, facesToPdf, rasterizeFace, saveBlob } fro
 import { clearCardDraft, loadCardDraft, saveCardDraft } from "@/lib/christmas-card/draft"
 import { OCCASIONS, occasionById } from "@/lib/christmas-card/words"
 import type { CardDesign, CardPhoto, Collection, Fields, Treatment } from "@/lib/christmas-card/types"
+import { cardPreviewSrc } from "@/lib/christmas-card/catalog"
 import { CARD_DESIGNS, CardFace, designById, type BackContent } from "./card-face"
+import { StaticGallery } from "./static-gallery"
 
 const MAX_SLOTS = 8
 const SAMPLE_SOURCES = [
@@ -304,6 +307,9 @@ export default function CardStudio() {
 
   /* Choosing and starting over */
 
+  const scrollToStudio = () =>
+    requestAnimationFrame(() => document.getElementById("card-studio")?.scrollIntoView({ block: "start" }))
+
   const chooseDesign = (id: string) => {
     setDesignId(id)
     setSide("front")
@@ -313,7 +319,7 @@ export default function CardStudio() {
     setMessage("")
     setSlots((current) => current.map((slot) => (slot ? { ...slot, zoom: 1, x: 0, y: 0 } : slot)))
     trackEvent("card_maker_design_chosen", { design: id })
-    window.scrollTo({ top: 0 })
+    scrollToStudio()
   }
 
   const startOver = () => {
@@ -390,17 +396,7 @@ export default function CardStudio() {
   }
 
   if (!ready) {
-    return (
-      <div className="mx-auto w-full max-w-[1180px] px-4 pt-8" aria-busy="true">
-        <div className="h-9 w-64 animate-pulse rounded-full bg-surface-2" />
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="aspect-[5/7] animate-pulse rounded-[10px] bg-surface-2" />
-          ))}
-        </div>
-        {error ? <div className="mt-6 text-[14px] text-red-700">{error}</div> : null}
-      </div>
-    )
+    return error ? <div role="alert" className="mx-auto max-w-[1180px] px-4 py-10 text-[14px] text-red-700 dark:text-red-300">{error}</div> : <StaticGallery />
   }
 
   const hiddenInput = (
@@ -422,11 +418,9 @@ export default function CardStudio() {
   if (!design || !palette) {
     const shown = CARD_DESIGNS.filter((d) => collection === "All" || d.collection === collection)
     return (
-      <div className="mx-auto w-full max-w-[1180px] px-3 pb-20 pt-5 sm:px-6 sm:pt-8">
+      <div id="card-studio" className="mx-auto w-full max-w-[1180px] scroll-mt-20 px-3 pb-10 sm:px-6">
         {hiddenInput}
-        <h1 className="!text-[30px] !leading-[1.12] !tracking-[-0.03em] sm:!text-[42px]">Make your Christmas card</h1>
-
-        <div className="mt-4 sm:mt-5">
+        <div>
           {hasOwnPhoto ? (
             <div className="flex items-center gap-3 rounded-[16px] bg-surface-2 px-3.5 py-2.5 text-[14px] text-ink-4">
               <Check className="size-4 shrink-0 text-primary" strokeWidth={2.4} />
@@ -460,21 +454,25 @@ export default function CardStudio() {
           {shown.map((d) => {
             const index = Math.min(paletteBy[d.id] ?? 0, d.palettes.length - 1)
             return (
-              <li key={d.id}>
+              <li key={d.id} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 420px" }}>
                 <button type="button" onClick={() => chooseDesign(d.id)} className={`group block w-full rounded-[10px] text-left ${FOCUS}`}>
                   <span className="block overflow-hidden rounded-[6px] shadow-[0_1px_2px_rgba(30,20,10,0.14),0_14px_30px_-14px_rgba(30,20,10,0.42)] transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_2px_3px_rgba(30,20,10,0.16),0_24px_40px_-14px_rgba(30,20,10,0.5)] motion-reduce:transition-none">
-                    <CardFace
-                      design={d}
-                      palette={d.palettes[index]}
-                      fields={{ ...d.defaults, ...fieldsBy[d.id] }}
-                      photos={photosFor(d, treatmentBy[d.id] ?? d.treatment, inkFor(d, index), 420, true)}
-                      side="front"
-                      back={back}
-                      grainUrl=""
-                      fontsVersion={fontsVersion}
-                      detail={false}
-                      className="block h-auto w-full"
-                    />
+                    {!hasOwnPhoto && !fieldsBy[d.id] && !paletteBy[d.id] && !treatmentBy[d.id] ? (
+                      <Image src={cardPreviewSrc(d.id)} alt="" width={720} height={1008} sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 270px" className="block h-auto w-full" />
+                    ) : (
+                      <CardFace
+                        design={d}
+                        palette={d.palettes[index]}
+                        fields={{ ...d.defaults, ...fieldsBy[d.id] }}
+                        photos={photosFor(d, treatmentBy[d.id] ?? d.treatment, inkFor(d, index), 420, true)}
+                        side="front"
+                        back={back}
+                        grainUrl=""
+                        fontsVersion={fontsVersion}
+                        detail={false}
+                        className="block h-auto w-full"
+                      />
+                    )}
                   </span>
                   <span className="mt-2.5 block text-[15px] font-medium text-ink">{d.name}</span>
                   <span className="mt-0.5 block text-[13.5px] leading-[1.4] text-ink-6">{d.blurb}</span>
@@ -724,12 +722,12 @@ export default function CardStudio() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-2 pb-16 pt-1 sm:px-6 sm:pt-4">
+    <div id="card-studio" className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-2 pb-10 sm:px-6">
       {hiddenInput}
       <div className="grid gap-1.5 rounded-[22px] bg-surface-2 p-1 sm:gap-2 sm:rounded-[30px] sm:p-2 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section aria-label="Your card" className="sticky top-1 z-20 flex min-w-0 flex-col rounded-[18px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:rounded-[24px] lg:top-3 lg:self-start">
+        <section aria-label="Your card" className="sticky top-[66px] z-20 flex min-w-0 flex-col rounded-[18px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:top-[74px] sm:rounded-[24px] lg:top-[84px] lg:self-start">
           <div className="flex items-center justify-between gap-2 px-2.5 pt-2 sm:px-4 sm:pt-3">
-            <button type="button" onClick={() => setDesignId(null)} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-medium text-ink-5 hover:text-ink ${FOCUS}`}>
+            <button type="button" onClick={() => { setDesignId(null); scrollToStudio() }} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-medium text-ink-5 hover:text-ink ${FOCUS}`}>
               <ArrowLeft className="size-4" />
               All cards
             </button>
@@ -743,8 +741,8 @@ export default function CardStudio() {
           </div>
 
           <div className="flex flex-1 items-center justify-center px-3 pb-3 pt-2 sm:p-5">
-            <div className="h-[42dvh] sm:h-[56vh] lg:h-[min(760px,calc(100dvh-130px))]" style={{ aspectRatio: "5 / 7", perspective: "2200px" }} ref={cardBox}>
-              <div className="relative size-full transition-transform duration-700 motion-reduce:transition-none" style={{ transformStyle: "preserve-3d", transform: side === "back" ? "rotateY(180deg)" : "none", transitionTimingFunction: "cubic-bezier(0.32,0.72,0,1)" }}>
+            <div className="h-[38svh] sm:h-[52svh] lg:h-[min(720px,calc(100svh-180px))]" style={{ aspectRatio: "5 / 7", perspective: "2200px" }} ref={cardBox}>
+              <div className="relative size-full transition-transform duration-700 will-change-transform motion-reduce:transition-none" style={{ transformStyle: "preserve-3d", transform: side === "back" ? "rotateY(180deg)" : "none", transitionTimingFunction: "cubic-bezier(0.32,0.72,0,1)" }}>
                 {(["front", "back"] as const).map((face) => (
                   <div
                     key={face}
