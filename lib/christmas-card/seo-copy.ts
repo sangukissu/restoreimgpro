@@ -73,7 +73,7 @@ export const CARD_FAQS: FAQItem[] = [
   },
   {
     question: "What size is the card?",
-    answer: "Cards are 5×7 inches. The picture files are 1500 × 2100 pixels, and the PDF includes an extra 1/8 inch around every edge for printers to trim. A small photo can look soft in print, and we'll tell you if yours might.",
+    answer: "Cards are 5×7 inches. On most devices the files are 3000 × 4200 pixels, which is 600 dpi, and the PDF includes an extra 1/8 inch around every edge for printers to trim. A small photo can look soft in print, and we'll tell you if yours might.",
   },
   {
     question: "Where can I get my Christmas cards printed?",

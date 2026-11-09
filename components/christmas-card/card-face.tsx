@@ -102,8 +102,11 @@ type CardFaceProps = {
   /** Paper grain and full snowfall: on for the main card and exports, off for small previews. */
   detail?: boolean
   interactive?: boolean
+  /** Print files: device pixels per card unit. */
+  outputScale?: number
   onPhotoDown?: (slot: number, event: PointerEvent<SVGElement>, overflowX: number, overflowY: number) => void
   onEmptyClick?: (slot: number) => void
+  onMeasure?: (slot: number, overflowX: number, overflowY: number) => void
   className?: string
 }
 
@@ -119,8 +122,10 @@ export function CardFace({
   bleed = false,
   detail = true,
   interactive = false,
+  outputScale = 1,
   onPhotoDown,
   onEmptyClick,
+  onMeasure,
   className,
 }: CardFaceProps) {
   const Front = design.Front
@@ -128,14 +133,16 @@ export function CardFace({
     ? `0 0 ${CARD_W} ${CARD_H}`
     : `${CARD_BLEED} ${CARD_BLEED} ${CARD_W - CARD_BLEED * 2} ${CARD_H - CARD_BLEED * 2}`
   return (
-    <CardCtx.Provider value={{ photos, grainUrl, interactive, detail, fontsVersion, onPhotoDown, onEmptyClick }}>
+    <CardCtx.Provider value={{ photos, grainUrl, interactive, detail, fontsVersion, outputScale, onPhotoDown, onEmptyClick, onMeasure }}>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         xmlnsXlink="http://www.w3.org/1999/xlink"
-        width={CARD_W}
-        height={CARD_H}
+        width={CARD_W * outputScale}
+        height={CARD_H * outputScale}
         viewBox={viewBox}
         className={className}
+        /* Only the photos take touches, so words and frames drawn over them can't block a drag. */
+        style={interactive ? { pointerEvents: "none" } : undefined}
         role="img"
         aria-label={`${design.name}, ${side}`}
       >

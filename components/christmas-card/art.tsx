@@ -13,8 +13,12 @@ export type CardContext = {
   interactive: boolean
   detail: boolean
   fontsVersion: number
+  /** Device pixels per card unit in a print file. */
+  outputScale: number
   onPhotoDown?: (slot: number, event: PointerEvent<SVGElement>, overflowX: number, overflowY: number) => void
   onEmptyClick?: (slot: number) => void
+  /** Reports how much of the photo is hidden in each direction, so the controls only offer real moves. */
+  onMeasure?: (slot: number, overflowX: number, overflowY: number) => void
 }
 
 export const CardCtx = createContext<CardContext>({
@@ -23,6 +27,7 @@ export const CardCtx = createContext<CardContext>({
   interactive: false,
   detail: true,
   fontsVersion: 0,
+  outputScale: 1,
 })
 
 export const useCard = () => useContext(CardCtx)
@@ -181,14 +186,14 @@ type PhotoProps = {
 }
 
 export function Photo({ slot, x, y, w, h, clip, radius = 0, empty, emptyInk }: PhotoProps) {
-  const { photos, interactive, onPhotoDown, onEmptyClick } = useCard()
+  const { photos, interactive, outputScale, onPhotoDown, onEmptyClick, onMeasure } = useCard()
   const id = useSvgId()
   const photo = photos[slot]
   const shape = clip ? <path d={clip} /> : <rect x={x} y={y} width={w} height={h} rx={radius} />
 
   if (!photo) {
     return (
-      <g onClick={interactive ? () => onEmptyClick?.(slot) : undefined} style={interactive ? { cursor: "pointer" } : undefined}>
+      <g onClick={interactive ? () => onEmptyClick?.(slot) : undefined} style={interactive ? { cursor: "pointer", pointerEvents: "all" } : undefined}>
         <clipPath id={id}>{shape}</clipPath>
         <rect x={x} y={y} width={w} height={h} fill={empty} clipPath={`url(#${id})`} />
         <g stroke={emptyInk} strokeWidth={Math.max(4, Math.min(w, h) * 0.012)} strokeLinecap="round" opacity={0.55}>
@@ -204,22 +209,39 @@ export function Photo({ slot, x, y, w, h, clip, radius = 0, empty, emptyInk }: P
   const drawnH = photo.height * scale
   const overflowX = drawnW - w
   const overflowY = drawnH - h
+  if (interactive) onMeasure?.(slot, overflowX, overflowY)
+
+  const left = x - overflowX / 2 + (photo.x * overflowX) / 2
+  const top = y - overflowY / 2 + (photo.y * overflowY) / 2
+
+  let placed = { href: photo.url, x: left, y: top, width: drawnW, height: drawnH }
+  if (photo.render) {
+    // Print file: only the part that shows, plus a margin for shaped windows, lined up to whole pixels.
+    const margin = 48
+    const snap = (value: number, round: (n: number) => number) => round(value * outputScale) / outputScale
+    const from = { x: snap(Math.max(left, x - margin), Math.floor), y: snap(Math.max(top, y - margin), Math.floor) }
+    const to = { x: snap(Math.min(left + drawnW, x + w + margin), Math.ceil), y: snap(Math.min(top + drawnH, y + h + margin), Math.ceil) }
+    placed = {
+      href: photo.render(
+        { sx: (from.x - left) / scale, sy: (from.y - top) / scale, sw: (to.x - from.x) / scale, sh: (to.y - from.y) / scale },
+        Math.round((to.x - from.x) * outputScale),
+        Math.round((to.y - from.y) * outputScale),
+      ),
+      x: from.x,
+      y: from.y,
+      width: to.x - from.x,
+      height: to.y - from.y,
+    }
+  }
 
   return (
     <g
       clipPath={`url(#${id})`}
-      style={interactive ? { cursor: "grab", touchAction: "none" } : undefined}
+      style={interactive ? { cursor: "grab", touchAction: "none", pointerEvents: "all" } : undefined}
       onPointerDown={interactive ? (event) => onPhotoDown?.(slot, event, overflowX, overflowY) : undefined}
     >
       <clipPath id={id}>{shape}</clipPath>
-      <image
-        href={photo.url}
-        x={x - overflowX / 2 + (photo.x * overflowX) / 2}
-        y={y - overflowY / 2 + (photo.y * overflowY) / 2}
-        width={drawnW}
-        height={drawnH}
-        preserveAspectRatio="none"
-      />
+      <image {...placed} preserveAspectRatio="none" />
     </g>
   )
 }

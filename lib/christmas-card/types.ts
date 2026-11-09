@@ -53,4 +53,15 @@ export type CardDesign = {
   Front: ComponentType<DesignProps>
 }
 
-export type CardPhoto = { url: string; width: number; height: number; zoom: number; x: number; y: number }
+export type PhotoRegion = { sx: number; sy: number; sw: number; sh: number }
+
+export type CardPhoto = {
+  url: string
+  width: number
+  height: number
+  zoom: number
+  x: number
+  y: number
+  /** For print files: cuts exactly the part of the original that shows, at exactly the pixels it will fill. */
+  render?: (region: PhotoRegion, width: number, height: number) => string
+}

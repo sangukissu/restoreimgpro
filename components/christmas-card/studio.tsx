@@ -10,11 +10,12 @@ import { DropZone, FOCUS } from "@/components/workspace/kit"
 import { trackEvent } from "@/lib/analytics"
 import { loadCardFonts } from "@/lib/christmas-card/fonts"
 import { isHeic, PHOTO_ACCEPT, readablePhoto } from "@/lib/christmas-card/heic"
-import { loadImage, makeGrainTile, renderPhoto, type PrintInk } from "@/lib/christmas-card/photo"
-import { cardToJpeg, cardToShareImage, facesToPdf, rasterizeFace, saveBlob } from "@/lib/christmas-card/export"
+import { loadImage, renderPhoto, renderPhotoRegion, type PrintInk } from "@/lib/christmas-card/photo"
+import { bestExportScale, cardToJpeg, cardToShareImage, facesToPdf, rasterizeFace, saveBlob } from "@/lib/christmas-card/export"
+import { subscribeCardQueue, takeCardQueue } from "@/lib/christmas-card/queue"
 import { clearCardDraft, loadCardDraft, saveCardDraft } from "@/lib/christmas-card/draft"
 import { OCCASIONS, occasionById } from "@/lib/christmas-card/words"
-import type { CardDesign, CardPhoto, Collection, Fields, Treatment } from "@/lib/christmas-card/types"
+import type { CardDesign, CardPhoto, Collection, Fields, PhotoRegion, Treatment } from "@/lib/christmas-card/types"
 import { cardPreviewSrc } from "@/lib/christmas-card/catalog"
 import { CARD_DESIGNS, CardFace, designById, type BackContent } from "./card-face"
 import { StaticGallery } from "./static-gallery"
@@ -80,13 +81,31 @@ function useCachedPhotos() {
 
 const PHONE_QUERY = "(max-width: 1023.98px)"
 
+/** A tall photo opens on its upper part, where the faces usually are, instead of its middle. */
+const startingFrame = (image: HTMLImageElement) => ({ zoom: 1, x: 0, y: image.naturalHeight > image.naturalWidth * 1.05 ? 0.72 : 0.2 })
+
+function RangeRow({ label, start, end, value, min, max, onChange }: { label: string; start?: string; end?: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
+  return (
+    <label className="block">
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[13px] font-medium text-ink-5">{label}</span>
+        {start ? (
+          <span className="text-[12.5px] text-ink-6">
+            {start} · {end}
+          </span>
+        ) : null}
+      </span>
+      <input type="range" min={min} max={max} step={0.01} value={value} onChange={(event) => onChange(Number(event.target.value))} className="h-9 w-full touch-pan-y accent-[var(--primary)]" />
+    </label>
+  )
+}
+
 const LABEL = "mb-1.5 block text-[13px] font-medium text-ink-5"
 const INPUT = `w-full rounded-[12px] bg-surface px-3 text-[16px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`
 
 export default function CardStudio() {
   const [ready, setReady] = useState(false)
   const [fontsVersion, setFontsVersion] = useState(0)
-  const [grainUrl, setGrainUrl] = useState("")
   const [samples, setSamples] = useState<HTMLImageElement[]>([])
 
   const [designId, setDesignId] = useState<string | null>(null)
@@ -113,6 +132,8 @@ export default function CardStudio() {
   const asideRef = useRef<HTMLElement>(null)
   const returnTo = useRef<{ id: string; top: number } | null>(null)
   const pushedHistory = useRef(false)
+  const measured = useRef<Record<number, { x: number; y: number }>>({})
+  const [movable, setMovable] = useState({ x: false, y: false })
   const fileInput = useRef<HTMLInputElement>(null)
   const uploadSlot = useRef(0)
   const wordIndex = useRef(0)
@@ -121,15 +142,19 @@ export default function CardStudio() {
   /* Fonts, paper and the sample family, then anything saved from last time. */
   useEffect(() => {
     let cancelled = false
+    // None of this holds the page up: the gallery is already on screen, and text re-measures once fonts land.
+    void loadCardFonts().then(() => {
+      if (!cancelled) setFontsVersion(1)
+    })
+    void Promise.all(SAMPLE_SOURCES.map((source) => loadImage(source)))
+      .then((loaded) => {
+        if (!cancelled) setSamples(loaded)
+      })
+      .catch(() => undefined)
+
     void (async () => {
-      setGrainUrl(makeGrainTile())
-      const [, loaded, draft] = await Promise.all([
-        loadCardFonts(),
-        Promise.all(SAMPLE_SOURCES.map((source) => loadImage(source))),
-        loadCardDraft<Draft>(),
-      ])
+      const draft = await loadCardDraft<Draft>().catch(() => null)
       if (cancelled) return
-      setSamples(loaded)
       if (draft) {
         setDesignId(draft.designId && CARD_DESIGNS.some((d) => d.id === draft.designId) ? draft.designId : null)
         setPaletteBy(draft.paletteBy ?? {})
@@ -152,11 +177,10 @@ export default function CardStudio() {
         }
       }
       if (!cancelled) {
-        setFontsVersion(1)
         setReady(true)
         trackEvent("card_maker_opened")
       }
-    })().catch(() => setError("The card maker couldn't load. Please refresh the page."))
+    })().catch(() => setReady(true))
     return () => {
       cancelled = true
     }
@@ -295,9 +319,10 @@ export default function CardStudio() {
       try {
         for (const [index, file] of chosen.entries()) {
           const blob = await readablePhoto(file)
+          const image = await loadImage(URL.createObjectURL(blob))
           loaded.push({
             index: startSlot + index,
-            photo: { id: `${file.name}-${file.size}-${file.lastModified}`, image: await loadImage(URL.createObjectURL(blob)), blob, zoom: 1, x: 0, y: 0 },
+            photo: { id: `${file.name}-${file.size}-${file.lastModified}`, image, blob, ...startingFrame(image) },
           })
         }
       } catch {
@@ -333,6 +358,9 @@ export default function CardStudio() {
     setSlots((current) => current.map((slot, i) => (i === activeSlot && slot ? { ...slot, ...patch } : slot)))
 
   const cardBox = useRef<HTMLDivElement>(null)
+  const onMeasure = useCallback((slot: number, x: number, y: number) => {
+    measured.current[slot] = { x, y }
+  }, [])
 
   const onPhotoDown = useCallback(
     (slotIndex: number, event: ReactPointerEvent<SVGElement>, overflowX: number, overflowY: number) => {
@@ -422,7 +450,7 @@ export default function CardStudio() {
     setActiveSlot(0)
     setMade(false)
     setMessage("")
-    setSlots((current) => current.map((slot) => (slot ? { ...slot, zoom: 1, x: 0, y: 0 } : slot)))
+    setSlots((current) => current.map((slot) => (slot ? { ...slot, ...startingFrame(slot.image) } : slot)))
     trackEvent("card_maker_design_chosen", { design: id })
     if (window.matchMedia(PHONE_QUERY).matches) {
       returnTo.current = { id, top: document.querySelector(`[data-card="${id}"]`)?.getBoundingClientRect().top ?? 0 }
@@ -447,25 +475,32 @@ export default function CardStudio() {
 
   /* Files */
 
-  const rasterize = async (face: "front" | "back", bleed: boolean) => {
+  const rasterize = async (face: "front" | "back", bleed: boolean, scale: number) => {
     if (!design || !palette) throw new Error("Choose a card first")
     const ink = inkFor(design, paletteIndex)
-    const edge = design.photos.length > 1 ? 1400 : 2600
     const photos = design.photos.map((_, i) => {
       const slot = slots[i]
       if (!slot) return null
-      return { url: photoFor(slot.id, slot.image, treatment, edge, ink), width: slot.image.naturalWidth, height: slot.image.naturalHeight, zoom: slot.zoom, x: slot.x, y: slot.y }
+      return {
+        url: "",
+        width: slot.image.naturalWidth,
+        height: slot.image.naturalHeight,
+        zoom: slot.zoom,
+        x: slot.x,
+        y: slot.y,
+        render: (region: PhotoRegion, width: number, height: number) => renderPhotoRegion(slot.image, treatment, region, width, height, ink),
+      }
     })
     const host = document.createElement("div")
     const root = createRoot(host)
     flushSync(() =>
       root.render(
-        <CardFace design={design} palette={palette} fields={fields} photos={photos} side={face} back={back} grainUrl={grainUrl} fontsVersion={fontsVersion} bleed={bleed} />,
+        <CardFace design={design} palette={palette} fields={fields} photos={photos} side={face} back={back} grainUrl="" fontsVersion={fontsVersion} bleed outputScale={scale} />,
       ),
     )
     const markup = host.innerHTML
     root.unmount()
-    return rasterizeFace(markup, bleed)
+    return rasterizeFace(markup, bleed, scale)
   }
 
   const needsPhoto = design ? !design.photos.every((p) => p.optional) && !design.photos.some((_, i) => slots[i]) : false
@@ -478,16 +513,29 @@ export default function CardStudio() {
     setMessage("")
     try {
       await new Promise((resolve) => setTimeout(resolve, 30))
-      if (kind === "pdf") {
-        const faces = [await rasterize("front", true), await rasterize("back", true)]
-        saveBlob(await facesToPdf(faces), `${fileBase}-print.pdf`)
+      await loadCardFonts()
+      const make = async (scale: number) => {
+        if (kind === "pdf") return { pdf: await facesToPdf([await rasterize("front", true, scale), await rasterize("back", true, scale)], scale) }
+        if (kind === "jpeg") {
+          return { front: await cardToJpeg(await rasterize("front", false, scale), scale), back: await cardToJpeg(await rasterize("back", false, scale), scale) }
+        }
+        return { share: await cardToShareImage(await rasterize("front", false, scale), palette.bg, palette.soft) }
+      }
+      const best = bestExportScale()
+      // A phone short on memory can fail at full size. It still gets a proper 300 dpi file.
+      const made = await make(best).catch((problem) => {
+        if (best === 1) throw problem
+        return make(1)
+      })
+      if (made.pdf) {
+        saveBlob(made.pdf, `${fileBase}-print.pdf`)
         setMessage("Your print file is downloaded: front and back, with a trim margin.")
-      } else if (kind === "jpeg") {
-        saveBlob(await cardToJpeg(await rasterize("front", false)), `${fileBase}-front.jpg`)
-        saveBlob(await cardToJpeg(await rasterize("back", false)), `${fileBase}-back.jpg`)
+      } else if (made.front && made.back) {
+        saveBlob(made.front, `${fileBase}-front.jpg`)
+        saveBlob(made.back, `${fileBase}-back.jpg`)
         setMessage("The front and back are downloaded as 5×7 pictures.")
-      } else {
-        const blob = await cardToShareImage(await rasterize("front", false), palette.bg, palette.soft)
+      } else if (made.share) {
+        const blob = made.share
         const file = new File([blob], `${fileBase}.jpg`, { type: "image/jpeg" })
         if (navigator.canShare?.({ files: [file] })) {
           await navigator.share({ files: [file], title: "Merry Christmas" }).catch(() => undefined)
@@ -505,6 +553,27 @@ export default function CardStudio() {
       setBusy(null)
     }
   }
+
+  /* Anything chosen before the studio arrived. */
+  useEffect(() => {
+    if (!ready) return
+    const drain = () => {
+      const queued = takeCardQueue()
+      if (queued.photos.length) void addFiles(queued.photos, 0)
+      if (queued.design) chooseDesign(queued.design)
+    }
+    drain()
+    return subscribeCardQueue(drain)
+    // Runs once, when the studio is ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
+
+  /* Which directions the active photo can actually move in. */
+  useEffect(() => {
+    const hidden = measured.current[activeSlot]
+    const next = { x: (hidden?.x ?? 0) > 2, y: (hidden?.y ?? 0) > 2 }
+    setMovable((current) => (current.x === next.x && current.y === next.y ? current : next))
+  })
 
   if (!ready) {
     return error ? <div role="alert" className="mx-auto max-w-[1180px] px-4 py-10 text-[14px] text-red-700 dark:text-red-300">{error}</div> : <StaticGallery />
@@ -677,11 +746,17 @@ export default function CardStudio() {
 
         {active ? (
           <div className="mt-3.5">
-            <label className="block">
-              <span className={LABEL}>Zoom</span>
-              <input type="range" min={1} max={3} step={0.01} value={active.zoom} onChange={(e) => updateActive({ zoom: Number(e.target.value) })} className="w-full accent-[var(--primary)]" />
-            </label>
-            <div className="mt-1 text-[13px] text-ink-6">Drag the photo on the card to position it.</div>
+            <div className="grid gap-1">
+              {movable.y ? <RangeRow label="Up and down" start="Top" end="Bottom" min={-1} max={1} value={-active.y} onChange={(value) => updateActive({ y: -value })} /> : null}
+              {movable.x ? <RangeRow label="Left and right" start="Left" end="Right" min={-1} max={1} value={-active.x} onChange={(value) => updateActive({ x: -value })} /> : null}
+              <RangeRow label="Zoom" min={1} max={3} value={active.zoom} onChange={(value) => updateActive({ zoom: value })} />
+            </div>
+            <div className="mt-0.5 flex items-center justify-between gap-3 text-[13px] text-ink-6">
+              <span>You can also drag the photo on the card.</span>
+              <button type="button" onClick={() => updateActive(startingFrame(active.image))} className={`shrink-0 rounded-full px-1.5 py-1 font-medium text-ink-5 underline decoration-edge/30 underline-offset-[3px] ${FOCUS}`}>
+                Reset
+              </button>
+            </div>
             {lowResolution ? <div className="mt-2 rounded-[12px] bg-primary/[0.08] px-3 py-2 text-[13px] leading-[1.45] text-ink-4">This photo is small, so it may look soft in print. It will still look good on a phone.</div> : null}
           </div>
         ) : null}
@@ -899,11 +974,12 @@ export default function CardStudio() {
                       photos={previewPhotos}
                       side={face}
                       back={back}
-                      grainUrl={grainUrl}
+                      grainUrl=""
                       fontsVersion={fontsVersion}
                       interactive={face === "front" && hasOwnPhoto}
                       onPhotoDown={onPhotoDown}
                       onEmptyClick={pickFor}
+                      onMeasure={onMeasure}
                       className="block size-full"
                     />
                   </div>

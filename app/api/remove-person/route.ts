@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
 
     let falOutput: any
     try {
-      const result = await fal.subscribe("google/nano-banana-lite/edit", {
+      const result = await fal.subscribe("google/nano-banana-2.1/edit", {
         input: {
           prompt: buildPrompt(instruction),
           image_urls: [falUrl],

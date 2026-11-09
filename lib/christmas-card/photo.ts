@@ -1,4 +1,4 @@
-import type { Treatment } from "./types"
+import type { PhotoRegion, Treatment } from "./types"
 
 export type PrintInk = { style: "halftone" | "duotone"; dark: string; light: string }
 
@@ -101,7 +101,29 @@ function applyHalftone(canvas: HTMLCanvasElement, context: CanvasRenderingContex
 /** A finished copy of the photo in the chosen look. Faces keep their shape: only tone changes. */
 export function renderPhoto(image: HTMLImageElement, treatment: Treatment, maxEdge: number, ink?: PrintInk) {
   const { canvas, context } = scaledCanvas(image, maxEdge)
-  if (treatment === "print" && ink?.style === "halftone" && maxEdge >= 1200) {
+  applyLook(canvas, context, treatment, ink, false)
+  return canvas.toDataURL("image/jpeg", 0.82)
+}
+
+/**
+ * The print version: straight from the original photo to the exact pixels it will fill on the card,
+ * so the browser never has to resize it again and nothing is lost to a second, rougher scale.
+ */
+export function renderPhotoRegion(image: HTMLImageElement, treatment: Treatment, region: PhotoRegion, width: number, height: number, ink?: PrintInk) {
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.max(1, width)
+  canvas.height = Math.max(1, height)
+  const context = canvas.getContext("2d", { willReadFrequently: treatment !== "natural" })
+  if (!context) throw new Error("This browser can't edit photos.")
+  context.imageSmoothingEnabled = true
+  context.imageSmoothingQuality = "high"
+  context.drawImage(image, region.sx, region.sy, region.sw, region.sh, 0, 0, canvas.width, canvas.height)
+  applyLook(canvas, context, treatment, ink, true)
+  return canvas.toDataURL("image/jpeg", 0.98)
+}
+
+function applyLook(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D, treatment: Treatment, ink: PrintInk | undefined, forPrint: boolean) {
+  if (treatment === "print" && ink?.style === "halftone" && forPrint) {
     applyHalftone(canvas, context, ink)
   } else if (treatment === "print" && ink?.style === "halftone") {
     // On a screen, fine dots shimmer as the card scales. The dots are saved for the final file.
@@ -113,24 +135,4 @@ export function renderPhoto(image: HTMLImageElement, treatment: Treatment, maxEd
     applyTone(pixels.data, treatment, ink)
     context.putImageData(pixels, 0, 0)
   }
-  return canvas.toDataURL("image/jpeg", maxEdge > 1200 ? 0.93 : 0.82)
-}
-
-/** Fine paper fibre, made once and tiled, so every card feels printed without slowing typing down. */
-export function makeGrainTile() {
-  const size = 320
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = size
-  const context = canvas.getContext("2d")
-  if (!context) return ""
-  const pixels = context.createImageData(size, size)
-  let seed = 7
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const shade = next() > 0.5 ? 255 : 0
-    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = shade
-    pixels.data[i + 3] = next() * 34
-  }
-  context.putImageData(pixels, 0, 0)
-  return canvas.toDataURL("image/png")
 }

@@ -4,6 +4,11 @@ The owner's verdicts first, then the skill's seed verdicts. Where they conflict,
 
 ## Owner's verdicts
 
+### Card maker exports must be truly printable (2026-11-09)
+Verdict: "The quality of exported media is very poor.. my original photo are good in quality but exported one has lower size, lower resolution and grainy and noisy feel. They are not printable." / "There is no way to adjust photo position, sometimes it just keep showing legs" / "it takes around 8-10 sec to load the uplaod area"
+Trigger: a paper-grain layer over every photo that also blocked dragging, 1500×2100 files with photos resized twice, and a first screen that waited for all fonts and samples.
+Rule: never lay texture or noise over a customer's photo. Print files are 600 dpi, cut straight from the original. Every photo window has visible position controls. The first screen works before the heavy code arrives.
+
 ### Mobile tools: no jumps, one clear step at a time (2026-11-09)
 Verdict: "Most of the times drop downs don't work, I open one and if want to close it doesn't need to click the next one.. I click the next one.. ti scrolls to the end. So again I have to scroll back. Please think carefully about the ux on mobile bcoz most of my visitors comes form mobile... This needs to be perfect with no irritation, no zig zags, smooth flow, let them do whatever they want to do... And clear precise steps."
 Trigger: the card maker's accordion on phones: sections that couldn't close, tall sections collapsing above the one tapped, a dropdown inside, and fields that made iPhones zoom.
