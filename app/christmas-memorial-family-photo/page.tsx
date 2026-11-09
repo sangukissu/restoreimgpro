@@ -4,33 +4,36 @@ import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { FAQ } from "@/components/landing/FAQ"
 import { SeasonalCtaTracker } from "@/components/analytics/seasonal-cta-tracker"
-import { BODY_GAP, COLUMN, PlateCard, QuietLink, SECTION, SectionHead } from "@/components/landing/section-head"
-import { ArrowChip, PRIMARY } from "@/components/site/plates"
-import { Compare } from "@/components/ui/compare"
+import { BODY_GAP, CARD_VISUAL, COLUMN, PlateCard, QuietLink, SECTION, SectionHead } from "@/components/landing/section-head"
+import { ArrowChip, ON_PLATE, PRIMARY } from "@/components/site/plates"
+import { CompareVisual, PhotoVisual } from "@/components/site/photo-plate"
 import { faqAnswerText } from "@/lib/feature-faqs"
+import Image from "next/image"
 import {
-  MEMORIAL_ADVICE_GUIDE,
   MEMORIAL_ANSWER,
   MEMORIAL_BEFORE_YOU_START,
+  MEMORIAL_CARD_HREF,
   MEMORIAL_CARD_WORDS,
+  MEMORIAL_CONSIDER,
   MEMORIAL_CTA_HREF,
   MEMORIAL_EXAMPLE,
-  MEMORIAL_FAITH_WORDS,
   MEMORIAL_FAQS,
-  MEMORIAL_OPENING,
+  MEMORIAL_GUIDE_HREF,
+  MEMORIAL_KEEPSAKES,
+  MEMORIAL_NO_GROUP,
   MEMORIAL_OTHER_WAYS,
   MEMORIAL_PAGE_URL,
+  MEMORIAL_PHOTO_TIPS,
+  MEMORIAL_PORTRAIT_HREF,
   MEMORIAL_PRICE,
-  MEMORIAL_PRIVACY,
-  MEMORIAL_QUIET_WAYS,
-  MEMORIAL_SHARING,
+  MEMORIAL_RESTORE_TIP,
   MEMORIAL_STEPS,
-  MEMORIAL_WHAT_IT_IS,
+  MEMORIAL_WAYS,
 } from "@/lib/christmas-memorial-page"
 
 const TITLE = "Add a Deceased Loved One to a Christmas Photo"
 const DESCRIPTION =
-  "A gentle way to make a Christmas keepsake that includes someone who has died, using photos you already have. Clearly an AI-made image."
+  "Add a deceased loved one to your Christmas family photo, using pictures you already have. A gentle, clearly AI-made keepsake. Pay once, from $4.99."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -73,8 +76,14 @@ const breadcrumbJsonLd = {
   ],
 }
 
-const INLINE_LINK = "font-medium text-primary underline-offset-4 hover:underline"
-const NOT_READY_LABEL = "Not ready? Read kind ways to remember someone at Christmas"
+function StartButton({ label = "Add them to a photo" }: { label?: string }) {
+  return (
+    <Link href={MEMORIAL_CTA_HREF} className={PRIMARY}>
+      <span>{label}</span>
+      <ArrowChip />
+    </Link>
+  )
+}
 
 export default function Page() {
   return (
@@ -94,101 +103,165 @@ export default function Page() {
             <SectionHead
               as="h1"
               eyebrow="Remembering someone at Christmas"
-              title={["A Christmas family picture", "that includes someone you miss."]}
-              lead={MEMORIAL_OPENING}
+              title={["Add a deceased loved one", "to your Christmas family photo."]}
+              lead="The first Christmas without someone can be very hard, and so can the tenth. If it would mean something to have them in this year's picture, you can make one from photos you already have."
+              action={<StartButton />}
             />
-            <div className={`${BODY_GAP} mx-auto max-w-[920px] plate-corners bg-surface-2 p-2 sm:p-2.5`}>
-              <div className="relative aspect-[4/3] overflow-hidden plate-corners-sm bg-surface">
-                <Compare
-                  firstImage={MEMORIAL_EXAMPLE.before}
-                  secondImage={MEMORIAL_EXAMPLE.after}
-                  firstImageAlt={MEMORIAL_EXAMPLE.beforeAlt}
-                  secondImageAlt={MEMORIAL_EXAMPLE.afterAlt}
-                  firstImageClassName="object-cover"
-                  secondImageClassname="object-cover"
-                  beforeLabel="Your photo"
-                  afterLabel="With them included"
-                  className="h-full w-full"
-                />
-              </div>
+            <div className={`${BODY_GAP} mx-auto max-w-[980px] plate-corners bg-surface-2 p-2 sm:p-2.5`}>
+              <CompareVisual
+                before={MEMORIAL_EXAMPLE.before}
+                after={MEMORIAL_EXAMPLE.after}
+                beforeAlt={MEMORIAL_EXAMPLE.beforeAlt}
+                afterAlt={MEMORIAL_EXAMPLE.afterAlt}
+                beforeLabel="Your photo"
+                afterLabel="With her included"
+              />
             </div>
-            <p className="mt-4 text-center text-[14px] text-ink-6">An AI-made example. Your picture will depend on the photos you use.</p>
+            <div className="mt-4 text-center text-[14px] text-ink-6">An AI-made example. Your picture will depend on the photos you use.</div>
           </div>
         </section>
 
         <section id="how-to-include-them" className={SECTION}>
           <div className={COLUMN}>
-            <SectionHead title={["How can you include someone", "who has died in a Christmas picture?"]} lead={MEMORIAL_ANSWER} />
+            <SectionHead eyebrow="How it works" title={["Three steps to include them", "in this year's Christmas photo."]} lead={MEMORIAL_ANSWER} />
+            <ol className={`${BODY_GAP} m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-3`}>
+              {MEMORIAL_STEPS.map((step, index) => (
+                <PlateCard
+                  key={step.title}
+                  as="li"
+                  n={`0${index + 1}`}
+                  title={step.title}
+                  body={step.text}
+                  visual={<PhotoVisual src={step.image} alt={step.alt} position={"position" in step ? step.position : undefined} />}
+                />
+              ))}
+            </ol>
+            <div className="mt-8 flex justify-center">
+              <QuietLink href={MEMORIAL_GUIDE_HREF}>Read the full step-by-step guide</QuietLink>
+            </div>
+          </div>
+        </section>
+
+        <section id="ways-to-include-them" className={SECTION}>
+          <div className={COLUMN}>
+            <SectionHead eyebrow="Where they belong" title={["Where to place them", "so it looks natural."]} lead="Only you know what would feel right. The last one needs nothing from us." />
+            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
+              {MEMORIAL_WAYS.map((way) => (
+                <PlateCard key={way.title} title={way.title} body={way.text} visual={<PhotoVisual src={way.image} alt={way.alt} />} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="choosing-their-photo" className={SECTION}>
+          <div className={COLUMN}>
+            <SectionHead eyebrow="Choosing their photo" title={["Which photo of them", "gives the best result?"]} lead="The photo you choose matters more than anything else. It doesn't need to be recent or perfect." />
+            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
+              {MEMORIAL_PHOTO_TIPS.map((tip) => (
+                <PlateCard key={tip.title} title={tip.title} body={tip.text} visual={<PhotoVisual src={tip.image} alt={tip.alt} position={tip.position} />} />
+              ))}
+              <PlateCard
+                title={MEMORIAL_RESTORE_TIP.title}
+                body={MEMORIAL_RESTORE_TIP.text}
+                visual={
+                  <CompareVisual
+                    before={MEMORIAL_RESTORE_TIP.before}
+                    after={MEMORIAL_RESTORE_TIP.after}
+                    beforeAlt={MEMORIAL_RESTORE_TIP.beforeAlt}
+                    afterAlt={MEMORIAL_RESTORE_TIP.afterAlt}
+                  />
+                }
+                footer={<QuietLink href="/old-photo-restoration">Restore their photo first</QuietLink>}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section id="no-photo-together" className={SECTION}>
+          <div className={COLUMN}>
+            <SectionHead eyebrow="No group photo?" title={["Your family isn't", "in one photo this year?"]} />
+            <div className={`${BODY_GAP} mx-auto max-w-[980px]`}>
+              <PlateCard
+                title={MEMORIAL_NO_GROUP.title}
+                body={MEMORIAL_NO_GROUP.text}
+                visual={<PhotoVisual src={MEMORIAL_NO_GROUP.image} alt={MEMORIAL_NO_GROUP.alt} sizes="(max-width: 1024px) 92vw, 960px" aspect="aspect-[16/10]" position="50% 30%" />}
+                footer={
+                  <Link href={MEMORIAL_PORTRAIT_HREF} className={ON_PLATE}>
+                    Make a family portrait
+                  </Link>
+                }
+              />
+            </div>
+          </div>
+        </section>
+
+        <section id="christmas-keepsakes" className={SECTION}>
+          <div className={COLUMN}>
+            <SectionHead eyebrow="After you've made it" title={["Turn the picture", "into a Christmas keepsake."]} lead="You download one image file, then use it however you like. We don't print or post anything ourselves." />
+            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
+              {MEMORIAL_KEEPSAKES.map((item) => (
+                <PlateCard
+                  key={item.title}
+                  title={item.title}
+                  body={item.text}
+                  visual={
+                    "isCard" in item ? (
+                      <div className={`${CARD_VISUAL} flex aspect-[4/3] items-center justify-center py-4`}>
+                        <Image src={item.image} alt={item.alt} width={720} height={1008} sizes="170px" className="h-full w-auto rounded-[3px] shadow-[0_14px_30px_-12px_rgba(30,20,10,0.45)]" />
+                      </div>
+                    ) : (
+                      <PhotoVisual src={item.image} alt={item.alt} />
+                    )
+                  }
+                  footer={"href" in item ? <QuietLink href={item.href}>{item.linkLabel}</QuietLink> : undefined}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
         <section id="before-you-start" className={SECTION}>
           <div className={COLUMN}>
-            <div className="mx-auto max-w-[760px] plate-corners bg-surface-2 px-6 py-12 text-center sm:px-12">
-              <h2 className="text-ink">Before you start</h2>
-              <p className="bb-copy mx-auto mt-4 max-w-xl">{MEMORIAL_BEFORE_YOU_START}</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="three-quiet-ways" className={SECTION}>
-          <div className={COLUMN}>
-            <SectionHead title={["Three quiet ways", "to include them."]} lead="Only you know what would feel right. The first needs nothing from us." />
-            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
-              {MEMORIAL_QUIET_WAYS.map((way) => <PlateCard key={way.title} title={way.title} body={way.text} />)}
+            <div className="plate-corners bg-surface-2 px-6 py-12 sm:px-12 sm:py-16">
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className="text-balance text-ink">Before you start</h2>
+                <p className="bb-copy mx-auto mt-4 max-w-xl">{MEMORIAL_BEFORE_YOU_START}</p>
+              </div>
+              <div className="mx-auto mt-10 grid max-w-[980px] gap-8 sm:mt-12 md:grid-cols-3">
+                {MEMORIAL_CONSIDER.map((item) => (
+                  <div key={item.title}>
+                    <h3 className="text-ink">{item.title}</h3>
+                    <p className="bb-copy bb-copy-sm mt-2">{item.text}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         <section id="other-ways" className={SECTION}>
           <div className={COLUMN}>
-            <SectionHead title={["Other ways to remember them,", "with no AI at all."]} lead="You may not want a picture this year, or at all. These are just as good." />
+            <SectionHead eyebrow="Without AI" title={["Other ways to remember them", "at Christmas."]} lead="You may not want a picture this year, or at all. These are just as good." />
             <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4`}>
-              {MEMORIAL_OTHER_WAYS.map((way) => <PlateCard key={way.title} title={way.title} body={way.text} />)}
-            </div>
-            {MEMORIAL_ADVICE_GUIDE ? (
-              <div className="mt-8 text-center"><QuietLink href={MEMORIAL_ADVICE_GUIDE}>Read more about remembering someone at Christmas</QuietLink></div>
-            ) : null}
-          </div>
-        </section>
-
-        <section id="how-it-works" className={SECTION}>
-          <div className={COLUMN}>
-            <SectionHead title={["How the picture", "is made."]} />
-            <ol className={`${BODY_GAP} grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-3`}>
-              {MEMORIAL_STEPS.map((step, index) => <PlateCard key={step.title} as="li" n={`0${index + 1}`} title={step.title} body={step.text} />)}
-            </ol>
-            <p className="mt-8 text-center text-[15px] leading-relaxed text-ink-5">
-              More on choosing photos:{" "}
-              <Link href="/features/add-deceased-loved-one-to-photo" className={INLINE_LINK}>add a deceased loved one to a photo</Link>
-              {" "}and{" "}
-              <Link href="/old-photo-restoration" className={INLINE_LINK}>restore their photo first</Link>.
-            </p>
-          </div>
-        </section>
-
-        <section id="what-this-is" className={SECTION}>
-          <div className={COLUMN}>
-            <SectionHead title={["What this is,", "and what it is not."]} />
-            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
-              <PlateCard title="A picture, not a moment" body={MEMORIAL_WHAT_IT_IS} />
-              <PlateCard title="Your photos" body={MEMORIAL_PRIVACY} />
-              <PlateCard title="Sharing it" body={MEMORIAL_SHARING} />
+              {MEMORIAL_OTHER_WAYS.map((way) => (
+                <PlateCard key={way.title} title={way.title} body={way.text} visual={<PhotoVisual src={way.image} alt={way.alt} sizes="(max-width: 768px) 92vw, 280px" />} />
+              ))}
             </div>
           </div>
         </section>
 
         <section id="words-for-a-card" className={SECTION}>
           <div className={COLUMN}>
-            <SectionHead title={["Words for a card,", "if you want them."]} lead="Choose what fits you, change them, or use none." />
-            <div className={`${BODY_GAP} mx-auto grid max-w-[860px] gap-3 sm:gap-4 md:grid-cols-2`}>
-              <div className="plate-corners bg-surface-2 p-6 sm:p-7">
-                <ul className="space-y-3">{MEMORIAL_CARD_WORDS.map((line) => <li key={line} className="text-[15.5px] leading-relaxed text-ink">{line}</li>)}</ul>
-              </div>
-              <div className="plate-corners bg-surface-2 p-6 sm:p-7">
-                <h3 className="text-ink">If your family shares a faith</h3>
-                <ul className="mt-3 space-y-3">{MEMORIAL_FAITH_WORDS.map((line) => <li key={line} className="text-[15.5px] leading-relaxed text-ink">{line}</li>)}</ul>
-              </div>
+            <SectionHead eyebrow="In loving memory" title={["Words for a card,", "if you want them."]} lead="Choose what fits you, change them, or use none." />
+            <ul className={`${BODY_GAP} mx-auto grid max-w-[860px] list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4`}>
+              {MEMORIAL_CARD_WORDS.map((line) => (
+                <li key={line} className="plate-corners bg-surface-2 px-6 py-5 text-center text-[16px] leading-[1.5] text-ink">
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex justify-center">
+              <QuietLink href={MEMORIAL_CARD_HREF}>Put them on a free Christmas card</QuietLink>
             </div>
           </div>
         </section>
@@ -199,12 +272,13 @@ export default function Page() {
           <div className={COLUMN}>
             <div className="plate-corners bg-surface-2 px-6 py-12 sm:px-10 sm:py-16">
               <SectionHead
-                title={["When you're ready,", "if you're ready."]}
+                eyebrow="When you're ready"
+                title={["Include them", "in this year's picture."]}
                 lead={MEMORIAL_PRICE}
                 action={
                   <div className="flex flex-col items-center gap-4">
-                    <Link href={MEMORIAL_CTA_HREF} className={PRIMARY}><span>Start with a photo you love</span><ArrowChip /></Link>
-                    <QuietLink href={MEMORIAL_ADVICE_GUIDE ?? "#other-ways"}>{NOT_READY_LABEL}</QuietLink>
+                    <StartButton label="Start with a photo you love" />
+                    <QuietLink href="#other-ways">Not ready? See other ways to remember them</QuietLink>
                   </div>
                 }
               />

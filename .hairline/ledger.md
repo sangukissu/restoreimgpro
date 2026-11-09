@@ -2,6 +2,16 @@
 
 Every page built in this project. Before choosing a concept or system, read this and make the new page differ on each line, or write in the brief why it shares one.
 
+### Christmas memorial, restore gift and blog — on the homepage system (2026-11-09)
+- Product: seasonal SEO pages and the WordPress-fed blog
+- Concept: shared on purpose with Homepage v4 (the owner asked for one system): the seam between before and after
+- Hero: centred head, primary action, large slider. Blog posts: centred head over one plate-framed image
+- Signal colour / page: cognac for actions only, white page, parchment plates
+- Type: Open Runde 500. Articles 18px at 1.72 line height in one reading column
+- Shape language: squircle plates, inset visuals, pill controls
+- Signature mechanics: sliders on every before/after; tool CTAs placed between article sections by topic; sticky contents and tool rail on desktop
+- Product UI style: new AI-made example photos, labelled as examples on the page
+
 ### Dashboard v1 — one workspace kit (2026-11-01)
 - Product: the signed-in app (Restore, Family portrait, Add a person, Remove a person, Animate, Nostalgic Hug, My Media)
 - Concept: one workspace for every tool, mirroring the homepage hero the owner liked: canvas left, numbered steps right, one cost-labelled action

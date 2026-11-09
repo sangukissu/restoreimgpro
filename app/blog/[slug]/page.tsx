@@ -1,39 +1,32 @@
 import type { Metadata } from "next"
-import { Navbar } from '@/components/landing/Navbar';
-import { Footer } from '@/components/landing/Footer';
-import BlogContentRenderer from "@/components/blog-content-renderer"
-import ShareButton from "@/components/share-button"
-import { Calendar, Clock, ArrowLeft, User, ChevronDown } from "lucide-react"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { getPostBySlug, getAllPostSlugs, formatDate, calculateReadingTime, toMetaDescription, type WordPressPost } from "@/lib/wordpress"
-import { notFound } from "next/navigation"
+import { Fragment } from "react"
 import Image from "next/image"
-import { CTA } from '@/components/landing/CTA';
+import { notFound } from "next/navigation"
+import { ChevronDown } from "lucide-react"
+import { Navbar } from "@/components/landing/Navbar"
+import { Footer } from "@/components/landing/Footer"
+import { CTA } from "@/components/landing/CTA"
+import { COLUMN, QuietLink, SECTION } from "@/components/landing/section-head"
+import { SeasonalCtaTracker } from "@/components/analytics/seasonal-cta-tracker"
+import BlogCard from "@/components/blog-card"
+import BlogContentRenderer from "@/components/blog-content-renderer"
+import { ToolCtaLarge, ToolCtaRail, ToolCtaSlim } from "@/components/blog/tool-cta"
+import ShareButton from "@/components/share-button"
+import { splitArticle, toolsForPost } from "@/lib/blog-cta"
+import {
+  calculateReadingTime,
+  decodeHtmlEntities,
+  extractExcerpt,
+  formatDate,
+  getAllPostSlugs,
+  getAllPosts,
+  getPostBySlug,
+  toMetaDescription,
+  type WordPressPost,
+} from "@/lib/wordpress"
+
 export const revalidate = 3600
 type TocItem = { id: string; text: string; level: number }
-
-function decodeHtmlEntities(value: string) {
-  return value.replace(/&(#x?[0-9a-fA-F]+|\w+);/g, (match, code) => {
-    if (code.startsWith("#x")) {
-      const parsed = parseInt(code.slice(2), 16)
-      return Number.isNaN(parsed) ? match : String.fromCharCode(parsed)
-    }
-    if (code.startsWith("#")) {
-      const parsed = parseInt(code.slice(1), 10)
-      return Number.isNaN(parsed) ? match : String.fromCharCode(parsed)
-    }
-    const named: Record<string, string> = {
-      amp: "&",
-      lt: "<",
-      gt: ">",
-      quot: "\"",
-      apos: "'",
-      nbsp: " "
-    }
-    return named[code] ?? match
-  })
-}
 
 function buildToc(content: string) {
   const toc: TocItem[] = []
@@ -144,25 +137,36 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       notFound()
     }
 
-    return <BlogPostContent post={post} />
+    const { posts } = await getAllPosts(100)
+    const [tool] = toolsForPost(post.slug, post.title)
+    const others = posts.filter((item) => item.slug !== post.slug)
+    const sameTopic = others.filter((item) => toolsForPost(item.slug, item.title)[0].id === tool.id)
+    const related = [...sameTopic, ...others.filter((item) => !sameTopic.includes(item))].slice(0, 3)
+
+    return <BlogPostContent post={post} related={related} />
   } catch (error) {
     console.error('Error fetching blog post:', error)
     notFound()
   }
 }
 
-function BlogPostContent({ post }: { post: WordPressPost }) {
+function BlogPostContent({ post, related }: { post: WordPressPost; related: WordPressPost[] }) {
   const readTime = calculateReadingTime(post.content)
   const publishedDate = formatDate(post.date)
   const category = post.categories.nodes[0]?.name || "General"
+  const title = decodeHtmlEntities(post.title)
+  const lead = post.excerpt ? decodeHtmlEntities(extractExcerpt(post.excerpt, 220)) : ""
   const { toc, content } = buildToc(post.content)
+  const sections = toc.filter((item) => item.level === 2)
+  const [mainTool, secondTool] = toolsForPost(post.slug, title)
+  const parts = splitArticle(content)
 
   const blogPostJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `https://bringback.pro/blog/${post.slug}`,
-    headline: decodeHtmlEntities(post.title),
-    description: toMetaDescription(post.excerpt) || decodeHtmlEntities(post.title),
+    headline: title,
+    description: toMetaDescription(post.excerpt) || title,
     image: post.featuredImage?.node?.sourceUrl || 'https://bringback.pro/placeholder.svg',
     datePublished: post.date,
     dateModified: post.modified,
@@ -193,158 +197,117 @@ function BlogPostContent({ post }: { post: WordPressPost }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-ink selection:bg-primary">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostJsonLd) }}
-      />
+    <div className="flex min-h-screen flex-col bg-background text-ink selection:bg-primary">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostJsonLd) }} />
       <Navbar />
-      <main className="pt-28 pb-16 flex-grow">
+      <SeasonalCtaTracker page={`blog:${post.slug}`} />
+      <main className="flex-grow">
+        <article>
+          <header className={`${COLUMN} pt-32 text-center sm:pt-40`}>
+            <div className="mx-auto max-w-[860px]">
+              <QuietLink href="/blog" className="text-[14px] text-ink-5">All articles</QuietLink>
+              <h1 className="mt-5 text-balance !text-[clamp(32px,4.6vw,52px)] !leading-[1.1] !tracking-[-0.035em] text-ink">{title}</h1>
+              {lead ? <div className="mx-auto mt-5 max-w-[640px] text-pretty text-[17px] leading-[1.6] text-ink-5 sm:text-[18px]">{lead}</div> : null}
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[14px] tabular-nums text-ink-6">
+                <span>{post.author.node.name}</span>
+                <span aria-hidden="true">·</span>
+                <span>{publishedDate}</span>
+                <span aria-hidden="true">·</span>
+                <span>{readTime}</span>
+                <ShareButton title={title} url={`https://bringback.pro/blog/${post.slug}`} text={lead || `Check out this article: ${title}`} />
+              </div>
+            </div>
+          </header>
 
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-
-          {/* Back Link */}
-          <div className="mb-6">
-            <Link href="/blog" className="inline-flex items-center text-xs font-medium text-ink-6 hover:text-ink transition-colors uppercase tracking-[0.14em]">
-              <ArrowLeft className="size-3.5 mr-2" />
-              Back to Blog
-            </Link>
-          </div>
-
-          {/* Article Container */}
-          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
-
-            {/* Inner White Paper */}
-            <div className="plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] overflow-hidden">
-
-              {/* Hero Section */}
-              <div className="relative py-6 sm:py-10 px-4 sm:px-12 lg:px-20 border-b border-border/60">
-                <div className="max-w-4xl mx-auto">
-
-                  {/* Meta Tags */}
-                  <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-ink-6 mb-4 uppercase tracking-wide tabular-nums">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface-2 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-primary shadow-xs">
-                      {category}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="size-3.5" />
-                      <span>{publishedDate}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="size-3.5" />
-                      <span>{readTime}</span>
-                    </div>
-                  </div>
-
-                  {/* Title */}
-                  <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-medium text-ink leading-[1.08] tracking-tight mb-4">
-                    {post.title}
-                  </h1>
-
-                  {/* Excerpt */}
-                  {post.excerpt && (
-                    <div 
-                      className="text-base sm:text-lg text-ink-5 leading-relaxed mb-4 italic font-normal" 
-                      dangerouslySetInnerHTML={{ __html: post.excerpt }} 
-                      suppressHydrationWarning 
-                    />
-                  )}
-
-                  {/* Author & Share */}
-                  <div className="flex sm:items-center justify-between gap-6 pt-4 border-t border-border/60">
-                    <div className="flex items-center gap-3.5">
-                      {post.author.node.avatar?.url ? (
-                        <Image
-                          src={post.author.node.avatar.url}
-                          alt={post.author.node.name}
-                          width={44}
-                          height={44}
-                          className="rounded-full border border-border/80"
-                        />
-                      ) : (
-                        <div className="size-11 bg-surface-2 rounded-full flex items-center justify-center border border-border/80">
-                          <User className="size-5 text-ink-6" />
-                        </div>
-                      )}
-                      <div>
-                        <p className="font-medium text-ink text-base leading-none">{post.author.node.name}</p>
-                        <p className="text-xs text-ink-6 font-normal mt-1">Author</p>
-                      </div>
-                    </div>
-
-                    <ShareButton
-                      title={post.title}
-                      url={`https://bringback.pro/blog/${post.slug}`}
-                      text={post.excerpt || `Check out this article: ${post.title}`}
-                    />
-                  </div>
-
+          {post.featuredImage?.node?.sourceUrl ? (
+            <div className={`${COLUMN} mt-10 sm:mt-14`}>
+              <div className="mx-auto max-w-[1040px] plate-corners bg-surface-2 p-2 sm:p-2.5">
+                <div className="overflow-hidden plate-corners-sm bg-surface">
+                  <Image
+                    src={post.featuredImage.node.sourceUrl}
+                    alt={post.featuredImage.node.altText || title}
+                    width={1200}
+                    height={800}
+                    className="h-auto w-full"
+                    sizes="(max-width: 1100px) 96vw, 1020px"
+                    priority
+                  />
                 </div>
               </div>
+            </div>
+          ) : null}
 
-              {/* Featured Image */}
-              {post.featuredImage?.node?.sourceUrl && (
-                <div className="w-full flex justify-center px-4 sm:px-8 pt-8">
-                  <div className="relative w-full max-w-[1200px] bg-surface-2 plate-corners-xs overflow-hidden">
-                    <Image
-                      src={post.featuredImage.node.sourceUrl}
-                      alt={post.featuredImage.node.altText || post.title}
-                      width={1200}
-                      height={800}
-                      className="w-full h-auto object-cover"
-                      sizes="(max-width: 1200px) 100vw, 1200px"
-                      priority
-                    />
-                  </div>
-                </div>
-              )}
+          <div className={`${COLUMN} mt-10 sm:mt-14`}>
+            <div className="mx-auto grid max-w-[1040px] grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-16">
+              <div className="min-w-0">
+                {sections.length > 1 ? (
+                  <details className="group mb-8 plate-corners bg-surface-2 lg:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                      On this page
+                      <ChevronDown aria-hidden="true" className="size-4 text-ink-6 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <nav aria-label="On this page" className="flex flex-col px-5 pb-4">
+                      {sections.map((item) => (
+                        <a key={item.id} href={`#${item.id}`} className="py-1.5 text-[14.5px] leading-[1.4] text-ink-5 hover:text-ink">{item.text}</a>
+                      ))}
+                    </nav>
+                  </details>
+                ) : null}
 
-              {/* Article Content */}
-              <div className="px-4 sm:px-8 lg:px-20 py-12">
-                <div className="max-w-5xl mx-auto">
-                  <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-10">
-                    {toc.length > 1 && (
-                      <div className="lg:sticky lg:top-28 h-fit">
-                        <details open className="group plate-corners-xs border border-border/80 bg-surface shadow-xs">
-                          <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-5 py-3.5 text-xs font-medium text-ink-6 uppercase tracking-[0.14em] [&::-webkit-details-marker]:hidden">
-                            On this page
-                            <ChevronDown aria-hidden="true" className="size-3.5 text-ink-6 transition-transform group-open:rotate-180" />
-                          </summary>
-                          <div className="px-3 pb-4">
-                            <nav className="flex flex-col">
-                              {toc.map((item, index) => (
-                                <a
-                                  key={item.id}
-                                  href={`#${item.id}`}
-                                  className={`flex items-start gap-2.5 rounded-lg px-2 py-1 text-xs font-normal transition-colors ${item.level === 3 ? 'ml-3 text-ink-6 hover:text-primary' : 'text-ink-5 hover:text-primary hover:bg-surface-2'}`}
-                                >
-                                  <span className="font-mono text-ink-6 tabular-nums shrink-0 pt-0.5">{String(index + 1).padStart(2, "0")}</span>
-                                  <span className="leading-snug">{item.text}</span>
-                                </a>
-                              ))}
-                            </nav>
-                          </div>
-                        </details>
-                      </div>
-                    )}
-                    <div>
-                      <BlogContentRenderer content={content} className="prose-lg prose-headings:font-medium prose-headings:text-ink prose-p:text-ink-5 prose-p:font-normal prose-a:text-ink prose-a:underline prose-a:decoration-edge/25 prose-a:decoration-dashed hover:prose-a:decoration-edge/60 prose-img:plate-corners-sm" />
-                    </div>
-                  </div>
-                </div>
+                {parts.map((part, index) => (
+                  <Fragment key={index}>
+                    <BlogContentRenderer content={part.html} />
+                    {part.ctaAfter === "main" ? <ToolCtaLarge tool={mainTool} /> : null}
+                    {part.ctaAfter === "second" ? <ToolCtaSlim tool={secondTool} /> : null}
+                  </Fragment>
+                ))}
               </div>
 
+              <aside className="hidden lg:block">
+                <div className="sticky top-28 flex flex-col gap-6">
+                  {sections.length > 1 ? (
+                    <nav aria-label="On this page">
+                      <div className="mb-2.5 text-[14px] font-medium text-ink">On this page</div>
+                      <div className="flex max-h-[42vh] flex-col overflow-y-auto">
+                        {sections.map((item) => (
+                          <a key={item.id} href={`#${item.id}`} className="py-1.5 text-[14px] leading-[1.4] text-ink-6 transition-colors hover:text-ink">{item.text}</a>
+                        ))}
+                      </div>
+                    </nav>
+                  ) : null}
+                  <ToolCtaRail tool={mainTool} />
+                </div>
+              </aside>
             </div>
           </div>
+        </article>
 
-        </div>
+        {related.length ? (
+          <section className={SECTION}>
+            <div className={COLUMN}>
+              <h2 className="text-balance text-center text-ink">Keep reading</h2>
+              <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-3 p-0 sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {related.map((item) => (
+                  <li key={item.slug}>
+                    <BlogCard
+                      title={decodeHtmlEntities(item.title)}
+                      excerpt={decodeHtmlEntities(extractExcerpt(item.excerpt || item.content, 140))}
+                      slug={item.slug}
+                      publishedAt={formatDate(item.date)}
+                      readTime={calculateReadingTime(item.content)}
+                      category={item.categories.nodes[0]?.name || "General"}
+                      image={item.featuredImage?.node?.sourceUrl || "/christmas-gift/hero-after.webp"}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
-        <div className="mt-16">
-          <CTA />
-        </div>
+        <CTA eyebrow="Try it yourself" title={[mainTool.title, "on your own photo."]} lead={mainTool.text} primaryHref={mainTool.href} primaryLabel={mainTool.label} />
       </main>
       <Footer />
     </div>
   )
 }
-

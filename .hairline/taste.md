@@ -4,6 +4,26 @@ The owner's verdicts first, then the skill's seed verdicts. Where they conflict,
 
 ## Owner's verdicts
 
+### Slider must not feel like a magnet (2026-11-09)
+Verdict: "I want to make it feel smooth.. currently it feels like magnet. Make it smooth but improve the curve which is built during drag and better minimal particles over the image, not just slider line. And remove the blur of the image when u slide."
+Trigger: components/ui/compare.tsx: the seam chased the finger with lag and jumped to the press point, a kinked two-part curve, six dots on the line, a blur filter on both photos while dragging.
+Rule: the seam stays exactly under the finger. Never blur a photo during interaction. The curve is one clean arc driven by speed. Particles are a few fine motes drifting across the photo. Nothing animates at rest.
+
+### Headlines must read one way only (2026-11-09)
+Verdict: "Aren't these headline confusing... They have become double meaning 1..has died to a Christmas photo. 2..has passed to your Christmas family photo."
+Trigger: "Add a loved one who has passed to your Christmas family photo" and "How to add someone who has died to a Christmas photo".
+Rule: never put "who has died", "passed" or "lost" directly before "to" or "in". Read every headline aloud and stop at each word. Use "a deceased loved one" where the search phrase is needed.
+
+### Seasonal pages can't be thin; make new photos for them (2026-11-09)
+Verdict: "These are the most thin content pages... Here is nothing in them. No photos... No content. No targeting of right intent and keywords." / "Dont use these photos.. tell me what photos u need and we will create them. Or u can use fal ai sunburst model at low settings to create the images."
+Trigger: /christmas-memorial-family-photo and /restore-old-photo-christmas-gift as text-only plate cards under one slider, using photos already seen across the site.
+Rule: every card on a seasonal page has its own photo made for that page. Generate them with fal GPT Image 2.6 Sunburst at low quality and low reasoning. Use a mask when an edit must keep the framing for the slider. The H1 carries the search phrase, and the page answers what that searcher needs next.
+
+### Blog can't be old stacked cards (2026-11-09)
+Verdict: "the blog pages are still so pathetic... They follows the old layered card stacks. Which I don't want. Look at my main landing, this was perfectly modified." / "find a way to include tools CTAs here and there on the blog pages"
+Trigger: article and post cards as a grey plate holding a white card holding a bordered box, with uppercase icon meta and italic excerpts.
+Rule: blog pages use the landing system: white page, centred head, one plate per item, no nested cards. Articles carry tool CTAs between sections, chosen by topic, using real results.
+
 ### Phone tool switchers at the top look cheap (2026-11-01)
 Verdict: on the 3×2 grid: "does this tabbing feels visually good on mobiles???"; on a one-row icon bar with a dark pill: "this really doesnt look good for me... it gets down you whole prmeium desing and UI/UX"; on choosing: "i am worried if i choose the dock.. people will struggle to find them and may be i devalue other tools... please choose the best for me, for my audience."
 Trigger: a grey 3×2 block of icon tiles, then a Material-style row of six icons with wrapping 11px labels, both above every tool on phones.

@@ -1,160 +1,147 @@
 import type { Metadata } from "next"
-import { Navbar } from '@/components/landing/Navbar';
-import { Footer } from '@/components/landing/Footer';
-import BlogCard from "@/components/blog-card"
 import Link from "next/link"
-import { OfflineBanner } from "@/components/network-status"
-import { CTA } from '@/components/landing/CTA';
-
-import { Button } from "@/components/ui/button"
-import { getAllPosts, formatDate, calculateReadingTime, extractExcerpt, type WordPressPost } from "@/lib/wordpress"
 import { Suspense } from "react"
+import { Navbar } from "@/components/landing/Navbar"
+import { Footer } from "@/components/landing/Footer"
+import { CTA } from "@/components/landing/CTA"
+import { BODY_GAP, COLUMN, PlateCard, SECTION, SectionHead } from "@/components/landing/section-head"
+import { ArrowChip, PRIMARY_SM } from "@/components/site/plates"
+import { CompareVisual, PhotoVisual } from "@/components/site/photo-plate"
+import { SeasonalCtaTracker } from "@/components/analytics/seasonal-cta-tracker"
+import { OfflineBanner } from "@/components/network-status"
+import BlogCard from "@/components/blog-card"
+import { BLOG_INDEX_TOOLS } from "@/lib/blog-cta"
+import { calculateReadingTime, decodeHtmlEntities, extractExcerpt, formatDate, getAllPosts, type WordPressPost } from "@/lib/wordpress"
+
+const TITLE = "Blog: Photo Restoration Tips & Stories"
+const DESCRIPTION = "Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life."
 
 export const metadata: Metadata = {
-  title: "Blog - BringBack | Photo Restoration Tips & Stories",
-  description:
-    "Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.",
+  title: TITLE,
+  description: DESCRIPTION,
   robots: "index, follow",
-  alternates: {
-    canonical: "/blog",
-  },
-  openGraph: {
-    title: "Blog - BringBack | Photo Restoration Tips & Stories",
-    description: "Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.",
-    type: "website",
-    url: "https://bringback.pro/blog",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog - BringBack | Photo Restoration Tips & Stories",
-    description: "Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.",
-  },
+  alternates: { canonical: "/blog" },
+  openGraph: { title: TITLE, description: DESCRIPTION, type: "website", url: "https://bringback.pro/blog" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 }
 
-// Transform WordPress post to blog card format
-function transformWordPressPost(post: WordPressPost, index: number) {
+/** How many posts sit above the tools, so the newest stay first and the tools are seen. */
+const POSTS_BEFORE_TOOLS = 6
+
+function toCard(post: WordPressPost) {
   return {
-    title: post.title,
-    excerpt: post.excerpt ? extractExcerpt(post.excerpt, 160) : extractExcerpt(post.content, 160),
+    title: decodeHtmlEntities(post.title),
+    excerpt: decodeHtmlEntities(post.excerpt ? extractExcerpt(post.excerpt, 160) : extractExcerpt(post.content, 160)),
     slug: post.slug,
     publishedAt: formatDate(post.date),
     readTime: calculateReadingTime(post.content),
     category: post.categories.nodes[0]?.name || "General",
-    image: post.featuredImage?.node?.sourceUrl || "/placeholder.svg?height=400&width=600&text=Blog+Post",
-    featured: index === 0, // First post is featured
-    author: post.author.node.name,
+    image: post.featuredImage?.node?.sourceUrl || "/christmas-gift/hero-after.webp",
   }
 }
 
+const GRID = "m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
 
+function Head() {
+  return (
+    <SectionHead
+      as="h1"
+      eyebrow="Stories and guides"
+      title={["How to save, restore and share", "your family's photos."]}
+      lead="Plain advice on old prints, scanning, restoring and including the whole family, from the people who make BringBack."
+    />
+  )
+}
 
 async function BlogContent() {
-  try {
-    const { posts } = await getAllPosts(20) // Fetch 20 posts
-    const blogPosts = posts.map(transformWordPressPost)
+  const { posts } = await getAllPosts(100)
+  const cards = posts.map(toCard)
+  const [featured, ...rest] = cards
+  const above = rest.slice(0, POSTS_BEFORE_TOOLS)
+  const below = rest.slice(POSTS_BEFORE_TOOLS)
 
-    return (
-      <BlogPageContent blogPosts={blogPosts} />
-    )
-  } catch (error) {
-    console.error('Error fetching blog posts:', error)
-    // Fallback to empty state
-    return (
-      <BlogPageContent blogPosts={[]} />
-    )
+  if (!featured) {
+    return <div className={`${BODY_GAP} plate-corners bg-surface-2 px-6 py-20 text-center text-[16px] text-ink-5`}>No articles to show right now. Please try again in a moment.</div>
   }
+
+  return (
+    <>
+      <div className={BODY_GAP}>
+        <BlogCard {...featured} featured />
+      </div>
+
+      <ul className={`mt-3 sm:mt-4 ${GRID}`}>
+        {above.map((post) => (
+          <li key={post.slug}>
+            <BlogCard {...post} />
+          </li>
+        ))}
+      </ul>
+
+      <div className="py-16 sm:py-24">
+        <SectionHead eyebrow="Reading about it?" title={["Try it on", "one of your own photos."]} lead="Every tool is pay once, with nothing to renew." />
+        <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
+          {BLOG_INDEX_TOOLS.map((tool) => (
+            <PlateCard
+              key={tool.id}
+              title={tool.title}
+              body={tool.text}
+              visual={tool.compare ? <CompareVisual {...tool.compare} /> : <PhotoVisual src={tool.image} alt={tool.alt} />}
+              footer={
+                <Link href={tool.href} className={PRIMARY_SM}>
+                  <span>{tool.label}</span>
+                  <ArrowChip small />
+                </Link>
+              }
+            />
+          ))}
+        </div>
+      </div>
+
+      {below.length ? (
+        <>
+          <h2 className="text-balance text-center text-ink">More guides</h2>
+          <ul className={`${BODY_GAP} ${GRID}`}>
+            {below.map((post) => (
+              <li key={post.slug}>
+                <BlogCard {...post} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </>
+  )
 }
 
-function BlogPageContent({ blogPosts }: { blogPosts: any[] }) {
+function Loading() {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-ink selection:bg-primary">
-      <Navbar />
-
-      <main className="pt-32 pb-20 flex-grow">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          {/* Offline Banner */}
-          <OfflineBanner />
-
-          <div className="mb-12 text-center sm:mb-16">
-            <div className="mb-3 text-[14px] font-medium leading-5 tracking-[-0.01em] text-ink-6">Stories &amp; Guides</div>
-            <h1 className="mx-auto max-w-2xl text-balance text-ink">Stories &amp; <span className="text-ink-6">Restoration Tips.</span></h1>
-            <p className="mx-auto mt-4 max-w-xl text-pretty text-[16px] leading-[1.6] text-ink-5">Learn about photo restoration, preservation tips, and read inspiring stories of memories brought back to life.</p>
-          </div>
-
-          {/* Blog Grid Container */}
-          <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
-              {blogPosts.length > 0 ? (
-                blogPosts.map((post) => (
-                  <BlogCard
-                    key={post.slug}
-                    title={post.title}
-                    excerpt={post.excerpt}
-                    slug={post.slug}
-                    publishedAt={post.publishedAt}
-                    readTime={post.readTime}
-                    category={post.category}
-                    image={post.image}
-                  />
-                ))
-              ) : (
-                <div className="col-span-full text-center py-24 plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
-                  <p className="text-ink-5 text-lg font-medium">No blog posts available at the moment.</p>
-                  <p className="text-ink-6 text-sm mt-2">Please check your internet connection and try again.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Load More Button - Only show if more than 8 posts */}
-          {blogPosts.length > 8 && (
-            <div className="text-center mt-12">
-              <button className="inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-3 px-8 text-[15px] font-medium text-ink transition-colors hover:bg-surface-4 active:translate-y-px active:scale-[0.98]">
-                Load More Posts
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-16">
-          <CTA />
-        </div>
-      </main>
-
-      <Footer />
+    <div className={`${BODY_GAP} ${GRID}`}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="h-[380px] animate-pulse plate-corners bg-surface-2" />
+      ))}
     </div>
   )
 }
 
 export default function BlogPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex flex-col bg-background text-ink">
-        <Navbar />
-        <main className="pt-24 pb-16 flex-grow">
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h1 className="text-3xl md:text-5xl font-medium tracking-tight text-ink mb-4">
-                Photo Restoration Blog
-              </h1>
-              <p className="text-lg text-ink-5 font-normal max-w-2xl mx-auto">
-                Loading latest articles...
-              </p>
-            </div>
-            <div className="plate-corners bg-surface-2 p-2 sm:p-2.5">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="bg-surface plate-corners-sm animate-pulse h-96"></div>
-                ))}
-              </div>
-            </div>
+    <div className="flex min-h-screen flex-col bg-background text-ink selection:bg-primary">
+      <Navbar />
+      <SeasonalCtaTracker page="blog-index" />
+      <main className="flex-grow">
+        <section className={`${SECTION} pt-32 sm:pt-40`}>
+          <div className={COLUMN}>
+            <OfflineBanner />
+            <Head />
+            <Suspense fallback={<Loading />}>
+              <BlogContent />
+            </Suspense>
           </div>
-        </main>
-        <Footer />
-      </div>
-    }>
-      <BlogContent />
-    </Suspense>
+        </section>
+        <CTA />
+      </main>
+      <Footer />
+    </div>
   )
 }
-

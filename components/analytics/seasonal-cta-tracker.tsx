@@ -3,7 +3,7 @@
 import { useEffect } from "react"
 import { trackEvent } from "@/lib/analytics"
 
-const CTA_DESTINATIONS = ["/dashboard", "/login", "/pricing"]
+const CTA_DESTINATIONS = ["/dashboard", "/login", "/pricing", "/christmas-card-maker"]
 
 /**
  * Records `cta_click` for every link on a seasonal page that leads towards buying or using a tool.
