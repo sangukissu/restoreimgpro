@@ -5,8 +5,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { createRoot } from "react-dom/client"
 import { flushSync } from "react-dom"
-import { ArrowLeft, Check, ChevronDown, Download, FileText, RefreshCw, Send, Shuffle, Upload, X } from "lucide-react"
-import { DropZone, FOCUS, MenuSelect } from "@/components/workspace/kit"
+import { ArrowLeft, Check, Download, FileText, RefreshCw, Send, Shuffle, Upload, X } from "lucide-react"
+import { DropZone, FOCUS } from "@/components/workspace/kit"
 import { trackEvent } from "@/lib/analytics"
 import { loadCardFonts } from "@/lib/christmas-card/fonts"
 import { isHeic, PHOTO_ACCEPT, readablePhoto } from "@/lib/christmas-card/heic"
@@ -78,8 +78,10 @@ function useCachedPhotos() {
   }, [])
 }
 
+const PHONE_QUERY = "(max-width: 1023.98px)"
+
 const LABEL = "mb-1.5 block text-[13px] font-medium text-ink-5"
-const INPUT = `w-full rounded-[12px] bg-surface px-3 text-[15px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`
+const INPUT = `w-full rounded-[12px] bg-surface px-3 text-[16px] text-ink placeholder:text-ink-7 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`
 
 export default function CardStudio() {
   const [ready, setReady] = useState(false)
@@ -104,7 +106,13 @@ export default function CardStudio() {
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
   const [made, setMade] = useState(false)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
 
+  const shellRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
+  const returnTo = useRef<{ id: string; top: number } | null>(null)
+  const pushedHistory = useRef(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const uploadSlot = useRef(0)
   const wordIndex = useRef(0)
@@ -171,6 +179,70 @@ export default function CardStudio() {
     }, 500)
     return () => clearTimeout(timer)
   }, [ready, designId, paletteBy, treatmentBy, fieldsBy, back, occasion, slots])
+
+  /* On phones the editor fills the screen. It follows the visible area, so the keyboard never pushes it around. */
+  const editing = ready && Boolean(designId)
+  useEffect(() => {
+    if (!editing) return
+    const phone = window.matchMedia(PHONE_QUERY)
+    const viewport = window.visualViewport
+    const root = document.documentElement
+    let tallest = 0
+    let wasOpen = false
+
+    const apply = () => {
+      const shell = shellRef.current
+      if (!shell) return
+      if (!phone.matches) {
+        shell.style.height = ""
+        shell.style.transform = ""
+        root.style.overflow = ""
+        wasOpen = false
+        setKeyboardOpen(false)
+        return
+      }
+      root.style.overflow = "hidden"
+      const height = viewport?.height ?? window.innerHeight
+      tallest = Math.max(tallest, height)
+      shell.style.height = `${height}px`
+      shell.style.transform = viewport?.offsetTop ? `translateY(${viewport.offsetTop}px)` : ""
+      const open = height < tallest * 0.78
+      if (open && !wasOpen) {
+        requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.scrollIntoView?.({ block: "center" }))
+      }
+      wasOpen = open
+      setKeyboardOpen(open)
+    }
+    const remeasure = () => {
+      tallest = 0
+      apply()
+    }
+
+    apply()
+    viewport?.addEventListener("resize", apply)
+    viewport?.addEventListener("scroll", apply)
+    phone.addEventListener("change", remeasure)
+    window.addEventListener("orientationchange", remeasure)
+    return () => {
+      viewport?.removeEventListener("resize", apply)
+      viewport?.removeEventListener("scroll", apply)
+      phone.removeEventListener("change", remeasure)
+      window.removeEventListener("orientationchange", remeasure)
+      root.style.overflow = ""
+      setKeyboardOpen(false)
+    }
+  }, [editing])
+
+  /* The phone's own back button leaves the editor, not the page. */
+  useEffect(() => {
+    const onPop = () => {
+      if (!pushedHistory.current) return
+      pushedHistory.current = false
+      leaveEditor()
+    }
+    window.addEventListener("popstate", onPop)
+    return () => window.removeEventListener("popstate", onPop)
+  }, [])
 
   const design = designId ? designById(designId) : null
   const paletteIndex = design ? Math.min(paletteBy[design.id] ?? 0, design.palettes.length - 1) : 0
@@ -317,8 +389,31 @@ export default function CardStudio() {
 
   /* Choosing and starting over */
 
-  const scrollToStudio = () =>
+  function scrollToStudio() {
     requestAnimationFrame(() => document.getElementById("card-studio")?.scrollIntoView({ block: "start" }))
+  }
+
+  /* Back to the gallery, at the card they tapped. */
+  function leaveEditor() {
+    setDesignId(null)
+    const target = returnTo.current
+    returnTo.current = null
+    if (!target) return scrollToStudio()
+    // Cards above the screen settle their height as they come back, so line up on the card itself.
+    const settle = () => {
+      const card = document.querySelector(`[data-card="${target.id}"]`)
+      if (!card) return
+      const drift = card.getBoundingClientRect().top - target.top
+      if (Math.abs(drift) > 1) window.scrollBy({ top: drift, behavior: "instant" })
+    }
+    requestAnimationFrame(() => requestAnimationFrame(settle))
+    window.setTimeout(settle, 180)
+  }
+
+  function closeEditor() {
+    if (pushedHistory.current) window.history.back()
+    else leaveEditor()
+  }
 
   const chooseDesign = (id: string) => {
     setDesignId(id)
@@ -329,7 +424,13 @@ export default function CardStudio() {
     setMessage("")
     setSlots((current) => current.map((slot) => (slot ? { ...slot, zoom: 1, x: 0, y: 0 } : slot)))
     trackEvent("card_maker_design_chosen", { design: id })
-    scrollToStudio()
+    if (window.matchMedia(PHONE_QUERY).matches) {
+      returnTo.current = { id, top: document.querySelector(`[data-card="${id}"]`)?.getBoundingClientRect().top ?? 0 }
+      window.history.pushState({ cardEditor: true }, "")
+      pushedHistory.current = true
+    } else {
+      scrollToStudio()
+    }
   }
 
   const startOver = () => {
@@ -338,10 +439,10 @@ export default function CardStudio() {
     setPaletteBy({})
     setTreatmentBy({})
     setBack(DEFAULT_BACK)
-    setDesignId(null)
     setOccasion("classic")
     setMade(false)
     void clearCardDraft()
+    closeEditor()
   }
 
   /* Files */
@@ -466,7 +567,7 @@ export default function CardStudio() {
             const index = Math.min(paletteBy[d.id] ?? 0, d.palettes.length - 1)
             return (
               <li key={d.id} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 420px" }}>
-                <button type="button" onClick={() => chooseDesign(d.id)} className={`group block w-full rounded-[10px] text-left ${FOCUS}`}>
+                <button type="button" data-card={d.id} onClick={() => chooseDesign(d.id)} className={`group block w-full rounded-[10px] text-left ${FOCUS}`}>
                   <span className="block overflow-hidden rounded-[6px] shadow-[0_1px_2px_rgba(30,20,10,0.14),0_14px_30px_-14px_rgba(30,20,10,0.42)] transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_2px_3px_rgba(30,20,10,0.16),0_24px_40px_-14px_rgba(30,20,10,0.5)] motion-reduce:transition-none">
                     {!hasOwnPhoto && !fieldsBy[d.id] && !paletteBy[d.id] && !treatmentBy[d.id] ? (
                       <Image src={cardPreviewSrc(d.id)} alt="" width={720} height={1008} sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 270px" className="block h-auto w-full" />
@@ -515,8 +616,26 @@ export default function CardStudio() {
     back: "The back",
     finish: "Get your card",
   }
+  const stepNames: Record<Section, string> = {
+    photos: design.photos.length > 1 ? "Photos" : "Photo",
+    words: "Words",
+    colour: "Colour",
+    back: "Note",
+    finish: "Get card",
+  }
   const order: Section[] = ["photos", "words", "colour", "back", "finish"]
-  const next = order[order.indexOf(section) + 1]
+  const stepNumber = order.indexOf(section) + 1
+  const next: Section | undefined = order[stepNumber]
+  const previous: Section | undefined = order[stepNumber - 2]
+
+  /* Every step starts at its top, and nothing else on the screen moves. */
+  const goTo = (step: Section) => {
+    setSection(step)
+    setSide(step === "back" ? "back" : "front")
+    panelRef.current?.scrollTo({ top: 0 })
+    const aside = asideRef.current
+    if (aside && !window.matchMedia(PHONE_QUERY).matches && aside.getBoundingClientRect().top < 84) aside.scrollIntoView({ block: "start" })
+  }
 
   const body: Record<Section, React.ReactNode> = {
     photos: (
@@ -541,7 +660,7 @@ export default function CardStudio() {
                     )}
                   </button>
                   {slot ? (
-                    <button type="button" onClick={() => removeSlot(i)} aria-label={`Remove ${slotDef.label}`} className={`absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/55 text-white ${FOCUS}`}>
+                    <button type="button" onClick={() => removeSlot(i)} aria-label={`Remove ${slotDef.label}`} className={`absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/55 text-white ${FOCUS}`}>
                       <X className="size-3.5" />
                     </button>
                   ) : null}
@@ -597,20 +716,28 @@ export default function CardStudio() {
     ),
     words: (
       <>
-        <div className="mb-3 flex flex-wrap items-end gap-2">
-          <div className="min-w-[200px] flex-1">
-            <span className={LABEL}>This Christmas is</span>
-            <MenuSelect
-              label="This Christmas is"
-              value={occasion}
-              onChange={(value) => {
-                setOccasion(value)
-                tryWords(value)
-              }}
-              options={OCCASIONS.map((o) => ({ value: o.id, label: o.label }))}
-            />
+        <div className="mb-3.5">
+          <span className={LABEL}>This Christmas is</span>
+          <div className="flex flex-wrap gap-1.5">
+            {OCCASIONS.map((option) => {
+              const on = occasion === option.id
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setOccasion(option.id)
+                    tryWords(option.id)
+                  }}
+                  className={`h-10 rounded-full px-3.5 text-[14px] font-medium transition-colors ${FOCUS} ${on ? "bg-ink text-surface" : "bg-surface-2 text-ink-5 lg:bg-surface"}`}
+                >
+                  {option.label}
+                </button>
+              )
+            })}
           </div>
-          <button type="button" onClick={() => tryWords()} className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-[14px] font-medium text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] ${FOCUS}`}>
+          <button type="button" onClick={() => tryWords()} className={`mt-2.5 inline-flex h-10 items-center gap-1.5 rounded-full px-1 text-[14.5px] font-medium text-ink ${FOCUS}`}>
             <Shuffle className="size-4" strokeWidth={1.8} />
             Try other words
           </button>
@@ -733,26 +860,30 @@ export default function CardStudio() {
   }
 
   return (
-    <div id="card-studio" className="mx-auto w-full max-w-[1120px] scroll-mt-20 px-2 pb-10 sm:px-6">
+    <div id="card-studio" className="mx-auto w-full max-w-[1120px] scroll-mt-20 sm:px-6 lg:pb-10">
       {hiddenInput}
-      <div className="grid gap-1.5 rounded-[22px] bg-surface-2 p-1 sm:gap-2 sm:rounded-[30px] sm:p-2 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <section aria-label="Your card" className="sticky top-[66px] z-20 flex min-w-0 flex-col rounded-[18px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:top-[74px] sm:rounded-[24px] lg:top-[84px] lg:self-start">
-          <div className="flex items-center justify-between gap-2 px-2.5 pt-2 sm:px-4 sm:pt-3">
-            <button type="button" onClick={() => { setDesignId(null); scrollToStudio() }} className={`inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-medium text-ink-5 hover:text-ink ${FOCUS}`}>
+      {/* On phones the editor is the whole screen: the card on top, one step below it, Next at the bottom. Only the step scrolls. */}
+      <div
+        ref={shellRef}
+        className="max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-[60] max-lg:flex max-lg:h-[100dvh] max-lg:flex-col max-lg:bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-2 lg:rounded-[30px] lg:bg-surface-2 lg:p-2"
+      >
+        <section aria-label="Your card" className="flex min-w-0 flex-col max-lg:shrink-0 lg:sticky lg:top-[84px] lg:self-start lg:rounded-[24px] lg:bg-surface lg:shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+          <div className="flex items-center justify-between gap-2 px-2 pt-[max(6px,env(safe-area-inset-top))] lg:px-4 lg:pt-3">
+            <button type="button" onClick={closeEditor} className={`inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[14.5px] font-medium text-ink-5 hover:text-ink ${FOCUS}`}>
               <ArrowLeft className="size-4" />
               All cards
             </button>
             <div role="tablist" aria-label="Side of the card" className="inline-flex rounded-full bg-surface-2 p-0.5">
               {(["front", "back"] as const).map((name) => (
-                <button key={name} type="button" role="tab" aria-selected={side === name} onClick={() => setSide(name)} className={`h-8 rounded-full px-3.5 text-[13.5px] font-medium capitalize transition-colors ${FOCUS} ${side === name ? "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)]" : "text-ink-5"}`}>
+                <button key={name} type="button" role="tab" aria-selected={side === name} onClick={() => setSide(name)} className={`h-9 rounded-full px-4 text-[14px] font-medium capitalize transition-colors ${FOCUS} ${side === name ? "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)]" : "text-ink-5"}`}>
                   {name}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex flex-1 items-center justify-center px-3 pb-3 pt-2 sm:p-5">
-            <div className="h-[38svh] sm:h-[52svh] lg:h-[min(720px,calc(100svh-180px))]" style={{ aspectRatio: "5 / 7", perspective: "2200px" }} ref={cardBox}>
+          <div className="flex flex-1 items-center justify-center px-3 pb-2.5 pt-1.5 lg:p-5">
+            <div className={`max-lg:touch-none lg:h-[min(720px,calc(100svh-180px))] ${keyboardOpen ? "h-[19svh]" : "h-[clamp(180px,35svh,340px)]"}`} style={{ aspectRatio: "5 / 7", perspective: "2200px" }} ref={cardBox}>
               <div className="relative size-full transition-transform duration-700 will-change-transform motion-reduce:transition-none" style={{ transformStyle: "preserve-3d", transform: side === "back" ? "rotateY(180deg)" : "none", transitionTimingFunction: "cubic-bezier(0.32,0.72,0,1)" }}>
                 {(["front", "back"] as const).map((face) => (
                   <div
@@ -782,65 +913,71 @@ export default function CardStudio() {
           </div>
         </section>
 
-        <aside aria-label="Make it yours" className="min-w-0 px-1.5 pb-2 pt-1.5 sm:px-3 sm:pt-3">
-          <div className="px-1.5 pb-2">
+        <aside ref={asideRef} aria-label="Make it yours" className="flex min-w-0 scroll-mt-24 flex-col max-lg:min-h-0 max-lg:flex-1 lg:px-3 lg:pb-2 lg:pt-3">
+          <div className="hidden px-1.5 pb-3 lg:block">
             <div className="text-[19px] font-medium tracking-[-0.02em] text-ink">{design.name}</div>
             <div className="mt-0.5 text-[13.5px] leading-[1.4] text-ink-6">{design.blurb}</div>
           </div>
 
-          {converting ? <div role="status" className="mx-1.5 mb-2 rounded-[12px] bg-surface-2 px-3 py-2 text-[13.5px] text-ink-5">Opening your photo…</div> : null}
-          {error ? <div role="alert" className="mx-1.5 mb-2 rounded-[12px] bg-red-50px-3 py-2 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div> : null}
+          {keyboardOpen ? null : (
+            <nav aria-label="Steps" className="shrink-0 px-2 lg:px-0">
+              <ol className="m-0 grid list-none grid-cols-5 gap-0.5 rounded-full bg-surface-2 p-0.5 lg:bg-surface">
+                {order.map((id) => {
+                  const on = section === id
+                  return (
+                    <li key={id} className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => goTo(id)}
+                        aria-current={on ? "step" : undefined}
+                        className={`h-10 w-full truncate rounded-full px-1 text-[13.5px] font-medium transition-colors ${FOCUS} ${on ? "bg-ink text-surface" : "text-ink-5 hover:text-ink"}`}
+                      >
+                        {stepNames[id]}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+            </nav>
+          )}
 
-          <div className="grid gap-1.5">
-            {order.map((id) => {
-              const open = section === id
-              return (
-                <div key={id} className={`rounded-[16px] transition-colors ${open ? "bg-surface-3/50" : ""}`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSection(open ? id : id)
-                      if (id === "back") setSide("back")
-                      else if (side === "back") setSide("front")
-                    }}
-                    aria-expanded={open}
-                    className={`flex w-full items-center gap-3 rounded-[16px] px-3 py-2.5 text-left ${FOCUS}`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-medium text-ink">{titles[id]}</span>
-                      {open ? null : <span className="block truncate text-[13px] text-ink-6">{summaries[id]}</span>}
-                    </span>
-                    <ChevronDown className={`size-4 shrink-0 text-ink-6 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-                  </button>
-                  {open ? (
-                    <div className="px-3 pb-3 pt-0.5">
-                      {body[id]}
-                      {next ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSection(next)
-                            if (next === "back") setSide("back")
-                            else setSide("front")
-                          }}
-                          className={`mt-3 h-10 w-full rounded-full bg-ink text-[14.5px] font-medium text-surface ${FOCUS}`}
-                        >
-                          Next: {titles[next].toLowerCase()}
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </div>
-              )
-            })}
+          <div ref={panelRef} className="px-3 pb-4 pt-3 max-lg:min-h-0 max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain lg:px-1.5">
+            {converting ? <div role="status" className="mb-2 rounded-[12px] bg-surface-2 px-3 py-2 text-[13.5px] text-ink-5">Opening your photo…</div> : null}
+            {error ? <div role="alert" className="mb-2 rounded-[12px] bg-red-50 px-3 py-2 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div> : null}
+
+            <div className="mb-2.5 flex items-baseline justify-between gap-3">
+              <h2 className="!text-[18px] !font-medium !leading-[1.3] !tracking-[-0.02em] text-ink">{titles[section]}</h2>
+              <span className="shrink-0 text-[13px] tabular-nums text-ink-6">
+                Step {stepNumber} of {order.length}
+              </span>
+            </div>
+
+            {body[section]}
+
+            {section === "finish" ? (
+              <div className="mt-4 flex items-center justify-between gap-3 text-[13px] text-ink-6">
+                <span>Your photos stay on this device.</span>
+                <button type="button" onClick={startOver} className={`rounded-full px-1.5 py-1 font-medium text-ink-5 underline decoration-edge/30 underline-offset-[3px] hover:text-ink ${FOCUS}`}>
+                  Start over
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-3 px-1.5 text-[13px] text-ink-6">
-            <span>Your photos stay on this device.</span>
-            <button type="button" onClick={startOver} className={`rounded-full px-1.5 py-1 font-medium text-ink-5 underline decoration-edge/30 underline-offset-[3px] hover:text-ink ${FOCUS}`}>
-              Start over
-            </button>
-          </div>
+          {keyboardOpen ? null : (
+            <div className="flex shrink-0 gap-2 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-1px_0_rgb(var(--edge-rgb)/0.07)] lg:px-1.5 lg:pb-1 lg:shadow-none">
+              {previous ? (
+                <button type="button" onClick={() => goTo(previous)} className={`h-12 rounded-full bg-surface-2 px-5 text-[15px] font-medium text-ink lg:bg-surface ${next ? "" : "flex-1"} ${FOCUS}`}>
+                  Back
+                </button>
+              ) : null}
+              {next ? (
+                <button type="button" onClick={() => goTo(next)} className={`h-12 min-w-0 flex-1 truncate rounded-full bg-ink px-4 text-[15px] font-medium text-surface ${FOCUS}`}>
+                  Next: {titles[next].toLowerCase()}
+                </button>
+              ) : null}
+            </div>
+          )}
         </aside>
       </div>
     </div>

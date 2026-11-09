@@ -4,6 +4,16 @@ The owner's verdicts first, then the skill's seed verdicts. Where they conflict,
 
 ## Owner's verdicts
 
+### Mobile tools: no jumps, one clear step at a time (2026-11-09)
+Verdict: "Most of the times drop downs don't work, I open one and if want to close it doesn't need to click the next one.. I click the next one.. ti scrolls to the end. So again I have to scroll back. Please think carefully about the ux on mobile bcoz most of my visitors comes form mobile... This needs to be perfect with no irritation, no zig zags, smooth flow, let them do whatever they want to do... And clear precise steps."
+Trigger: the card maker's accordion on phones: sections that couldn't close, tall sections collapsing above the one tapped, a dropdown inside, and fields that made iPhones zoom.
+Rule: no accordions on phones. Show one step at a time with every step always tappable, keep the preview and Next fixed, and let only the step's own area scroll. Use visible choices instead of dropdowns. Text fields are 16px or more.
+
+### Nothing may interrupt the generation animation (2026-11-09)
+Verdict: "When restoration is happening, and our new premium geenrtaion time animations are running. And then a toast comes up your restoration has started... And it messes up with animation, it freezes , lags and feels very bad."
+Trigger: a "Restoration started" toast over the stage, fired at the same moment the photo's address changed and the scene restarted.
+Rule: once a generation scene is running, nothing restarts it. No toast while the stage already says what's happening.
+
 ### Slider curve was too much (2026-11-09)
 Verdict: "This is too much curve . This is not perfect work"
 Trigger: the seam bowing up to about 70 px on a fast drag, with a soft wobble on release.

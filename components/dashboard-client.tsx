@@ -540,7 +540,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
             ),
           )
           setActiveItemId(item.clientId)
-          toast.success(`Restoration started. 1 credit deducted. ${newCredits} credits remaining.`)
         } else {
           // Capture the refunded balance before throwing so the catch block
           // can resync the user's credit count in one place.
@@ -621,8 +620,6 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
           }
         }),
       )
-
-      toast.success(`Restoration started. ${readyToSubmit.length} credits deducted.`)
     } catch (restoreError) {
       const message =
         restoreError instanceof Error

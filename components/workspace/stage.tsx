@@ -30,9 +30,13 @@ const GRAIN =
 /** Seconds since `since` (a job picked up again after a reload keeps its real age), or since mount. */
 function useElapsed(since?: string) {
   const [seconds, setSeconds] = useState(0)
+  const startRef = useRef(0)
   useEffect(() => {
     const from = since ? Date.parse(since) : NaN
-    const start = Number.isFinite(from) && from <= Date.now() ? from : Date.now()
+    const candidate = Number.isFinite(from) && from <= Date.now() ? from : Date.now()
+    // A job's start time can arrive after the clock began. Only ever move it earlier, so it never jumps back to 0:00.
+    const start = startRef.current ? Math.min(startRef.current, candidate) : candidate
+    startRef.current = start
     const tick = () => setSeconds(Math.max(0, Math.floor((Date.now() - start) / 1000)))
     tick()
     const id = window.setInterval(tick, 1000)
@@ -135,6 +139,20 @@ function useParticles(
   return ready
 }
 
+/**
+ * Keeps the photos the scene started with. A photo's address changes mid-job, from the local preview
+ * to the uploaded copy, and treating that as a new photo stopped the scene to download and rebuild it.
+ * It only takes a new list for another scene, or when more photos turn up than it had.
+ */
+function useHeldImages(scene: SceneKind, images: string[]) {
+  const [held, setHeld] = useState({ scene, images })
+  if (held.scene !== scene || images.length > held.images.length) {
+    setHeld({ scene, images })
+    return images
+  }
+  return held.images
+}
+
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 
 export function GenerationStage({
@@ -156,7 +174,10 @@ export function GenerationStage({
   /** The usual time, e.g. "usually about a minute". */
   typical?: string
 }) {
-  const list = images.filter((x): x is string => Boolean(x))
+  const list = useHeldImages(
+    scene,
+    images.filter((x): x is string => Boolean(x)),
+  )
   const elapsed = useElapsed(startedAt)
   const first = list[0]
   const stageRef = useRef<HTMLDivElement>(null)
