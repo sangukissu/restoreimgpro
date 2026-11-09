@@ -93,6 +93,6 @@ export const CARD_FAQS: FAQItem[] = [
   },
   {
     question: "Which photos work best?",
-    answer: "A clear, well-lit photo where every face is easy to see. JPG, PNG and WebP files all work. If your photo is cropped awkwardly, drag it inside the card and zoom until everyone fits.",
+    answer: "A clear, well-lit photo where every face is easy to see. JPG, PNG, WebP and iPhone HEIC files all work. If your photo is cropped awkwardly, drag it inside the card and zoom until everyone fits.",
   },
 ]

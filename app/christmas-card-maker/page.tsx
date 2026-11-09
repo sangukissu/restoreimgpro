@@ -19,17 +19,11 @@ import {
 } from "@/lib/christmas-card/seo-copy"
 import { faqAnswerText } from "@/lib/feature-faqs"
 
-/**
- * The owner is testing this page before it goes public. To launch: set this to true,
- * add the URL to app/sitemap.ts, and link to it from the Christmas page and footer.
- */
-const OPEN_TO_SEARCH = false
-
 export const metadata: Metadata = {
   title: CARD_MAKER_TITLE,
   description: CARD_MAKER_DESCRIPTION,
   alternates: { canonical: CARD_MAKER_URL },
-  robots: { index: OPEN_TO_SEARCH, follow: OPEN_TO_SEARCH },
+  robots: { index: true, follow: true },
   openGraph: {
     title: `${CARD_MAKER_TITLE} | BringBack`,
     description: CARD_MAKER_DESCRIPTION,

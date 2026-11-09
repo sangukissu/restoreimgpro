@@ -9,6 +9,7 @@ import { ArrowLeft, Check, ChevronDown, Download, FileText, RefreshCw, Send, Shu
 import { DropZone, FOCUS, MenuSelect } from "@/components/workspace/kit"
 import { trackEvent } from "@/lib/analytics"
 import { loadCardFonts } from "@/lib/christmas-card/fonts"
+import { isHeic, PHOTO_ACCEPT, readablePhoto } from "@/lib/christmas-card/heic"
 import { loadImage, makeGrainTile, renderPhoto, type PrintInk } from "@/lib/christmas-card/photo"
 import { cardToJpeg, cardToShareImage, facesToPdf, rasterizeFace, saveBlob } from "@/lib/christmas-card/export"
 import { clearCardDraft, loadCardDraft, saveCardDraft } from "@/lib/christmas-card/draft"
@@ -99,6 +100,7 @@ export default function CardStudio() {
   const [section, setSection] = useState<Section>("photos")
   const [activeSlot, setActiveSlot] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
+  const [converting, setConverting] = useState(false)
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
   const [made, setMade] = useState(false)
@@ -208,21 +210,29 @@ export default function CardStudio() {
   const addFiles = useCallback(
     async (files: File[], startSlot: number) => {
       setError("")
-      const accepted = files.filter((file) => /^image\/(jpe?g|png|webp)$/i.test(file.type))
+      const accepted = files.filter((file) => /^image\/(jpe?g|png|webp)$/i.test(file.type) || isHeic(file))
       if (files.length && !accepted.length) {
-        setError("Please use a JPG, PNG or WebP photo.")
+        setError("Please use a JPG, PNG, WebP or HEIC photo.")
         return
       }
       const limit = design ? design.photos.length : MAX_SLOTS
-      const loaded = await Promise.all(
-        accepted.slice(0, Math.max(1, limit - startSlot)).map(async (file, index) => ({
-          index: startSlot + index,
-          photo: { id: `${file.name}-${file.size}-${file.lastModified}`, image: await loadImage(URL.createObjectURL(file)), blob: file as Blob, zoom: 1, x: 0, y: 0 },
-        })),
-      ).catch(() => null)
-      if (!loaded) {
+      const chosen = accepted.slice(0, Math.max(1, limit - startSlot))
+      setConverting(chosen.some(isHeic))
+      /* One at a time: converting several iPhone photos at once can run a phone out of memory. */
+      const loaded: { index: number; photo: SlotPhoto }[] = []
+      try {
+        for (const [index, file] of chosen.entries()) {
+          const blob = await readablePhoto(file)
+          loaded.push({
+            index: startSlot + index,
+            photo: { id: `${file.name}-${file.size}-${file.lastModified}`, image: await loadImage(URL.createObjectURL(blob)), blob, zoom: 1, x: 0, y: 0 },
+          })
+        }
+      } catch {
         setError("That photo couldn't be opened. Please try another.")
         return
+      } finally {
+        setConverting(false)
       }
       setSlots((current) => {
         const next = [...current]
@@ -403,7 +413,7 @@ export default function CardStudio() {
     <input
       ref={fileInput}
       type="file"
-      accept="image/jpeg,image/png,image/webp"
+      accept={PHOTO_ACCEPT}
       multiple
       className="hidden"
       onChange={(event) => {
@@ -430,10 +440,11 @@ export default function CardStudio() {
               </button>
             </div>
           ) : (
-            <DropZone compact onFiles={(files) => void addFiles(files, 0)} title="Add your family photo" hint="See it on every card below. It stays on this device." />
+            <DropZone compact accept={PHOTO_ACCEPT} busy={converting} onFiles={(files) => void addFiles(files, 0)} title="Add your family photo" hint="See it on every card below. It stays on this device." />
           )}
         </div>
-        {error ? <div role="alert" className="mt-3 text-[14px] text-red-700 dark:text-red-300">{error}</div> : null}
+        {converting && hasOwnPhoto ? <div role="status" className="mt-3 text-[14px] text-ink-5">Opening your photo…</div> : null}
+        {error ?<div role="alert" className="mt-3 text-[14px] text-red-700 dark:text-red-300">{error}</div> : null}
 
         <div role="tablist" aria-label="Kinds of card" className="mt-5 flex flex-wrap gap-1.5 sm:mt-7">
           {COLLECTIONS.map((name) => (
@@ -777,7 +788,8 @@ export default function CardStudio() {
             <div className="mt-0.5 text-[13.5px] leading-[1.4] text-ink-6">{design.blurb}</div>
           </div>
 
-          {error ? <div role="alert" className="mx-1.5 mb-2 rounded-[12px] bg-red-50 px-3 py-2 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div> : null}
+          {converting ? <div role="status" className="mx-1.5 mb-2 rounded-[12px] bg-surface-2 px-3 py-2 text-[13.5px] text-ink-5">Opening your photo…</div> : null}
+          {error ? <div role="alert" className="mx-1.5 mb-2 rounded-[12px] bg-red-50px-3 py-2 text-[13.5px] text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</div> : null}
 
           <div className="grid gap-1.5">
             {order.map((id) => {

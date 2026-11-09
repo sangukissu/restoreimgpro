@@ -38,6 +38,7 @@ const nextConfig = {
           "default-src 'self'",
           "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://c.ecompin.com https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://*.cloudflare.com https://www.clarity.ms https://*.clarity.ms https://client.crisp.chat https://settings.crisp.chat",
           "script-src-elem 'self' 'unsafe-inline' https://c.ecompin.com https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://*.cloudflare.com https://www.clarity.ms https://*.clarity.ms https://client.crisp.chat https://settings.crisp.chat",
+          "worker-src 'self' blob:",
           "style-src 'self' 'unsafe-inline' https://client.crisp.chat",
           "img-src 'self' data: https: blob: https://www.google-analytics.com https://www.clarity.ms https://*.clarity.ms https://*.crisp.chat",
           "font-src 'self' data: https://client.crisp.chat",

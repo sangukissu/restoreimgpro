@@ -56,6 +56,7 @@ const ROUTE_SOURCES = {
   "/ai-family-portrait": ["app/ai-family-portrait", "components/ai-family-portrait"],
   "/ai-christmas-family-photo": ["app/ai-christmas-family-photo", "components/ai-christmas-family-photo", "lib/christmas-family-photo.ts"],
   "/christmas-memorial-family-photo": ["app/christmas-memorial-family-photo", "lib/christmas-memorial-page.ts"],
+  "/christmas-card-maker": ["app/christmas-card-maker", "components/christmas-card", "lib/christmas-card"],
   "/restore-old-photo-christmas-gift": ["app/restore-old-photo-christmas-gift", "lib/restore-christmas-gift-page.ts", "public/christmas-gift-note.pdf"],
   "/christmas-offer": ["app/christmas-offer", "lib/christmas-offer.ts", "lib/pricing.ts"],
   "/add-person-to-photo": ["app/add-person-to-photo", "components/add-person"],

@@ -100,6 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/ai-family-portrait", 0.9),
     entry("/ai-christmas-family-photo", 0.8),
     entry("/christmas-memorial-family-photo", 0.75),
+    entry("/christmas-card-maker", 0.75),
     entry("/restore-old-photo-christmas-gift", 0.75),
     // Stays out, and noindex, until an offer is confirmed in lib/christmas-offer.ts.
     ...(CHRISTMAS_OFFER ? [entry("/christmas-offer", 0.6)] : []),

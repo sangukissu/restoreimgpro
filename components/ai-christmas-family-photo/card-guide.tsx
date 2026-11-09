@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { CheckCircle2 } from "lucide-react"
 import {
   CARD_GREETINGS,
@@ -5,7 +6,6 @@ import {
   CHRISTMAS_TIMELINE,
   POSTING_DATES,
   POSTING_DATES_CHECKED,
-  PRINT_PARTNER,
   PRINT_SIZES,
   REVIEW_CHECKLIST,
 } from "@/lib/christmas-family-photo"
@@ -133,14 +133,12 @@ export function ChristmasCardGuide() {
           </div>
         </div>
 
-        {PRINT_PARTNER ? (
-          <p className="mt-6 text-center text-[15px] leading-relaxed text-ink-5">
-            {PRINT_PARTNER.note}{" "}
-            <a href={PRINT_PARTNER.href} target="_blank" rel="nofollow noopener noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
-              Print with {PRINT_PARTNER.name}
-            </a>
-          </p>
-        ) : null}
+        <p className="mt-6 text-center text-[15px] leading-relaxed text-ink-5">
+          Got your photo? Put it on a card for free, then print it or send it on WhatsApp.{" "}
+          <Link href="/christmas-card-maker" className="font-medium text-primary underline-offset-4 hover:underline">
+            Open the Christmas card maker
+          </Link>
+        </p>
       </div>
     </section>
   )

@@ -205,12 +205,6 @@ export const POSTING_DATES = [
   },
 ] as const
 
-/**
- * Print partner slot on the card guide. Nothing renders while this is null.
- * The owner picks the partner; check its terms and Christmas cut-offs first.
- */
-export const PRINT_PARTNER: { name: string; href: string; note: string } | null = null
-
 export const CHRISTMAS_TIMELINE = [
   { when: "Early November", what: "Send the photo request to the family group chat." },
   { when: "Mid November", what: "Chase the late photos, check each one, ask for retakes." },

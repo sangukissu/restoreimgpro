@@ -88,6 +88,12 @@ export const Footer: React.FC = () => {
                 Christmas family photo
               </Link>
               <Link
+                href="/christmas-card-maker"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
+                Christmas card maker
+              </Link>
+              <Link
                 href="/add-person-to-photo"
                 className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
               >
