@@ -35,8 +35,11 @@ const COAST_SECONDS = 0.05;
 const COAST_LIMIT = 0.05;
 
 const BEND_SPEED = 15;
-const BEND_DAMPING = 0.5;
-const BEND_FULL_VELOCITY = 950;
+const BEND_DAMPING = 0.85;
+const BEND_FULL_VELOCITY = 1300;
+/** The curve is a slight lean, never a bow: at most this share of the height, and this many px. */
+const BEND_HEIGHT_SHARE = 0.04;
+const BEND_MAX_PX = 24;
 
 const MOTE_LIMIT = 26;
 const MOTE_SPACING_PX = 16;
@@ -247,7 +250,7 @@ export const Compare: React.FC<CompareProps> = ({
     const moved = s.x - previous;
     s.velocity += (moved / dt - s.velocity) * (1 - Math.exp(-dt / 0.045));
 
-    const maxBend = Math.min(s.H * 0.15, 68);
+    const maxBend = Math.min(s.H * BEND_HEIGHT_SHARE, BEND_MAX_PX);
     const bendTarget = s.reduced ? 0 : -maxBend * Math.tanh(s.velocity / BEND_FULL_VELOCITY);
     s.bendVelocity += (BEND_SPEED * BEND_SPEED * (bendTarget - s.bend) - 2 * BEND_DAMPING * BEND_SPEED * s.bendVelocity) * dt;
     s.bend += s.bendVelocity * dt;

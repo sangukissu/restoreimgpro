@@ -4,6 +4,11 @@ The owner's verdicts first, then the skill's seed verdicts. Where they conflict,
 
 ## Owner's verdicts
 
+### Slider curve was too much (2026-11-09)
+Verdict: "This is too much curve . This is not perfect work"
+Trigger: the seam bowing up to about 70 px on a fast drag, with a soft wobble on release.
+Rule: the curve is a slight lean: at most 4% of the height and 24 px, with no visible wobble. When adding motion, start subtle.
+
 ### Slider must not feel like a magnet (2026-11-09)
 Verdict: "I want to make it feel smooth.. currently it feels like magnet. Make it smooth but improve the curve which is built during drag and better minimal particles over the image, not just slider line. And remove the blur of the image when u slide."
 Trigger: components/ui/compare.tsx: the seam chased the finger with lag and jumped to the press point, a kinked two-part curve, six dots on the line, a blur filter on both photos while dragging.
