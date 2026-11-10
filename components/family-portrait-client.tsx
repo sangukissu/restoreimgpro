@@ -5,7 +5,7 @@ import { Check, Download, Minus, Plus } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
-import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getThemeById } from "@/lib/family-portrait/themes"
+import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
@@ -363,8 +363,9 @@ export default function FamilyPortraitClient({
   const hasFiles = files.length > 0
   const enough = files.length >= MIN_REFERENCE_PHOTOS
   const room = MAX_PORTRAIT_SUBJECTS - totalSubjectCount
-  const categories = ["All", ...Array.from(new Set(FAMILY_PORTRAIT_THEMES.map((t) => t.category)))]
-  const scenes = FAMILY_PORTRAIT_THEMES.filter((t) => category === "All" || t.category === category)
+  const orderedThemes = getOrderedThemes()
+  const categories = ["All", ...Array.from(new Set(orderedThemes.map((t) => t.category)))]
+  const scenes = orderedThemes.filter((t) => category === "All" || t.category === category)
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   const who = `${plural(personCount, "person", "people")}${petCount ? `, ${plural(petCount, "pet", "pets")}` : ""}`
 

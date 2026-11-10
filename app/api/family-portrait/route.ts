@@ -25,7 +25,7 @@ const legacyBackgroundToThemeMap: Record<string, string> = {
   bokeh: 'studio-bokeh',
 }
 
-const FAMILY_PORTRAIT_MODEL = 'openai/gpt-image-2/edit' as const
+const FAMILY_PORTRAIT_MODEL = 'openai/gpt-image-2.6/sunburst/edit' as const
 
 const IMAGE_SIZE_BY_ASPECT_RATIO = {
   '1:1': 'square_hd',
@@ -227,7 +227,7 @@ export async function POST(req: NextRequest) {
     const recordFailure = (reason: string) =>
       recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length })
 
-    // Compose the uploaded identity references with GPT Image 2.
+    // Compose the uploaded identity references with GPT Image 2.6 Sunburst.
     let falOutput: any
     try {
       const result = await fal.subscribe(FAMILY_PORTRAIT_MODEL, {
@@ -237,6 +237,8 @@ export async function POST(req: NextRequest) {
           num_images: 1,
           output_format: 'png',
           quality: 'medium',
+          // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
+          reasoning_effort: 'high',
           image_size: imageSize,
         },
         logs: true,

@@ -6,7 +6,7 @@ export type ThemeCategory =
   | "Outdoor"
   | "Lifestyle"
   | "Retro"
-  | "Holiday"
+  | "Christmas"
   | "Royal"
   | "Fine Art"
 
@@ -28,6 +28,11 @@ export interface FamilyPortraitTheme {
   outfit: string
   lighting: string
   compositionHint: string
+  /**
+   * Replaces the default natural-photo finish for a deliberate style (monochrome, film, painting). Leave it
+   * unset for every ordinary photo setting.
+   */
+  finish?: string
 }
 
 export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
@@ -194,7 +199,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "A pristine sandy beach at sunset with gentle ocean waves and a vibrant golden-pink sky horizon.",
     outfit: "Lightweight white and beige linen shirts, breezy maxi dresses for women if present, barefoot sandy look, clothing must be gender-appropriate.",
     lighting: "Vibrant sunset glow with dramatic backlighting and soft warm fill on faces.",
-    compositionHint: "Standing or sitting together on the sand with arms wrapped around each other, looking toward the horizon.",
+    compositionHint: "Standing or sitting together on the sand with arms wrapped around each other, the glowing horizon behind them and every face turned toward the camera.",
   },
   {
     id: "wildflower-meadow",
@@ -233,18 +238,6 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     compositionHint: "A stable group seated or standing together at the pool edge, with gentle water movement kept below shoulder level and every face clearly visible toward the camera.",
   },
   {
-    id: "winter-snow-day",
-    name: "Winter Snow Day",
-    category: "Holiday",
-    description: "A cheerful snowy portrait beside a classic family-built snowman.",
-    previewColor: "from-slate-300 via-blue-600 to-indigo-950",
-    defaultClothingMode: "restyle",
-    environment: "A quiet snow-covered park with soft evergreen trees in the distance and one simple snowman positioned beside, never between, the family members.",
-    outfit: "Coordinated winter coats in navy, burgundy, plum, and warm neutrals, with scarves below the chin and hats kept above the eyebrows.",
-    lighting: "Soft overcast winter daylight with gentle warm fill on faces, clean skin tones, and no heavy falling snow crossing facial features.",
-    compositionHint: "The family stands closely together beside the snowman in a calm camera-facing pose, with clear separation between every face and no subject obscured by props.",
-  },
-  {
     id: "urban-street",
     name: "Urban Street",
     category: "Lifestyle",
@@ -280,10 +273,23 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "Warm string-light ambience balanced by soft professional frontal fill so every face remains sharp, naturally colored, and evenly illuminated.",
     compositionHint: "A close stationary family grouping around a simple rooftop table, with hands and faces unobstructed, no crowd extras, and everyone oriented toward the camera.",
   },
+  // ── Christmas (listed first from 1 Nov to 31 Dec, see getOrderedThemes) ──
+  {
+    id: "christmas-pajamas",
+    name: "Christmas Morning Pajamas",
+    category: "Christmas",
+    description: "Matching plaid pajamas by the tree on Christmas morning, presents half-opened in soft window light.",
+    previewColor: "from-red-900 via-rose-950 to-emerald-950",
+    defaultClothingMode: "restyle",
+    environment: "a warm, lived-in living room on Christmas morning: a decorated Christmas tree with soft white lights behind the family, wrapped presents and some torn wrapping paper and ribbon on the rug, and a knit throw on the sofa, all kept clear of every face.",
+    outfit: "Matching family Christmas pajamas: red-and-green or red-and-navy tartan flannel pajama sets for every subject in gender- and age-appropriate cuts, with soft natural creases; any pet may wear a simple matching plaid bandana.",
+    lighting: "soft natural morning daylight from a window to one side, mixed with the warm glow of the tree lights, with gentle fill so every face is evenly lit and true to its skin tone.",
+    compositionHint: "The family sits close together on the rug and the sofa edge in front of the tree, children in front and adults behind and beside them, relaxed and happy, with every face fully visible, unobstructed by presents or paper, and turned toward the camera.",
+  },
   {
     id: "christmas-magic",
     name: "Christmas Holiday",
-    category: "Holiday",
+    category: "Christmas",
     description: "Festive red & green holiday sweaters beside a towering decorated pine tree with fairy lights.",
     badge: "Seasonal",
     previewColor: "from-emerald-950 via-red-950 to-stone-900",
@@ -293,6 +299,56 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "Sparkling bokeh from Christmas tree fairy lights combined with warm hearth illumination.",
     compositionHint: "Seated around the Christmas tree holding ornaments or hot cocoa cups, smiling together.",
   },
+  {
+    id: "christmas-studio-card",
+    name: "Christmas Card Studio",
+    category: "Christmas",
+    description: "A clean studio set with a small lit tree and smart holiday clothes, composed to print on a card.",
+    previewColor: "from-emerald-950 via-stone-800 to-red-950",
+    defaultClothingMode: "restyle",
+    environment: "a professional portrait studio Christmas set: a warm cream seamless backdrop with a small decorated Christmas tree with warm white lights and a few wrapped presents to one side, softly out of focus, leaving clean space around the group.",
+    outfit: "Coordinated smart holiday clothing in deep green, burgundy, cream, and charcoal: knit sweaters, collared shirts, and simple velvet or wool dresses, gender- and age-appropriate, in solid fabrics with no logos.",
+    lighting: "soft professional studio lighting with a large key softbox, gentle fill, and a subtle hair light, giving clean, even exposure on every face alongside the warm glow of the tree lights.",
+    compositionHint: "A classic card-ready group portrait: adults standing behind, children and elders seated or standing in front, close together and centered at three-quarter length, everyone facing the camera with warm natural smiles.",
+  },
+  {
+    id: "christmas-retro-morning",
+    name: "Retro Christmas Morning",
+    category: "Christmas",
+    description: "A 1980s Christmas-morning snapshot: on-camera flash, a tinsel tree and wood-panelled walls.",
+    previewColor: "from-orange-900 via-amber-950 to-red-950",
+    defaultClothingMode: "restyle",
+    environment: "a 1980s family living room on Christmas morning: wood-panelled walls, a tinsel-covered tree with large coloured bulbs, a patterned carpet scattered with torn wrapping paper, and a plaid sofa, all period-accurate.",
+    outfit: "Period 1980s family clothing: patterned knit Christmas sweaters, corduroy, turtlenecks, and flannel pajamas, gender- and age-appropriate.",
+    lighting: "direct on-camera flash typical of a 1980s 35mm family snapshot, with slightly hard shadows behind the subjects, warm colour-negative film tones, gentle grain, and slightly faded colour, while every face stays sharp and clearly recognisable.",
+    compositionHint: "A casual family snapshot on the sofa and floor by the tree, close together, children holding newly opened gifts below chin level, everyone looking at the camera with real smiles and every face unobstructed.",
+    finish: "Make it look like a genuine 1980s family snapshot on 35mm colour-negative film, scanned from the print: direct on-camera flash, warm slightly faded colour, visible film grain and slight print softness, while every face stays clear and recognisable. Keep each person's real skin texture as in their reference. Avoid: modern digital sharpness, glossy retouched skin, HDR, glowing outlines around people.",
+  },
+  {
+    id: "christmas-tree-farm",
+    name: "Christmas Tree Farm",
+    category: "Christmas",
+    description: "Flannel, boots and rows of fir trees, choosing this year's Christmas tree together.",
+    previewColor: "from-emerald-900 via-green-950 to-stone-900",
+    defaultClothingMode: "restyle",
+    environment: "a Christmas tree farm on a crisp winter afternoon: rows of fresh fir trees softly blurred behind the family, a light dusting of frost or snow on the ground, and one freshly cut tree resting beside, never in front of, the group.",
+    outfit: "Coordinated outdoor winter clothing: red-and-green buffalo-check flannel shirts, quilted vests, cable-knit sweaters, wool coats, jeans, and boots, gender- and age-appropriate, with hats kept above the eyebrows and scarves below the chin.",
+    lighting: "soft late-afternoon winter daylight with a warm low sun behind the trees and gentle frontal fill, so every face is evenly lit with natural skin tones.",
+    compositionHint: "The family stands close together in a relaxed, natural group between the rows of trees, one person resting a hand on the cut tree, everyone facing the camera with every face fully visible.",
+  },
+  {
+    id: "winter-snow-day",
+    name: "Winter Snow Day",
+    category: "Christmas",
+    description: "A cheerful snowy portrait beside a classic family-built snowman.",
+    previewColor: "from-slate-300 via-blue-600 to-indigo-950",
+    defaultClothingMode: "restyle",
+    environment: "A quiet snow-covered park with soft evergreen trees in the distance and one simple snowman positioned beside, never between, the family members.",
+    outfit: "Coordinated winter coats in navy, burgundy, plum, and warm neutrals, with scarves below the chin and hats kept above the eyebrows.",
+    lighting: "Soft overcast winter daylight with gentle warm fill on faces, clean skin tones, and no heavy falling snow crossing facial features.",
+    compositionHint: "The family stands closely together beside the snowman in a calm camera-facing pose, with clear separation between every face and no subject obscured by props.",
+  },
+  // ── End of Christmas ──
   {
     id: "black-white-fineart",
     name: "Fine Art Monochrome",
@@ -304,6 +360,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Simple black turtlenecks, charcoal t-shirts, or solid dark clothing emphasizing facial expressions and eye contact.",
     lighting: "Chiaroscuro studio lighting with strong key light creating dramatic highlights and deep rich shadow contrast.",
     compositionHint: "Tight group composition focused on close proximity, touch, and expressive facial identity in monochrome.",
+    finish: "Make it a true black-and-white photograph shot on fine-grain monochrome film: rich tonal range from deep blacks to clean highlights, real film grain, no colour. Keep each person's real skin texture, lines and marks as in their reference. Avoid: a desaturated colour look, airbrushed or plastic skin, over-sharpened eyes, glowing outlines around people.",
   },
   {
     id: "retro-80s",
@@ -316,6 +373,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Retro 80s fashion: acid-wash denim jackets, double-breasted suits with shoulder pads, patterned knit sweaters.",
     lighting: "Vintage film camera lighting soft-focus sheen, subtle grain, and nostalgic color grading.",
     compositionHint: "Classic multi-tiered pose with stacked shoulders and proud 80s studio posture.",
+    finish: "Make it look like a genuine 1980s portrait studio print on colour-negative film: soft diffusion glow on highlights, warm slightly faded colour, visible film grain, while every face stays clear and recognisable. Keep each person's real skin texture as in their reference. Avoid: modern digital sharpness, glossy retouched skin, HDR, glowing outlines around people.",
   },
   {
     id: "vintage-oil-painting",
@@ -328,8 +386,28 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Timeless vintage attire, wool vests, linen blouses, classical tailored jackets.",
     lighting: "Rembrandt studio lighting with distinct triangular key light on cheeks and dramatic shadow depth.",
     compositionHint: "Classical triangular portrait structure reminiscent of 19th century painted family masterworks.",
+    finish: "Make it a hand-painted 19th-century oil portrait: visible brushwork, subtle canvas texture and rich varnished tones, with every face painted as a faithful, instantly recognisable likeness of its reference. Avoid: a digital painting filter, smooth airbrushed gradients, a cartoon or illustration style.",
   },
 ]
+
+/** November and December: the weeks people make Christmas cards and photos. */
+export function isChristmasSeason(date: Date = new Date()): boolean {
+  const month = date.getMonth()
+  return month === 10 || month === 11
+}
+
+/**
+ * Themes in picker order. During the Christmas season the Christmas themes move to the front
+ * (keeping their own order), which also puts the Christmas chip right after "All". The rest of the
+ * year the list is unchanged, so nothing needs reverting after the holidays.
+ */
+export function getOrderedThemes(date: Date = new Date()): FamilyPortraitTheme[] {
+  if (!isChristmasSeason(date)) return FAMILY_PORTRAIT_THEMES
+  return [
+    ...FAMILY_PORTRAIT_THEMES.filter((t) => t.category === "Christmas"),
+    ...FAMILY_PORTRAIT_THEMES.filter((t) => t.category !== "Christmas"),
+  ]
+}
 
 export function getThemeById(id: string): FamilyPortraitTheme {
   return FAMILY_PORTRAIT_THEMES.find((t) => t.id === id) || FAMILY_PORTRAIT_THEMES[0]
