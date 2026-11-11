@@ -19,13 +19,6 @@ const ARTIFACT_DIR = 'C:/Users/harva/.gemini/antigravity/brain/732d8f3d-70c9-4d9
   });
   await page.waitForTimeout(1000);
 
-  const hug = page.locator('#nostalgic-hug');
-  if (await hug.count() > 0) {
-    await hug.scrollIntoViewIfNeeded();
-    await hug.screenshot({ path: path.join(ARTIFACT_DIR, 'light-nostalgic-hug-padded.png') });
-    console.log('Saved light-nostalgic-hug-padded.png');
-  }
-
   const benefits = page.locator('#benefits');
   if (await benefits.count() > 0) {
     await benefits.scrollIntoViewIfNeeded();

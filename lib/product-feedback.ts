@@ -1,6 +1,6 @@
 /** Shared between the result control, the Help panel, the API and the admin view. */
 
-export const FEEDBACK_TOOLS = ["restore", "family_portrait", "add_person", "remove_person", "animate", "hug"] as const
+export const FEEDBACK_TOOLS = ["restore", "family_portrait", "add_person", "remove_person", "animate"] as const
 export type FeedbackTool = (typeof FEEDBACK_TOOLS)[number]
 
 export type FeedbackOption = { value: string; label: string }
@@ -50,13 +50,6 @@ export const FEEDBACK_REASONS: Record<FeedbackTool, FeedbackOption[]> = {
     LOOKS_FAKE,
     SOMETHING_ELSE,
   ],
-  hug: [
-    FACE_CHANGED,
-    { value: "someone_missing", label: "Someone looks wrong" },
-    { value: "movement_odd", label: "Movement looks odd" },
-    LOOKS_FAKE,
-    SOMETHING_ELSE,
-  ],
 }
 
 export const HELP_TOPICS: FeedbackOption[] = [
@@ -72,7 +65,6 @@ export const FEEDBACK_TOOL_LABELS: Record<FeedbackTool, string> = {
   add_person: "Add person",
   remove_person: "Remove person",
   animate: "Animate",
-  hug: "Nostalgic hug",
 }
 
 export function isFeedbackTool(value: unknown): value is FeedbackTool {

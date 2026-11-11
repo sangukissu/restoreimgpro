@@ -8,13 +8,12 @@
  *   add       the person's photo streams into the family photo and settles there
  *   remove    the painted area lifts off as dust and the gap fills in from its surroundings
  *   animate   the photo breathes with depth while a wave of light runs through it, frame by frame
- *   hug       the two photos unravel, wrap around each other and meet
  *
  * Chips are drawn straight from offscreen copies of the photo with drawImage, so no pixels are ever read back and
  * photos from other origins work. The one exception is the fill colour for "remove", which falls back to a blur.
  */
 
-export type SceneKind = "restore" | "portrait" | "add" | "remove" | "animate" | "hug"
+export type SceneKind = "restore" | "portrait" | "add" | "remove" | "animate"
 
 export type Rect = { x: number; y: number; w: number; h: number }
 
@@ -877,94 +876,9 @@ function animate(env: Env, rand: Rand): Painter {
   return { draw, rest: 0 }
 }
 
-function hug(env: Env, rand: Rand): Painter {
-  const { region: R, dpr, W } = env
-  const [ia, ib] = env.imgs
-  if (!ib) return portrait(env, rand)
-  const ch0 = Math.min(R.h * 0.84, (R.w * 0.46) / 0.8)
-  const cs = cellFor(2 * ch0 * ch0 * 0.8, env.small ? 2200 : 3400)
-  const ch = snap(ch0, cs)
-  const cw = snap(ch0 * 0.8, cs)
-  const cx = Math.round(R.x + R.w / 2)
-  const cy = Math.round(R.y + R.h / 2)
-  const gap = clamp(W - 24 - 2 * cw, 10, cw * 0.55)
-  const ov = Math.round(cw * 0.03)
-  const A = [
-    { x: Math.round(cx - cw - gap / 2), y: Math.round(cy - ch / 2 + 8) },
-    { x: Math.round(cx + gap / 2), y: Math.round(cy - ch / 2 - 8) },
-  ]
-  const B = [
-    { x: cx - cw + ov, y: Math.round(cy - ch / 2 + 3) },
-    { x: cx - ov, y: Math.round(cy - ch / 2 - 3) },
-  ]
-  const sheets = [makeSheet(ia, cw, ch, dpr, "plain", rand, 0.3), makeSheet(ib, cw, ch, dpr, "plain", rand, 0.3)]
-  const tiles: Tile[] = []
-  for (let k = 0; k < 2; k++) {
-    for (const tl of grid({ x: B[k].x, y: B[k].y, w: cw, h: ch }, cs, rand, 0, k)) {
-      tl.ax = tl.x - B[k].x + A[k].x
-      tl.ay = tl.y - B[k].y + A[k].y
-      // Each photo starts unravelling from the edge that faces the other.
-      tl.e = k === 0 ? 1 - (tl.sx + cs / 2) / cw : (tl.sx + cs / 2) / cw
-      tiles.push(tl)
-    }
-  }
-  const sparks = new Sparks()
-
-  const L = 8.0
-  const HOLD = 1.0
-  const LANDED = HOLD + 0.7 + 0.4 + 2.7
-  const RET = 6.6
-
-  const draw = (ctx: CanvasRenderingContext2D, t: number) => {
-    const u = t % L
-    bloom(ctx, cx, cy, Math.max(cw, ch) * 1.1, smooth((u - 3.0) / 0.9) * (1 - smooth((u - RET) / 0.6)))
-    const prints = 1 - smooth((u - HOLD) / 0.35) + smooth((u - (RET + 0.4)) / 0.6)
-
-    if (u < HOLD || u >= RET) {
-      for (let k = 0; k < 2; k++) {
-        const e = u < HOLD ? 1 : inOut((u - RET - k * 0.05) / 0.95)
-        const x = lerp(B[k].x, A[k].x, e)
-        const y = lerp(B[k].y, A[k].y, e)
-        paper(ctx, x, y, cw, ch, Math.min(1, prints))
-        whole(ctx, sheets[k], x, y, cw, ch, 0)
-      }
-      return
-    }
-    if (u > LANDED) {
-      whole(ctx, sheets[0], B[0].x, B[0].y, cw, ch, 0)
-      whole(ctx, sheets[1], B[1].x, B[1].y, cw, ch, 0)
-      return
-    }
-    for (const tl of tiles) {
-      const d = HOLD + tl.e * 0.7 + tl.r1 * 0.4
-      const F = 2.2 + tl.r2 * 0.5
-      if (u < d) {
-        chip(ctx, sheets[tl.k], dpr, tl, cs, tl.ax, tl.ay, 1)
-        continue
-      }
-      if (u >= d + F) {
-        chip(ctx, sheets[tl.k], dpr, tl, cs, tl.x, tl.y, 1)
-        if (u - d - F < 0.4) sparks.add(tl.x, tl.y, (1 - (u - d - F) / 0.4) * 0.4)
-        continue
-      }
-      const g = (u - d) / F
-      const e = inOut(g)
-      // One photo arcs over the top, the other under the bottom: two streams wrapping round each other.
-      const kx = cx + (tl.r3 - 0.5) * cw * 0.9
-      const ky = cy + (tl.k === 0 ? -1 : 1) * ch * (0.5 + tl.r3 * 0.35)
-      const x = bezier(tl.ax, kx, tl.x, e)
-      const y = bezier(tl.ay, ky, tl.y, e)
-      chip(ctx, sheets[tl.k], dpr, tl, cs, x, y, 1 - 0.5 * bell(g))
-      if (g > 0.85) sparks.add(x, y, ((g - 0.85) / 0.15) * 0.45)
-    }
-    sparks.flush(ctx, cs)
-  }
-  return { draw, rest: (LANDED + RET) / 2 }
-}
-
 /* ── entry ─────────────────────────────────────────────────────────────── */
 
-const SCENES: Record<SceneKind, (env: Env, rand: Rand) => Painter> = { restore, portrait, add, remove, animate, hug }
+const SCENES: Record<SceneKind, (env: Env, rand: Rand) => Painter> = { restore, portrait, add, remove, animate }
 
 export function buildPainter(kind: SceneKind, env: Env): Painter {
   const rand = seeded(7919)

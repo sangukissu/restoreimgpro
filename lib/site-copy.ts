@@ -30,7 +30,6 @@ export const PAGE_H1 = {
   removePerson: "Remove an unwanted person and rebuild the background.",
   colorize: "Colorize a black-and-white photo only when you choose to.",
   denoise: "Remove noise and grain from old or scanned photos.",
-  nostalgicHug: "Create a short AI hug or reunion video from two photos.",
 } as const
 
 export const DASHBOARD_CTA = {
@@ -39,7 +38,6 @@ export const DASHBOARD_CTA = {
   familyPortrait: "/dashboard/family-portrait",
   addPerson: "/dashboard/add-person",
   removePerson: "/dashboard/remove-person",
-  nostalgicHug: "/dashboard/nostalgic-hug",
   login: "/login",
   pricing: "/pricing",
 } as const

@@ -31,7 +31,6 @@ const LANDING_HOME = [
   "components/landing/FAQ.tsx",
   "components/landing/FeatureDirectory.tsx",
   "components/landing/HowItWorks.tsx",
-  "components/landing/NostalgicHug.tsx",
   "components/landing/PhotoAnimation.tsx",
   "components/landing/Pricing.tsx",
   "components/landing/Services.tsx",

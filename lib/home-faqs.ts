@@ -30,7 +30,7 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   },
   {
     question: "How much do restoration and animation cost?",
-    answer: `${starter.name} is ${starter.priceDisplay} for ${starter.credits} credits, ${value.name} is ${value.priceDisplay} for ${value.credits} credits, and ${family.name} is ${family.priceDisplay} for ${family.credits} credits. Restoring or colorizing a photo costs ${c.restore.credits} credit, a family portrait or adding or removing a person ${c.familyPortrait.credits}, an animation ${c.animate.credits} and a hug video ${c.nostalgicHug.credits}. Credits never expire and there is no subscription.`,
+    answer: `${starter.name} is ${starter.priceDisplay} for ${starter.credits} credits, ${value.name} is ${value.priceDisplay} for ${value.credits} credits, and ${family.name} is ${family.priceDisplay} for ${family.credits} credits. Restoring or colorizing a photo costs ${c.restore.credits} credit, a family portrait or adding or removing a person ${c.familyPortrait.credits} and an animation ${c.animate.credits}. Credits never expire and there is no subscription.`,
   },
   {
     question: "What files can I upload?",
@@ -40,7 +40,7 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   {
     question: "How long does it take?",
     answer:
-      "Most restorations finish in about a minute. Animations and hug videos take longer and keep rendering if you leave the page; finished results appear in My Media.",
+      "Most restorations finish in about a minute. Animations take longer and keep rendering if you leave the page; finished results appear in My Media.",
   },
   {
     question: "Are my photos kept private?",

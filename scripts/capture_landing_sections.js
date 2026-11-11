@@ -26,15 +26,6 @@ const ARTIFACT_DIR = 'C:/Users/harva/.gemini/antigravity/brain/732d8f3d-70c9-4d9
   });
   await page.waitForTimeout(1000);
 
-  // 1. Nostalgic Hug Dark Mode
-  const hug = page.locator('#nostalgic-hug');
-  if (await hug.count() > 0) {
-    await hug.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-    await hug.screenshot({ path: path.join(ARTIFACT_DIR, 'dark-nostalgic-hug.png') });
-    console.log('Saved dark-nostalgic-hug.png');
-  }
-
   // 2. Benefits Dark Mode
   const benefits = page.locator('#benefits');
   if (await benefits.count() > 0) {

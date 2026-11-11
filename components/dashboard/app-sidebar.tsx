@@ -6,7 +6,6 @@ import {
   SquareTerminal,
   Coins,
   Sparkles,
-  Image as ImageIcon,
   Upload,
   Sparkles as SparklesIcon,
   FolderOpen,
@@ -104,7 +103,6 @@ export function AppSidebar({
     { title: "Family Portrait", url: "/dashboard/family-portrait", icon: UsersRound },
     { title: "Add Person", url: "/dashboard/add-person", icon: Eraser },
     { title: "Remove Person", url: "/dashboard/remove-person", icon: Eraser },
-    { title: "Nostalgic Hug", url: "/dashboard/nostalgic-hug", icon: ImageIcon },
     { title: "My Media", url: "/dashboard/my-media", icon: Upload },
   ], [])
 

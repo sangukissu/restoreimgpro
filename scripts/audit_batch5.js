@@ -14,7 +14,6 @@ const files = [
   "components/dashboard-client.tsx",
   "components/image-comparison.tsx",
   "components/animate-dashboard-client.tsx",
-  "components/nostalgic-hug-client.tsx",
   "components/family-portrait-dashboard-client.tsx",
   "components/family-portrait-client.tsx",
   "components/add-person-dashboard-client.tsx",
@@ -25,7 +24,6 @@ const files = [
   "app/dashboard/family-portrait/page.tsx",
   "app/dashboard/add-person/page.tsx",
   "app/dashboard/remove-person/page.tsx",
-  "app/dashboard/nostalgic-hug/page.tsx",
   "app/dashboard/my-media/page.tsx",
 
   // 3. Ancillary Customer-Facing Pages

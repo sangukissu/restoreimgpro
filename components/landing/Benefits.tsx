@@ -73,17 +73,6 @@ const TOOLS: Tool[] = [
     thumb: "/videos/thumbs/smile-and-look.webp",
     pos: "50% 35%",
   },
-  {
-    name: "Nostalgic Hug",
-    body: "You and someone you lost, together in one short video.",
-    cost: credits(FEATURE_CREDIT_COSTS.nostalgicHug.credits),
-    href: "/dashboard/nostalgic-hug",
-    // A still from the real hug video, the same one the YouTube facade shows.
-    thumb: "https://i.ytimg.com/vi/Y0rdFdDdd10/sddefault.jpg",
-    pos: "50% 50%",
-    // YouTube letterboxes the 16:9 frame inside a 4:3 still; zoom past the bars.
-    zoom: { scale: 1.36, origin: "50% 50%" },
-  },
 ];
 
 export const Benefits: React.FC = () => {

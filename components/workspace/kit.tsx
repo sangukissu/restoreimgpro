@@ -6,8 +6,8 @@ import { Compare } from "@/components/ui/compare"
 import { cn } from "@/lib/utils"
 
 /*
- * The one kit every BringBack tool is built from, so Restore, Family portrait, Add a person, Remove a person,
- * Animate and Nostalgic Hug read as one product:
+ * The one kit every BringBack tool is built from, so Restore, Family portrait, Add a person, Remove a person
+ * and Animate read as one product:
  *
  *   Workspace   canvas on the left (what you're working on), panel on the right (what to do next); stacked on phones
  *   DropZone    the Hairline drop zone: drop, browse or paste, with a "Release to add" state while dragging

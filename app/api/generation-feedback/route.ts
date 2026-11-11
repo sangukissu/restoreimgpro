@@ -22,7 +22,6 @@ const RESULT_SOURCES: Record<FeedbackTool, { table: string; column: string }> = 
   add_person: { table: "add_person_generations", column: "composed_image_url" },
   remove_person: { table: "remove_person_generations", column: "result_image_url" },
   animate: { table: "video_generations", column: "video_url" },
-  hug: { table: "nostalgic_hug_generations", column: "video_url" },
 }
 
 async function keepCopyForReview(feedbackId: string, resultKey: unknown) {

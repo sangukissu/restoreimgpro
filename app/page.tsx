@@ -5,7 +5,6 @@ import React from 'react';
 import { Navbar } from '@/components/landing/Navbar';
 import { Hero } from '@/components/landing/Hero';
 import { HowItWorks } from '@/components/landing/HowItWorks';
-import { NostalgicHug } from '@/components/landing/NostalgicHug';
 import { Showcase } from '@/components/landing/Showcase';
 import { PhotoAnimation } from '@/components/landing/PhotoAnimation';
 import { FamilyPortrait } from '@/components/landing/FamilyPortrait';
@@ -74,26 +73,6 @@ const homeFAQPageJsonLd = {
 
 // Photo-animation sample clips are declared as VideoObjects on
 // /ai-photo-animation, the page that should rank for them — not here.
-const nostalgicHugVideoJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'VideoObject',
-  name: 'AI Nostalgic Hug — BringBack AI',
-  description:
-    'The world’s first AI that bridges the gap of time, creating heartwarming reunion videos from static photos.',
-  thumbnailUrl: 'https://img.youtube.com/vi/Y0rdFdDdd10/hqdefault.jpg',
-  uploadDate: '2025-11-28T00:00:00Z',
-  contentUrl: 'https://www.youtube.com/watch?v=Y0rdFdDdd10',
-  embedUrl: 'https://www.youtube.com/embed/Y0rdFdDdd10',
-  publisher: {
-    '@type': 'Organization',
-    name: 'BringBack',
-    url: 'https://bringback.pro/'
-  },
-  potentialAction: {
-    '@type': 'WatchAction',
-    target: 'https://bringback.pro/#nostalgic-hug'
-  }
-}
 
 export default function Page() {
   return (
@@ -105,10 +84,6 @@ export default function Page() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFAQPageJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(nostalgicHugVideoJsonLd) }}
       />
       {/* Navbar - Fixed to stay at top during scroll */}
       <header className="fixed top-0 left-0 w-full z-50 bg-transparent">
@@ -122,7 +97,6 @@ export default function Page() {
         <Showcase />
         <FamilyPortrait />
         <PhotoAnimation />
-        <NostalgicHug />
         <WhyUs />
         <Benefits />
         <Pricing />

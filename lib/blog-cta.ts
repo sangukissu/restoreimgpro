@@ -97,15 +97,6 @@ const TOOLS = {
     image: "/christmas-gift/siblings-after.webp",
     alt: "A black-and-white photo of a sister and brother, ready to animate",
   },
-  hug: {
-    id: "hug",
-    title: "Make a hug video from two photos",
-    text: "Upload a photo of each person and BringBack makes a short video of them hugging. It's made by AI, so please check it feels right before you share it.",
-    href: DASHBOARD_CTA.nostalgicHug,
-    label: "Make a hug video",
-    image: "/christmas-memorial/family-portrait.webp",
-    alt: "A close family portrait with three generations",
-  },
   card: {
     id: "card",
     title: "Put your photo on a free Christmas card",
@@ -120,7 +111,6 @@ const TOOLS = {
 /** Topic rules, most specific first. Posts about someone who has died never promote video. */
 const RULES: { match: RegExp; tools: [BlogTool, BlogTool] }[] = [
   { match: /deceased|passed away|memorial|loved.one/, tools: [TOOLS.memorial, TOOLS.restore] },
-  { match: /hug/, tools: [TOOLS.hug, TOOLS.animate] },
   { match: /animat|live.portrait|photos.move/, tools: [TOOLS.animate, TOOLS.restore] },
   { match: /combine|missing.person|composite|family.portrait|grandchildren/, tools: [TOOLS.addPerson, TOOLS.familyPortrait] },
   { match: /coloriz|black.(and.)?white/, tools: [TOOLS.colorize, TOOLS.restore] },

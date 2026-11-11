@@ -1,4 +1,4 @@
-import { Film, HeartHandshake, UserMinus, UserPlus, Users, Wand2, type LucideIcon } from "lucide-react"
+import { Film, UserMinus, UserPlus, Users, Wand2, type LucideIcon } from "lucide-react"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
 
 /** The dashboard's tools, in the order of the workspace tabs (the same order as the homepage hero). */
@@ -80,19 +80,6 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
     icon: Film,
     thumb: "/videos/thumbs/warm-gaze.webp",
     thumbPos: "50% 40%",
-  },
-  {
-    id: "nostalgic-hug",
-    href: "/dashboard/nostalgic-hug",
-    label: "Nostalgic Hug",
-    tab: "Nostalgic Hug",
-    short: "Hug video",
-    blurb: "You and someone you lost, in one video.",
-    credits: FEATURE_CREDIT_COSTS.nostalgicHug.credits,
-    icon: HeartHandshake,
-    thumb: "/video-thumbnail.webp",
-    thumbPos: "50% 50%",
-    thumbScale: 1.36,
   },
 ]
 

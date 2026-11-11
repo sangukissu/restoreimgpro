@@ -144,7 +144,6 @@ export default function RefundsPage() {
                         <li>Photo restoration, colorize, enhance &amp; upscale: 1 credit (auto-refund on detected failure)</li>
                         <li>Photo animation: 10 credits (auto-refund on provider error)</li>
                         <li>Family portrait / add / remove person: 2 credits</li>
-                        <li>Nostalgic hug video: 19 credits (refunded on provider error after start)</li>
                       </ul>
                     </div>
                   </section>

@@ -6,8 +6,7 @@ import {
   Image as ImageIcon, 
   UserPlus, 
   Eraser, 
-  FolderOpen, 
-  Heart, 
+  FolderOpen,
   Coins 
 } from 'lucide-react';
 
@@ -41,13 +40,6 @@ export const FeatureDirectory: React.FC = () => {
       description: "Combine multiple individual photos of different relatives into a single high-quality studio family group portrait.",
       icon: <Sparkles size={18} />,
       unlockedOn: "All Tiers"
-    },
-    {
-      name: "AI Nostalgic Hug Generator",
-      cost: "19 Credits",
-      description: "Experimental reunion/hug video from two photos. Review quality carefully; not available on the 4-credit Starter pack.",
-      icon: <Heart size={18} />,
-      unlockedOn: "Value & Family packs"
     },
     {
       name: "Add Person to Photo",

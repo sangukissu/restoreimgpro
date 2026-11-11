@@ -58,7 +58,7 @@ const pricingJsonLd = {
     position: index + 1,
     item: offer,
   })),
-  description: `Credit costs: restore ${FEATURE_CREDIT_COSTS.restore.credits}, family portrait/add/remove ${FEATURE_CREDIT_COSTS.familyPortrait.credits}, animation/hug ${FEATURE_CREDIT_COSTS.animate.credits}. Plans: ${PUBLIC_PLANS.map((p) => `${p.name} ${p.priceDisplay}/${p.credits} credits`).join("; ")}.`,
+  description: `Credit costs: restore ${FEATURE_CREDIT_COSTS.restore.credits}, family portrait/add/remove ${FEATURE_CREDIT_COSTS.familyPortrait.credits}, animation ${FEATURE_CREDIT_COSTS.animate.credits}. Plans: ${PUBLIC_PLANS.map((p) => `${p.name} ${p.priceDisplay}/${p.credits} credits`).join("; ")}.`,
 }
 
 export default function PricingPage() {

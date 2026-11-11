@@ -38,7 +38,7 @@ export const JOB_SOURCES: Record<string, Source> = {
   hug: {
     table: "nostalgic_hug_generations",
     columns: ["sofa_image_url", "hug_image_url", "video_url"],
-    cost: FEATURE_CREDIT_COSTS.nostalgicHug.credits,
+    cost: 19, // Nostalgic Hug was retired in Nov 2026; kept so past jobs still show in admin.
     facts: () => [],
     media: (r) => [
       { label: "First photo", kind: "image", value: r.sofa_image_url },

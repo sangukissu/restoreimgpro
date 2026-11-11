@@ -13,7 +13,6 @@ import { buildPainter, loadImage, type Painter, type SceneKind } from "./stage-p
  *   add       the person's photo streams into the family photo and settles there
  *   remove    the painted area lifts off as dust and the gap fills in from around it
  *   animate   the photo breathes with depth while a wave of light runs through it
- *   hug       the two photos unravel, wrap round each other and meet
  *
  * Text is kept to a title and an honest clock: time so far and the usual time. No percentages, no phases.
  * Under reduced motion the scene is drawn once, at its finished state.

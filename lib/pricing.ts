@@ -14,7 +14,6 @@ export type CreditFeatureKey =
   | "addPerson"
   | "removePerson"
   | "animate"
-  | "nostalgicHug"
 
 export const FEATURE_CREDIT_COSTS: Record<
   CreditFeatureKey,
@@ -27,11 +26,6 @@ export const FEATURE_CREDIT_COSTS: Record<
   addPerson: { credits: 2, label: "Add person to photo" },
   removePerson: { credits: 2, label: "Remove person from photo" },
   animate: { credits: 10, label: "Photo animation" },
-  nostalgicHug: {
-    credits: 19,
-    label: "Nostalgic hug video",
-    notes: "Full hug/reunion video flow deducts 19 credits on start.",
-  },
 }
 
 export type PlanTier = "starter" | "pro" | "family"
@@ -50,8 +44,6 @@ export interface PublicPlan {
   equivalents: string[]
   /** Whether this pack can fund at least one animation (10 credits) */
   includesAnimation: boolean
-  /** Whether this pack can fund at least one nostalgic hug (19 credits) */
-  includesHug: boolean
   ctaLabel: string
   schemaName: string
 }
@@ -65,15 +57,14 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     priceDisplay: "$4.99",
     credits: 4,
     description:
-      "Low-risk way to restore a few important photos. Not enough credits for animation or hug video.",
+      "Low-risk way to restore a few important photos. Not enough credits for animation.",
     equivalents: [
       "Up to 4 photo restorations",
       "OR up to 2 studio family portraits ",
       "OR up to 2 add/remove person edits",
-      "Does not include animation or hug video",
+      "Does not include animation",
     ],
     includesAnimation: false,
-    includesHug: false,
     ctaLabel: "Start with restorations",
     schemaName: "BringBack Restoration Starter",
   },
@@ -93,7 +84,6 @@ export const PUBLIC_PLANS: PublicPlan[] = [
       "OR up to 10 add/remove person edits",
     ],
     includesAnimation: true,
-    includesHug: true, // 20 credits covers one 19-credit hug run
     ctaLabel: "Bring memories to life",
     schemaName: "BringBack Value Pack",
   },
@@ -111,10 +101,8 @@ export const PUBLIC_PLANS: PublicPlan[] = [
       "OR up to 6 photo animations",
       "OR up to 30 studio family portraits",
       "OR up to 30 add/remove person edits",
-      "OR up to 3 Nostalgic Hug videos",
     ],
     includesAnimation: true,
-    includesHug: true,
     ctaLabel: "Preserve family history",
     schemaName: "BringBack Family Pack",
   },
