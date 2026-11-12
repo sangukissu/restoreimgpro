@@ -37,6 +37,13 @@ import { FAQ } from "@/components/landing/FAQ"
 import { Pricing } from "@/components/landing/Pricing"
 import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head"
 import { ArrowChip, PRIMARY } from "@/components/site/plates"
+import { ProofSection } from "@/components/proof/proof-section"
+import type { ProofToolId } from "@/lib/proof-videos"
+
+/** Feature pages that show a tool's real-run video under How it works. */
+const PROOF_BY_SLUG: Record<string, ProofToolId> = {
+  "/features/add-deceased-loved-one-to-photo": "add-person",
+}
 
 const iconMap: Record<string, React.ElementType> = {
   Heart,
@@ -304,6 +311,8 @@ export function MarketingFeaturePage({ page, variant }: { page: MarketingPageDat
           </ol>
         </div>
       </section>
+
+      {"slug" in page && PROOF_BY_SLUG[page.slug] ? <ProofSection tool={PROOF_BY_SLUG[page.slug]} /> : null}
 
       <section id="emotional-benefits" className={SECTION}>
         <div className={COLUMN}>

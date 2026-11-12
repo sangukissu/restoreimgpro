@@ -26,3 +26,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env.local
+
+# Demo recorder: saved sign-in and raw captures
+scripts/record-demos/.auth/
+scripts/record-demos/raw/
+scripts/record-demos/build/
+scripts/record-demos/__pycache__/

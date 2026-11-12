@@ -10,6 +10,9 @@ import { CHRISTMAS_CTA_HREF } from "@/lib/christmas-family-photo";
 import { DASHBOARD_CTA } from "@/lib/site-copy";
 import { MAX_PORTRAIT_SUBJECTS as MAX_PEOPLE } from "@/lib/family-portrait/themes";
 import { SECTION, COLUMN, BODY_GAP, SectionHead } from "./section-head";
+import { ProofVideoLink } from "@/components/proof/proof-dialog";
+import { PRIMARY_SM } from "@/components/site/plates";
+import { PROOF_VIDEOS, type ProofToolId } from "@/lib/proof-videos";
 
 /** The tool each marketing page sells, so a pack bought from that page lands buyers in it. */
 const TOOL_BY_PAGE: Record<string, string> = {
@@ -20,6 +23,16 @@ const TOOL_BY_PAGE: Record<string, string> = {
   "/christmas-memorial-family-photo": DASHBOARD_CTA.addPerson,
   "/remove-person-from-photo": DASHBOARD_CTA.removePerson,
   "/ai-photo-animation": DASHBOARD_CTA.animate,
+};
+
+/** The real-run video each page's pricing offers, for the moment someone hesitates over the price. */
+const PROOF_BY_PAGE: Record<string, ProofToolId> = {
+  "/ai-christmas-family-photo": "family-portrait",
+  "/ai-family-portrait": "family-portrait",
+  "/add-person-to-photo": "add-person",
+  "/features/add-deceased-loved-one-to-photo": "add-person",
+  "/remove-person-from-photo": "remove-person",
+  "/ai-photo-animation": "animate",
 };
 
 function buyHref(pathname: string | null, tier: PlanTier) {
@@ -33,6 +46,7 @@ export const Pricing: React.FC = () => {
   const starter = PUBLIC_PLANS[0];
   const pro = PUBLIC_PLANS[1];
   const family = PUBLIC_PLANS[2];
+  const proof = PROOF_BY_PAGE[pathname?.replace(/\/+$/, "") ?? ""] ?? "restore";
 
   return (
     <section id="pricing" className={SECTION}>
@@ -283,7 +297,22 @@ export const Pricing: React.FC = () => {
 
         </div>
 
-        <p className="mx-auto mt-8 max-w-2xl text-pretty text-center text-[14.5px] leading-[1.55] text-ink-5 sm:mt-10">
+        <div className="mt-8 flex flex-col items-center gap-2 text-center sm:mt-10">
+          <div className="text-[14.5px] text-ink-5">Not sure it will work on your photos? Watch it work first.</div>
+          <ProofVideoLink
+            tool={proof}
+            placement="pricing"
+            label={`See a real run: ${PROOF_VIDEOS[proof].title.toLowerCase()}`}
+            action={
+              <Link href={PROOF_VIDEOS[proof].href} className={PRIMARY_SM}>
+                Try it on your photo
+                <ArrowChip small />
+              </Link>
+            }
+          />
+        </div>
+
+        <p className="mx-auto mt-6 max-w-2xl text-pretty text-center text-[14.5px] leading-[1.55] text-ink-5">
           <span className="font-medium text-ink">Before you buy:</span> family portraits and Add Person work for up to {MAX_PEOPLE} people in total. In bigger groups AI distorts faces, so they aren&apos;t a good fit for large group photos.
         </p>
 

@@ -14,6 +14,7 @@ import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
 import { hreflangAlternates } from "@/lib/countrypages"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "AI Old Photo Restoration Online | Fix Scratches & Fading",
@@ -123,6 +124,8 @@ export default function OldPhotoRestorationPage() {
         <DamageTypes />
         {/* 3. 3-Step How It Works (Visual Showcase) */}
         <HowItWorks />
+
+        <ProofSection tool="restore" schema />
         {/* 4. Real before/after case studies — what was repaired, what to check */}
         <RealResults />
         {/* 5. Deep Technical Restoration Guide */}

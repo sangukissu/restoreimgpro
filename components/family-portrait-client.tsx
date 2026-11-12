@@ -667,7 +667,7 @@ export default function FamilyPortraitClient({
             {error}
           </div>
         ) : null}
-        <ActionBar label="Create portrait" cost={2} credits={userCredits} onAction={handleGenerate} disabled={!enough} busy={isLoading} busyLabel="Composing…" />
+        <ActionBar label="Create portrait" cost={2} proof="family-portrait" credits={userCredits} onAction={handleGenerate} disabled={!enough} busy={isLoading} busyLabel="Composing…" />
       </>
     )
   }

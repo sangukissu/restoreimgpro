@@ -20,6 +20,7 @@ import {
 import { FAMILY_PORTRAIT_THEMES } from "@/lib/family-portrait/themes"
 import { FAMILY_PORTRAIT_FAQS, faqAnswerText } from "@/lib/feature-faqs"
 import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
+import { ProofSection } from "@/components/proof/proof-section"
 
 const THEME_COUNT = FAMILY_PORTRAIT_THEMES.length
 
@@ -131,6 +132,8 @@ export default function Page() {
         <AIAnimationHero />
         {/* 2. Real Visual Use Cases with Input Photo Breakdown */}
         <FamilyPortraitRealExamples />
+
+        <ProofSection tool="family-portrait" schema />
         {/* 3. Detailed How It Works */}
         <FamilyPortrait />
         {/* 4. Family portraits with pets */}

@@ -246,6 +246,7 @@ export default function ImageUpload({
               <ActionBar
                 label={`Restore ${n} photo${single ? "" : "s"}`}
                 cost={n}
+                proof="restore"
                 credits={userCredits}
                 onAction={handleRestoreClick}
                 busy={isRestoring}
@@ -286,7 +287,7 @@ export default function ImageUpload({
               <StepNote>A scan works best. A phone photo of the print, taken flat in daylight, works too.</StepNote>
             </Step>
             {colourStep("todo")}
-            <ActionBar label="Restore photos" cost={1} credits={userCredits} onAction={() => {}} disabled />
+            <ActionBar label="Restore photos" cost={1} proof="restore" credits={userCredits} onAction={() => {}} disabled />
           </>
         }
       />

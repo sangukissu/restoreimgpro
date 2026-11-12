@@ -561,6 +561,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
       <ActionBar
         label={failed ? "Try again" : "Animate photo"}
         cost={10}
+        proof="animate"
         credits={credits}
         onAction={failed ? handleRetry : handleGenerate}
         disabled={!selectedFile || isPreloadingImage}

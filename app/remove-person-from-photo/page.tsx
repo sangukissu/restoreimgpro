@@ -12,6 +12,7 @@ import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "Remove Person from Photo AI | Object & Figure Eraser",
@@ -141,6 +142,8 @@ export default function RemovePersonFromPhotoPage() {
         <RemovePersonHero />
         {/* 2. 4-Step How It Works (Snippet-Winning Architecture) */}
         <RemovePersonHowItWorks />
+
+        <ProofSection tool="remove-person" schema />
         {/* 3. Deep Inpainting Guide */}
         <RemovePersonGuide />
         {/* 4. Use Cases */}

@@ -11,6 +11,7 @@ import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "Colorize Black and White Photos AI",
@@ -140,6 +141,8 @@ export default function ColorizePhotosPage() {
         <ColorizeShowcaseSection />
         {/* 3. 4-Step How It Works (Snippet-Winning Architecture) */}
         <ColorizeHowItWorks />
+
+        <ProofSection tool="restore" note={<>Colour is one of the choices in Restore: pick &ldquo;Add natural colour&rdquo;, as in this run.</>} />
         {/* 4. Features */}
         <ColorizeFeaturesSection />
         {/* 5. Quality */}

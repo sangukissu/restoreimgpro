@@ -12,6 +12,7 @@ import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
 import { FEATURE_CREDIT_COSTS, PRO_PLAN } from "@/lib/pricing"
 import { ANIMATION_HERO_VIDEO, ANIMATION_STYLE_VIDEOS } from "@/lib/animation-videos"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "AI Photo Animation | Bring Old Photos to Life",
@@ -147,6 +148,8 @@ export default function AIPhotoAnimationPage() {
         <Hero />
         {/* 2. How It Works — question H2 + direct answer, directly under the hero */}
         <HowItWorks />
+
+        <ProofSection tool="animate" schema />
         {/* 3. Motion Styles Grid */}
         <StylesGrid />
         {/* 4. Deep Animation Features */}

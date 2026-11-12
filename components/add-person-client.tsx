@@ -356,6 +356,7 @@ export default function AddPersonClient({
       <ActionBar
         label="Add person"
         cost={2}
+        proof="add-person"
         credits={credits}
         onAction={handleGenerate}
         disabled={!both}

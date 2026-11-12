@@ -1,60 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { HeroWorkspace, WORKSPACE_TOOLS } from "./hero-workspace";
-import { COLUMN, QuietLink } from "./section-head";
+import { HeroProof } from "./hero-proof";
+import { COLUMN } from "./section-head";
 import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
-import { FEATURE_CREDIT_COSTS } from "@/lib/pricing";
 import { trackEvent } from "@/lib/analytics";
-
-type ToolTab = {
-  id: string;
-  caption: string;
-  cost: string;
-  href: string;
-  linkLabel: string;
-};
-
-const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`;
-
-const TABS: ToolTab[] = [
-  {
-    id: "restore",
-    caption: "A creased 1956 print. Cracks, stains and the missing corner rebuilt; faces kept as they were.",
-    cost: credits(FEATURE_CREDIT_COSTS.restore.credits),
-    href: "/old-photo-restoration",
-    linkLabel: "Restore a photo",
-  },
-  {
-    id: "colorize",
-    caption: "A black-and-white Christmas at home, given colour that fits the decade instead of a filter.",
-    cost: credits(FEATURE_CREDIT_COSTS.colorize.credits),
-    href: "/colorize-photos",
-    linkLabel: "Colorize a photo",
-  },
-  {
-    id: "portrait",
-    caption: "Four photos taken years apart, joined into one portrait with matching light.",
-    cost: credits(FEATURE_CREDIT_COSTS.familyPortrait.credits),
-    href: "/ai-family-portrait",
-    linkLabel: "Create a family portrait",
-  },
-  {
-    id: "animate",
-    caption: "A restored wedding portrait, given a smile and a glance around the room. Subtle enough to feel like them.",
-    cost: credits(FEATURE_CREDIT_COSTS.animate.credits),
-    href: "/ai-photo-animation",
-    linkLabel: "Animate a photo",
-  },
-];
-
-const PRELOAD = [
-  "/vintage-family-portraits.webp",
-  "/vintage-family-portraits-colorized.webp",
-  "/separate-family-portrait-combined.jpg",
-  "/videos/thumbs/smile-and-look.webp",
-];
 
 const FACES = [
   { src: "/torn-restored.webp", pos: "72% 26%" },
@@ -83,17 +34,6 @@ function HeadlineTile() {
 }
 
 export const Hero: React.FC = () => {
-  const [active, setActive] = useState(TABS[0].id);
-  const tab = TABS.find((t) => t.id === active) ?? TABS[0];
-
-  // Warm the other tabs' media once the page has settled, so switching never flashes empty.
-  useEffect(() => {
-    const warm = () => PRELOAD.forEach((src) => (new Image().src = src));
-    if (document.readyState === "complete") warm();
-    else window.addEventListener("load", warm, { once: true });
-    return () => window.removeEventListener("load", warm);
-  }, []);
-
   return (
     <section className="relative w-full overflow-hidden pb-10 pt-32 sm:pb-16 sm:pt-40">
       {/* Halftone screen, the way old prints were printed; fades out toward the headline */}
@@ -151,60 +91,9 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Product stage: one tool at a time */}
+      {/* Product stage: a real, recorded run of each tool */}
       <div className={`${COLUMN} relative mt-14 sm:mt-20`}>
-        <div className="mx-auto max-w-[1100px]">
-          <div className="no-scrollbar -mx-4 flex overflow-x-auto px-4 sm:mx-0 sm:justify-center sm:px-0">
-            <div role="tablist" aria-label="BringBack tools" className="inline-flex shrink-0 gap-1 rounded-full bg-surface-2 p-1">
-              {WORKSPACE_TOOLS.map((t) => {
-                const selected = t.id === active;
-                const Icon = t.icon;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    id={`hero-tab-${t.id}`}
-                    aria-selected={selected}
-                    aria-controls="hero-stage"
-                    onClick={() => {
-                      setActive(t.id);
-                      trackEvent("hero_tab", { tab: t.id });
-                    }}
-                    className={`inline-flex h-9 select-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium outline-none transition-[background-color,color,box-shadow] duration-150 focus-visible:ring-[3px] focus-visible:ring-primary/35 ${
-                      selected
-                        ? "bg-surface text-ink shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.07)]"
-                        : "text-ink-5 hover:text-ink"
-                    }`}
-                  >
-                    <Icon className={`size-4 ${selected ? "text-ink" : "text-ink-7"}`} strokeWidth={1.75} />
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="relative mt-4 plate-corners bg-surface-2 p-2 sm:mt-5 sm:p-2.5">
-            <div
-              id="hero-stage"
-              role="tabpanel"
-              aria-labelledby={`hero-tab-${tab.id}`}
-              className="relative h-[440px] overflow-hidden plate-corners-sm bg-surface shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)] sm:h-[560px] lg:h-[620px]"
-            >
-              <HeroWorkspace active={tab.id} />
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-            <div className="max-w-xl text-pretty text-left text-[14.5px] leading-[1.55] text-ink-5">
-              {tab.caption} <span className="whitespace-nowrap tabular-nums text-ink-7">· {tab.cost}</span>
-            </div>
-            <QuietLink href={tab.href} className="shrink-0">
-              {tab.linkLabel}
-            </QuietLink>
-          </div>
-        </div>
+        <HeroProof />
       </div>
 
       <style>{`

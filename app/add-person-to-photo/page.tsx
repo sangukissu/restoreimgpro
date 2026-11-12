@@ -14,6 +14,7 @@ import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
 
 import { schemaOffers } from "@/lib/pricing"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "Add a Person to a Photo with AI",
@@ -141,6 +142,8 @@ export default function AddPersonToPhotoPage() {
         <AddPersonRealExamples />
         {/* 3. 4-Step How It Works Workflow (Featured-Snippet Target) */}
         <AddPersonHowItWorks />
+
+        <ProofSection tool="add-person" schema />
         {/* 4. Human-First Guide & Best Source Tips */}
         <AddPersonGuide />
         {/* What we match so an added person looks natural */}

@@ -11,6 +11,7 @@ import { Pricing } from "@/components/landing/Pricing"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { CTA } from "@/components/landing/CTA"
 import { Footer } from "@/components/landing/Footer"
+import { ProofSection } from "@/components/proof/proof-section"
 
 export const metadata: Metadata = {
   title: "Unblur & Sharpen Old Photos AI | Face Enhancer",
@@ -141,6 +142,8 @@ export default function DenoisePhotosPage() {
         <DenoiseShowcaseSection />
         {/* 3. 4-Step How It Works (Snippet-Winning Architecture) */}
         <DenoiseHowItWorksSection />
+
+        <ProofSection tool="restore" note="Grain, noise and blur are cleaned up in the same Restore run." />
         {/* 4. Features */}
         <DenoiseFeaturesSection />
         {/* 5. Technology */}

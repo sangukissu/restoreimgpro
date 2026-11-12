@@ -620,6 +620,7 @@ export default function RemovePersonClient({
       <ActionBar
         label={file && !hasMask ? "Paint over something first" : "Remove marked area"}
         cost={2}
+        proof="remove-person"
         credits={credits}
         onAction={handleGenerate}
         disabled={!file || !hasMask}

@@ -4,6 +4,8 @@ import React, { useEffect, useId, useRef, useState } from "react"
 import { ArrowUp, Check, ChevronDown, Coins } from "lucide-react"
 import { Compare } from "@/components/ui/compare"
 import { cn } from "@/lib/utils"
+import { ProofVideoLink } from "@/components/proof/proof-dialog"
+import type { ProofToolId } from "@/lib/proof-videos"
 
 /*
  * The one kit every BringBack tool is built from, so Restore, Family portrait, Add a person, Remove a person
@@ -240,6 +242,7 @@ export function ActionBar({
   busy,
   busyLabel,
   secondary,
+  proof,
 }: {
   label: string
   cost: number
@@ -249,8 +252,11 @@ export function ActionBar({
   busy?: boolean
   busyLabel?: string
   secondary?: React.ReactNode
+  /** The tool's real-run video, offered beside "Buy credits" for anyone deciding whether to pay. */
+  proof?: ProofToolId
 }) {
   const short = credits < cost
+  const buy = () => window.dispatchEvent(new Event("open-payment-modal"))
   return (
     <div className="mt-auto px-1 pt-3 sm:pt-4">
       <div className="mb-2 flex items-center justify-between text-[13px] tabular-nums text-ink-6 sm:mb-2.5">
@@ -260,7 +266,7 @@ export function ActionBar({
         <span>You have {credits}</span>
       </div>
       {short && !disabled ? (
-        <button type="button" onClick={() => window.dispatchEvent(new Event("open-payment-modal"))} className={BTN_PRIMARY}>
+        <button type="button" onClick={buy} className={BTN_PRIMARY}>
           <Coins className="size-4" />
           Buy credits to continue
         </button>
@@ -269,6 +275,29 @@ export function ActionBar({
           {busy ? busyLabel ?? "Working…" : label}
         </button>
       )}
+      {short && proof ? (
+        <div className="mt-3 flex justify-center">
+          <ProofVideoLink
+            tool={proof}
+            placement="dashboard"
+            label="See a real run first"
+            className="text-[13.5px]"
+            action={(close) => (
+              <button
+                type="button"
+                onClick={() => {
+                  close()
+                  buy()
+                }}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-white transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)]"
+              >
+                <Coins className="size-4" />
+                Buy credits
+              </button>
+            )}
+          />
+        </div>
+      ) : null}
       {secondary ? <div className="mt-2 flex justify-center">{secondary}</div> : null}
     </div>
   )

@@ -22,6 +22,7 @@ import {
 } from "@/lib/christmas-family-photo"
 import { faqAnswerText } from "@/lib/feature-faqs"
 import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing"
+import { ProofSection } from "@/components/proof/proof-section"
 
 // Every title, heading and anchor on this page carries "Christmas": the generic
 // family-portrait terms belong to /ai-family-portrait. See lib/christmas-family-photo.ts.
@@ -123,6 +124,8 @@ export default function Page() {
         <ChristmasSettings />
         {/* 5. Steps + copy-paste photo request for relatives */}
         <ChristmasHowItWorks />
+
+        <ProofSection tool="family-portrait" note="This run used the Golden Beach setting. The Christmas settings work the same way." />
         {/* 6. Honest routing to Add Person / memorial / year-round portrait */}
         <ChooseMethod />
         {/* 7. Card shapes, paper sizes, timeline, checklist, greetings, posting dates */}
