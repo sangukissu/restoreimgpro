@@ -129,7 +129,9 @@ export function NotificationsBell() {
         role="dialog"
         aria-label="Notifications"
         inert={!open}
-        className={`absolute right-0 top-full z-50 mt-2 flex max-h-[min(78dvh,640px)] w-[min(calc(100vw-1.5rem),420px)] origin-top-right flex-col overflow-hidden rounded-[24px] bg-[#23211f]/97 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_18px_48px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-[opacity,translate,scale] duration-200 motion-reduce:transition-none ${
+        // Phones: pinned to the screen edges under the header and clear of the dock (the bell isn't the rightmost
+        // icon, so anchoring it to the bell pushed it off the left edge). Larger screens: hangs under the bell.
+        className={`fixed inset-x-2 top-[52px] z-50 flex max-h-[calc(100dvh-9rem)] origin-top flex-col overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[min(78dvh,640px)] sm:w-[420px] sm:origin-top-right rounded-[24px] bg-[#23211f]/97 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_18px_48px_-10px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-[opacity,translate,scale] duration-200 motion-reduce:transition-none ${
           open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-1 scale-[0.98] opacity-0"
         }`}
       >
