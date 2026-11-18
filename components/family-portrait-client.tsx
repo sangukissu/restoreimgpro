@@ -133,6 +133,8 @@ export default function FamilyPortraitClient({
 
   // The photo check, once per set of photos, only for customers who can afford a portrait.
   const [check, setCheck] = useState<CheckState>({ status: "idle" })
+  // Every photo passed: the ticks show for a moment, then the settings open on their own.
+  const [passed, setPassed] = useState(false)
   const photoSetKey = useMemo(() => cards.map((c) => `${c.role}=${c.file ? fileIdentity(c.file) : "-"}`).join("|"), [cards])
   const checked = check.status === "done" && check.key === photoSetKey ? check.photos : null
   const checkFailed = check.status === "failed" && check.key === photoSetKey
@@ -255,6 +257,14 @@ export default function FamilyPortraitClient({
     if (canCheck && !checked && !checkFailed) {
       const photos = await runCheck()
       if (photos && attentionIn(photos)) return
+      if (photos) {
+        setPassed(true)
+        setTimeout(() => {
+          setPassed(false)
+          setStage("setting")
+        }, 1300)
+        return
+      }
     }
     setStage("setting")
   }
@@ -457,7 +467,7 @@ export default function FamilyPortraitClient({
   )
 
   const statusLine = (status: CardStatus | null, card: PersonCard) => {
-    if (checking) return <span className="text-ink-6">Checking…</span>
+    if (checking) return <span aria-hidden="true" className="block h-[17px]" />
     if (!status) return null
     const color = status.tone === "ok" ? "text-emerald-700 dark:text-emerald-400" : status.tone === "warn" ? "text-amber-700 dark:text-amber-300" : "text-red-700 dark:text-red-300"
     return (
@@ -517,6 +527,15 @@ export default function FamilyPortraitClient({
                       Add {labels[i]}&apos;s photo
                     </button>
                   )}
+                  {checking && src ? (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[16px] ring-2 ring-inset ring-[#cd6928]/70">
+                      <span className="absolute inset-0 bg-[#23211f]/25" />
+                      <span
+                        className="portrait-check-scan absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-white/60 to-transparent"
+                        style={{ animationDelay: `${i * 160}ms` }}
+                      />
+                    </span>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => removeCard(card.id)}
@@ -706,6 +725,8 @@ export default function FamilyPortraitClient({
           ? `Add ${labels[firstMissing]}'s photo`
           : checking
             ? "Checking your photos…"
+            : passed
+              ? "All good"
             : blocked
               ? "Crop the photos marked in red"
               : canCheck && !checked && !checkFailed
@@ -720,6 +741,10 @@ export default function FamilyPortraitClient({
               ? "Tap who should be in the portrait, then add one photo of each. An old print of someone you've lost works too."
               : `${who}. ${allHavePhotos ? "Every photo added." : `${cards.filter((c) => c.file).length} of ${cards.length} photos added.`}`}
           </StepNote>
+          {passed ? (
+            <div role="status" className="mt-2 text-[13.5px] font-medium leading-[1.45] text-emerald-700 dark:text-emerald-400">✓ All photos look good</div>
+          ) : null}
+          {checking ? <span role="status" className="sr-only">Checking your photos</span> : null}
           {needsLook && !checking ? (
             <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">
               {blocked
@@ -732,7 +757,7 @@ export default function FamilyPortraitClient({
         <Step n={2} title="Choose a setting" state="todo" />
         <Step n={3} title="Clothes and shape" state="todo" />
         <div className="mt-auto px-1 pt-4">
-          <button type="button" onClick={handleNext} disabled={!enough || checking || blocked} className={BTN_PRIMARY}>
+          <button type="button" onClick={handleNext} disabled={!enough || checking || blocked || passed} className={BTN_PRIMARY}>
             {nextLabel}
           </button>
         </div>

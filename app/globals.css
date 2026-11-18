@@ -1048,3 +1048,29 @@ p.bb-copy.bb-copy-sm,
     padding-top: 0;
   }
 }
+
+/* Family portrait photo check: a soft band of light sweeps down each photo while it's being checked. */
+@keyframes portrait-check-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+.portrait-check-scan {
+  animation: portrait-check-scan 1.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-check-scan {
+    animation: none;
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+}
