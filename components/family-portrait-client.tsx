@@ -70,6 +70,80 @@ async function shrinkForCheck(file: File): Promise<string> {
   }
 }
 
+/** Longest edge of the photos uploaded for the portrait: more than the image model uses, a fraction of the size. */
+const UPLOAD_IMAGE_EDGE = 2048
+const UPLOAD_ATTEMPTS = 3
+
+/**
+ * A phone photo can be 5 to 10 MB, slow on mobile data and easily cut off when the customer switches apps. Shrink it
+ * to UPLOAD_IMAGE_EDGE first; small files go as they are.
+ */
+async function prepareForUpload(file: File): Promise<File> {
+  if (file.size < 1_500_000) return file
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const scale = Math.min(1, UPLOAD_IMAGE_EDGE / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9))
+    if (!blob || blob.size >= file.size) return file
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg", lastModified: file.lastModified })
+  } catch {
+    return file
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** Resolves once the tab is in front again; uploads paused by switching apps retry then. */
+function whenVisible() {
+  if (typeof document === "undefined" || document.visibilityState === "visible") return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    const onChange = () => {
+      if (document.visibilityState !== "visible") return
+      document.removeEventListener("visibilitychange", onChange)
+      resolve()
+    }
+    document.addEventListener("visibilitychange", onChange)
+  })
+}
+
+/** A browser "Failed to fetch": the connection dropped, not an answer from our server. */
+const isNetworkError = (err: unknown) => err instanceof TypeError
+
+/** Gets a signed upload link and sends one photo to storage, retrying a dropped connection. Returns the storage key. */
+async function uploadPhoto(file: File): Promise<string> {
+  let lastError: unknown
+  for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt++) {
+    await whenVisible()
+    try {
+      const presignedRes = await fetch("/api/r2/presigned-upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentType: file.type }),
+      })
+      if (!presignedRes.ok) {
+        const errData = await presignedRes.json().catch(() => ({}))
+        throw new Error(errData?.error || "Couldn't prepare the upload.")
+      }
+      const { uploadUrl, key } = await presignedRes.json()
+      const uploadRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
+      if (!uploadRes.ok) throw new TypeError(`Upload answered ${uploadRes.status}`)
+      return key as string
+    } catch (err) {
+      lastError = err
+      if (!isNetworkError(err)) throw err
+      await new Promise((r) => setTimeout(r, 800 * attempt))
+    }
+  }
+  throw lastError
+}
+
 type CheckState =
   | { status: "idle" }
   | { status: "checking"; key: string }
@@ -168,6 +242,9 @@ export default function FamilyPortraitClient({
     setThemeId(newThemeId)
     setClothingMode(getThemeById(newThemeId).defaultClothingMode)
   }, [])
+
+  // While the photos are being checked (and the moment after), the cards can't change under the check.
+  const locked = checking || passed
 
   const addCard = (role: CardRole) => {
     if (cards.length >= MAX_PORTRAIT_SUBJECTS) {
@@ -270,6 +347,9 @@ export default function FamilyPortraitClient({
   }
 
   const handleGenerate = async () => {
+    // Set once the photos are uploaded and the portrait request is out: a dropped connection after that usually
+    // means the portrait is still being made on our side.
+    let generating = false
     try {
       setIsLoading(true)
       setError(null)
@@ -306,27 +386,24 @@ export default function FamilyPortraitClient({
       const cast = castFromCards(cards, looked)
       const photoFiles = cards.map((c) => c.file as File)
 
-      const uploadedKeys: string[] = []
-      for (let i = 0; i < photoFiles.length; i++) {
-        const file = photoFiles[i]
-        setUploadStatus(`Preparing secure storage for photo ${i + 1} of ${photoFiles.length}...`)
-        const presignedRes = await fetch("/api/r2/presigned-upload-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: file.name, contentType: file.type }),
-        })
-        if (!presignedRes.ok) {
-          const errData = await presignedRes.json().catch(() => ({}))
-          throw new Error(errData?.error || `Failed to prepare storage for ${file.name}`)
-        }
-        const { uploadUrl, key } = await presignedRes.json()
-        setUploadStatus(`Uploading photo ${i + 1} of ${photoFiles.length}...`)
-        const uploadRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
-        if (!uploadRes.ok) throw new Error(`Failed to upload ${file.name} to R2 storage`)
-        uploadedKeys.push(key)
+      // Shrink, then upload three at a time; keys stay in card order so Image 1 is still the first card.
+      setUploadStatus("Preparing your photos...")
+      const ready = await Promise.all(photoFiles.map(prepareForUpload))
+      const uploadedKeys: string[] = new Array(ready.length)
+      let done = 0
+      setUploadStatus(`Uploading your photos (0 of ${ready.length})...`)
+      for (let start = 0; start < ready.length; start += 3) {
+        await Promise.all(
+          ready.slice(start, start + 3).map(async (file, j) => {
+            uploadedKeys[start + j] = await uploadPhoto(file)
+            done += 1
+            setUploadStatus(`Uploading your photos (${done} of ${ready.length})...`)
+          })
+        )
       }
 
       setUploadStatus("Composing your family portrait (this may take 1-2 minutes)...")
+      generating = true
       trackEvent("portrait_generation_started", { theme_id: themeId, person_count: personCount, pet_count: petCount, aspect_ratio: aspectRatio })
 
       // Photos upload in card order, so Image 1 in the prompt is the first card.
@@ -359,7 +436,11 @@ export default function FamilyPortraitClient({
       trackEvent("portrait_generation_completed", { theme_id: themeId, portrait_id: payload.familyPortraitId || "" })
       toast.success("Family portrait generated!")
     } catch (err: any) {
-      const msg = err?.message || "Unexpected error during generation"
+      const msg = isNetworkError(err)
+        ? generating
+          ? "The connection dropped while your portrait was being made. It usually still finishes: check My Media in a minute. Credits are only used for a finished portrait."
+          : "The upload didn't finish because the connection dropped. Keep this tab open and try again."
+        : err?.message || "Unexpected error during generation"
       setError(msg)
       toast.error(msg)
     } finally {
@@ -458,7 +539,7 @@ export default function FamilyPortraitClient({
       key={role}
       type="button"
       onClick={() => addCard(role)}
-      disabled={cards.length >= MAX_PORTRAIT_SUBJECTS}
+      disabled={locked || cards.length >= MAX_PORTRAIT_SUBJECTS}
       className={`inline-flex h-10 items-center gap-1 rounded-full bg-surface-2 pl-3 pr-3.5 text-[14px] font-medium text-ink transition-[background-color,scale] hover:bg-surface-3 active:scale-[0.97] disabled:opacity-40 ${FOCUS}`}
     >
       <Plus className="size-3.5 text-ink-5" strokeWidth={2.4} />
@@ -513,7 +594,7 @@ export default function FamilyPortraitClient({
               <li key={card.id} className="min-w-0">
                 <div className="relative overflow-hidden rounded-[16px] bg-surface-2 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
                   {src ? (
-                    <button type="button" onClick={() => pickPhoto(card.id)} aria-label={`Change ${labels[i]}'s photo`} className={`block w-full ${FOCUS}`}>
+                    <button type="button" onClick={() => pickPhoto(card.id)} disabled={locked} aria-label={`Change ${labels[i]}'s photo`} className={`block w-full ${FOCUS}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={src} alt="" draggable={false} className="block aspect-square w-full object-cover" />
                     </button>
@@ -539,8 +620,9 @@ export default function FamilyPortraitClient({
                   <button
                     type="button"
                     onClick={() => removeCard(card.id)}
+                    disabled={locked}
                     aria-label={`Remove ${labels[i]}`}
-                    className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75 outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    className="absolute right-2 top-2 disabled:pointer-events-none disabled:opacity-0 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75 outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   >
                     <X className="size-4" />
                   </button>
