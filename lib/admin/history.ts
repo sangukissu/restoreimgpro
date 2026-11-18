@@ -55,6 +55,11 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
   }
 
   for (const a of d.audit) {
+    if (a.action === "photos.sent") {
+      const count = Number(a.details.count ?? 0)
+      events.push({ key: `audit${a.id}`, at: a.created_at, title: `You sent ${count === 1 ? "a photo" : `${count} photos`} to My Media`, tone: "good" })
+      continue
+    }
     if (!a.action.startsWith("credits.")) continue
     const after = Number(a.details.after ?? 0)
     const before = Number(a.details.before ?? 0)

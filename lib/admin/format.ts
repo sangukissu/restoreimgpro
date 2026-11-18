@@ -74,6 +74,8 @@ export function describeAudit(row: AuditRow) {
       return `Viewed ${plural(num("count"), "photo")}${text("scope") ? ` (${text("scope")})` : ""}`
     case "photo.opened":
       return "Opened a photo at full size"
+    case "photos.sent":
+      return `Sent ${plural(num("count"), "photo")} to their My Media${Array.isArray(d.kinds) && d.kinds.length ? ` (${(d.kinds as string[]).join(", ")})` : ""}`
     case "case.done":
       return `Marked done: ${text("ref")}`
     case "case.reopened":

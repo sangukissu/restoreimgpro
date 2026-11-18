@@ -76,8 +76,9 @@ export function NotificationBody({ n, tone = "dark", onAction }: { n: CustomerNo
       </header>
 
       {n.imagePath ? (
+        // Faces sit in the upper part of most photos, so the crop leans up rather than cutting through heads.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={n.imagePath} alt="" className="aspect-[4/3] w-full rounded-[16px] object-cover" />
+        <img src={n.imagePath} alt="" className="aspect-[4/3] w-full rounded-[16px] object-cover object-[center_25%]" />
       ) : null}
 
       <h3 className={`!text-[17px] !font-medium !leading-[1.3] !tracking-[-0.01em] ${t.heading}`}>{n.title}</h3>

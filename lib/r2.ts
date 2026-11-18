@@ -1,4 +1,4 @@
-import { CopyObjectCommand, S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, S3Client, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 
@@ -235,6 +235,18 @@ export async function copyR2Object(sourceKey: string, destinationKey: string, co
 
   await client.send(command);
   return destinationKey;
+}
+
+/** Whether an object is in R2, and how big it is (null when it isn't there). */
+export async function getR2ObjectSize(key: string): Promise<number | null> {
+  try {
+    const result = await getR2Client().send(new HeadObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key }));
+    return result.ContentLength ?? 0;
+  } catch (error: unknown) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+    if (status === 404 || (error as { name?: string })?.name === "NotFound") return null;
+    throw error;
+  }
 }
 
 /**

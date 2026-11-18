@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useState, useTransition } from "react"
+import { useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Bell, Check, Coins, HeartHandshake, Mail } from "lucide-react"
+import { Bell, Check, Coins, HeartHandshake, ImagePlus, Loader2, Mail, X } from "lucide-react"
 import { BTN_MAIN, BTN_SOFT, BTN_SMALL, FIELD, RING } from "@/components/admin/AdminUi"
 import { Sheet } from "@/components/admin/Sheet"
 import {
@@ -10,6 +10,8 @@ import {
   deleteAccountAction,
   makeItRightAction,
   sendNotificationAction,
+  sendPhotosAction,
+  sentPhotoUploadAction,
   sendSegmentEmailAction,
   sendTestEmailAction,
   sendUserEmailAction,
@@ -20,6 +22,9 @@ import { fillPlaceholders, renderEmailHtml } from "@/lib/admin/email/render"
 import { newIdempotencyKey, plural } from "@/lib/admin/format"
 import type { ActionPreset } from "@/lib/admin/presets"
 import type { ActionResult } from "@/lib/admin/types"
+import { MAX_SENT_PHOTO_BYTES, MAX_SENT_PHOTOS, SENT_PHOTO_LABELS, SENT_PHOTO_TOOLS, SENT_PHOTO_TYPES, sentPhotoToolFor, type SentPhotoTool } from "@/lib/admin/sent-photos"
+import { NotificationBody } from "@/components/notifications/NotificationBody"
+import type { CustomerNotification } from "@/lib/notifications/shared"
 import { cn } from "@/lib/utils"
 
 export type EmailContext = { sender: { from: string; replyTo: string }; appUrl: string }
@@ -533,13 +538,284 @@ function MessageFlow({ user, preset, onClose }: { user: CaseUser; preset: Action
 }
 
 // ---------------------------------------------------------------------------
+// Send a photo: one you fixed by hand, into their My Media
+// ---------------------------------------------------------------------------
+
+type PhotoUpload = { id: string; file: File; preview: string; state: "uploading" | "done" | "failed"; key?: string; error?: string }
+
+const photoMessage = (greeting: string, count: number) =>
+  count > 1
+    ? `Hi ${greeting},\n\nI fixed your photos by hand. They're in My Media now, ready to download.`
+    : `Hi ${greeting},\n\nI fixed your photo by hand. It's in My Media now, ready to download.`
+
+function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPreset; onClose: () => void }) {
+  const [step, setStep] = useState<"pick" | "review" | "done">("pick")
+  const [photos, setPhotos] = useState<PhotoUpload[]>([])
+  const [tool, setTool] = useState<SentPhotoTool>(sentPhotoToolFor(preset.toolKey))
+  const [notify, setNotify] = useState(true)
+  const [title, setTitle] = useState("")
+  const [body, setBody] = useState("")
+  const [edited, setEdited] = useState({ title: false, body: false })
+  const [dragging, setDragging] = useState(false)
+  const [note, setNote] = useState("")
+  const [key, setKey] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+  const input = useRef<HTMLInputElement>(null)
+  const previews = useRef<string[]>([])
+  useEffect(() => () => previews.current.forEach((u) => URL.revokeObjectURL(u)), [])
+
+  // The wording follows the number of photos until you change it yourself.
+  const count = photos.length
+  const shownTitle = edited.title ? title : count > 1 ? "Your photos are ready" : "Your photo is ready"
+  const shownBody = edited.body ? body : photoMessage(user.greeting, count)
+
+  const patch = (id: string, change: Partial<PhotoUpload>) => setPhotos((list) => list.map((p) => (p.id === id ? { ...p, ...change } : p)))
+  const upload = async (p: PhotoUpload) => {
+    patch(p.id, { state: "uploading", error: undefined })
+    try {
+      const link = await sentPhotoUploadAction({ userId: user.id, contentType: p.file.type, size: p.file.size })
+      if (!link.ok || !link.key || !link.url) throw new Error(link.message || "couldn't get an upload link")
+      const res = await fetch(link.url, { method: "PUT", headers: { "Content-Type": p.file.type }, body: p.file })
+      if (!res.ok) throw new Error(`storage answered ${res.status}`)
+      patch(p.id, { state: "done", key: link.key })
+    } catch (err) {
+      patch(p.id, { state: "failed", error: err instanceof Error ? err.message : "network error" })
+    }
+  }
+  const add = (files: FileList | File[] | null) => {
+    if (!files) return
+    const room = MAX_SENT_PHOTOS - photos.length
+    const fresh: PhotoUpload[] = []
+    const problems: string[] = []
+    for (const original of Array.from(files)) {
+      const type = original.type === "image/jpg" ? "image/jpeg" : original.type
+      if (!SENT_PHOTO_TYPES[type]) problems.push(`${original.name}: use JPG, PNG or WebP.`)
+      else if (original.size > MAX_SENT_PHOTO_BYTES) problems.push(`${original.name}: over ${MAX_SENT_PHOTO_BYTES / 1024 / 1024} MB.`)
+      else if (fresh.length >= room) problems.push(`Up to ${MAX_SENT_PHOTOS} photos at a time.`)
+      else {
+        const file = type === original.type ? original : new File([original], original.name, { type })
+        const preview = URL.createObjectURL(file)
+        previews.current.push(preview)
+        fresh.push({ id: newIdempotencyKey(), file, preview, state: "uploading" })
+      }
+    }
+    setNote([...new Set(problems)].join(" "))
+    if (fresh.length === 0) return
+    setPhotos((list) => [...list, ...fresh])
+    fresh.forEach((p) => void upload(p))
+  }
+
+  const uploading = photos.some((p) => p.state === "uploading")
+  const failed = photos.some((p) => p.state === "failed")
+  const ready = count > 0 && !uploading && !failed
+  const messageOk = !notify || (!!shownTitle.trim() && shownBody.trim().length > `Hi ${user.greeting},`.length)
+
+  const send = () =>
+    start(async () => {
+      const r = await sendPhotosAction({
+        userId: user.id,
+        photos: photos.map((p) => ({ key: p.key ?? "", tool })),
+        notify,
+        title: shownTitle,
+        body: shownBody,
+        ref: preset.ref,
+        idempotencyKey: key,
+      })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      } else setKey(newIdempotencyKey())
+    })
+
+  const preview: CustomerNotification = {
+    id: "preview",
+    kind: "message",
+    title: shownTitle.trim() || "Title",
+    body: shownBody.trim() || "Message",
+    creditsAdded: null,
+    report: null,
+    actionLabel: count === 1 ? "See your photo" : "See your photos",
+    actionHref: "#",
+    imagePath: photos[0]?.preview ?? null,
+    createdAt: new Date().toISOString(),
+    lastActivityAt: new Date().toISOString(),
+    read: false,
+    card: true,
+  }
+
+  const footer =
+    step === "pick" ? (
+      <button type="button" disabled={!ready || !messageOk} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>
+        {uploading ? "Uploading…" : count === 0 ? "Add a photo first" : "Review"}
+      </button>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("pick")} className={BTN_SOFT}>Back</button>
+          <button type="button" disabled={pending} onClick={send} className={BTN_MAIN}>
+            {pending ? "Sending…" : count === 1 ? "Send the photo" : `Send ${count} photos`}
+          </button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && !pending && onClose()} title="Send a photo" footer={footer}>
+      {step === "pick" && (
+        <div className="space-y-4">
+          <div className="text-[14px] leading-5 text-ink-5">Goes into their My Media at full quality, like their own results. No credits used.</div>
+          <input
+            ref={input}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              add(e.target.files)
+              e.target.value = ""
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDragging(true)
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDragging(false)
+              add(e.dataTransfer.files)
+            }}
+            disabled={count >= MAX_SENT_PHOTOS}
+            className={cn(
+              "flex w-full flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-dashed px-4 text-center transition-colors disabled:opacity-50",
+              count ? "h-20" : "h-36",
+              dragging ? "border-primary/60 bg-primary/[0.06]" : "border-edge/20 hover:border-edge/40",
+              RING,
+            )}
+          >
+            <ImagePlus className="size-5 text-ink-5" />
+            <span className="text-[15px] font-medium text-ink">{count ? "Add another" : "Choose photos"}</span>
+            {count ? null : <span className="text-[13px] text-ink-6">or drop them here · JPG, PNG or WebP</span>}
+          </button>
+          {note ? <div className="text-[13px] leading-5 text-red-600">{note}</div> : null}
+
+          {count > 0 && (
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {photos.map((p) => (
+                <li key={p.id} className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.preview} alt="" className={cn("aspect-square w-full rounded-[14px] object-cover object-top", p.state !== "done" && "opacity-60")} />
+                  <span className="absolute inset-x-1.5 bottom-1.5 flex justify-center">
+                    {p.state === "uploading" ? (
+                      <span className="inline-flex h-6 items-center gap-1 rounded-full bg-black/60 px-2 text-[12px] text-white"><Loader2 className="size-3 animate-spin" />Uploading</span>
+                    ) : p.state === "done" ? (
+                      <span className="inline-flex size-6 items-center justify-center rounded-full bg-emerald-600 text-white" aria-label="Uploaded"><Check className="size-3.5" strokeWidth={2.5} /></span>
+                    ) : (
+                      <button type="button" onClick={() => void upload(p)} title={p.error} className="inline-flex h-6 items-center whitespace-nowrap rounded-full bg-red-600 px-2.5 text-[12px] font-medium text-white">
+                        Retry
+                      </button>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPhotos((list) => list.filter((x) => x.id !== p.id))}
+                    aria-label="Remove photo"
+                    className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {failed ? (
+            <div className="text-[13px] leading-5 text-red-600">
+              Upload failed: {photos.find((p) => p.state === "failed")?.error?.replace(/\.$/, "")}. Tap Retry, or remove it.
+            </div>
+          ) : null}
+
+          <div className="space-y-2">
+            <Label>Shows in My Media as</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {SENT_PHOTO_TOOLS.map((t) => (
+                <Pill key={t} on={tool === t} onClick={() => setTool(t)}>{SENT_PHOTO_LABELS[t]}</Pill>
+              ))}
+            </div>
+          </div>
+
+          <Toggle on={notify} onChange={setNotify} label="Tell them in their dashboard" hint="A message from you with the photo and a button to My Media. They can reply. No email." />
+          {notify && (
+            <>
+              <div className="space-y-2">
+                <Label>Title</Label>
+                <input
+                  value={shownTitle}
+                  onChange={(e) => {
+                    setTitle(e.target.value)
+                    setEdited((x) => ({ ...x, title: true }))
+                  }}
+                  maxLength={120}
+                  aria-label="Title"
+                  className={`${FIELD} h-12`}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Message</Label>
+                <textarea
+                  value={shownBody}
+                  onChange={(e) => {
+                    setBody(e.target.value)
+                    setEdited((x) => ({ ...x, body: true }))
+                  }}
+                  rows={5}
+                  maxLength={2000}
+                  aria-label="Message"
+                  className={`${FIELD} resize-none py-3 leading-6`}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {step === "review" && (
+        <div className="space-y-3">
+          <Summary
+            rows={[
+              { label: "To", value: user.email || "Their dashboard" },
+              { label: "Photos", value: `${count}, as ${SENT_PHOTO_LABELS[tool]}` },
+              { label: "Credits", value: "None used" },
+              { label: "Dashboard message", value: notify ? "Yes, from you" : "No" },
+              ...(preset.ref ? [{ label: "Report", value: "Marked done" }] : []),
+            ]}
+          />
+          {notify ? (
+            <div className="rounded-[18px] bg-[#23211f] p-4">
+              <NotificationBody n={preview} />
+            </div>
+          ) : null}
+        </div>
+      )}
+      {step === "done" && <Done message={result?.message ?? "Sent."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // The action bar on a user page
 // ---------------------------------------------------------------------------
 
-const BAR_BTN = "flex h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium transition-[background-color,scale] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-white/50 lg:flex-none lg:px-4"
+// Phones: icon over a short label, so five actions fit a 320 px screen. Desktop: icon and label in a row.
+const BAR_BTN = "flex h-[42px] min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-full px-1 text-[11.5px] font-medium leading-none transition-[background-color,scale] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-white/50 lg:flex-none lg:flex-row lg:gap-1.5 lg:px-4 lg:text-[14px]"
 
 export function CaseActions({ user, preset, context, emailTemplate }: { user: CaseUser; preset: ActionPreset; context: EmailContext; emailTemplate: string }) {
-  const [flow, setFlow] = useState<null | "credits" | "email" | "right" | "message">(null)
+  const [flow, setFlow] = useState<null | "credits" | "email" | "right" | "message" | "photo">(null)
   const close = () => setFlow(null)
   return (
     <>
@@ -565,12 +841,17 @@ export function CaseActions({ user, preset, context, emailTemplate }: { user: Ca
             <Bell className="size-4 shrink-0" />
             <span className="truncate">Message</span>
           </button>
+          <button type="button" onClick={() => setFlow("photo")} aria-label="Send a photo" className={cn(BAR_BTN, "text-white/85 hover:bg-white/10")}>
+            <ImagePlus className="size-4 shrink-0" />
+            <span className="truncate">Photo</span>
+          </button>
         </div>
       </div>
       {flow === "credits" && <CreditFlow user={user} preset={preset} onClose={close} />}
       {flow === "email" && <EmailFlow user={user} preset={preset} context={context} onClose={close} initial={preset.template || emailTemplate} />}
       {flow === "right" && <MakeRightFlow user={user} preset={preset} context={context} onClose={close} />}
       {flow === "message" && <MessageFlow user={user} preset={preset} onClose={close} />}
+      {flow === "photo" && <PhotoFlow user={user} preset={preset} onClose={close} />}
     </>
   )
 }

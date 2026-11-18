@@ -15,6 +15,16 @@ import { MY_MEDIA_PATH, isSafeInternalPath } from "@/lib/notifications/shared"
 import { JOB_SOURCES, jobMedia, mediaUrls } from "@/lib/admin/media"
 import { MAX_SEGMENT_RECIPIENTS, isSegmentKey, segmentMembers } from "@/lib/admin/segments"
 import { TOOL_LABELS, type ActionResult, type MediaItem } from "@/lib/admin/types"
+import { getR2ObjectSize, getR2PresignedUploadUrl } from "@/lib/r2"
+import {
+  MAX_SENT_PHOTO_BYTES,
+  MAX_SENT_PHOTOS,
+  SENT_PHOTO_LABELS,
+  SENT_PHOTO_TYPES,
+  isSentPhotoKey,
+  isSentPhotoTool,
+  type SentPhotoTool,
+} from "@/lib/admin/sent-photos"
 
 const KEY = /^[\w:-]{8,100}$/
 
@@ -482,6 +492,120 @@ export async function sendAnnouncementAction(input: AnnouncementInput): Promise<
     await finishAudit(auditId, { title: input.title, segment: input.segment, recipients: created, announcement: announcement.id }, "sent")
     revalidatePath("/admin/announcements")
     return { ok: true, message: `Sent to ${created.toLocaleString()} ${created === 1 ? "person" : "people"}.` }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Send a photo: one you fixed by hand, into their My Media
+// ---------------------------------------------------------------------------
+
+/** Where each kind lives, so it shows in My Media, downloads, deletes and goes with the account like any result. */
+const SENT_PHOTO_TABLES: Record<SentPhotoTool, { table: string; column: string; extra?: Record<string, unknown> }> = {
+  restore: { table: "image_restorations", column: "restored_image_url", extra: { credits_charged: 0 } },
+  family_portrait: { table: "family_portraits", column: "composed_image_url" },
+  add_person: { table: "add_person_generations", column: "composed_image_url" },
+  remove_person: { table: "remove_person_generations", column: "result_image_url" },
+}
+
+/**
+ * Step 1, once per photo: a short-lived link the admin's browser uploads the file to, straight into the customer's
+ * images folder in R2. Full quality, and no size limit from our own server in between.
+ */
+export async function sentPhotoUploadAction(input: { userId: string; contentType: string; size: number }): Promise<ActionResult & { key?: string; url?: string }> {
+  try {
+    await requireAdminAction()
+    if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
+    const ext = SENT_PHOTO_TYPES[input.contentType]
+    if (!ext) return { ok: false, message: "Use a JPG, PNG or WebP photo." }
+    if (!(input.size > 0) || input.size > MAX_SENT_PHOTO_BYTES) return { ok: false, message: `Photos can be up to ${MAX_SENT_PHOTO_BYTES / 1024 / 1024} MB.` }
+    const key = `images/${input.userId}/${Date.now()}-from-bringback-${randomUUID().replace(/-/g, "").slice(0, 8)}.${ext}`
+    const url = await getR2PresignedUploadUrl(key, input.contentType)
+    return { ok: true, message: "", key, url }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+export type SendPhotosInput = {
+  userId: string
+  photos: { key: string; tool: string }[]
+  /** A message from you in their dashboard, with the photo and a button to My Media. */
+  notify: boolean
+  title: string
+  body: string
+  ref?: string | null
+  idempotencyKey: string
+}
+
+/**
+ * Step 2: the uploaded photos go into their My Media (no credits, never counted as their generations) and, if you
+ * like, a dashboard message tells them. Sending it from a report marks the report done. A retry adds nothing twice.
+ */
+export async function sendPhotosAction(input: SendPhotosInput): Promise<ActionResult> {
+  try {
+    const actor = await requireAdminAction()
+    if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
+    if (!KEY.test(input.idempotencyKey)) return { ok: false, message: "This form expired. Close it and try again." }
+    const photos = Array.isArray(input.photos) ? input.photos : []
+    if (photos.length === 0) return { ok: false, message: "Add a photo." }
+    if (photos.length > MAX_SENT_PHOTOS) return { ok: false, message: `Send up to ${MAX_SENT_PHOTOS} photos at a time.` }
+    if (photos.some((p) => !isSentPhotoTool(p.tool) || !isSentPhotoKey(p.key, input.userId))) {
+      return { ok: false, message: "Something about these photos is off. Close this and try again." }
+    }
+    if (input.notify) {
+      const problem = checkMessage(input.title, input.body, input.idempotencyKey)
+      if (problem) return { ok: false, message: problem }
+    }
+
+    const { data: profile } = await supabaseAdmin.from("user_profiles").select("user_id").eq("user_id", input.userId).maybeSingle()
+    if (!profile) return { ok: false, message: "User not found." }
+
+    const sizes = await Promise.all(photos.map((p) => getR2ObjectSize(p.key)))
+    if (sizes.some((size) => !size)) return { ok: false, message: "A photo didn't finish uploading. Remove it, add it again and send." }
+
+    const now = Date.now()
+    for (const [i, p] of photos.entries()) {
+      const { table, column, extra } = SENT_PHOTO_TABLES[p.tool as SentPhotoTool]
+      const { data: existing, error: findError } = await supabaseAdmin.from(table).select("id").eq("user_id", input.userId).eq(column, p.key).maybeSingle()
+      if (findError) throw new Error(findError.message)
+      if (existing) continue
+      // A millisecond apart, so My Media (newest first) shows them in the order you added them.
+      const at = new Date(now + photos.length - 1 - i).toISOString()
+      const { error } = await supabaseAdmin
+        .from(table)
+        .insert({ user_id: input.userId, status: "completed", [column]: p.key, added_by_admin: true, created_at: at, updated_at: at, ...extra })
+      if (error) throw new Error(error.message)
+    }
+
+    const kinds = [...new Set(photos.map((p) => SENT_PHOTO_LABELS[p.tool as SentPhotoTool]))]
+    const ref = input.ref && REF.test(input.ref) ? input.ref : null
+    await recordAudit(actor.email, "photos.sent", input.userId, { count: photos.length, kinds, notified: input.notify, ...(ref ? { ref } : {}) })
+    if (ref) await markHandled(actor, ref, input.userId)
+
+    const placed = `${photos.length === 1 ? "The photo is" : `All ${photos.length} photos are`} in their My Media`
+    if (input.notify) {
+      const report = await reportSnapshot(ref, input.userId)
+      const created = await createNotification({
+        userId: input.userId,
+        kind: "message",
+        title: input.title,
+        body: input.body,
+        reportRef: report ? ref : null,
+        report,
+        action: { label: photos.length === 1 ? "See your photo" : "See your photos", href: MY_MEDIA_PATH },
+        imagePath: `/api/image-proxy?key=${encodeURIComponent(photos[0].key)}&width=640`,
+        sentBy: actor.email,
+        dedupeKey: `photos:${input.idempotencyKey}`,
+      })
+      refresh()
+      if (!created.ok) return { ok: false, message: `${placed}, but the dashboard message failed: ${created.message}` }
+      await recordAudit(actor.email, "notification.message", input.userId, { title: input.title, ...(ref ? { ref } : {}) })
+      return { ok: true, message: `${placed}, and they've got a message about it.` }
+    }
+    refresh()
+    return { ok: true, message: `${placed}.` }
   } catch (err) {
     return { ok: false, message: errorMessage(err) }
   }
