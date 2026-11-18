@@ -105,27 +105,38 @@ export function useCredits(initialCredits?: number, userId?: string) {
     // The current Realtime client reuses channels by topic, so each hook
     // instance needs its own topic before registering postgres callbacks safely.
     const channelName = `credits-updates-${crypto.randomUUID()}`
-    
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'user_profiles',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          if (payload.new && payload.new.credits !== undefined) {
-            setCredits(payload.new.credits)
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+
+    void (async () => {
+      // Join as the signed-in customer. Subscribing before the session has loaded joins anonymously, and the
+      // feed is refused ("invalid column for filter"). setAuth() with no token follows the session, refreshes included.
+      const { data } = await supabase.auth.getSession()
+      if (cancelled) return
+      if (data.session) await supabase.realtime.setAuth()
+      if (cancelled) return
+      channel = supabase
+        .channel(channelName)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'user_profiles',
+            filter: `user_id=eq.${userId}`,
+          },
+          (payload) => {
+            if (payload.new && payload.new.credits !== undefined) {
+              setCredits(payload.new.credits)
+            }
           }
-        }
-      )
-      .subscribe()
+        )
+        .subscribe()
+    })()
 
     return () => {
-      supabase.removeChannel(channel)
+      cancelled = true
+      if (channel) void supabase.removeChannel(channel)
     }
   }, [userId])
 
