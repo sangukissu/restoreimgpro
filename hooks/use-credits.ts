@@ -11,7 +11,12 @@ interface UserProfile {
   total_credits_purchased: number
 }
 
-export function useCredits(initialCredits?: number) {
+/**
+ * The signed-in customer's credit balance. With a userId it follows their own profile row live, so the count
+ * changes as soon as a tool, a purchase or a refund changes it. Without one it only changes when asked to refresh
+ * (an admin can read every profile, so an unfiltered feed would show other people's balances).
+ */
+export function useCredits(initialCredits?: number, userId?: string) {
   const [credits, setCredits] = useState<number>(initialCredits || 0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -93,8 +98,9 @@ export function useCredits(initialCredits?: number) {
     await fetchCredits()
   }, [fetchCredits])
 
-  // Set up real-time subscription for credit updates
+  // Live updates of this customer's own row only.
   useEffect(() => {
+    if (!userId) return
     const supabase = createClient()
     // The current Realtime client reuses channels by topic, so each hook
     // instance needs its own topic before registering postgres callbacks safely.
@@ -108,6 +114,7 @@ export function useCredits(initialCredits?: number) {
           event: 'UPDATE',
           schema: 'public',
           table: 'user_profiles',
+          filter: `user_id=eq.${userId}`,
         },
         (payload) => {
           if (payload.new && payload.new.credits !== undefined) {
@@ -120,7 +127,7 @@ export function useCredits(initialCredits?: number) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [])
+  }, [userId])
 
   return {
     credits,

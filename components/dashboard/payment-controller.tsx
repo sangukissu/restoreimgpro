@@ -59,16 +59,16 @@ export default function PaymentController({ user, initialCreditBalance, children
   const router = useRouter()
   const cancelledAttemptId = searchParams.get("checkout") === "cancelled" ? searchParams.get("attempt") : null
 
-  const { credits, refreshCredits } = useCredits(initialCreditBalance)
+  const { credits, refreshCredits } = useCredits(initialCreditBalance, user.id)
   const refreshCreditsRef = useRef(refreshCredits)
   refreshCreditsRef.current = refreshCredits
   const previousCreditsRef = useRef(Number(credits || 0))
 
-  // Tool pages read their balance from the server render, so a top-up has to re-run it.
-  // router.refresh() keeps client state, including any restored photos.
+  // Tool pages read their balance from the server render, so any change (a top-up, or credits a tool just used)
+  // re-runs it, and their own "You have N" stays right. router.refresh() keeps client state, including results.
   useEffect(() => {
     const current = Number(credits || 0)
-    if (current > previousCreditsRef.current) router.refresh()
+    if (current !== previousCreditsRef.current) router.refresh()
     previousCreditsRef.current = current
   }, [credits, router])
 
