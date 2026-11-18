@@ -63,7 +63,6 @@ export function ConsentBanner() {
   const saveCustom = () => {
     writeConsent({
       analytics: draft.analytics,
-      support: draft.support,
       // YouTube is click-to-play, not a banner category
       media: draft.media,
     })
@@ -82,8 +81,7 @@ export function ConsentBanner() {
           Cookie preferences
         </p>
         <p id="cookie-consent-desc" className="mt-1.5 text-[12.5px] leading-relaxed text-ink-5">
-          We use essential cookies for login, security, and checkout. Optional: Google Analytics,
-          Microsoft Clarity, and Crisp help chat.{" "}
+          We use essential cookies for login, security, and checkout. Optional: Google Analytics.{" "}
           <Link href="/privacy" className="font-medium text-ink underline decoration-edge/30 underline-offset-2">
             Privacy Policy
           </Link>
@@ -110,21 +108,7 @@ export function ConsentBanner() {
               <span>
                 <span className="font-medium text-ink">Analytics</span>
                 <span className="block leading-relaxed text-ink-5">
-                  Google Analytics &amp; Microsoft Clarity. Not loaded unless you accept.
-                </span>
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-2.5">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-3.5 shrink-0 accent-[var(--primary)]"
-                checked={draft.support}
-                onChange={(e) => setDraft((d) => ({ ...d, support: e.target.checked }))}
-              />
-              <span>
-                <span className="font-medium text-ink">Help chat (Crisp)</span>
-                <span className="block leading-relaxed text-ink-5">
-                  Support chat widget. Not loaded unless you accept.
+                  Google Analytics. Not loaded unless you accept.
                 </span>
               </span>
             </label>

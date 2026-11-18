@@ -351,11 +351,7 @@ function Viewer({
     const html = document.documentElement
     const overflow = html.style.overflow
     html.style.overflow = "hidden"
-    // The support chat bubble would sit over the Next button on a phone; tuck it away while viewing.
-    const crisp = (window as unknown as { $crisp?: unknown[][] }).$crisp
-    crisp?.push(["do", "chat:hide"])
     return () => {
-      crisp?.push(["do", "chat:show"])
       html.style.overflow = overflow
       prevFocus?.focus?.({ preventScroll: true })
     }

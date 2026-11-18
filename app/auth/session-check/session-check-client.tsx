@@ -20,10 +20,6 @@ export default function SessionCheckClient({
       !Number.isFinite(previousAttempt) ||
       Date.now() - previousAttempt > RETRY_WINDOW_MS
 
-    if (typeof window.clarity === "function") {
-      window.clarity("event", "auth_session_retry")
-    }
-
     if (!shouldRetry) {
       setAutoRetrying(false)
       return

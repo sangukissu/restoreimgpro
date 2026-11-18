@@ -5,7 +5,6 @@ import { Toaster } from "@/components/ui/toast"
 import NetworkStatus from "@/components/network-status"
 import { ConsentBanner } from "@/components/consent/consent-banner"
 import { AnalyticsLoader } from "@/components/consent/analytics-loader"
-import { CrispLoader } from "@/components/consent/crisp-loader"
 import { ThemeProvider } from "@/components/theme-provider"
 import { POSITIONING } from "@/lib/site-copy"
 import "./globals.css"
@@ -166,7 +165,6 @@ export default function RootLayout({
           {children}
 
         <AnalyticsLoader />
-        <CrispLoader />
         <ConsentBanner />
         <NetworkStatus />
         <Toaster />

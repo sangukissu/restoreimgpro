@@ -95,7 +95,7 @@ export default function PrivacyPage() {
                         <div className="bg-surface border border-edge/10 plate-corners-xs p-6">
                           <ul className="list-disc pl-6 space-y-2 text-ink-5">
                             <li><strong>No Cookies or Advertising IDs:</strong> The Android app does not use cookies, advertising trackers, or ad-targeting SDKs.</li>
-                            <li><strong>No Session Replay Software:</strong> Web analytics tools like Microsoft Clarity or web tracking scripts are <em>not</em> included or run in the mobile app.</li>
+                            <li><strong>No Session Replay Software:</strong> Session recording or web tracking scripts are <em>not</em> included or run in the mobile app.</li>
                             <li><strong>No Background Photo Scanning:</strong> The app has zero background access to your photo library. It only receives the single file(s) you deliberately pick.</li>
                             <li><strong>No Location, Contacts, or Microphone Access:</strong> The app never requests or accesses your location, contacts, or audio hardware.</li>
                           </ul>
@@ -153,7 +153,7 @@ export default function PrivacyPage() {
                         <strong>Usage &amp; diagnostics:</strong> website feature usage, errors, and (if you allow) analytics
                       </li>
                       <li>
-                        <strong>Support messages:</strong> if you contact us via email or web chat
+                        <strong>Support messages:</strong> if you contact us by email
                       </li>
                     </ul>
 
@@ -179,12 +179,6 @@ export default function PrivacyPage() {
                       </li>
                       <li>
                         <strong>Google Analytics</strong> — site analytics (only with cookie banner consent)
-                      </li>
-                      <li>
-                        <strong>Microsoft Clarity</strong> — session analytics (only with cookie banner consent)
-                      </li>
-                      <li>
-                        <strong>Crisp</strong> — optional website support chat (only with consent)
                       </li>
                       <li>
                         <strong>YouTube</strong> — demo videos load only after you press play
@@ -254,7 +248,7 @@ export default function PrivacyPage() {
                     <h2 className="text-2xl font-medium text-ink mb-4">Cookies and consent</h2>
                     <p className="text-ink-5 mb-4">
                       Necessary cookies support sign-in, security (including Turnstile where used),
-                      and checkout. Analytics, support chat, and external media load only after you
+                      and checkout. Analytics and external media load only after you
                       allow them in the cookie banner. You can change choices anytime:
                     </p>
                     <CookieSettingsButton className="rounded-full bg-ink text-surface px-5 py-2.5 text-sm font-medium hover:opacity-90 transition-opacity" />
@@ -265,7 +259,7 @@ export default function PrivacyPage() {
                     <ul className="list-disc pl-6 space-y-2 text-ink-5">
                       <li>Access, correct, or delete personal data where applicable</li>
                       <li>Download or delete your photos and videos from My Media at any time</li>
-                      <li>Withdraw analytics/support/media consent</li>
+                      <li>Withdraw analytics or media consent</li>
                       <li>Contact us about international transfer questions for your region</li>
                     </ul>
                   </section>
