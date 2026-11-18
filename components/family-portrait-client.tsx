@@ -1,40 +1,58 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { Check, Download, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Check, Download, Plus, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
-import { PERSON_ROLES, castTotals, emptyCast, parseCast, repeatsPhoto, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
+import { PERSON_ROLES, parseCast, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
-import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, DropZone, FOCUS, MenuSelect, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, FOCUS, MenuSelect, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { trackEvent, identifyUser } from "@/lib/analytics"
 import { GenerationStage } from "@/components/workspace/stage"
 import { ResultFeedback } from "@/components/workspace/result-feedback"
 
-const ACCEPTED_IMAGE_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-])
+const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"])
 const MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024
-const MAX_REFERENCE_PHOTOS = 8
 /** A family portrait joins people from separate photos, so it needs at least two. */
-const MIN_REFERENCE_PHOTOS = 2
+const MIN_PEOPLE = 2
 const ASPECT_RATIOS: AspectRatio[] = ["1:1", "3:4", "4:3", "16:9"]
 const PORTRAIT_CREDITS = 2
 /** Longest edge of the small copies sent to the photo check. The full photos upload only at Create. */
 const CHECK_IMAGE_EDGE = 768
 
+/*
+ * People first. The customer taps who should be in the portrait (Mom, Dad, Daughter, Pet…), and each tap makes one
+ * card that takes one photo. The cards ARE the cast: one card is one person, so two photos of the same person can't
+ * become two people, nobody is added or dropped, and the prompt says "Image 2: Dad". The photo check (Gemini, only
+ * with credits) is just a quality check on each card's photo: more than one person in it means "crop it".
+ */
+type CardRole = PersonRole | "Pet" | "Someone"
+type PersonCard = { id: string; role: CardRole; file: File | null }
+
+const MAIN_ROLES: CardRole[] = ["Mom", "Dad", "Daughter", "Son", "Baby", "Grandma", "Grandpa", "Pet"]
+const MORE_ROLES: CardRole[] = ["Partner", "Sister", "Brother", "Aunt", "Uncle", "Friend", "Someone"]
+const roleName = (role: CardRole) => (role === "Someone" ? "Someone else" : role)
+const isPersonRole = (role: CardRole): role is PersonRole => (PERSON_ROLES as readonly string[]).includes(role)
+
+/** "Daughter", "Daughter 2"…: tells two cards with the same role apart. */
+function cardLabels(cards: PersonCard[]) {
+  const seen = new Map<CardRole, number>()
+  return cards.map((card) => {
+    const n = (seen.get(card.role) ?? 0) + 1
+    seen.set(card.role, n)
+    return n === 1 ? roleName(card.role) : `${roleName(card.role)} ${n}`
+  })
+}
+
 function fileIdentity(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`
 }
 
-/** A small JPEG copy of a photo for the "Who's in it" check, as a data URL. */
+/** A small JPEG copy of a photo for the photo check, as a data URL. */
 async function shrinkForCheck(file: File): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
@@ -55,41 +73,40 @@ async function shrinkForCheck(file: File): Promise<string> {
 type CheckState =
   | { status: "idle" }
   | { status: "checking"; key: string }
-  // source "check": written by the photo check. "customer": the check failed, so the customer fills it in.
-  | { status: "done"; key: string; photos: CastPhoto[]; source: "check" | "customer"; why?: "failed" | "limit" }
+  | { status: "done"; key: string; photos: CastPhoto[] }
+  | { status: "failed"; key: string }
 
-type PhotoNote = { kind: "none" | "repeat" | "maybe" | "sunglasses" | "unclear"; text: string }
+type CardStatus = { tone: "ok" | "warn" | "block"; text: string }
 
-const isRole = (value: string): value is PersonRole => (PERSON_ROLES as readonly string[]).includes(value)
-const isPlainPet = (pet: string) => /^an? pet$/i.test(pet)
+/** One plain line under a card, from the photo check. "block" (several people) stops Next until it's cropped. */
+function cardStatus(card: PersonCard, label: string, photo: CastPhoto | undefined): CardStatus | null {
+  if (!photo) return null
+  if (card.role === "Pet") {
+    return photo.pets.length > 0 ? { tone: "ok", text: "Looks good" } : { tone: "warn", text: "We couldn't find a pet in this photo. Is it the right one?" }
+  }
+  const n = photo.people.length
+  if (n >= 2) return { tone: "block", text: `This photo shows ${n} people. Crop it to just ${label}.` }
+  if (n === 0) return { tone: "warn", text: "We couldn't find a face. A clearer photo of their face works better." }
+  if (photo.people[0].sunglasses) return { tone: "warn", text: "Sunglasses hide the eyes, so they'll stay on. A photo without them works better." }
+  if (photo.people[0].unclear) return { tone: "warn", text: "This face is small or blurry. A closer photo works better." }
+  return { tone: "ok", text: "Looks good" }
+}
 
-/** What the customer should know about one photo. "none" blocks Create until they answer it. */
-function photoNotes(photos: CastPhoto[], index: number, source: "check" | "customer"): PhotoNote[] {
-  const photo = photos[index]
-  if (photo.people.length === 0 && photo.pets.length === 0) {
-    return [{ kind: "none", text: source === "check" ? "We couldn't find anyone in this photo. Add who's in it, or remove the photo." : "Add who's in this photo." }]
-  }
-  const notes: PhotoNote[] = []
-  const earlier = repeatsPhoto(photos, index)
-  if (earlier) notes.push({ kind: "repeat", text: `Looks like the same person as photo ${earlier}, so they're counted once.` })
-  // Only a hint: the customer decides. Shown when both photos point at each other (a one-way hint usually means a
-  // cut-off person who was already left out), once per pair, on the later photo.
-  const maybe = photo.people.find((p) => {
-    const other = p.maybeSameAs
-    if (!other || other >= index + 1 || !photos[other - 1]) return false
-    return photos[other - 1].people.some((q) => q.maybeSameAs === index + 1)
-  })?.maybeSameAs
-  if (maybe) {
-    notes.push({ kind: "maybe", text: `This might be the same person as in photo ${maybe}. If it is, leave one of them out with ×, or they'll appear twice.` })
-  }
-  const found = photo.people.filter((p) => !p.added)
-  if (found.some((p) => p.sunglasses)) {
-    notes.push({ kind: "sunglasses", text: "Sunglasses hide the eyes, so they'll stay on in the portrait. A photo without them works better." })
-  }
-  if (found.some((p) => p.unclear)) {
-    notes.push({ kind: "unclear", text: "This face is small or blurry, so it may not come out like them. A clearer photo works better." })
-  }
-  return notes
+/**
+ * The cast for the prompt, built from the cards: one entry per card, in card order, which is also the upload
+ * order. The check only adds what each person looks like ("a person with a dark beard"); the role comes from the
+ * card. Each card gets its own id, so nobody can be counted twice or merged.
+ */
+function castFromCards(cards: PersonCard[], checked: CastPhoto[] | null): CastPhoto[] {
+  return cards.map((card, i) => {
+    const photo = checked?.[i]
+    if (card.role === "Pet") return { faces: 0, people: [], pets: [photo?.pets[0] || "a pet"] }
+    const found = photo && photo.people.length === 1 ? photo.people[0] : null
+    const person: CastPerson = { id: `C${i + 1}`, who: found?.who ?? "", sunglasses: !!found?.sunglasses, unclear: !!found?.unclear }
+    if (isPersonRole(card.role)) person.role = card.role
+    if (!person.role && !person.who) person.added = true
+    return { faces: Math.max(1, photo?.faces ?? 1), people: [person], pets: [] }
+  })
 }
 
 export default function FamilyPortraitClient({
@@ -101,35 +118,31 @@ export default function FamilyPortraitClient({
   user: { email: string; id: string }
   initialThemeId?: string
 }) {
-  // Step 1: Scene & Theme
   const [themeId, setThemeId] = useState<string>(initialThemeId)
 
-  // Step 2: Upload Files
-  const [files, setFiles] = useState<File[]>([])
+  // Step 1: who is in the portrait, one card per person or pet, each with one photo.
+  const [cards, setCards] = useState<PersonCard[]>([])
+  const [showMoreRoles, setShowMoreRoles] = useState(false)
+  const labels = useMemo(() => cardLabels(cards), [cards])
+  const files = useMemo(() => cards.map((c) => c.file).filter((f): f is File => !!f), [cards])
+  const allHavePhotos = cards.length > 0 && cards.every((c) => c.file)
+  const enough = cards.length >= MIN_PEOPLE && allHavePhotos
+  const firstMissing = cards.findIndex((c) => !c.file)
+  const personCount = Math.max(1, cards.filter((c) => c.role !== "Pet").length)
+  const petCount = cards.filter((c) => c.role === "Pet").length
 
-  // Step 2: Who's in it. One check per set of photos, only for customers who can afford a portrait.
+  // The photo check, once per set of photos, only for customers who can afford a portrait.
   const [check, setCheck] = useState<CheckState>({ status: "idle" })
-  const photoSetKey = useMemo(() => files.map(fileIdentity).join("|"), [files])
-  const current = check.status === "done" && check.key === photoSetKey ? check : null
-  const checked = current?.photos ?? null
-  const castSource = current?.source ?? null
+  const photoSetKey = useMemo(() => cards.map((c) => `${c.role}=${c.file ? fileIdentity(c.file) : "-"}`).join("|"), [cards])
+  const checked = check.status === "done" && check.key === photoSetKey ? check.photos : null
+  const checkFailed = check.status === "failed" && check.key === photoSetKey
   const checking = check.status === "checking" && check.key === photoSetKey
   const canCheck = userCredits >= PORTRAIT_CREDITS
-  const totals = checked ? castTotals(checked) : null
-  // Before the list exists (no credits yet) assume one person per photo, only for the shape rules below.
-  const personCount = totals ? Math.max(1, totals.people) : Math.max(1, files.length)
-  const petCount = totals?.pets ?? 0
-  const notesByPhoto = checked && castSource ? checked.map((_, i) => photoNotes(checked, i, castSource)) : []
-  const overLimit = totals ? totals.people + totals.pets > MAX_PORTRAIT_SUBJECTS : false
-  const unanswered = notesByPhoto.some((notes) => notes.some((n) => n.kind === "none"))
-  const needsAttention = overLimit || notesByPhoto.some((notes) => notes.length > 0)
+  const statuses = cards.map((card, i) => cardStatus(card, labels[i], checked?.[i]))
+  const blocked = statuses.some((s) => s?.tone === "block")
+  const needsLook = statuses.some((s) => s && s.tone !== "ok")
 
-  // Step 3: Clothing
-  const [clothingMode, setClothingMode] = useState<ClothingMode>(
-    () => getThemeById(initialThemeId).defaultClothingMode
-  )
-
-  // Step 4: Generation settings & execution
+  const [clothingMode, setClothingMode] = useState<ClothingMode>(() => getThemeById(initialThemeId).defaultClothingMode)
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("4:3")
   const [isLoading, setIsLoading] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<string | null>(null)
@@ -140,115 +153,80 @@ export default function FamilyPortraitClient({
   const totalSubjectCount = personCount + petCount
 
   useEffect(() => {
-    if (totalSubjectCount > 6 && aspectRatio !== "16:9") {
-      setAspectRatio("16:9")
-    }
+    if (totalSubjectCount > 6 && aspectRatio !== "16:9") setAspectRatio("16:9")
   }, [aspectRatio, totalSubjectCount])
 
   useEffect(() => {
-    if (user?.id) {
-      identifyUser(user.id)
-    }
+    if (user?.id) identifyUser(user.id)
   }, [user?.id])
 
   const { toast } = useToast()
 
-  // When theme changes, auto-set the clothing mode to the theme's default
   const handleThemeChange = useCallback((newThemeId: string) => {
     setThemeId(newThemeId)
-    const theme = getThemeById(newThemeId)
-    setClothingMode(theme.defaultClothingMode)
+    setClothingMode(getThemeById(newThemeId).defaultClothingMode)
   }, [])
 
-  const appendProcessedFile = useCallback((file: File) => {
-    setFiles((prev) => {
-      if (prev.length >= MAX_REFERENCE_PHOTOS) return prev
-
-      const existingFiles = new Set(prev.map(fileIdentity))
-      if (existingFiles.has(fileIdentity(file))) return prev
-
-      return [...prev, file]
-    })
-  }, [])
-
-  const { startCropping, CropDialog } = useImageCrop({
-    onCropped: appendProcessedFile,
-    onSkipped: appendProcessedFile,
-  })
-
-  const handleAddFiles = useCallback((incoming: File[]) => {
-    const availableSlots = Math.max(0, MAX_REFERENCE_PHOTOS - files.length)
-    if (availableSlots === 0) {
-      toast.error(`You can upload up to ${MAX_REFERENCE_PHOTOS} reference photos.`)
+  const addCard = (role: CardRole) => {
+    if (cards.length >= MAX_PORTRAIT_SUBJECTS) {
+      toast.error(`Up to ${MAX_PORTRAIT_SUBJECTS} people and pets fit in one portrait.`)
       return
     }
+    setCards((prev) => [...prev, { id: Math.random().toString(36).slice(2, 10), role, file: null }])
+  }
+  const removeCard = (id: string) => setCards((prev) => prev.filter((c) => c.id !== id))
 
-    const knownFiles = new Set(files.map(fileIdentity))
-    const validFiles: File[] = []
-    const validationErrors: string[] = []
-
-    for (const file of incoming) {
-      const identity = fileIdentity(file)
-      if (knownFiles.has(identity)) continue
-
-      if (!ACCEPTED_IMAGE_TYPES.has(file.type.toLowerCase())) {
-        validationErrors.push(`${file.name}: only JPG, PNG, and WebP images are supported.`)
-        continue
-      }
-
-      if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        validationErrors.push(`${file.name}: image must be less than 20MB.`)
-        continue
-      }
-
-      knownFiles.add(identity)
-      validFiles.push(file)
-    }
-
-    const filesToCrop = validFiles.slice(0, availableSlots)
-    if (validFiles.length > availableSlots) {
-      validationErrors.push(
-        `Only the first ${availableSlots} image${availableSlots === 1 ? "" : "s"} fit within the ${MAX_REFERENCE_PHOTOS}-photo limit.`
-      )
-    }
-
-    if (validationErrors.length > 0) {
-      const message = validationErrors.join(" ")
-      setError(message)
-      toast.error(message)
-    } else {
-      setError(null)
-    }
-
-    if (filesToCrop.length > 0) {
-      startCropping(filesToCrop)
-    }
-  }, [files, startCropping, toast])
-
-  const handleRemoveFile = useCallback(
-    (index: number) => {
-      const next = files.filter((_, i) => i !== index)
-      setFiles(next)
-      // Keep the answers for the photos that stay, so removing one doesn't cost a new check.
-      setCheck((prev) =>
-        prev.status === "done" && prev.key === photoSetKey
-          ? { ...prev, key: next.map(fileIdentity).join("|"), photos: prev.photos.filter((_, i) => i !== index) }
-          : prev
-      )
+  // One hidden file input serves every card; the card being filled is remembered while the crop dialog is open.
+  const fileInput = useRef<HTMLInputElement>(null)
+  const targetCard = useRef<string | null>(null)
+  const setCardFile = useCallback((file: File) => {
+    const id = targetCard.current
+    targetCard.current = null
+    if (id) setCards((prev) => prev.map((c) => (c.id === id ? { ...c, file } : c)))
+  }, [])
+  const { startCropping, CropDialog } = useImageCrop({
+    onCropped: setCardFile,
+    onSkipped: setCardFile,
+    onCancel: () => {
+      targetCard.current = null
     },
-    [files, photoSetKey]
-  )
+  })
+  const pickPhoto = (id: string) => {
+    targetCard.current = id
+    if (fileInput.current) {
+      fileInput.current.value = ""
+      fileInput.current.click()
+    }
+  }
+  const onFileChosen = (file: File | undefined) => {
+    if (!file) return
+    if (!ACCEPTED_IMAGE_TYPES.has(file.type.toLowerCase())) {
+      toast.error("Use a JPG, PNG or WebP photo.")
+      return
+    }
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      toast.error("That photo is over 20 MB. Try a smaller one.")
+      return
+    }
+    setError(null)
+    startCropping([file])
+  }
+  const recrop = (card: PersonCard) => {
+    if (!card.file) return
+    targetCard.current = card.id
+    startCropping([card.file])
+  }
 
   /**
-   * The "Who's in it" check: one request with small copies of every photo, one Gemini call on the server.
-   * If it fails, the list starts empty and the customer fills it in, so the portrait never guesses who is in it.
-   * Null only when the account can't afford a portrait.
+   * The photo check: one request with a small copy of each card's photo, one Gemini call on the server. Null when
+   * there is no answer (no credits, the daily cap, or the check failed); the cards still say who is who, so the
+   * portrait works without it.
    */
-  const runCheck = useCallback(async (): Promise<{ photos: CastPhoto[]; source: "check" | "customer" } | null> => {
+  const runCheck = useCallback(async (): Promise<CastPhoto[] | null> => {
     const key = photoSetKey
-    const photoFiles = files
+    const photoFiles = cards.map((c) => c.file).filter((f): f is File => !!f)
+    if (photoFiles.length !== cards.length) return null
     setCheck({ status: "checking", key })
-    let status = 0
     try {
       const images = await Promise.all(photoFiles.map(shrinkForCheck))
       const res = await fetch("/api/family-portrait/check", {
@@ -256,81 +234,29 @@ export default function FamilyPortraitClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ images }),
       })
-      status = res.status
       const payload = await res.json().catch(() => null)
       const photos = res.ok ? parseCast(payload?.photos, photoFiles.length) : null
       if (photos) {
-        setCheck({ status: "done", key, photos, source: "check" })
-        return { photos, source: "check" }
+        setCheck({ status: "done", key, photos })
+        return photos
       }
-      if (res.status === 402) {
-        setCheck({ status: "idle" })
-        return null
-      }
+      setCheck(res.status === 402 ? { status: "idle" } : { status: "failed", key })
     } catch {
-      // Network trouble: same as a failed check.
+      setCheck({ status: "failed", key })
     }
-    const blank = emptyCast(photoFiles.length)
-    setCheck({ status: "done", key, photos: blank, source: "customer", why: status === 429 ? "limit" : "failed" })
-    return { photos: blank, source: "customer" }
-  }, [files, photoSetKey])
+    return null
+  }, [cards, photoSetKey])
 
-  const updatePhoto = useCallback((index: number, change: (photo: CastPhoto) => CastPhoto) => {
-    setCheck((prev) =>
-      prev.status === "done" ? { ...prev, photos: prev.photos.map((photo, i) => (i === index ? change(photo) : photo)) } : prev
-    )
-  }, [])
+  const attentionIn = (photos: CastPhoto[]) => cards.some((card, i) => cardStatus(card, labels[i], photos[i])?.tone !== "ok")
 
-  /** "+ Add someone": a role, "someone" (no role) or "pet". */
-  const addToPhoto = useCallback((index: number, value: string) => {
-    setCheck((prev) => {
-      if (prev.status !== "done") return prev
-      const taken = new Set(prev.photos.flatMap((photo) => photo.people.map((p) => p.id)))
-      let id = ""
-      do id = `M${Math.random().toString(36).slice(2, 5).toUpperCase()}`
-      while (taken.has(id))
-      return {
-        ...prev,
-        photos: prev.photos.map((photo, i) => {
-          if (i !== index) return photo
-          if (value === "pet") return { ...photo, pets: [...photo.pets, "a pet"] }
-          const person: CastPerson = { id, who: "", sunglasses: false, unclear: false, added: true }
-          if (isRole(value)) person.role = value
-          return { ...photo, people: [...photo.people, person] }
-        }),
-      }
-    })
-  }, [])
-
-  const setRole = (index: number, personIndex: number, role: string) =>
-    updatePhoto(index, (photo) => ({
-      ...photo,
-      people: photo.people.map((person, j) => {
-        if (j !== personIndex) return person
-        const { role: _old, ...rest } = person
-        return isRole(role) ? { ...rest, role } : rest
-      }),
-    }))
-  const removePerson = (index: number, personIndex: number) =>
-    updatePhoto(index, (photo) => ({ ...photo, people: photo.people.filter((_, j) => j !== personIndex) }))
-  const removePet = (index: number, petIndex: number) =>
-    updatePhoto(index, (photo) => ({ ...photo, pets: photo.pets.filter((_, j) => j !== petIndex) }))
-
-  const photosNeedAttention = (photos: CastPhoto[], source: "check" | "customer") => {
-    const t = castTotals(photos)
-    return t.people + t.pets > MAX_PORTRAIT_SUBJECTS || photos.some((_, i) => photoNotes(photos, i, source).length > 0)
-  }
-
-  /**
-   * Next from the photos. With credits, the first press runs the check and shows the list here so people can be
-   * labelled; the next press moves on. Without credits there is no check yet: it runs at Create, after paying.
-   */
+  /** Next: with credits, check the photos first and stay here if any card needs a look; otherwise go on. */
   const handleNext = async () => {
-    if (!canCheck || checked) {
-      setStage("setting")
-      return
+    if (!enough || blocked) return
+    if (canCheck && !checked && !checkFailed) {
+      const photos = await runCheck()
+      if (photos && attentionIn(photos)) return
     }
-    await runCheck()
+    setStage("setting")
   }
 
   const handleGenerate = async () => {
@@ -340,8 +266,8 @@ export default function FamilyPortraitClient({
       setResultUrl(null)
       setUploadStatus("Validating reference photos...")
 
-      if (files.length < MIN_REFERENCE_PHOTOS) {
-        setError(`Please add at least ${MIN_REFERENCE_PHOTOS} photos.`)
+      if (!enough) {
+        setError(`Add at least ${MIN_PEOPLE} people, each with a photo.`)
         setIsLoading(false)
         return
       }
@@ -354,84 +280,50 @@ export default function FamilyPortraitClient({
         return
       }
 
-      // Customers who just bought credits haven't had the photo check yet: run it once, before uploading. If it
-      // failed or found something to look at, go back to "Who's in it" instead of guessing.
-      let cast = checked
-      if (!cast) {
-        setUploadStatus("Checking who's in your photos...")
-        const result = await runCheck()
-        if (!result) throw new Error("You need 2 credits to generate a family portrait.")
-        if (result.source === "customer" || photosNeedAttention(result.photos, result.source)) {
+      // Customers who just bought credits haven't had the photo check yet: run it once, before uploading, and go
+      // back to the cards if a photo needs a look.
+      let looked = checked
+      if (!looked && !checkFailed) {
+        setUploadStatus("Checking your photos...")
+        looked = await runCheck()
+        if (looked && attentionIn(looked)) {
           setStage("people")
           setIsLoading(false)
           setUploadStatus(null)
           return
         }
-        cast = result.photos
       }
-      const castTotalsNow = castTotals(cast)
-      const sendPeople = Math.max(1, castTotalsNow.people)
-      const sendPets = castTotalsNow.pets
+      const cast = castFromCards(cards, looked)
+      const photoFiles = cards.map((c) => c.file as File)
 
-      // 1. Upload files to Cloudflare R2 directly using presigned PUT URLs
       const uploadedKeys: string[] = []
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i]
-        setUploadStatus(`Preparing secure storage for photo ${i + 1} of ${files.length}...`)
-
+      for (let i = 0; i < photoFiles.length; i++) {
+        const file = photoFiles[i]
+        setUploadStatus(`Preparing secure storage for photo ${i + 1} of ${photoFiles.length}...`)
         const presignedRes = await fetch("/api/r2/presigned-upload-url", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            filename: file.name,
-            contentType: file.type,
-          }),
+          body: JSON.stringify({ filename: file.name, contentType: file.type }),
         })
-
         if (!presignedRes.ok) {
           const errData = await presignedRes.json().catch(() => ({}))
           throw new Error(errData?.error || `Failed to prepare storage for ${file.name}`)
         }
-
         const { uploadUrl, key } = await presignedRes.json()
-
-        setUploadStatus(`Uploading photo ${i + 1} of ${files.length}...`)
-
-        const uploadRes = await fetch(uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": file.type },
-          body: file,
-        })
-
-        if (!uploadRes.ok) {
-          throw new Error(`Failed to upload ${file.name} to R2 storage`)
-        }
-
+        setUploadStatus(`Uploading photo ${i + 1} of ${photoFiles.length}...`)
+        const uploadRes = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
+        if (!uploadRes.ok) throw new Error(`Failed to upload ${file.name} to R2 storage`)
         uploadedKeys.push(key)
       }
 
       setUploadStatus("Composing your family portrait (this may take 1-2 minutes)...")
+      trackEvent("portrait_generation_started", { theme_id: themeId, person_count: personCount, pet_count: petCount, aspect_ratio: aspectRatio })
 
-      trackEvent("portrait_generation_started", {
-        theme_id: themeId,
-        person_count: sendPeople,
-        pet_count: sendPets,
-        aspect_ratio: aspectRatio,
-      })
-
-      // 2. Generate. The checked list goes with it, so the server doesn't need to look at the photos again.
+      // Photos upload in card order, so Image 1 in the prompt is the first card.
       const res = await fetch("/api/family-portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          themeId,
-          personCount: sendPeople,
-          petCount: sendPets,
-          clothingMode,
-          aspectRatio,
-          images: uploadedKeys,
-          cast,
-        }),
+        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast }),
       })
 
       const contentType = res.headers.get("content-type") || ""
@@ -443,27 +335,18 @@ export default function FamilyPortraitClient({
           payload = { error: "Invalid JSON response" }
         }
       } else {
-        const text = await res.text()
-        payload = { error: text }
+        payload = { error: await res.text() }
       }
 
       if (!res.ok) {
-        if (res.status === 402) {
-          const message = payload?.error || "You don't have enough credits."
-          toast.error(message)
-          throw new Error(message)
-        }
-        const message = payload?.error || "Failed to generate family portrait"
+        const message = payload?.error || (res.status === 402 ? "You don't have enough credits." : "Failed to generate family portrait")
         toast.error(message)
         throw new Error(message)
       }
 
       setResultUrl(payload.imageUrl)
       setFamilyPortraitId(payload.familyPortraitId || null)
-      trackEvent("portrait_generation_completed", {
-        theme_id: themeId,
-        portrait_id: payload.familyPortraitId || "",
-      })
+      trackEvent("portrait_generation_completed", { theme_id: themeId, portrait_id: payload.familyPortraitId || "" })
       toast.success("Family portrait generated!")
     } catch (err: any) {
       const msg = err?.message || "Unexpected error during generation"
@@ -500,18 +383,18 @@ export default function FamilyPortraitClient({
   const handleReset = () => {
     setResultUrl(null)
     setFamilyPortraitId(null)
-    setFiles([])
+    setCards([])
     setCheck({ status: "idle" })
     setError(null)
   }
 
-  /* Two stages on one workspace, so nothing scrolls into a long form: first the people (photos and counts),
-     then the setting, chosen from real example portraits in the canvas, with clothes, shape and Create in
-     the panel. Each finished step stays visible with a Change link back. */
+  /* Two stages on one workspace: first the people (one card and one photo each), then the setting, chosen from
+     real example portraits in the canvas, with clothes, shape and Create in the panel. */
   const [stage, setStage] = useState<"people" | "setting">("people")
   const [category, setCategory] = useState<string>("All")
-  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
-  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews])
+  const cardPreviews = useMemo(() => cards.map((c) => (c.file ? URL.createObjectURL(c.file) : null)), [cards])
+  useEffect(() => () => cardPreviews.forEach((u) => u && URL.revokeObjectURL(u)), [cardPreviews])
+  const previews = cardPreviews.filter((u): u is string => !!u)
 
   useCheckoutDraft({
     tool: "family-portrait",
@@ -519,46 +402,40 @@ export default function FamilyPortraitClient({
     capture: () =>
       files.length > 0 && !isLoading
         ? {
-            files,
+            files: cards.filter((c) => c.file).map((c) => c.file as File),
             settings: {
               themeId,
               clothingMode,
               aspectRatio,
               stage: resultUrl ? "setting" : stage,
-              // Saved so a return from checkout doesn't pay for the same check twice.
-              cast: checked,
-              castSource,
+              roles: cards.filter((c) => c.file).map((c) => c.role),
             },
           }
         : null,
     restore: ({ files: savedFiles, settings }) => {
-      const photos = savedFiles.slice(0, MAX_REFERENCE_PHOTOS)
-      setFiles(photos)
-      const savedCast = parseCast(settings.cast, photos.length)
-      setCheck(
-        savedCast
-          ? { status: "done", key: photos.map(fileIdentity).join("|"), photos: savedCast, source: settings.castSource === "customer" ? "customer" : "check" }
-          : { status: "idle" }
-      )
+      const roles = Array.isArray(settings.roles) ? (settings.roles as string[]) : []
+      const known = [...MAIN_ROLES, ...MORE_ROLES] as string[]
+      const restored: PersonCard[] = savedFiles.slice(0, MAX_PORTRAIT_SUBJECTS).map((file, i) => ({
+        id: Math.random().toString(36).slice(2, 10),
+        role: (known.includes(roles[i]) ? roles[i] : "Someone") as CardRole,
+        file,
+      }))
+      setCards(restored)
+      setCheck({ status: "idle" })
       if (FAMILY_PORTRAIT_THEMES.some((t) => t.id === settings.themeId)) setThemeId(settings.themeId as string)
       if (settings.clothingMode === "preserve" || settings.clothingMode === "restyle") setClothingMode(settings.clothingMode)
       if (ASPECT_RATIOS.includes(settings.aspectRatio as AspectRatio)) setAspectRatio(settings.aspectRatio as AspectRatio)
-      setStage(settings.stage === "setting" && photos.length >= MIN_REFERENCE_PHOTOS ? "setting" : "people")
+      setStage(settings.stage === "setting" && restored.length >= MIN_PEOPLE ? "setting" : "people")
     },
   })
 
   const theme = getThemeById(themeId)
   const wideRequired = totalSubjectCount > 6
   const narrowDisabled = personCount >= 3
-  const hasFiles = files.length > 0
-  const enough = files.length >= MIN_REFERENCE_PHOTOS
   const orderedThemes = getOrderedThemes()
   const categories = ["All", ...Array.from(new Set(orderedThemes.map((t) => t.category)))]
   const scenes = orderedThemes.filter((t) => category === "All" || t.category === category)
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-  // Only known once the photos are checked.
-  const who = totals ? `${plural(totals.people, "person", "people")}${totals.pets ? `, ${plural(totals.pets, "pet", "pets")}` : ""}` : ""
-  const blocked = overLimit || unanswered
+  const who = labels.join(", ")
 
   const changeLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} disabled={isLoading} className="text-[13px] font-medium text-ink underline decoration-edge/30 underline-offset-[3px] hover:decoration-edge/60 disabled:opacity-50">
@@ -566,105 +443,109 @@ export default function FamilyPortraitClient({
     </button>
   )
 
-  const smallLink = (label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} className="text-[12.5px] font-medium text-ink underline decoration-edge/30 underline-offset-[3px] hover:decoration-edge/60">
-      {label}
+  const roleChip = (role: CardRole) => (
+    <button
+      key={role}
+      type="button"
+      onClick={() => addCard(role)}
+      disabled={cards.length >= MAX_PORTRAIT_SUBJECTS}
+      className={`inline-flex h-10 items-center gap-1 rounded-full bg-surface-2 pl-3 pr-3.5 text-[14px] font-medium text-ink transition-[background-color,scale] hover:bg-surface-3 active:scale-[0.97] disabled:opacity-40 ${FOCUS}`}
+    >
+      <Plus className="size-3.5 text-ink-5" strokeWidth={2.4} />
+      {roleName(role)}
     </button>
   )
 
-  const pickerClass = `h-8 max-w-full rounded-[10px] bg-surface-2 px-2 text-[13px] text-ink ${FOCUS}`
-  const removeButton = (label: string, onClick: () => void) => (
-    <button type="button" aria-label={label} onClick={onClick} className={`grid size-7 shrink-0 place-items-center rounded-full text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink ${FOCUS}`}>
-      <X className="size-3.5" />
-    </button>
-  )
+  const statusLine = (status: CardStatus | null, card: PersonCard) => {
+    if (checking) return <span className="text-ink-6">Checking…</span>
+    if (!status) return null
+    const color = status.tone === "ok" ? "text-emerald-700 dark:text-emerald-400" : status.tone === "warn" ? "text-amber-700 dark:text-amber-300" : "text-red-700 dark:text-red-300"
+    return (
+      <span className={color}>
+        {status.tone === "ok" ? "✓ " : ""}
+        {status.text}
+        {status.tone === "block" ? (
+          <>
+            {" "}
+            <button type="button" onClick={() => recrop(card)} className="font-medium underline underline-offset-[3px]">
+              Crop
+            </button>
+          </>
+        ) : null}
+      </span>
+    )
+  }
 
-  /** Step 2 body: who is in each photo, with a role for each person, or why there is no list yet. */
-  const whoIsInIt = (() => {
-    if (!hasFiles) return null
-    if (checked && totals && castSource) {
-      return (
-        <div className="grid gap-2">
-          <StepNote>
-            {castSource === "customer"
-              ? current?.why === "limit"
-                ? "You've checked a lot of photos today, so tell us who's in each one."
-                : "We couldn't check your photos automatically. Tell us who's in each one, so nobody is left out or added."
-              : "Say who each person is so the portrait poses your family the right way. Remove anyone who shouldn't be in it."}
-          </StepNote>
-          <ul className="m-0 grid list-none gap-1.5 p-0">
-            {checked.map((photo, i) => (
-              <li key={i} className="rounded-[12px] bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
-                <div className="flex items-center gap-2.5">
-                  {previews[i] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={previews[i]} alt="" className="size-9 shrink-0 rounded-[8px] object-cover" />
-                  ) : null}
-                  <span className="text-[13px] font-medium text-ink">Photo {i + 1}</span>
-                </div>
-                <div className="mt-2 grid gap-1.5">
-                  {photo.people.map((person, j) => (
-                    <div key={`${person.id}-${j}`} className="flex items-center gap-2">
-                      <select
-                        aria-label={`Who is this person in photo ${i + 1}?`}
-                        value={person.role ?? ""}
-                        onChange={(e) => setRole(i, j, e.target.value)}
-                        className={pickerClass}
-                      >
-                        <option value="">{person.added ? "Someone else" : "Who is this?"}</option>
-                        {PERSON_ROLES.map((role) => (
-                          <option key={role} value={role}>{role}</option>
-                        ))}
-                      </select>
-                      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-6">{person.who}</span>
-                      {removeButton(`Leave this person out of the portrait`, () => removePerson(i, j))}
-                    </div>
-                  ))}
-                  {photo.pets.map((pet, j) => (
-                    <div key={`pet-${j}`} className="flex items-center gap-2">
-                      <span className="rounded-[10px] bg-surface-2 px-2 py-1.5 text-[13px] text-ink">Pet</span>
-                      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-6">{isPlainPet(pet) ? "" : pet}</span>
-                      {removeButton("Leave this pet out of the portrait", () => removePet(i, j))}
-                    </div>
-                  ))}
-                  <select
-                    aria-label={`Add someone from photo ${i + 1}`}
-                    value=""
-                    onChange={(e) => e.target.value && addToPhoto(i, e.target.value)}
-                    className={`${pickerClass} justify-self-start`}
-                  >
-                    <option value="">+ Add someone</option>
-                    {PERSON_ROLES.map((role) => (
-                      <option key={role} value={role}>{role}</option>
-                    ))}
-                    <option value="someone">Someone else</option>
-                    <option value="pet">A pet</option>
-                  </select>
-                </div>
-                {notesByPhoto[i].map((note) => (
-                  <div key={note.kind} className="mt-1.5 text-[12.5px] leading-[1.45] text-amber-700 dark:text-amber-300">
-                    {note.text}{" "}
-                    {note.kind === "repeat" ? smallLink("Not the same person", () => updatePhoto(i, (p) => ({ ...p, distinct: true }))) : null}
-                  </div>
-                ))}
-              </li>
-            ))}
-          </ul>
-          <div className={`text-[12.5px] leading-[1.45] ${overLimit ? "text-red-700 dark:text-red-300" : "text-ink-6"}`}>
-            {overLimit
-              ? `That's ${totals.people + totals.pets} in total, and up to ${MAX_PORTRAIT_SUBJECTS} fit. In bigger groups AI distorts faces. Remove a photo or leave someone out.`
-              : `In the portrait: ${who} (${totals.people + totals.pets} of ${MAX_PORTRAIT_SUBJECTS}).`}
-          </div>
+  /** One card per person or pet: the photo (or a big "Add photo" button), the role, and the check's line. */
+  const peopleCanvas = (
+    <div className="min-w-0 flex-1 space-y-4 p-3 sm:p-4">
+      <div>
+        <div className="text-[16px] font-medium text-ink">Who should be in the portrait?</div>
+        <div className="mt-0.5 text-[13.5px] leading-[1.45] text-ink-6">
+          Tap each person or pet, then add one clear photo of their face. Up to {MAX_PORTRAIT_SUBJECTS}.
         </div>
-      )
-    }
-    const note = checking
-      ? "Checking who's in your photos…"
-      : !canCheck
-        ? "We'll check who's in your photos once you have credits."
-        : `Press Next and we'll check who's in each photo. Up to ${MAX_PORTRAIT_SUBJECTS} people and pets in total.`
-    return <StepNote>{note}</StepNote>
-  })()
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {MAIN_ROLES.map(roleChip)}
+        {showMoreRoles ? (
+          MORE_ROLES.map(roleChip)
+        ) : (
+          <button type="button" onClick={() => setShowMoreRoles(true)} className={`inline-flex h-10 items-center rounded-full px-3.5 text-[14px] font-medium text-ink-5 underline decoration-edge/30 underline-offset-[3px] hover:text-ink ${FOCUS}`}>
+            More…
+          </button>
+        )}
+      </div>
+      {cards.length > 0 ? (
+        <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3 xl:grid-cols-4">
+          {cards.map((card, i) => {
+            const src = cardPreviews[i]
+            return (
+              <li key={card.id} className="min-w-0">
+                <div className="relative overflow-hidden rounded-[16px] bg-surface-2 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.06)]">
+                  {src ? (
+                    <button type="button" onClick={() => pickPhoto(card.id)} aria-label={`Change ${labels[i]}'s photo`} className={`block w-full ${FOCUS}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" draggable={false} className="block aspect-square w-full object-cover" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => pickPhoto(card.id)}
+                      className={`flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-[16px] border-2 border-dashed border-edge/20 px-2 text-center text-[13.5px] font-medium text-ink-4 transition-colors hover:border-edge/40 hover:text-ink ${FOCUS}`}
+                    >
+                      <Plus className="size-5" />
+                      Add {labels[i]}&apos;s photo
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeCard(card.id)}
+                    aria-label={`Remove ${labels[i]}`}
+                    className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75 outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+                <div className="mt-1.5 px-1">
+                  <div className="text-[14px] font-medium leading-5 text-ink">{labels[i]}</div>
+                  {src ? (
+                    <div className="mt-0.5 text-[12.5px] leading-[1.4]">
+                      {statusLine(statuses[i], card) ?? (
+                        <button type="button" onClick={() => recrop(card)} className="text-ink-6 underline decoration-edge/30 underline-offset-[3px] hover:text-ink">
+                          Crop
+                        </button>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+      <input ref={fileInput} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" className="hidden" onChange={(e) => onFileChosen(e.target.files?.[0])} />
+    </div>
+  )
 
   const sceneGallery = (
     <div className="flex max-h-[72vh] min-h-0 flex-1 flex-col lg:absolute lg:inset-0 lg:max-h-none">
@@ -678,10 +559,7 @@ export default function FamilyPortraitClient({
             <img key={src} src={src} alt="" className="size-7 rounded-full object-cover ring-2 ring-surface" />
           ))}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-4">
-          {plural(files.length, "photo", "photos")}
-          {who ? ` · ${who}` : ""}
-        </span>
+        <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-4">{who}</span>
         {changeLink("Change", () => setStage("people"))}
       </div>
       <div className="border-b border-edge/[0.07] px-3 pb-2.5 pt-3 sm:px-4 sm:pb-3 sm:pt-3.5">
@@ -776,43 +654,18 @@ export default function FamilyPortraitClient({
     )
   } else if (stage === "setting") {
     canvas = sceneGallery
-  } else if (!hasFiles) {
-    canvas = (
-      <DropZone
-        multiple
-        onFiles={handleAddFiles}
-        title="Drop a photo of each person"
-        hint={`${MIN_REFERENCE_PHOTOS} to ${MAX_REFERENCE_PHOTOS} photos · one person or pet in each`}
-      />
-    )
   } else {
-    canvas = (
-      <div className="flex-1 p-2 sm:p-4">
-        <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3 xl:grid-cols-4">
-          {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}-${f.lastModified}`}>
-              <PhotoTile src={previews[i]} alt={f.name} onRemove={() => handleRemoveFile(i)} caption={`Photo ${i + 1}`} />
-            </li>
-          ))}
-          {files.length < MAX_REFERENCE_PHOTOS ? (
-            <li>
-              <DropZone compact multiple onFiles={handleAddFiles} title="Add someone" hint={`${MAX_REFERENCE_PHOTOS - files.length} more allowed`} className="aspect-square [&>button]:h-full" />
-            </li>
-          ) : null}
-        </ul>
-      </div>
-    )
+    canvas = peopleCanvas
   }
 
   let panel: React.ReactNode
   if (resultUrl) {
     panel = (
       <>
-        <ToolHeader status title="Your portrait is ready" description={`${theme.name}, made from ${plural(files.length, "photo", "photos")}.`} />
-        <Step n={1} title="Photos" state="done" />
-        <Step n={2} title="Who's in it" state="done" />
-        <Step n={3} title="Setting" state="done" />
-        <Step n={4} title="Clothes and shape" state="done">
+        <ToolHeader status title="Your portrait is ready" description={`${theme.name}, with ${who}.`} />
+        <Step n={1} title="Who's in it" state="done" />
+        <Step n={2} title="Setting" state="done" />
+        <Step n={3} title="Clothes and shape" state="done">
           <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
         </Step>
         <ResultActions>
@@ -846,34 +699,41 @@ export default function FamilyPortraitClient({
       </>
     )
   } else if (stage === "people") {
+    const nextLabel =
+      cards.length < MIN_PEOPLE
+        ? `Add at least ${MIN_PEOPLE} people`
+        : firstMissing >= 0
+          ? `Add ${labels[firstMissing]}'s photo`
+          : checking
+            ? "Checking your photos…"
+            : blocked
+              ? "Crop the photos marked in red"
+              : canCheck && !checked && !checkFailed
+                ? "Next: check the photos"
+                : "Next: choose a setting"
     panel = (
       <>
         <ToolHeader title="Family portrait" description="Everyone together in one portrait, even people who never shared a photo." />
-        <Step n={1} title="Add a photo of each person" state={enough ? "done" : "active"}>
+        <Step n={1} title="Who's in it" state={enough ? "done" : "active"}>
           <StepNote>
-            {enough
-              ? `${plural(files.length, "photo", "photos")} added.`
-              : hasFiles
-                ? "1 photo added. Add at least one more, one for each person or pet."
-                : `At least ${MIN_REFERENCE_PHOTOS} photos, one for each person or pet. An old print of someone you've lost works too.`}
+            {cards.length === 0
+              ? "Tap who should be in the portrait, then add one photo of each. An old print of someone you've lost works too."
+              : `${who}. ${allHavePhotos ? "Every photo added." : `${cards.filter((c) => c.file).length} of ${cards.length} photos added.`}`}
           </StepNote>
+          {needsLook && !checking ? (
+            <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">
+              {blocked
+                ? "A photo marked in red shows more than one person. Crop it so it shows only them."
+                : "Some photos could be better (see the notes under them). You can carry on or change them."}
+            </div>
+          ) : null}
+          <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">Best results: one person per photo, face to the camera, no sunglasses or filters.</div>
         </Step>
-        <Step n={2} title="Who's in it" state={hasFiles ? "active" : "todo"}>
-          {whoIsInIt}
-        </Step>
-        <Step n={3} title="Choose a setting" state="todo" />
-        <Step n={4} title="Clothes and shape" state="todo" />
+        <Step n={2} title="Choose a setting" state="todo" />
+        <Step n={3} title="Clothes and shape" state="todo" />
         <div className="mt-auto px-1 pt-4">
           <button type="button" onClick={handleNext} disabled={!enough || checking || blocked} className={BTN_PRIMARY}>
-            {!enough
-              ? `Add at least ${MIN_REFERENCE_PHOTOS} photos`
-              : checking
-                ? "Checking your photos…"
-                : blocked
-                  ? "Fix the photos above"
-                  : canCheck && !checked
-                    ? "Next: check who's in them"
-                    : "Next: choose a setting"}
+            {nextLabel}
           </button>
         </div>
       </>
@@ -883,7 +743,7 @@ export default function FamilyPortraitClient({
     panel = (
       <>
         <ToolHeader title="Family portrait" description="Everyone together in one portrait, even people who never shared a photo." />
-        <Step n={3} title="Setting" state="done">
+        <Step n={2} title="Setting" state="done">
           <div className="flex items-center gap-3">
             <span className="relative size-11 shrink-0 overflow-hidden rounded-[10px] bg-surface-3">
               {src ? (
@@ -900,7 +760,7 @@ export default function FamilyPortraitClient({
             </span>
           </div>
         </Step>
-        <Step n={4} title="Clothes and shape" state="active">
+        <Step n={3} title="Clothes and shape" state="active">
           <Choice
             label="Clothes"
             value={clothingMode}

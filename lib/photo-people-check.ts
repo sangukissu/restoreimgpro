@@ -86,16 +86,14 @@ For each photo give:
   - "cut_off": true if part of their face is cut off by the edge of the photo, false if their whole face is inside it.
   - "sunglasses": true only if sunglasses hide their eyes.
   - "unclear": true if their face is very small, blurry or partly hidden by something.
-  - "also_in": the number of another photo where this same person very likely appears too, or null. Look carefully: siblings and relatives often look alike but are different people.
 - "pets": each pet as species, breed if obvious and colour, at most 8 words, starting with "a" or "an".
 Answer with JSON only:
-{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false,"also_in":null},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"also_in":3}],"pets":[]}]}`
+{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false}],"pets":[]}]}`
 
 /**
- * Turns the check's raw answer into the cast. People cut off at the photo edge are dropped here in code, never left
- * to the model, so a half-visible relative can't be drawn as an extra person. Every person gets their own id: the
- * check only hints that two photos might show the same person, and the customer decides. Merging automatically
- * once dropped a look-alike sister.
+ * Turns the check's raw answer into one entry per photo. People cut off at the photo edge are dropped here in code,
+ * never left to the model. The check never decides who is who: the customer's cards do. It only reports how many
+ * people each photo shows (more than one means "crop it"), what they look like, and sunglasses or a blurry face.
  */
 export function castFromAnswer(ordered: unknown[], count: number): CastPhoto[] | null {
   const shaped = ordered.map((raw: any, photoIndex) => ({
