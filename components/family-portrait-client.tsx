@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Check, Download, Plus, Users, X } from "lucide-react"
+import { MakeCardButton } from "@/components/christmas-card/make-card-button"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog"
@@ -226,7 +227,7 @@ function GroupPhotoDialog({ file, existing, slotsLeft, onDone }: { file: File; e
       files={files}
       open
       keepOpen
-      title="From a group photo"
+      title="Crop From a group photo"
       hint="Pick who, frame them, tap Add."
       confirmLabel={role ? `Add ${roleName(role)}` : "Pick who first"}
       confirmDisabled={!role || full}
@@ -914,6 +915,7 @@ export default function FamilyPortraitClient({
             <Download className="size-4" />
             Download portrait
           </button>
+          <MakeCardButton url={resultUrl} tool="family_portrait" />
           <button
             type="button"
             onClick={() => {

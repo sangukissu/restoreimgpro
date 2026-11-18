@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Brush, Download, Eraser, Redo2, Trash2, Undo2 } from "lucide-react"
+import { MakeCardButton } from "@/components/christmas-card/make-card-button"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
@@ -584,6 +585,7 @@ export default function RemovePersonClient({
           <Download className="size-4" />
           Download photo
         </button>
+        <MakeCardButton url={resultUrl} tool="remove_person" />
         <button type="button" onClick={startOver} className={`${BTN_QUIET} w-full`}>
           Remove from another photo
         </button>

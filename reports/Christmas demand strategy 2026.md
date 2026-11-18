@@ -1,10 +1,9 @@
 # Christmas 2026: what's left
 
-Only things still to do. Done and rejected items have been removed.
+What's still to do, with a short list of what's done or dropped.
 
 ## Key dates
 
-- 14 Nov: finish the Google indexing requests below.
 - 1 Dec: stop changing page titles and URLs until January. Body text can still change.
 - 8-21 Dec: last year's buying peak. Pricing and the "Make it a card" button must be live before this.
 - 10 Dec: stop all new builds.
@@ -12,57 +11,37 @@ Only things still to do. Done and rejected items have been removed.
 
 ## Your jobs
 
-1. Screen recordings as proof of real results (this evening, on your PC).
-2. Real Christmas images for the Christmas page (tonight).
-3. One 40-60 second YouTube demo, then embed it on `/ai-christmas-family-photo`.
-4. Pinterest and Facebook posts (captions below).
-5. Request indexing in Google Search Console, one page at a time, in this order.
+1. Pinterest and Facebook posts, starting 1 Dec (captions below).
 
-### Pages to index
+## Decide now
 
-New:
+1. Christmas pricing. Needs to be live before 8 Dec. Being discussed.
 
-1. https://bringback.pro/christmas-card-maker
-2. https://bringback.pro/christmas-memorial-family-photo
-3. https://bringback.pro/restore-old-photo-christmas-gift
-4. https://bringback.pro/blog/add-deceased-loved-one-to-christmas-family-photo
-5. https://bringback.pro/blog/christmas-gifts-from-old-family-photos
+## Done
 
-Updated:
+- Screen recordings, Christmas page images, Google indexing requests.
+- Real-device tests: card maker on a phone, iPhone HEIC photos, the over-8-people warning.
+- Privacy policy now covers product emails (18 Nov).
+- "Make it a Christmas card" button on finished results (18 Nov).
 
-6. https://bringback.pro/ai-christmas-family-photo
-7. https://bringback.pro/ai-family-portrait
-8. https://bringback.pro/add-person-to-photo
-9. https://bringback.pro/features/add-deceased-loved-one-to-photo
-10. https://bringback.pro/pricing
-11. https://bringback.pro/
+## Dropped
 
-Only if you have quota left, the compare pages: nero-ai, jpghd, phowd, airbrush, imagecolorizer, photoglory, unblurimage.
-
-Don't request `/christmas-offer`. It stays hidden until there's an offer.
-
-## Decide later
-
-1. Christmas pricing. Needs to be live before 8 Dec.
-2. "Make it a card" button on finished results. Build around 1 Dec, live before 8 Dec.
-
-## Test on real devices
-
-1. Card maker on a real phone: scrolling, adding a photo, downloading.
-2. An iPhone HEIC photo on an Android phone and on a Windows PC.
-3. A photo with more than 8 people, on the live site, to confirm the warning appears.
+- The YouTube demo video.
+- The memorial preset for Add Person.
 
 ## Email: what has to happen
 
-The admin composer is at `/admin/emails`. It refuses any group over 1,000 people, and no email has an unsubscribe link yet.
+Free Resend allows about 100 emails a day and 3,000 a month, and the automatic emails (welcome, reminders, first result) already use about 38 a day (55 on the busiest day in the last 14 days, checked 18 Nov). So Christmas emails get about 40 a day.
 
-1. Claude adds an unsubscribe link and a way to send in batches of 1,000.
-2. You add a line about product emails to the privacy policy, which currently says email is transactional only.
-3. Send E0 to `customers` (about 266 people). Send yourself a test first.
-4. Wait a day. Check bounces and complaints in Resend.
-5. Send E1 to the 4,232 who never made anything, 1,000 a day, newest first.
-6. Stop if bounces pass 2% or spam complaints pass 0.1%.
-7. Send the later emails on their dates.
+The composer sends a whole group at once and can't stop at 40, so it needs a daily limit before any group larger than about 40 goes out.
+
+1. 19-25 Nov: E0 to `customers` (280), 40 a day. Send yourself a test first.
+2. 26-27 Nov: E1 to "Stopped at checkout" (56).
+3. 28 Nov-7 Dec: E1 to people who signed up in Nov-Dec 2025 and never paid (347). They came last Christmas. This group needs adding to the composer.
+4. 8-14 Dec: E5 to `customers` (280), with E6's post-by-17-December line added.
+5. 28 Dec onwards: E9 to `customers` (280).
+6. Dropped: E7, and E1 for everyone else (about 4,000). Recent sign-ups already get the automatic emails.
+7. Stop if bounces pass 2% or spam complaints pass 0.1%.
 
 `{{name}}` fills in automatically in the composer.
 

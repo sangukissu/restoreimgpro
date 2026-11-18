@@ -157,6 +157,16 @@ export default function PrivacyPage() {
                       </li>
                     </ul>
 
+                    <h3 className="font-medium text-ink text-lg mb-2">Emails We Send</h3>
+                    <p className="text-ink-5 mb-6">
+                      We use your account email for service messages, such as sign-in links, receipts and
+                      notices about your photos. We may also send occasional product emails about BringBack,
+                      for example seasonal features or reminders about credits you still have. To stop product
+                      emails, reply to any of them or email{" "}
+                      <a href="mailto:support@bringback.pro" className="underline font-medium text-primary">support@bringback.pro</a>,
+                      and we&apos;ll stop. Service messages continue while you have an account.
+                    </p>
+
                     <h3 className="font-medium text-ink text-lg mb-2">Web Processors</h3>
                     <p className="text-ink-5 mb-4">
                       Service providers that power our website include:
@@ -175,7 +185,7 @@ export default function PrivacyPage() {
                         <strong>Dodo Payments</strong> — web checkout and payment processing
                       </li>
                       <li>
-                        <strong>Resend</strong> — transactional email
+                        <strong>Resend</strong> — service and product email
                       </li>
                       <li>
                         <strong>Google Analytics</strong> — site analytics (only with cookie banner consent)

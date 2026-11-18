@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ImageUpload, { type SelectedRestoreFile } from "@/components/image-upload"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, CanvasCompare, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { Download, Film } from "lucide-react"
+import { MakeCardButton } from "@/components/christmas-card/make-card-button"
 import BatchComparisonWorkspace, { type BatchComparisonItem } from "@/components/batch-comparison-workspace"
 import {
   restoreImage,
@@ -743,6 +744,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
                     <Download className="size-4" />
                     Download photo
                   </button>
+                  <MakeCardButton url={activeItem.restoredUrl} tool="restore" />
                   <button
                     type="button"
                     onClick={() => {

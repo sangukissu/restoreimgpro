@@ -1,6 +1,7 @@
 "use client"
 
 import { Check, Download, Loader2, X } from "lucide-react"
+import { MakeCardButton } from "@/components/christmas-card/make-card-button"
 import { BTN_PRIMARY, BTN_QUIET, CanvasCompare, FOCUS, ResultActions, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { GenerationStage } from "@/components/workspace/stage"
 import { ResultFeedback } from "@/components/workspace/result-feedback"
@@ -150,6 +151,7 @@ export default function BatchComparisonWorkspace({
               <Download className="size-4" />
               {activeReady ? "Download this photo" : "Waiting for this photo…"}
             </button>
+            {activeReady ? <MakeCardButton url={activeItem?.restoredUrl} tool="restore" /> : null}
             <button type="button" onClick={onStartOver} className={`${BTN_QUIET} w-full`}>
               Restore more photos
             </button>

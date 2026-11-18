@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Download, UserPlus } from "lucide-react"
+import { MakeCardButton } from "@/components/christmas-card/make-card-button"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, DropZone, FOCUS, PhotoTile, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
@@ -320,6 +321,7 @@ export default function AddPersonClient({
           <Download className="size-4" />
           Download photo
         </button>
+        <MakeCardButton url={resultUrl} tool="add_person" />
         <button type="button" onClick={reset} className={`${BTN_QUIET} w-full`}>
           Add someone to another photo
         </button>

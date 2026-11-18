@@ -13,6 +13,7 @@ import { isHeic, PHOTO_ACCEPT, readablePhoto } from "@/lib/christmas-card/heic"
 import { loadImage, renderPhoto, renderPhotoRegion, type PrintInk } from "@/lib/christmas-card/photo"
 import { bestExportScale, cardToJpeg, cardToShareImage, facesToPdf, rasterizeFace, saveBlob } from "@/lib/christmas-card/export"
 import { subscribeCardQueue, takeCardQueue } from "@/lib/christmas-card/queue"
+import { hasHandedOffPhoto, takeHandedOffPhoto } from "@/lib/christmas-card/handoff"
 import { clearCardDraft, loadCardDraft, saveCardDraft } from "@/lib/christmas-card/draft"
 import { OCCASIONS, occasionById } from "@/lib/christmas-card/words"
 import type { CardDesign, CardPhoto, Collection, Fields, PhotoRegion, Treatment } from "@/lib/christmas-card/types"
@@ -155,8 +156,10 @@ export default function CardStudio() {
     void (async () => {
       const draft = await loadCardDraft<Draft>().catch(() => null)
       if (cancelled) return
+      // A photo sent from a finished result starts a fresh card: the gallery, showing every design with it.
+      const handedOff = hasHandedOffPhoto()
       if (draft) {
-        setDesignId(draft.designId && CARD_DESIGNS.some((d) => d.id === draft.designId) ? draft.designId : null)
+        setDesignId(!handedOff && draft.designId && CARD_DESIGNS.some((d) => d.id === draft.designId) ? draft.designId : null)
         setPaletteBy(draft.paletteBy ?? {})
         setTreatmentBy(draft.treatmentBy ?? {})
         setFieldsBy(draft.fieldsBy ?? {})
@@ -172,7 +175,7 @@ export default function CardStudio() {
             }
           }),
         )
-        if (!cancelled && restored.some(Boolean)) {
+        if (!cancelled && !handedOff && restored.some(Boolean)) {
           setSlots([...restored, ...EMPTY_SLOTS()].slice(0, MAX_SLOTS))
         }
       }
@@ -563,6 +566,17 @@ export default function CardStudio() {
       if (queued.design) chooseDesign(queued.design)
     }
     drain()
+    if (hasHandedOffPhoto()) {
+      void takeHandedOffPhoto().then((file) => {
+        if (file) {
+          void addFiles([file], 0)
+          scrollToStudio()
+          trackEvent("card_maker_photo_handed_off")
+        } else {
+          setError("We couldn't bring your photo across. Download it from My Media, then add it here.")
+        }
+      })
+    }
     return subscribeCardQueue(drain)
     // Runs once, when the studio is ready.
     // eslint-disable-next-line react-hooks/exhaustive-deps
