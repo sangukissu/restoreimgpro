@@ -91,6 +91,21 @@ function cursorOverlay() {
   else install()
 }
 
+/* The owner's own notifications (a message card, the unread badge) aren't part of the tool: keep them out of the
+   videos. Only the recording's page is styled; nothing on the account changes. */
+function hideAccountChrome() {
+  const css = 'section[aria-label="New notification"]{display:none!important}button[aria-label^="Notifications,"]>span{display:none!important}'
+  const add = () => {
+    if (document.getElementById("__demo_style")) return
+    const style = document.createElement("style")
+    style.id = "__demo_style"
+    style.textContent = css
+    ;(document.head || document.documentElement).appendChild(style)
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add)
+  else add()
+}
+
 async function recordTool(browser, tool, flow) {
   const out = join(here, "raw", tool)
   rmSync(out, { recursive: true, force: true })
@@ -98,6 +113,7 @@ async function recordTool(browser, tool, flow) {
 
   const context = await browser.newContext({ storageState: STATE, viewport: VIEW, deviceScaleFactor: SCALE })
   await context.addInitScript(cursorOverlay)
+  await context.addInitScript(hideAccountChrome)
   const page = await context.newPage()
   const cdp = await context.newCDPSession(page)
 
@@ -163,7 +179,7 @@ async function recordTool(browser, tool, flow) {
     mark("upload")
   }
   /** Step past the crop dialog the way most people do: leave the photo as it is. */
-  async function skipCrops(max = 1) {
+  async function skipCrops(max = 1, { before = 900, after = 500 } = {}) {
     for (let i = 0; i < max; i++) {
       const btn = page.getByRole("button", { name: /Don.t crop|Skip this one/ })
       try {
@@ -171,9 +187,9 @@ async function recordTool(browser, tool, flow) {
       } catch {
         return
       }
-      await sleep(900)
+      await sleep(before)
       await click(btn)
-      await sleep(500)
+      await sleep(after)
     }
   }
   async function type(text) {
@@ -263,23 +279,53 @@ const FLOWS = {
   },
 
   async "family-portrait"({ page, click, upload, skipCrops, create, boxOf, hover, mark, sleep }) {
-    await upload(page.getByText("Drop a photo of each person"), [
-      "separate-family-portrait-father.jpg",
-      "separate-family-portrait-mother.jpg",
-      "separate-family-portrait-son.jpg",
-    ])
-    await skipCrops(3)
-    await sleep(1200)
-    await click(page.getByRole("button", { name: "Next: choose a setting" }))
-    await sleep(1000)
-    await click(page.getByRole("tab", { name: "Outdoor" }))
+    // People first: tap who's in it, add one photo each (each photo is just them, so no crop).
+    mark("chapter", { label: "Add a photo of each person" })
+    const people = [
+      ["Dad", "separate-family-portrait-father.jpg"],
+      ["Mom", "separate-family-portrait-mother.jpg"],
+      ["Son", "separate-family-portrait-son.jpg"],
+    ]
+    for (const [role, file] of people) {
+      await click(page.getByRole("button", { name: role, exact: true }))
+      await sleep(250)
+      // The card's own button (the side panel's Next button can carry the same words).
+      await upload(page.getByRole("region", { name: "Canvas" }).getByRole("button", { name: `Add ${role}'s photo` }), [file])
+      // Brisk, like someone who knows the photo is already just them.
+      await skipCrops(1, { before: 450, after: 150 })
+      await sleep(150)
+    }
+    await sleep(500)
+
+    // The photo check: scanning over the cards, then the all-good moment, then on to the settings by itself.
+    mark("chapter", { label: "Check the photos" })
+    await click(page.getByRole("button", { name: "Next: check the photos" }))
+    mark("check_start", { box: await boxOf(page.locator("ul").filter({ has: page.getByRole("button", { name: /Change Dad's photo/ }) }).first()) })
+    const allGood = page.getByText("All photos look good")
+    const carryOn = page.getByRole("button", { name: "Next: choose a setting" })
+    await allGood.or(carryOn).first().waitFor({ state: "visible", timeout: 60000 })
+    mark("check_end")
+    if (await carryOn.isVisible().catch(() => false)) {
+      mark("check_notes")
+      await sleep(1200)
+      await click(carryOn)
+    }
+
+    const outdoor = page.getByRole("tab", { name: "Outdoor" })
+    await outdoor.waitFor({ state: "visible", timeout: 15000 })
+    await sleep(700)
+    mark("chapter", { label: "Choose a setting" })
+    await click(outdoor)
     await sleep(800)
     await click(page.getByRole("radio", { name: /Golden Beach Sunset/ }))
     await sleep(800)
-    await click(page.getByRole("radio", { name: /Wide/ }).first())
+    await click(page.getByRole("radio", { name: /^Wide/ }))
     await sleep(700)
+
+    mark("chapter", { label: "Creating the portrait" })
     const done = page.getByText("Your portrait is ready")
     if (await create(page.getByRole("button", { name: "Create portrait" }), done)) {
+      mark("chapter", { label: "The result" })
       const img = page.getByAltText("Your family portrait")
       await img.waitFor({ state: "visible" })
       await sleep(1500)

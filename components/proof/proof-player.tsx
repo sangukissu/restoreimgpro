@@ -388,10 +388,13 @@ export const ProofPlayer = React.forwardRef<ProofPlayerHandle, Props>(function P
             >
               <div className="relative h-[4px] w-full overflow-hidden rounded-full bg-white/25 transition-[height] group-hover/bar:h-[6px]">
                 {/* the sped-up stretch, hatched */}
-                <div
-                  className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.45)_0_3px,transparent_3px_6px)]"
-                  style={{ left: pct(video.fast[0]), width: `calc(${pct(video.fast[1])} - ${pct(video.fast[0])})` }}
-                />
+                {[video.fast, ...(video.check ? [video.check.fast] : [])].map(([a, b]) => (
+                  <div
+                    key={a}
+                    className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.45)_0_3px,transparent_3px_6px)]"
+                    style={{ left: pct(a), width: `calc(${pct(b)} - ${pct(a)})` }}
+                  />
+                ))}
                 <div className="absolute inset-y-0 left-0 bg-primary" style={{ width: pct(time) }} />
                 {video.chapters.slice(1).map((c) => (
                   <span key={c.at} className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-black/50" style={{ left: pct(c.at) }} />
@@ -416,6 +419,10 @@ export const ProofPlayer = React.forwardRef<ProofPlayerHandle, Props>(function P
               {time >= video.fast[0] && time <= video.fast[1] ? (
                 <span className="ml-1 hidden rounded-full bg-white/15 px-2 py-0.5 text-[11.5px] font-medium text-white/90 sm:inline">
                   Wait sped up {video.speed}×
+                </span>
+              ) : video.check && time >= video.check.fast[0] && time <= video.check.fast[1] ? (
+                <span className="ml-1 hidden rounded-full bg-white/15 px-2 py-0.5 text-[11.5px] font-medium text-white/90 sm:inline">
+                  Photo check sped up {video.check.speed}×
                 </span>
               ) : null}
               <button

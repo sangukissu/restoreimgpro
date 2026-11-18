@@ -1,11 +1,11 @@
 /**
  * The proof videos: one real, unedited run of each tool, recorded on BringBack with real credits.
- * Made by scripts/record-demos (record.mjs captures, edit.py cuts). Only the wait is sped up, and the
+ * Made by scripts/record-demos (record.mjs captures, edit.py cuts). Only waits are sped up, and the
  * video says so on screen. Chapter times are where each step starts in the finished file
  * (edit.py's time map applied to the recorded click times).
  *
  * When a video is re-rendered, update its duration, speed, realWait, fast and chapters here
- * (edit.py prints the duration, wait and speed for each tool).
+ * (edit.py prints them all on its PROOF line, including check for a sped-up photo check).
  */
 import { DASHBOARD_CTA } from "@/lib/site-copy"
 
@@ -31,6 +31,8 @@ export type ProofVideo = {
   realWait: number
   /** When the sped-up stretch starts and ends in the video, for the progress bar. */
   fast: [number, number]
+  /** A second, shorter wait that is sped up too (the family portrait's photo check), labelled on screen. */
+  check?: { fast: [number, number]; speed: number; realWait: number }
   chapters: ProofChapter[]
   recorded: string
   /** One sentence for the video's structured data. */
@@ -67,19 +69,20 @@ export const PROOF_VIDEOS: Record<ProofToolId, ProofVideo> = {
     href: DASHBOARD_CTA.familyPortrait,
     src: `${base}/family-portrait.mp4`,
     poster: `${base}/family-portrait.jpg`,
-    duration: 36.8,
-    speed: 9,
-    realWait: 57,
-    fast: [20.76, 26.76],
+    duration: 46.1,
+    speed: 10,
+    realWait: 61,
+    fast: [34.8, 40.8],
+    check: { fast: [20.57, 23.17], speed: 3, realWait: 8 },
     chapters: [
       { at: 0, label: "Add a photo of each person" },
-      { at: 7.4, label: "Who's in it" },
-      { at: 10.2, label: "Choose a setting" },
-      { at: 19.1, label: "Creating the portrait" },
-      { at: 27.6, label: "The result" },
+      { at: 18.7, label: "Check the photos" },
+      { at: 25.1, label: "Choose a setting" },
+      { at: 32.1, label: "Creating the portrait" },
+      { at: 40.9, label: "The result" },
     ],
-    recorded: "2026-11-11",
-    description: "Three separate photos joined into one family portrait on BringBack, recorded in one real run.",
+    recorded: "2026-11-18",
+    description: "Dad, Mom and Son, each from their own photo, joined into one family portrait on BringBack, recorded in one real run.",
   },
   "add-person": {
     id: "add-person",

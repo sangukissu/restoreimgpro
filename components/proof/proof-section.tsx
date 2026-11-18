@@ -41,7 +41,11 @@ export function ProofSection({ tool, schema = false, note, ctaLabel = "Try it on
         <SectionHead
           layout="split"
           title={["Watch a real run,", "start to finish."]}
-          lead="Recorded on BringBack with a real photo and real credits. Nothing is staged. Only the wait is sped up, and the video says so while it happens."
+          lead={
+            video.check
+              ? "Recorded on BringBack with real photos and real credits. Nothing is staged. Only the waits are sped up, and the video says so while they happen."
+              : "Recorded on BringBack with a real photo and real credits. Nothing is staged. Only the wait is sped up, and the video says so while it happens."
+          }
         />
 
         <div className={`${BODY_GAP} grid gap-4 lg:grid-cols-12 lg:gap-6`}>
@@ -55,6 +59,7 @@ export function ProofSection({ tool, schema = false, note, ctaLabel = "Try it on
                 const next = video.chapters[i + 1]?.at ?? video.duration
                 const fill = i < current ? 1 : i === current ? Math.min(1, Math.max(0, (time - c.at) / (next - c.at))) : 0
                 const isWait = c.at <= video.fast[0] && next >= video.fast[1]
+                const check = video.check && c.at <= video.check.fast[0] && next >= video.check.fast[1] ? video.check : null
                 return (
                   <li key={c.at}>
                     <button
@@ -86,6 +91,10 @@ export function ProofSection({ tool, schema = false, note, ctaLabel = "Try it on
                         {isWait ? (
                           <span className="block text-[12.5px] text-ink-6">
                             Sped up {video.speed}× · really {formatWait(video.realWait)}
+                          </span>
+                        ) : check ? (
+                          <span className="block text-[12.5px] text-ink-6">
+                            Sped up {check.speed}× · really {formatWait(check.realWait)}
                           </span>
                         ) : null}
                       </span>

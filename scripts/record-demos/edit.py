@@ -30,6 +30,9 @@ W, H = 1280, 800  # output size, the same as the capture (screencast frames come
 SR = 48000
 WAIT_TARGET = 6.0  # seconds the sped-up wait should last on screen
 MIN_SPEED = 4.0
+CHECK_TARGET = 2.6  # seconds a sped-up photo check (family portrait) should last on screen
+CHECK_REAL_MAX = 4.0  # a check this short plays at real speed
+RESULT_HOLD = 5.0  # seconds on a finished picture (no slider) once it has loaded
 
 TITLES = {
     "restore": ("Restore a photo", "1 credit"),
@@ -75,35 +78,57 @@ def seam_phases(tool, tl):
 
 
 def first_loaded(tool, tl, after):
-    """First raw frame time after `after` where the result box shows a photo, not the grey loading plate."""
+    """First raw frame time after `after` where the result box shows the whole photo, not the loading plate.
+
+    Pictures draw in from the top, so it's the bottom strip that says the photo has finished loading.
+    """
     ev = tl["events"]
     box = next((e["box"] for e in ev if e["type"] == "focus" and e["t"] >= after), None)
     if not box:
         return after
-    crop = (box["x"] + 10, box["y"] + 10, box["x"] + box["width"] - 10, box["y"] + box["height"] - 10)
+    bottom = box["y"] + box["height"] - 10
+    crop = (box["x"] + 10, bottom - box["height"] * 0.25, box["x"] + box["width"] - 10, bottom)
     for f in tl["frames"]:
         if f["t"] < after:
             continue
         g = np.asarray(Image.open(HERE / "raw" / tool / "frames" / f["file"]).convert("L").crop(crop), dtype=np.float32)
-        if g.std() > 35:
+        # the loading plate is flat (std near 0); a photo's bottom strip, even plain sand or sky, is not
+        if g.std() > 12:
             return f["t"]
     return after
 
 
 def build_timemap(tl, tool=None):
-    """Return (out_duration, f(out_t) -> src_t, f(src_t) -> out_t, speed, wait, fast spans) with the wait compressed."""
+    """Return (out_duration, f(out_t) -> src_t, f(src_t) -> out_t, speed, wait, fast spans, check).
+
+    The generation wait is compressed, and so is a long photo check (family portrait); each says so on screen.
+    fast spans are (out_a, out_b, kind, speed); check is (real seconds, speed) or None.
+    """
     ev = tl["events"]
     first = lambda k: next((e["t"] for e in ev if e["type"] == k), None)
     t0 = first("start") - 0.2
     t_end = first("end")
     ws, we = first("wait_start"), first("wait_end")
-    segs = []  # (src_a, src_b, speed, is_wait)
-    speed, wait = 1.0, None
+    cs, ce = first("check_start"), first("check_end")
+    segs = []  # (src_a, src_b, speed, kind)
+    cursor = t0
+    speed, wait, check = 1.0, None, None
+
+    def sped(a, b, target, kind, floor):
+        nonlocal cursor
+        s = max(floor, (b - a) / target)
+        segs.append((cursor, a, 1.0, None))
+        segs.append((a, b, s, kind))
+        cursor = b
+        return s
+
+    if cs and ce and ce - cs > CHECK_REAL_MAX:
+        # the click and the first moment of the scan, and the all-good moment, stay at real speed
+        check = (ce - cs, sped(cs + 0.9, ce - 0.4, CHECK_TARGET, "check", 2.0))
     if ws and we and we - ws > 6:
         a, b = ws + 1.6, we - 0.8  # keep the click and the first moment of the animation at real speed
         wait = we - ws
-        speed = max(MIN_SPEED, (b - a) / WAIT_TARGET)
-        segs = [(t0, a, 1.0, False), (a, b, speed, True)]
+        speed = sped(a, b, WAIT_TARGET, "wait", MIN_SPEED)
         phases = seam_phases(tool, tl) if tool else None
         if phases:
             # Result: a beat on the finished photo, a quick snap right, one sweep left, a short hold, end.
@@ -111,24 +136,30 @@ def build_timemap(tl, tool=None):
             loaded = min(first_loaded(tool, tl, we), t_move - 1.2)
             hold = min(t_move, loaded + 1.3)
             segs += [
-                (b, loaded, max(1.0, (loaded - b) / 0.35), False),
-                (loaded, hold, 1.0, False),
-                (hold, t_move, max(1.0, (t_move - hold) / 0.3), False),
-                (t_move, t_right, max(1.0, (t_right - t_move) / 0.6), False),
-                (t_right, t_lstart, max(1.0, (t_lstart - t_right) / 0.25), False),
-                (t_lstart, t_lend, max(1.0, (t_lend - t_lstart) / 1.9), False),
-                (t_lend, t_lend + 0.001, 0.001 / 1.1, False),  # hold the swept-left frame (no drift back)
+                (b, loaded, max(1.0, (loaded - b) / 0.35), None),
+                (loaded, hold, 1.0, None),
+                (hold, t_move, max(1.0, (t_move - hold) / 0.3), None),
+                (t_move, t_right, max(1.0, (t_right - t_move) / 0.6), None),
+                (t_right, t_lstart, max(1.0, (t_lstart - t_right) / 0.25), None),
+                (t_lstart, t_lend, max(1.0, (t_lend - t_lstart) / 1.9), None),
+                (t_lend, t_lend + 0.001, 0.001 / 1.1, None),  # hold the swept-left frame (no drift back)
             ]
             t_end = t_lend + 0.001
         else:
-            segs.append((b, t_end, 1.0, False))
+            # Result without a slider: skip the blank plate while the picture loads, then a few seconds on it.
+            loaded = first_loaded(tool, tl, we) if tool else we
+            if loaded > b + 0.4:
+                segs.append((b, loaded, max(1.0, (loaded - b) / 0.35), None))
+                b = loaded
+            t_end = min(t_end, max(b + 0.5, loaded + RESULT_HOLD))
+            segs.append((b, t_end, 1.0, None))
     else:
-        segs = [(t0, t_end, 1.0, False)]
+        segs.append((cursor, t_end, 1.0, None))
     bounds = []
     acc = 0.0
-    for a, b, s, w in segs:
+    for a, b, s, k in segs:
         d = (b - a) / s
-        bounds.append((acc, acc + d, a, s, w))
+        bounds.append((acc, acc + d, a, s, k))
         acc += d
 
     def src(t):
@@ -144,8 +175,8 @@ def build_timemap(tl, tool=None):
                 return oa + max(0.0, ts - sa) / s
         return acc
 
-    fast = [(oa, ob) for oa, ob, sa, s, w in bounds if w]
-    return acc, src, out, speed, wait, fast
+    fast = [(oa, ob, k, s) for oa, ob, sa, s, k in bounds if k]
+    return acc, src, out, speed, wait, fast, check
 
 
 def camera_path(tl, n, out_of, src_of, fast):
@@ -157,6 +188,8 @@ def camera_path(tl, n, out_of, src_of, fast):
     ws = next((out_of(e["t"]) for e in ev if e["type"] == "wait_start"), None)
     we = next((out_of(e["t"]) for e in ev if e["type"] == "wait_end"), None)
     paint = next((out_of(e["t"]) for e in ev if e["type"] == "paint"), None)
+    check = next(((out_of(e["t"]), e["box"]) for e in ev if e["type"] == "check_start" and "box" in e), None)
+    check_end = next((out_of(e["t"]) for e in ev if e["type"] == "check_end"), None)
 
     tx = np.full(n, vw / 2)
     ty = np.full(n, vh / 2)
@@ -173,6 +206,11 @@ def camera_path(tl, n, out_of, src_of, fast):
             if not (clicks and any(abs(c[0] - t) < 0.9 for c in clicks if c[0] > paint + 2)):
                 tx[i], ty[i] = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
                 tz[i] = min(1.3, 0.94 * min(vw / b["width"], vh / b["height"]))
+        # the photo check: on the cards being scanned, until the all-good moment has been seen
+        if check and check_end is not None and check[0] - 0.2 <= t <= check_end + 0.9:
+            b = check[1]
+            tx[i], ty[i] = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+            tz[i] = max(1.0, min(1.2, 0.92 * min(vw / b["width"], vh / b["height"])))
         # waiting: wide, a touch closer on the canvas
         if ws is not None and ws + 0.8 <= t and (we is None or t < we + 0.4):
             tx[i], ty[i], tz[i] = vw * 0.47, vh * 0.52, 1.0
@@ -280,8 +318,9 @@ def build_audio(dur, tl, out_of, fast):
             put(c, out_of(e["t"]))
         if e["type"] == "wait_end":
             put(chime(), out_of(e["t"]) + 0.15)
-    for a, b in fast:
-        put(whoosh(0.7), a - 0.2)
+    for a, b, kind, _ in fast:
+        if kind == "wait":
+            put(whoosh(0.7), a - 0.2)
     buf = buf[: int(SR * dur)]
     peak = np.max(np.abs(buf)) or 1
     buf = buf / max(peak, 1) * 0.9
@@ -297,12 +336,15 @@ def render(tool):
         print(f"{tool}: dry-run capture, rendering anyway for review")
     frames = tl["frames"]
     ft = np.array([f["t"] for f in frames])
-    dur, src_of, out_of, speed, wait, fast = build_timemap(tl, tool)
+    dur, src_of, out_of, speed, wait, fast, check = build_timemap(tl, tool)
     n = int(dur * FPS)
     cx, cy, cz = camera_path(tl, n, out_of, src_of, fast)
     vw, vh = tl["view"]["width"], tl["view"]["height"]
     title, cost = TITLES[tool]
-    label = f"Real generation  ·  wait sped up {speed:.0f}×  ·  real time {fmt_secs(wait)}" if wait else None
+    labels = {
+        "wait": f"Real generation  ·  wait sped up {speed:.0f}×  ·  real time {fmt_secs(wait)}" if wait else None,
+        "check": f"Photo check  ·  sped up {check[1]:.0f}×  ·  real time {fmt_secs(check[0])}" if check else None,
+    }
 
     BUILD.mkdir(exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -342,8 +384,9 @@ def render(tool):
         img = src.resize((W, H), Image.LANCZOS, box=(x0 * sx, y0 * sx, (x0 + cw) * sx, (y0 + ch) * sx)).convert("RGBA")
         # opening title, fades out after ~2.4s
         title_card(img, title, cost, max(0.0, min(1.0, (2.6 - t) / 0.4)) if t < 2.6 else 0)
-        if label and any(a - 0.1 <= t <= b + 0.1 for a, b in fast):
-            pill(img, label, (W // 2, H - 36), size=25, anchor="cb")
+        for a, b, kind, _ in fast:
+            if labels.get(kind) and a - 0.1 <= t <= b + 0.1:
+                pill(img, labels[kind], (W // 2, H - 36), size=25, anchor="cb")
         frame = img.convert("RGB")
         if poster_at is not None and poster is None and t >= poster_at:
             poster = frame.copy()
@@ -360,6 +403,16 @@ def render(tool):
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", str(OUT / f"{tool}.mp4")], check=True)
     sizes = {p.name: f"{p.stat().st_size / 1e6:.2f} MB" for p in OUT.glob(f"{tool}*")}
     print(f"{tool}: {dur:.1f}s, wait {fmt_secs(wait) if wait else '-'} at {speed:.1f}×  {sizes}")
+    # What lib/proof-videos.ts needs for this video.
+    summary = {
+        "duration": round(dur, 1),
+        "speed": round(speed),
+        "realWait": round(wait) if wait else None,
+        "fast": next(([round(a, 2), round(b, 2)] for a, b, k, _ in fast if k == "wait"), None),
+        "check": next(({"fast": [round(a, 2), round(b, 2)], "speed": round(s), "realWait": round(check[0])} for a, b, k, s in fast if k == "check"), None),
+        "chapters": [{"at": round(out_of(e["t"]), 1), "label": e["label"]} for e in tl["events"] if e["type"] == "chapter"],
+    }
+    print("PROOF " + json.dumps(summary))
 
 
 if __name__ == "__main__":

@@ -156,7 +156,9 @@ export function HeroProof() {
         <div className="max-w-xl text-pretty text-left text-[14.5px] leading-[1.55] text-ink-5">
           {tab.caption}
           <span className="mt-1 block text-[13px] text-ink-7">
-            A real run, nothing staged. Only the wait is sped up ({video.speed}×, it took {formatWait(video.realWait)}).{" "}
+            {video.check
+              ? `A real run, nothing staged. Only the waits are sped up (the photo check took ${formatWait(video.check.realWait)}, the portrait ${formatWait(video.realWait)}).`
+              : `A real run, nothing staged. Only the wait is sped up (${video.speed}×, it took ${formatWait(video.realWait)}).`}{" "}
             <span className="whitespace-nowrap tabular-nums">
               {video.credits} credit{video.credits === 1 ? "" : "s"}
             </span>
