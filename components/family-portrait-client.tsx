@@ -1,9 +1,10 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Check, Download, Plus, X } from "lucide-react"
+import { Check, Download, Plus, Users, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
 import { PERSON_ROLES, parseCast, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
@@ -183,6 +184,99 @@ function castFromCards(cards: PersonCard[], checked: CastPhoto[] | null): CastPh
   })
 }
 
+type GroupPick = { id: string; role: CardRole; file: File; url: string }
+
+/**
+ * "From a group photo": one photo, several people. Pick who, move the frame onto them, tap Add; repeat; Done. Each
+ * person added becomes a normal card, so everything after works exactly as for single photos. No AI involved.
+ */
+function GroupPhotoDialog({ file, existing, slotsLeft, onDone }: { file: File; existing: CardRole[]; slotsLeft: number; onDone: (people: { role: CardRole; file: File }[]) => void }) {
+  const [role, setRole] = useState<CardRole | null>(null)
+  const [more, setMore] = useState(false)
+  const [added, setAdded] = useState<GroupPick[]>([])
+  const files = useMemo(() => [file], [file])
+  const urls = useRef<string[]>([])
+  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), [])
+  const full = added.length >= slotsLeft
+  // On phones both rows are one swipeable line, so the photo keeps its room; the newest person scrolls into view.
+  const addedRow = useRef<HTMLUListElement>(null)
+  useEffect(() => {
+    addedRow.current?.scrollTo({ left: addedRow.current.scrollWidth, behavior: "smooth" })
+  }, [added.length])
+  const ROW = "-mx-2 flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+  const addedLabels = cardLabels([...existing.map((r, i) => ({ id: `e${i}`, role: r, file: null })), ...added.map((a) => ({ id: a.id, role: a.role, file: null }))]).slice(existing.length)
+
+  const chip = (r: CardRole) => (
+    <button
+      key={r}
+      type="button"
+      onClick={() => setRole(r)}
+      aria-pressed={role === r}
+      disabled={full}
+      className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[13.5px] font-medium transition-colors disabled:opacity-40 ${FOCUS} ${
+        role === r ? "bg-ink text-surface" : "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] hover:bg-surface-3"
+      }`}
+    >
+      {roleName(r)}
+    </button>
+  )
+
+  return (
+    <ImageCropDialog
+      files={files}
+      open
+      keepOpen
+      title="From a group photo"
+      hint="Pick who, frame them, tap Add."
+      confirmLabel={role ? `Add ${roleName(role)}` : "Pick who first"}
+      confirmDisabled={!role || full}
+      doneLabel={added.length ? `Done (${added.length})` : "Cancel"}
+      onConfirm={(cropped) => {
+        if (!role) return
+        const url = URL.createObjectURL(cropped)
+        urls.current.push(url)
+        setAdded((prev) => [...prev, { id: Math.random().toString(36).slice(2, 10), role, file: cropped, url }])
+        setRole(null)
+      }}
+      onCancel={() => onDone(added.map(({ role: r, file: f }) => ({ role: r, file: f })))}
+    >
+      <div className="space-y-2.5">
+        <div className="text-[13px] font-medium text-ink">Who are you framing?</div>
+        <div className={ROW}>
+          {MAIN_ROLES.map(chip)}
+          {more ? MORE_ROLES.map(chip) : (
+            <button type="button" onClick={() => setMore(true)} className={`inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-[13.5px] font-medium text-ink-5 underline decoration-edge/30 underline-offset-[3px] hover:text-ink ${FOCUS}`}>
+              More…
+            </button>
+          )}
+        </div>
+        {added.length > 0 ? (
+          <ul ref={addedRow} className={`m-0 list-none items-center py-0 ${ROW}`} aria-label="Added">
+            <li className="shrink-0 self-center text-[12.5px] text-ink-6">Added</li>
+            {added.map((a, i) => (
+              <li key={a.id} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface pl-1 text-[13px] font-medium text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={a.url} alt="" className="size-6 rounded-full object-cover object-top" />
+                <Check className="size-3.5 text-emerald-600" strokeWidth={2.5} />
+                {addedLabels[i]}
+                <button
+                  type="button"
+                  onClick={() => setAdded((prev) => prev.filter((p) => p.id !== a.id))}
+                  aria-label={`Remove ${addedLabels[i]}`}
+                  className={`grid size-8 place-items-center rounded-full text-ink-5 hover:text-ink ${FOCUS}`}
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {full ? <div className="text-[12.5px] text-ink-6">That&apos;s everyone who fits ({MAX_PORTRAIT_SUBJECTS} in total). Tap Done.</div> : null}
+      </div>
+    </ImageCropDialog>
+  )
+}
+
 export default function FamilyPortraitClient({
   userCredits,
   user,
@@ -258,6 +352,18 @@ export default function FamilyPortraitClient({
   // One hidden file input serves every card; the card being filled is remembered while the crop dialog is open.
   const fileInput = useRef<HTMLInputElement>(null)
   const targetCard = useRef<string | null>(null)
+  const groupPick = useRef(false)
+  const [groupFile, setGroupFile] = useState<File | null>(null)
+  const wordingFor = (id: string) => {
+    const i = cards.findIndex((c) => c.id === id)
+    const role = cards[i]?.role
+    const who = role === "Pet" ? "the pet" : role === "Someone" || !labels[i] ? "this person" : labels[i]
+    return {
+      title: `Frame just ${who}`,
+      hint: role === "Pet" ? "Keep the whole pet in the frame. If it's only them, tap Don't crop." : "Head to waist works best. If it's only them, tap Don't crop.",
+      confirmLabel: "Use",
+    }
+  }
   const setCardFile = useCallback((file: File) => {
     const id = targetCard.current
     targetCard.current = null
@@ -271,6 +377,7 @@ export default function FamilyPortraitClient({
     },
   })
   const pickPhoto = (id: string) => {
+    groupPick.current = false
     targetCard.current = id
     if (fileInput.current) {
       fileInput.current.value = ""
@@ -288,12 +395,35 @@ export default function FamilyPortraitClient({
       return
     }
     setError(null)
-    startCropping([file])
+    if (groupPick.current) {
+      groupPick.current = false
+      setGroupFile(file)
+      return
+    }
+    startCropping([file], targetCard.current ? wordingFor(targetCard.current) : {})
+  }
+  const startGroup = () => {
+    if (cards.length >= MAX_PORTRAIT_SUBJECTS) {
+      toast.error(`Up to ${MAX_PORTRAIT_SUBJECTS} people and pets fit in one portrait.`)
+      return
+    }
+    groupPick.current = true
+    targetCard.current = null
+    if (fileInput.current) {
+      fileInput.current.value = ""
+      fileInput.current.click()
+    }
+  }
+  const finishGroup = (people: { role: CardRole; file: File }[]) => {
+    setGroupFile(null)
+    if (people.length === 0) return
+    setCards((prev) => [...prev, ...people.slice(0, MAX_PORTRAIT_SUBJECTS - prev.length).map((p) => ({ id: Math.random().toString(36).slice(2, 10), role: p.role, file: p.file }))])
   }
   const recrop = (card: PersonCard) => {
     if (!card.file) return
+    groupPick.current = false
     targetCard.current = card.id
-    startCropping([card.file])
+    startCropping([card.file], wordingFor(card.id))
   }
 
   /**
@@ -573,7 +703,7 @@ export default function FamilyPortraitClient({
       <div>
         <div className="text-[16px] font-medium text-ink">Who should be in the portrait?</div>
         <div className="mt-0.5 text-[13.5px] leading-[1.45] text-ink-6">
-          Tap each person or pet, then add one clear photo of their face. Up to {MAX_PORTRAIT_SUBJECTS}.
+          Tap each person or pet, then add one clear photo of them. Up to {MAX_PORTRAIT_SUBJECTS}. Several of them in one photo? Tap From a group photo.
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -585,6 +715,15 @@ export default function FamilyPortraitClient({
             More…
           </button>
         )}
+        <button
+          type="button"
+          onClick={startGroup}
+          disabled={locked || cards.length >= MAX_PORTRAIT_SUBJECTS}
+          className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium text-ink shadow-[inset_0_0_0_1.5px_rgb(var(--edge-rgb)/0.25)] transition-[background-color,scale] hover:bg-surface-2 active:scale-[0.97] disabled:opacity-40 ${FOCUS}`}
+        >
+          <Users className="size-4 text-ink-5" />
+          From a group photo
+        </button>
       </div>
       {cards.length > 0 ? (
         <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3 xl:grid-cols-4">
@@ -919,6 +1058,9 @@ export default function FamilyPortraitClient({
   return (
     <>
       <CropDialog />
+      {groupFile ? (
+        <GroupPhotoDialog file={groupFile} existing={cards.map((c) => c.role)} slotsLeft={MAX_PORTRAIT_SUBJECTS - cards.length} onDone={finishGroup} />
+      ) : null}
       <Workspace canvas={canvas} panel={panel} />
     </>
   )

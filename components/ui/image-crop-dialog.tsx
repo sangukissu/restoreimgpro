@@ -12,6 +12,21 @@ export interface ImageCropDialogProps {
   onSkip?: (file: File) => void
   onCancel: () => void
   onAllProcessed?: () => void
+  /** Heading. Default "Crop your photo". */
+  title?: string
+  /** One line under the heading. Default "Keep every face inside the frame." */
+  hint?: string
+  /** Main button. Default "Crop photo". */
+  confirmLabel?: string
+  confirmDisabled?: boolean
+  /**
+   * Stays on the same photo after each confirm, for taking several people out of one group photo. The "Whole
+   * photo" and "Don't crop" buttons are hidden, and Cancel becomes `doneLabel`.
+   */
+  keepOpen?: boolean
+  doneLabel?: string
+  /** Extra controls between the photo and the buttons. */
+  children?: React.ReactNode
 }
 
 type Size = { width: number; height: number }
@@ -275,6 +290,13 @@ export function ImageCropDialog({
   onSkip,
   onCancel,
   onAllProcessed,
+  title = "Crop your photo",
+  hint = "Keep every face inside the frame.",
+  confirmLabel = "Crop photo",
+  confirmDisabled = false,
+  keepOpen = false,
+  doneLabel = "Done",
+  children,
 }: ImageCropDialogProps) {
   const [isMounted, setIsMounted] = useState(false)
   const [index, setIndex] = useState(0)
@@ -413,13 +435,13 @@ export function ImageCropDialog({
       setError(null)
       const cropped = await cropFile(currentFile, imageSrc, cropRect, display, naturalSize)
       onConfirm(cropped)
-      advance()
+      if (!keepOpen) advance()
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to crop image")
     } finally {
       setIsApplying(false)
     }
-  }, [advance, cropRect, currentFile, display, imageSrc, naturalSize, onConfirm])
+  }, [advance, cropRect, currentFile, display, imageSrc, keepOpen, naturalSize, onConfirm])
 
   const handleSkip = useCallback(() => {
     if (!currentFile) return
@@ -451,25 +473,26 @@ export function ImageCropDialog({
     : undefined
 
   const FOCUS = "outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35"
-  const QUIET = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[14px] font-medium text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-50 ${FOCUS}`
-  const SECONDARY = `inline-flex h-10 items-center justify-center rounded-full bg-surface px-4 text-[14px] font-medium text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] transition-colors hover:bg-surface-3 disabled:opacity-50 ${FOCUS}`
-  const PRIMARY = `inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-medium text-white transition-[background-color,scale] hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] active:scale-[0.98] disabled:opacity-50 ${FOCUS}`
+  const QUIET = `inline-flex h-10 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full px-3 text-[14px] font-medium text-ink-5 transition-colors sm:px-4 hover:bg-surface-3 hover:text-ink disabled:opacity-50 ${FOCUS}`
+  const SECONDARY = `inline-flex h-10 shrink-0 whitespace-nowrap items-center justify-center rounded-full bg-surface px-3.5 text-[14px] font-medium text-ink sm:px-4 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.1)] transition-colors hover:bg-surface-3 disabled:opacity-50 ${FOCUS}`
+  const PRIMARY = `inline-flex h-10 shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-full bg-primary px-4 text-[14px] sm:px-5 font-medium text-white transition-[background-color,scale] hover:bg-[color-mix(in_srgb,var(--primary)_88%,black)] active:scale-[0.98] disabled:opacity-50 ${FOCUS}`
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="crop-title">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" />
-      <div className="relative flex max-h-[94vh] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] bg-surface-2 p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.5)]">
+      <div className={`relative flex max-h-[94vh] w-full max-w-[880px] flex-col overflow-hidden rounded-[28px] bg-surface-2 p-2 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.5)] ${keepOpen ? "h-[94dvh]" : "h-[94dvh] sm:h-auto"}`}>
         {/* Header on the plate */}
         <div className="flex flex-wrap items-start justify-between gap-3 px-3 pb-3 pt-3 sm:px-4">
           <div className="min-w-0">
             <h2 id="crop-title" className="!text-[18px] !font-medium !leading-6 !tracking-[-0.02em] text-ink">
-              Crop your photo
+              {title}
             </h2>
-            <p className="mt-0.5 truncate !text-[13px] !leading-5 !text-ink-6">
-              {isMultiple ? `Photo ${index + 1} of ${files.length} · ` : ""}Keep every face inside the frame.
+            <p className="mt-0.5 !text-[13px] !leading-5 !text-ink-6">
+              {isMultiple ? `Photo ${index + 1} of ${files.length} · ` : ""}
+              {hint}
             </p>
           </div>
-          {!aspectRatio ? (
+          {!aspectRatio && !keepOpen ? (
             <div className="inline-flex gap-1 rounded-full bg-surface p-1 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.07)]" role="radiogroup" aria-label="Shape">
               {aspectOptions.map((option) => {
                 const selected = option.value === selectedAspect
@@ -492,8 +515,8 @@ export function ImageCropDialog({
           ) : null}
         </div>
 
-        {/* The stage */}
-        <div ref={stageRef} className="relative h-[52vh] min-h-[300px] overflow-hidden rounded-[22px] bg-[#1c1a18] sm:h-[58vh]">
+        {/* The stage. On phones it takes the room the controls leave, so the buttons are never cut off. */}
+        <div ref={stageRef} className={`relative overflow-hidden rounded-[22px] bg-[#1c1a18] ${keepOpen ? "min-h-[150px] flex-1" : "min-h-[200px] flex-1 sm:h-[58vh] sm:min-h-[300px] sm:flex-none"}`}>
           {imageSrc && display ? (
             <>
               <img
@@ -542,22 +565,30 @@ export function ImageCropDialog({
           )}
         </div>
 
+        {children ? <div className="min-h-0 overflow-y-auto px-2 pt-3 sm:px-3">{children}</div> : null}
+
         {/* Actions on the plate */}
         {error ? <p className="mx-3 mt-3 !text-[13.5px] !text-red-700">{error}</p> : null}
         <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-3 sm:px-3">
-          <div className="flex items-center gap-0.5">
+          <div className={`flex items-center gap-0.5 ${keepOpen ? "hidden" : ""}`}>
             <button type="button" onClick={resetCrop} disabled={!display || isApplying} className={QUIET}>
               <RotateCcw className="size-4" />
               Reset
             </button>
-            <button type="button" onClick={useFullImage} disabled={!display || isApplying} className={QUIET}>
-              <Maximize2 className="size-4" />
-              <span className="hidden sm:inline">Whole photo</span>
-              <span className="sm:hidden">Whole</span>
-            </button>
+            {keepOpen ? null : (
+              <button type="button" onClick={useFullImage} disabled={!display || isApplying} className={QUIET}>
+                <Maximize2 className="size-4" />
+                <span className="hidden sm:inline">Whole photo</span>
+                <span className="sm:hidden">Whole</span>
+              </button>
+            )}
           </div>
-          <div className="ml-auto flex items-center gap-2">
-            {isMultiple ? (
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {keepOpen ? (
+              <button type="button" onClick={onCancel} disabled={isApplying} className={SECONDARY}>
+                {doneLabel}
+              </button>
+            ) : isMultiple ? (
               <button type="button" onClick={handleSkip} disabled={isApplying} className={SECONDARY}>
                 Skip this one
               </button>
@@ -571,9 +602,9 @@ export function ImageCropDialog({
                 </button>
               </>
             )}
-            <button type="button" onClick={handleApply} disabled={isApplying || !cropRect || !display || !imageSrc} className={PRIMARY}>
-              <Crop className="size-4" />
-              {isApplying ? "Cropping…" : "Crop photo"}
+            <button type="button" onClick={handleApply} disabled={isApplying || confirmDisabled || !cropRect || !display || !imageSrc} className={PRIMARY}>
+              {keepOpen ? null : <Crop className="size-4" />}
+              {isApplying ? "Cropping…" : confirmLabel}
             </button>
           </div>
         </div>

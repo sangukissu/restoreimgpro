@@ -17,6 +17,8 @@ export function useImageCrop({
   onAllProcessed,
 }: UseImageCropOptions) {
   const [pendingFiles, setPendingFiles] = useState<File[]>([])
+  // Optional wording for this crop, e.g. "Frame just Dad" on a family portrait card.
+  const [text, setText] = useState<{ title?: string; hint?: string; confirmLabel?: string }>({})
   const open = pendingFiles.length > 0
   const callbacksRef = useRef({ onCropped, onSkipped, onCancel, onAllProcessed })
 
@@ -24,8 +26,9 @@ export function useImageCrop({
     callbacksRef.current = { onCropped, onSkipped, onCancel, onAllProcessed }
   }, [onCropped, onSkipped, onCancel, onAllProcessed])
 
-  const startCropping = useCallback((files: File[] | FileList) => {
+  const startCropping = useCallback((files: File[] | FileList, wording: { title?: string; hint?: string; confirmLabel?: string } = {}) => {
     const nextFiles = Array.from(files).filter((file) => file.type.startsWith("image/"))
+    setText(wording)
     setPendingFiles(nextFiles)
   }, [])
 
@@ -62,8 +65,9 @@ export function useImageCrop({
         onSkip: handleSkip,
         onCancel: handleCancel,
         onAllProcessed: handleAllProcessed,
+        ...text,
       }),
-    [aspectRatio, handleAllProcessed, handleCancel, handleConfirm, handleSkip, open, pendingFiles],
+    [aspectRatio, handleAllProcessed, handleCancel, handleConfirm, handleSkip, open, pendingFiles, text],
   )
 
   return {
