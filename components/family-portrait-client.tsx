@@ -735,7 +735,7 @@ export default function FamilyPortraitClient({
                   {src ? (
                     <button type="button" onClick={() => pickPhoto(card.id)} disabled={locked} aria-label={`Change ${labels[i]}'s photo`} className={`block w-full ${FOCUS}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" draggable={false} className="block aspect-square w-full object-cover" />
+                      <img src={src} alt="" draggable={false} className="block aspect-square w-full object-cover object-top" />
                     </button>
                   ) : (
                     <button
@@ -767,16 +767,16 @@ export default function FamilyPortraitClient({
                   </button>
                 </div>
                 <div className="mt-1.5 px-1">
-                  <div className="text-[14px] font-medium leading-5 text-ink">{labels[i]}</div>
-                  {src ? (
-                    <div className="mt-0.5 text-[12.5px] leading-[1.4]">
-                      {statusLine(statuses[i], card) ?? (
-                        <button type="button" onClick={() => recrop(card)} className="text-ink-6 underline decoration-edge/30 underline-offset-[3px] hover:text-ink">
-                          Crop
-                        </button>
-                      )}
-                    </div>
-                  ) : null}
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="min-w-0 truncate text-[14px] font-medium leading-5 text-ink">{labels[i]}</div>
+                    {/* A red "Crop it" line has its own Crop button, so this one steps aside. */}
+                    {src && !checking && statuses[i]?.tone !== "block" ? (
+                      <button type="button" onClick={() => recrop(card)} className="shrink-0 text-[12.5px] text-ink-6 underline decoration-edge/30 underline-offset-[3px] hover:text-ink">
+                        Crop
+                      </button>
+                    ) : null}
+                  </div>
+                  {src && (checking || statuses[i]) ? <div className="mt-0.5 text-[12.5px] leading-[1.4]">{statusLine(statuses[i], card)}</div> : null}
                 </div>
               </li>
             )
@@ -796,7 +796,7 @@ export default function FamilyPortraitClient({
         <span className="flex shrink-0 -space-x-2" aria-hidden="true">
           {previews.slice(0, 4).map((src) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt="" className="size-7 rounded-full object-cover ring-2 ring-surface" />
+            <img key={src} src={src} alt="" className="size-7 rounded-full object-cover object-top ring-2 ring-surface" />
           ))}
         </span>
         <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink-4">{who}</span>
