@@ -158,7 +158,7 @@ export type FeedbackStats = {
   by_tool: { tool: string; likes: number; dislikes: number; top_reason: string | null; top_count: number | null }[]
 }
 
-export type QueueKind = "help" | "report" | "credit_not_returned" | "job_failed" | "job_stuck" | "payment_failed"
+export type QueueKind = "help" | "report" | "credit_not_returned" | "job_failed" | "job_stuck" | "payment_failed" | "reply"
 
 /** Row of the admin_queue view. `ref` doubles as the focus value on the user page. */
 export type QueueRow = {
@@ -208,6 +208,33 @@ export type FocusDetail =
   | { kind: "payment"; ref: string; handled: boolean; payment: PaymentRow; webhooks: WebhookRow[] }
   | { kind: "checkout"; ref: string; handled: boolean; checkout: CheckoutRow }
   | { kind: "feedback"; ref: string; handled: boolean; feedback: FeedbackRow; job: JobDetail | null }
+  | { kind: "reply"; ref: string; handled: boolean; thread: AdminThread }
+
+/** A dashboard conversation as admin sees it: the notification you sent and every reply on both sides. */
+export type AdminThread = {
+  notification: {
+    id: string
+    kind: "message" | "account" | "announcement"
+    title: string
+    body: string
+    credits_added: number | null
+    report: { kind: string; toolLabel: string | null; quote: string | null; at: string } | null
+    created_at: string
+    read_at: string | null
+    sent_by: string | null
+  }
+  replies: { id: string; author: "customer" | "admin"; body: string; created_at: string; sent_by: string | null }[]
+}
+
+/** One notification on a user's page: what they were sent and whether they've seen it. */
+export type NotificationLogRow = {
+  id: string
+  kind: "message" | "account" | "announcement"
+  title: string
+  credits_added: number | null
+  created_at: string
+  read_at: string | null
+}
 
 export type MediaItem = {
   label: string
@@ -229,6 +256,19 @@ export type HistoryEvent = {
   tone: "good" | "warn" | "bad" | "idle"
   /** Value for ?focus= when this event can be opened. */
   ref?: string
+}
+
+/** An announcement on the admin list, with how many people have opened it. */
+export type AnnouncementRow = {
+  id: string
+  title: string
+  body: string
+  segment: string
+  show_card: boolean
+  recipients: number
+  seen: number
+  sent_by: string
+  created_at: string
 }
 
 /** Result shape for admin server actions. */

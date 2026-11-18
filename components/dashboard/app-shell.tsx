@@ -8,6 +8,7 @@ import { useTheme } from "next-themes"
 import { DASHBOARD_TOOLS, creditsLabel, toolForPath } from "./tools"
 import { purgeCheckoutDrafts } from "@/lib/checkout-draft"
 import { HelpMenu } from "./help-panel"
+import { NotificationCard, NotificationsBell, NotificationsProvider } from "./notifications"
 
 /*
  * The dashboard is one workspace, with no sidebar and no home page of cards. A slim bar on top (logo, help); under it
@@ -358,6 +359,7 @@ export function DashboardShell({
   const link = `rounded-full px-3 py-1.5 text-[14px] text-ink-5 transition-colors hover:bg-surface-2 hover:text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35`
 
   return (
+    <NotificationsProvider enabled={!pathOverride}>
     <div className="min-h-dvh bg-surface text-ink">
       <header className="mx-auto flex h-12 w-full max-w-[1120px] items-center justify-between gap-4 px-3 sm:h-16 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-primary/35" aria-label="BringBack home">
@@ -365,7 +367,10 @@ export function DashboardShell({
           <img src="/bringback-logo.webp" alt="" width={28} height={28} className="size-7 rounded-full" />
           <span className="text-[16px] font-medium tracking-[-0.02em] text-ink">BringBack</span>
         </Link>
-        <HelpMenu email={user.email} path={path} />
+        <div className="flex items-center gap-0.5">
+          {pathOverride ? null : <NotificationsBell />}
+          <HelpMenu email={user.email} path={path} />
+        </div>
       </header>
 
       {toolForPath(path) ? (
@@ -374,11 +379,14 @@ export function DashboardShell({
         </div>
       ) : null}
 
+      {pathOverride ? null : <NotificationCard />}
+
       {/* Pages set their own column; the bottom padding keeps the last row clear of the dock. */}
       <div className="pb-24 sm:pb-32">{children}</div>
 
       <Dock user={user} credits={credits} onBuyCredits={onBuyCredits} path={path} />
     </div>
+    </NotificationsProvider>
   )
 }
 

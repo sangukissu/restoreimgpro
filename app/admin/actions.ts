@@ -8,8 +8,10 @@ import { deleteAccount } from "@/lib/account-deletion"
 import { requireAdminAction, type AdminActor } from "@/lib/admin/guard"
 import { finishAudit, recordAudit, startAudit } from "@/lib/admin/audit"
 import { getJob, isUuid } from "@/lib/admin/data"
-import { greetingName } from "@/lib/admin/email/render"
-import { sendAdminEmails, type AdminEmailRecipient } from "@/lib/admin/email/send"
+import { fillPlaceholders, greetingName } from "@/lib/admin/email/render"
+import { appUrl, sendAdminEmails, type AdminEmailRecipient } from "@/lib/admin/email/send"
+import { createNotification, createNotificationsForMany, creditNote, reportSnapshot, tryAgainFor } from "@/lib/notifications/server"
+import { MY_MEDIA_PATH, isSafeInternalPath } from "@/lib/notifications/shared"
 import { JOB_SOURCES, jobMedia, mediaUrls } from "@/lib/admin/media"
 import { MAX_SEGMENT_RECIPIENTS, isSegmentKey, segmentMembers } from "@/lib/admin/segments"
 import { TOOL_LABELS, type ActionResult, type MediaItem } from "@/lib/admin/types"
@@ -86,15 +88,41 @@ async function applyCredits(actor: AdminActor, input: CreditInput): Promise<Acti
   return { ok: true, message: `Credits ${result.before} to ${result.after}. Saved to the audit log.`, after: result.after }
 }
 
-export async function adjustCreditsAction(input: CreditInput): Promise<ActionResult> {
+export async function adjustCreditsAction(input: CreditInput & { notify?: boolean }): Promise<ActionResult> {
   try {
     const actor = await requireAdminAction()
     const result = await applyCredits(actor, input)
-    if (result.ok) refresh()
-    return { ok: result.ok, message: result.message }
+    if (!result.ok) return { ok: false, message: result.message }
+    let message = result.message
+    // Adding credits tells the customer in their dashboard, citing the report it answers when there is one.
+    if (input.mode === "add" && input.notify !== false && typeof result.after === "number") {
+      const note = await notifyCredits(actor, input.userId, input.amount, result.after, input.ref ?? null, `credits:${input.idempotencyKey}`)
+      message += note.ok ? " They'll see it in their dashboard." : ` The dashboard note failed: ${note.message}`
+    }
+    refresh()
+    return { ok: true, message }
   } catch (err) {
     return { ok: false, message: errorMessage(err) }
   }
+}
+
+async function notifyCredits(actor: AdminActor, userId: string, amount: number, balance: number, ref: string | null, dedupeKey: string) {
+  const report = await reportSnapshot(ref, userId)
+  const note = creditNote(amount, balance, report)
+  const created = await createNotification({
+    userId,
+    kind: "account",
+    title: note.title,
+    body: note.body,
+    creditsAdded: amount,
+    reportRef: report ? ref : null,
+    report,
+    action: tryAgainFor(report),
+    sentBy: actor.email,
+    dedupeKey,
+  })
+  if (created.ok) await recordAudit(actor.email, "notification.account", userId, { title: note.title, credits: amount, ...(ref ? { ref } : {}) })
+  return created
 }
 
 // ---------------------------------------------------------------------------
@@ -142,7 +170,30 @@ async function deliverOne(actor: AdminActor, recipient: AdminEmailRecipient, inp
   }
 }
 
-export async function sendUserEmailAction(input: EmailInput & { userId: string; ref?: string | null }): Promise<ActionResult> {
+/**
+ * Every one-to-one admin email is also shown in the customer's dashboard as a message from Harvansh, because many
+ * customers never see the email. Created before the email goes out, so it lands even if the email fails.
+ */
+async function mirrorEmail(actor: AdminActor, recipient: AdminEmailRecipient, input: EmailInput, ref: string | null | undefined, creditsAdded: number | null) {
+  const vars = { name: recipient.name, email: recipient.email, credits: recipient.credits, app_url: appUrl() }
+  const report = await reportSnapshot(ref, recipient.userId!)
+  const created = await createNotification({
+    userId: recipient.userId!,
+    kind: "message",
+    title: fillPlaceholders(input.subject, vars).trim(),
+    body: fillPlaceholders(input.body, vars).trim(),
+    creditsAdded,
+    reportRef: report ? ref : null,
+    report,
+    action: tryAgainFor(report),
+    sentBy: actor.email,
+    dedupeKey: `email:${input.idempotencyKey}`,
+  })
+  if (created.ok) await recordAudit(actor.email, "notification.message", recipient.userId, { title: input.subject, mirrored: "email", ...(ref ? { ref } : {}) })
+  return created
+}
+
+export async function sendUserEmailAction(input: EmailInput & { userId: string; ref?: string | null; notify?: boolean }): Promise<ActionResult> {
   try {
     const actor = await requireAdminAction()
     if (input.confirmed !== true) return { ok: false, message: "Confirm the email first." }
@@ -150,9 +201,12 @@ export async function sendUserEmailAction(input: EmailInput & { userId: string; 
     if (problem) return { ok: false, message: problem }
     const recipient = await recipientFor(input.userId)
     if (!recipient) return { ok: false, message: "User not found or has no email." }
+    const mirrored = input.notify === false ? null : await mirrorEmail(actor, recipient, input, input.ref, null)
     const result = await deliverOne(actor, recipient, input, input.ref)
     refresh()
-    return result
+    if (mirrored && !mirrored.ok) return { ok: result.ok, message: `${result.message} The dashboard copy failed: ${mirrored.message}` }
+    if (!result.ok && mirrored?.ok) return { ok: false, message: `${result.message} It is in their dashboard, though.` }
+    return mirrored?.ok ? { ok: true, message: `${result.message} Also in their dashboard.` } : result
   } catch (err) {
     return { ok: false, message: errorMessage(err) }
   }
@@ -238,6 +292,8 @@ export async function makeItRightAction(input: {
   credit: CreditInput
   email: EmailInput
   ref: string | null
+  /** Also show it in their dashboard. On unless switched off. */
+  notify?: boolean
 }): Promise<ActionResult> {
   try {
     const actor = await requireAdminAction()
@@ -254,12 +310,178 @@ export async function makeItRightAction(input: {
     const recipient = await recipientFor(input.credit.userId)
     if (!recipient) return { ok: false, message: `${credit.message} This user has no email address, so nothing was sent.` }
 
+    const mirrored = input.notify === false ? null : await mirrorEmail(actor, recipient, input.email, input.ref, input.credit.amount)
     const sent = await deliverOne(actor, recipient, input.email, input.ref)
-    if (!sent.ok) return { ok: false, message: `The credits were added, but the email failed: ${sent.message}` }
+    if (!sent.ok) {
+      const shown = mirrored?.ok ? " It is in their dashboard, though." : ""
+      return { ok: false, message: `The credits were added, but the email failed: ${sent.message}${shown}` }
+    }
 
     if (input.ref) await markHandled(actor, input.ref, input.credit.userId)
     refresh()
-    return { ok: true, message: `Credits added and email sent to ${recipient.email}.` }
+    const where = mirrored?.ok ? ", and it's in their dashboard" : mirrored ? `. The dashboard copy failed: ${mirrored.message}` : ""
+    return { ok: true, message: `Credits added and email sent to ${recipient.email}${where}.` }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard notifications: a message, a reply, an announcement. None of these send email.
+// ---------------------------------------------------------------------------
+
+export type MessageInput = {
+  userId: string
+  title: string
+  body: string
+  ref?: string | null
+  /** "auto": "Try again" for the tool the report was about. "media": open My Media. */
+  button: "auto" | "media" | "none"
+  idempotencyKey: string
+}
+
+function checkMessage(title: string, body: string, key: string) {
+  if (!title.trim()) return "Add a title."
+  if (title.trim().length > 120) return "Keep the title under 120 characters."
+  if (!body.trim()) return "Write a message."
+  if (body.trim().length > 2000) return "Keep the message under 2,000 characters."
+  if (!KEY.test(key)) return "This form expired. Close it and try again."
+  return null
+}
+
+/** "Send a message": a personal message in their dashboard only. */
+export async function sendNotificationAction(input: MessageInput): Promise<ActionResult> {
+  try {
+    const actor = await requireAdminAction()
+    if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
+    const problem = checkMessage(input.title, input.body, input.idempotencyKey)
+    if (problem) return { ok: false, message: problem }
+    const report = await reportSnapshot(input.ref, input.userId)
+    const action = input.button === "media" ? { label: "See your photos", href: MY_MEDIA_PATH } : input.button === "auto" ? tryAgainFor(report) : null
+    const created = await createNotification({
+      userId: input.userId,
+      kind: "message",
+      title: input.title,
+      body: input.body,
+      reportRef: report ? input.ref : null,
+      report,
+      action,
+      sentBy: actor.email,
+      dedupeKey: `message:${input.idempotencyKey}`,
+    })
+    if (!created.ok) return { ok: false, message: created.message }
+    await recordAudit(actor.email, "notification.message", input.userId, { title: input.title, ...(input.ref ? { ref: input.ref } : {}) })
+    refresh()
+    return { ok: true, message: "Sent to their dashboard." }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+/**
+ * Your answer to a customer's reply. It goes into the same conversation and makes it unread for them again, and
+ * every reply of theirs in that conversation is marked done in Today.
+ */
+export async function replyToCustomerAction(input: { notificationId: string; userId: string; body: string }): Promise<ActionResult> {
+  try {
+    const actor = await requireAdminAction()
+    if (!isUuid(input.notificationId) || !isUuid(input.userId)) return { ok: false, message: "Conversation not found." }
+    const body = input.body.trim()
+    if (!body) return { ok: false, message: "Write a reply." }
+    if (body.length > 2000) return { ok: false, message: "Keep it under 2,000 characters." }
+    const { data: thread } = await supabaseAdmin.from("notifications").select("id, kind").eq("id", input.notificationId).eq("user_id", input.userId).maybeSingle()
+    if (!thread) return { ok: false, message: "Conversation not found." }
+
+    const { data: reply, error } = await supabaseAdmin
+      .from("notification_replies")
+      .insert({ notification_id: input.notificationId, user_id: input.userId, author: "admin", body, sent_by: actor.email })
+      .select("created_at")
+      .single()
+    if (error) return { ok: false, message: error.message }
+    await supabaseAdmin.from("notifications").update({ last_activity_at: reply.created_at, read_at: null, card_dismissed_at: null }).eq("id", input.notificationId)
+
+    const { data: theirs } = await supabaseAdmin.from("notification_replies").select("id").eq("notification_id", input.notificationId).eq("author", "customer")
+    if (theirs?.length) {
+      await supabaseAdmin.from("admin_handled").upsert(theirs.map((r) => ({ ref: `reply:${r.id}`, handled_by: actor.email })))
+    }
+    await recordAudit(actor.email, "notification.reply", input.userId, { notification: input.notificationId })
+    refresh()
+    return { ok: true, message: "Reply sent. It shows in their dashboard as unread." }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+export type AnnouncementInput = {
+  title: string
+  body: string
+  action?: { label: string; href: string } | null
+  imagePath?: string | null
+  segment: string
+  showCard: boolean
+  confirmCount: number
+  idempotencyKey: string
+}
+
+/** Most people one announcement goes to. It costs nothing to send, unlike email, but it's one insert per person. */
+const MAX_ANNOUNCEMENT_RECIPIENTS = 20000
+
+/** BringBack news to everyone in a segment right now. People who sign up later don't get it. */
+export async function sendAnnouncementAction(input: AnnouncementInput): Promise<ActionResult> {
+  try {
+    const actor = await requireAdminAction()
+    const problem = checkMessage(input.title, input.body, input.idempotencyKey)
+    if (problem) return { ok: false, message: problem }
+    if (!isSegmentKey(input.segment)) return { ok: false, message: "Pick who it goes to." }
+    if (input.action && (!input.action.label.trim() || !isSafeInternalPath(input.action.href))) return { ok: false, message: "The button needs a label and a page on the site." }
+    if (input.imagePath && !isSafeInternalPath(input.imagePath)) return { ok: false, message: "The image must be a path on the site, like /family-portrait-styles/christmas-pajamas.webp." }
+
+    // A double-click or retry with the same form must not send it twice. A failed attempt leaves a "started" entry,
+    // so only a finished send counts.
+    const { data: already } = await supabaseAdmin.from("admin_audit_log").select("details").eq("idempotency_key", `announcement:${input.idempotencyKey}`).maybeSingle()
+    if ((already?.details as { outcome?: string } | null)?.outcome === "sent") return { ok: true, message: "Already sent." }
+
+    const { rows, total } = await segmentMembers(input.segment, MAX_ANNOUNCEMENT_RECIPIENTS + 1)
+    if (total === 0) return { ok: false, message: "That group has no one in it." }
+    if (total > MAX_ANNOUNCEMENT_RECIPIENTS) return { ok: false, message: `That group has ${total} people; the limit is ${MAX_ANNOUNCEMENT_RECIPIENTS}.` }
+    if (input.confirmCount !== rows.length) return { ok: false, message: `The group now has ${rows.length} people. Type ${rows.length} to confirm.` }
+
+    const auditId = await startAudit(actor.email, "notification.announcement", null, { title: input.title, segment: input.segment, recipients: rows.length }, `announcement:${input.idempotencyKey}`)
+    const { data: announcement, error } = await supabaseAdmin
+      .from("announcements")
+      .insert({
+        title: input.title.trim(),
+        body: input.body.trim(),
+        action_label: input.action?.label.trim() || null,
+        action_href: input.action?.href || null,
+        image_path: input.imagePath || null,
+        segment: input.segment,
+        show_card: input.showCard,
+        recipients: rows.length,
+        sent_by: actor.email,
+      })
+      .select("id")
+      .single()
+    if (error) {
+      await finishAudit(auditId, { error: error.message }, "failed")
+      return { ok: false, message: error.message }
+    }
+    const created = await createNotificationsForMany(
+      rows.map((r) => r.id),
+      {
+        kind: "announcement",
+        title: input.title,
+        body: input.body,
+        action: input.action ?? null,
+        imagePath: input.imagePath ?? null,
+        announcementId: announcement.id,
+        showCard: input.showCard,
+        sentBy: actor.email,
+      }
+    )
+    await finishAudit(auditId, { title: input.title, segment: input.segment, recipients: created, announcement: announcement.id }, "sent")
+    revalidatePath("/admin/announcements")
+    return { ok: true, message: `Sent to ${created.toLocaleString()} ${created === 1 ? "person" : "people"}.` }
   } catch (err) {
     return { ok: false, message: errorMessage(err) }
   }
@@ -269,7 +491,7 @@ export async function makeItRightAction(input: {
 // Done marks
 // ---------------------------------------------------------------------------
 
-const REF = /^(feedback|checkout|payment):[0-9a-f-]{36}$|^job:[a-z_]+:[0-9a-f-]{36}$/i
+const REF = /^(feedback|checkout|payment|reply):[0-9a-f-]{36}$|^job:[a-z_]+:[0-9a-f-]{36}$/i
 
 async function markHandled(actor: AdminActor, ref: string, userId: string | null) {
   const { error } = await supabaseAdmin.from("admin_handled").upsert({ ref, handled_by: actor.email })

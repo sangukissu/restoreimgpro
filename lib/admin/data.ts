@@ -2,6 +2,8 @@ import { cache } from "react"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { JOB_SOURCES, jobCost, jobFacts } from "./media"
 import type {
+  AdminThread,
+  AnnouncementRow,
   AdminUserSummary,
   AuditRow,
   CheckoutRow,
@@ -13,6 +15,7 @@ import type {
   GenerationRow,
   JobDetail,
   LifecycleStage,
+  NotificationLogRow,
   Overview,
   PaymentRow,
   QueueRow,
@@ -146,7 +149,7 @@ export type UserProfileDates = {
 }
 
 export async function getUserDetail(userId: string) {
-  const [summary, auth, profile, payments, checkouts, generations, emails, audit, feedback] = await Promise.all([
+  const [summary, auth, profile, payments, checkouts, generations, emails, audit, feedback, notifications, replies] = await Promise.all([
     supabaseAdmin.from("admin_user_summary").select("*").eq("id", userId).maybeSingle(),
     supabaseAdmin.auth.admin.getUserById(userId),
     supabaseAdmin
@@ -160,6 +163,20 @@ export async function getUserDetail(userId: string) {
     supabaseAdmin.from("admin_email_logs").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100),
     supabaseAdmin.from("admin_audit_log").select("*").eq("target_user_id", userId).order("created_at", { ascending: false }).limit(100),
     supabaseAdmin.from("admin_feedback").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
+    supabaseAdmin
+      .from("notifications")
+      .select("id, kind, title, credits_added, created_at, read_at")
+      .eq("user_id", userId)
+      .neq("kind", "announcement")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabaseAdmin
+      .from("notification_replies")
+      .select("id, notification_id, body, created_at")
+      .eq("user_id", userId)
+      .eq("author", "customer")
+      .order("created_at", { ascending: false })
+      .limit(100),
   ])
   if (summary.error) fail("admin_user_summary", summary.error)
   if (!summary.data) return null
@@ -174,6 +191,8 @@ export async function getUserDetail(userId: string) {
     emails: (emails.data ?? []) as EmailLogRow[],
     audit: (audit.data ?? []) as AuditRow[],
     feedback: (feedback.data ?? []) as FeedbackRow[],
+    notifications: (notifications.data ?? []) as NotificationLogRow[],
+    customerReplies: (replies.data ?? []) as { id: string; notification_id: string; body: string; created_at: string }[],
   }
 }
 
@@ -243,6 +262,10 @@ export async function getFocus(ref: string | undefined, userId: string): Promise
     if (error) fail("admin_checkouts", error)
     return data ? { kind: "checkout", ref, handled, checkout: data as CheckoutRow } : null
   }
+  if (kind === "reply") {
+    const thread = await getThread(first, userId)
+    return thread ? { kind: "reply", ref, handled: await isHandled(ref), thread } : null
+  }
   if (kind === "feedback") {
     const { data, error } = await supabaseAdmin.from("admin_feedback").select("*").eq("id", first).eq("user_id", userId).maybeSingle()
     if (error) fail("admin_feedback", error)
@@ -252,6 +275,42 @@ export async function getFocus(ref: string | undefined, userId: string): Promise
     return { kind: "feedback", ref, handled: !!feedback.handled_at, feedback, job: linked?.job ?? null }
   }
   return null
+}
+
+/** Announcements, newest first, each with how many recipients have opened it. */
+export async function listAnnouncements(): Promise<AnnouncementRow[]> {
+  const { data, error } = await supabaseAdmin
+    .from("announcements")
+    .select("id, title, body, segment, show_card, recipients, sent_by, created_at")
+    .order("created_at", { ascending: false })
+    .limit(50)
+  if (error) fail("announcements", error)
+  const rows = data ?? []
+  const seen = await Promise.all(
+    rows.map((a) => supabaseAdmin.from("notifications").select("id", { count: "exact", head: true }).eq("announcement_id", a.id).not("read_at", "is", null))
+  )
+  return rows.map((a, i) => ({ ...a, seen: seen[i].count ?? 0 })) as AnnouncementRow[]
+}
+
+/** The conversation a customer reply belongs to, checked against the customer. */
+async function getThread(replyId: string, userId: string): Promise<AdminThread | null> {
+  const { data: reply } = await supabaseAdmin.from("notification_replies").select("notification_id").eq("id", replyId).eq("user_id", userId).maybeSingle()
+  if (!reply) return null
+  const [{ data: notification }, { data: replies }] = await Promise.all([
+    supabaseAdmin
+      .from("notifications")
+      .select("id, kind, title, body, credits_added, report, created_at, read_at, sent_by")
+      .eq("id", reply.notification_id)
+      .eq("user_id", userId)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("notification_replies")
+      .select("id, author, body, created_at, sent_by")
+      .eq("notification_id", reply.notification_id)
+      .order("created_at", { ascending: true }),
+  ])
+  if (!notification) return null
+  return { notification: notification as AdminThread["notification"], replies: (replies ?? []) as AdminThread["replies"] }
 }
 
 // ---------------------------------------------------------------------------

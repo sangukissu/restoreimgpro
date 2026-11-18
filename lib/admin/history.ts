@@ -1,6 +1,6 @@
 import { FEEDBACK_REASONS, HELP_TOPICS, feedbackOptionLabel, isFeedbackTool } from "@/lib/product-feedback"
 import type { UserDetail } from "./data"
-import { formatMoney } from "./format"
+import { formatDate, formatMoney } from "./format"
 import { jobCost } from "./media"
 import { TOOL_LABELS, type HistoryEvent } from "./types"
 
@@ -66,6 +66,20 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
       credits: after - before,
       tone: "good",
     })
+  }
+
+  for (const n of d.notifications) {
+    events.push({
+      key: `note${n.id}`,
+      at: n.created_at,
+      title: n.kind === "account" ? `Dashboard: ${n.title}` : `Dashboard message: ${n.title}`,
+      detail: n.read_at ? `Seen ${formatDate(n.read_at)}` : "Not seen yet",
+      tone: n.read_at ? "good" : "idle",
+    })
+  }
+
+  for (const r of d.customerReplies) {
+    events.push({ key: `reply${r.id}`, at: r.created_at, title: "Replied in the dashboard", detail: r.body, tone: "warn", ref: `reply:${r.id}` })
   }
 
   for (const e of d.emails) {

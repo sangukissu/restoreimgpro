@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Coins, HeartHandshake, Mail } from "lucide-react"
+import { Bell, Check, Coins, HeartHandshake, Mail } from "lucide-react"
 import { BTN_MAIN, BTN_SOFT, BTN_SMALL, FIELD, RING } from "@/components/admin/AdminUi"
 import { Sheet } from "@/components/admin/Sheet"
 import {
   adjustCreditsAction,
   deleteAccountAction,
   makeItRightAction,
+  sendNotificationAction,
   sendSegmentEmailAction,
   sendTestEmailAction,
   sendUserEmailAction,
@@ -77,6 +78,19 @@ function Summary({ rows }: { rows: { label: string; value: React.ReactNode }[] }
         </div>
       ))}
     </dl>
+  )
+}
+
+/** A yes/no line, e.g. "Also show it in their dashboard". */
+export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-surface-2 px-3.5 py-3">
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[#cd6928]" />
+      <span className="min-w-0">
+        <span className="block text-[15px] leading-5 text-ink">{label}</span>
+        {hint ? <span className="mt-0.5 block text-[13px] leading-[18px] text-ink-6">{hint}</span> : null}
+      </span>
+    </label>
   )
 }
 
@@ -218,6 +232,7 @@ function CreditFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionP
   const [mode, setMode] = useState<"add" | "remove" | "set">("add")
   const [amount, setAmount] = useState(preset.credits ? String(preset.credits) : "")
   const [reason, setReason] = useState(preset.reason)
+  const [notify, setNotify] = useState(true)
   const [key] = useState(newIdempotencyKey)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
@@ -225,11 +240,12 @@ function CreditFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionP
 
   const n = Number(amount)
   const valid = amount !== "" && Number.isInteger(n) && (mode === "set" || n > 0) && !!reason.trim() && (mode !== "remove" || n <= user.credits)
+  const telling = mode === "add" && notify
   const after = creditOutcome(mode, n, user.credits)
 
   const confirm = () =>
     start(async () => {
-      const r = await adjustCreditsAction({ userId: user.id, mode, amount: n, reason, expectedBefore: user.credits, idempotencyKey: key, ref: preset.ref, confirmed: true })
+      const r = await adjustCreditsAction({ userId: user.id, mode, amount: n, reason, expectedBefore: user.credits, idempotencyKey: key, ref: preset.ref, confirmed: true, notify: telling })
       setResult(r)
       if (r.ok) {
         setStep("done")
@@ -270,6 +286,14 @@ function CreditFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionP
           </div>
           <CreditFields amount={amount} setAmount={setAmount} reason={reason} setReason={setReason} suggested={preset.credits} />
           {mode === "remove" && n > user.credits && <div className="text-[14px] text-red-600">They only have {user.credits}.</div>}
+          {mode === "add" && (
+            <Toggle
+              on={notify}
+              onChange={setNotify}
+              label="Tell them in their dashboard"
+              hint={preset.ref ? "An account update that says the credits are for the report you opened this from." : "An account update saying the credits were added. No email."}
+            />
+          )}
         </div>
       )}
       {step === "review" && (
@@ -279,6 +303,7 @@ function CreditFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionP
             { label: "Change", value: mode === "set" ? `Set to ${n}` : `${mode === "add" ? "Add" : "Remove"} ${plural(n, "credit")}` },
             { label: "Balance", value: `${user.credits} to ${after}` },
             { label: "Reason", value: reason },
+            { label: "Dashboard", value: telling ? (preset.ref ? "Account update, citing the report" : "Account update") : "Nothing" },
           ]}
         />
       )}
@@ -295,6 +320,7 @@ function EmailFlow({ user, preset, context, onClose, initial }: { user: CaseUser
   const tplContext = { tool: preset.tool }
   const draft = useDraft(initial, tplContext)
   const [step, setStep] = useState<"write" | "review" | "done">("write")
+  const [notify, setNotify] = useState(true)
   const [key, setKey] = useState(newIdempotencyKey)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
@@ -305,7 +331,7 @@ function EmailFlow({ user, preset, context, onClose, initial }: { user: CaseUser
 
   const send = () =>
     start(async () => {
-      const r = await sendUserEmailAction({ ...payload, userId: user.id, ref: preset.ref })
+      const r = await sendUserEmailAction({ ...payload, userId: user.id, ref: preset.ref, notify })
       setResult(r)
       if (r.ok) {
         setStep("done")
@@ -332,8 +358,18 @@ function EmailFlow({ user, preset, context, onClose, initial }: { user: CaseUser
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title={`Email ${user.email}`} footer={footer}>
-      {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={tplContext} /></div>}
-      {step === "review" && <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={user.email} from={context.sender.from} />}
+      {step === "write" && (
+        <div className="space-y-4">
+          <DraftFields draft={draft} context={tplContext} />
+          <Toggle on={notify} onChange={setNotify} label="Also show it in their dashboard" hint="As a message from you they can reply to. Many people never see emails." />
+        </div>
+      )}
+      {step === "review" && (
+        <div className="space-y-3">
+          <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={user.email} from={context.sender.from} />
+          <Summary rows={[{ label: "Dashboard", value: notify ? "Also shown as a message" : "Email only" }]} />
+        </div>
+      )}
       {step === "done" && <Done message={result?.message ?? "Sent."} />}
     </Sheet>
   )
@@ -347,6 +383,7 @@ function MakeRightFlow({ user, preset, context, onClose }: { user: CaseUser; pre
   const [step, setStep] = useState<"credits" | "write" | "review" | "done">("credits")
   const [amount, setAmount] = useState(preset.credits ? String(preset.credits) : "")
   const [reason, setReason] = useState(preset.reason)
+  const [notify, setNotify] = useState(true)
   const [key, setKey] = useState(newIdempotencyKey)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
@@ -370,6 +407,7 @@ function MakeRightFlow({ user, preset, context, onClose }: { user: CaseUser; pre
     start(async () => {
       const r = await makeItRightAction({
         ref: preset.ref,
+        notify,
         credit: { userId: user.id, mode: "add", amount: n, reason, expectedBefore: user.credits, idempotencyKey: key, confirmed: true },
         email: { subject: draft.subject, body: draft.body, templateKey: draft.templateKey, idempotencyKey: key, confirmed: true },
       })
@@ -401,14 +439,95 @@ function MakeRightFlow({ user, preset, context, onClose }: { user: CaseUser; pre
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title="Make it right" footer={footer}>
       {step === "credits" && <div className="space-y-4"><Label>Balance: {user.credits}</Label><CreditFields amount={amount} setAmount={setAmount} reason={reason} setReason={setReason} suggested={preset.credits} /></div>}
-      {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={tplContext} /></div>}
+      {step === "write" && (
+        <div className="space-y-4">
+          <DraftFields draft={draft} context={tplContext} />
+          <Toggle on={notify} onChange={setNotify} label="Also show it in their dashboard" hint="With the credits and the report it answers. They can reply there." />
+        </div>
+      )}
       {step === "review" && (
         <div className="space-y-3">
-          <Summary rows={[{ label: "Credits", value: `Add ${plural(n, "credit")}` }, { label: "Balance", value: `${user.credits} to ${after}` }, { label: "Reason", value: reason }]} />
+          <Summary rows={[{ label: "Credits", value: `Add ${plural(n, "credit")}` }, { label: "Balance", value: `${user.credits} to ${after}` }, { label: "Reason", value: reason }, { label: "Dashboard", value: notify ? "Also shown as a message" : "Email only" }]} />
           <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={user.email} from={context.sender.from} />
         </div>
       )}
       {step === "done" && <Done message={result?.message ?? "Done."} />}
+    </Sheet>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard message: no email
+// ---------------------------------------------------------------------------
+
+function MessageFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPreset; onClose: () => void }) {
+  const [step, setStep] = useState<"write" | "review" | "done">("write")
+  const [title, setTitle] = useState("")
+  const [body, setBody] = useState(`Hi ${user.greeting},\n\n`)
+  const [button, setButton] = useState<"auto" | "media" | "none">(preset.ref ? "auto" : "none")
+  const [key, setKey] = useState(newIdempotencyKey)
+  const [result, setResult] = useState<ActionResult | null>(null)
+  const [pending, start] = useTransition()
+  const finish = useFinish(onClose)
+  const valid = !!title.trim() && body.trim().length > `Hi ${user.greeting},`.length
+
+  const send = () =>
+    start(async () => {
+      const r = await sendNotificationAction({ userId: user.id, title, body, ref: preset.ref, button, idempotencyKey: key })
+      setResult(r)
+      if (r.ok) {
+        setStep("done")
+        finish()
+      } else setKey(newIdempotencyKey())
+    })
+
+  const buttonLabel = button === "auto" ? `Try again${preset.tool ? ` (${preset.tool})` : ""}` : button === "media" ? "See your photos" : "None"
+  const footer =
+    step === "write" ? (
+      <button type="button" disabled={!valid} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>Review</button>
+    ) : step === "review" ? (
+      <>
+        <Message result={result} />
+        <div className="grid grid-cols-[auto_1fr] gap-2">
+          <button type="button" onClick={() => setStep("write")} className={BTN_SOFT}>Back</button>
+          <button type="button" disabled={pending} onClick={send} className={BTN_MAIN}>{pending ? "Sending…" : "Send to their dashboard"}</button>
+        </div>
+      </>
+    ) : undefined
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()} title="Dashboard message" footer={footer}>
+      {step === "write" && (
+        <div className="space-y-4">
+          <div className="text-[14px] leading-5 text-ink-5">Shows in their dashboard as a message from you, with a card at the top until they open it. No email is sent.</div>
+          <div className="space-y-2">
+            <Label>Title</Label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} aria-label="Title" placeholder="e.g. About your family portrait" className={`${FIELD} h-12`} />
+          </div>
+          <div className="space-y-2">
+            <Label>Message</Label>
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} maxLength={2000} aria-label="Message" className={`${FIELD} resize-none py-3 leading-6`} />
+          </div>
+          <div className="space-y-2">
+            <Label>Button</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {preset.ref ? <Pill on={button === "auto"} onClick={() => setButton("auto")}>Try again</Pill> : null}
+              <Pill on={button === "media"} onClick={() => setButton("media")}>See your photos</Pill>
+              <Pill on={button === "none"} onClick={() => setButton("none")}>None</Pill>
+            </div>
+          </div>
+        </div>
+      )}
+      {step === "review" && (
+        <div className="space-y-3">
+          <Summary rows={[{ label: "To", value: user.email }, { label: "From", value: "Harvansh from BringBack" }, { label: "About", value: preset.ref ? "The item you opened this from" : "Nothing in particular" }, { label: "Button", value: buttonLabel }]} />
+          <div className="rounded-[16px] bg-surface-2 px-3.5 py-3">
+            <div className="text-[15px] font-medium leading-6 text-ink">{title}</div>
+            <div className="mt-1 whitespace-pre-wrap text-[14px] leading-[21px] text-ink-4">{body}</div>
+          </div>
+        </div>
+      )}
+      {step === "done" && <Done message={result?.message ?? "Sent."} />}
     </Sheet>
   )
 }
@@ -420,7 +539,7 @@ function MakeRightFlow({ user, preset, context, onClose }: { user: CaseUser; pre
 const BAR_BTN = "flex h-[42px] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium transition-[background-color,scale] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-white/50 lg:flex-none lg:px-4"
 
 export function CaseActions({ user, preset, context, emailTemplate }: { user: CaseUser; preset: ActionPreset; context: EmailContext; emailTemplate: string }) {
-  const [flow, setFlow] = useState<null | "credits" | "email" | "right">(null)
+  const [flow, setFlow] = useState<null | "credits" | "email" | "right" | "message">(null)
   const close = () => setFlow(null)
   return (
     <>
@@ -442,11 +561,16 @@ export function CaseActions({ user, preset, context, emailTemplate }: { user: Ca
               <span className="truncate">Email</span>
             </button>
           )}
+          <button type="button" onClick={() => setFlow("message")} className={cn(BAR_BTN, "text-white/85 hover:bg-white/10")}>
+            <Bell className="size-4 shrink-0" />
+            <span className="truncate">Message</span>
+          </button>
         </div>
       </div>
       {flow === "credits" && <CreditFlow user={user} preset={preset} onClose={close} />}
       {flow === "email" && <EmailFlow user={user} preset={preset} context={context} onClose={close} initial={preset.template || emailTemplate} />}
       {flow === "right" && <MakeRightFlow user={user} preset={preset} context={context} onClose={close} />}
+      {flow === "message" && <MessageFlow user={user} preset={preset} onClose={close} />}
     </>
   )
 }

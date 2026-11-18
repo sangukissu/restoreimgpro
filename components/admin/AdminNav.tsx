@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronUp, CreditCard, Images, Inbox, Mail, MessageCircle, ScrollText, Search, Users, type LucideIcon } from "lucide-react"
+import { ChevronUp, CreditCard, Images, Inbox, Mail, Megaphone, MessageCircle, ScrollText, Search, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const SECTIONS: { href: string; label: string; hint: string; icon: LucideIcon }[] = [
@@ -13,6 +13,7 @@ const SECTIONS: { href: string; label: string; hint: string; icon: LucideIcon }[
   { href: "/admin/payments", label: "Payments", hint: "Purchases and checkouts", icon: CreditCard },
   { href: "/admin/feedback", label: "Feedback", hint: "Bad results and help messages", icon: MessageCircle },
   { href: "/admin/emails", label: "Emails", hint: "Groups, templates, everything sent", icon: Mail },
+  { href: "/admin/announcements", label: "Announcements", hint: "News in customers' dashboards", icon: Megaphone },
   { href: "/admin/audit", label: "Log", hint: "Every admin action", icon: ScrollText },
 ]
 

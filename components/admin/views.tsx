@@ -5,6 +5,7 @@ import { CaseActions, DeleteAccountButton, DoneButton, GroupEmailButton, type Em
 import { SentEmailRow, TemplateRow } from "@/components/admin/EmailLog"
 import { Filters, type FilterGroup } from "@/components/admin/Filters"
 import { BackLink, CopyTextButton } from "@/components/admin/FormBits"
+import { ConversationPanel } from "@/components/admin/Conversation"
 import { Pager } from "@/components/admin/Pager"
 import { PAGE_SIZE, type Paged, type SearchHit, type UserDetail, type UserSort } from "@/lib/admin/data"
 import { greetingName } from "@/lib/admin/email/render"
@@ -63,12 +64,14 @@ const QUEUE_META: Record<QueueKind, { label: string; tone: Tone }> = {
   job_failed: { label: "Job failed", tone: "bad" },
   job_stuck: { label: "Job stuck", tone: "warn" },
   payment_failed: { label: "Payment failed", tone: "warn" },
+  reply: { label: "Reply", tone: "warn" },
 }
 
 function queueDetail(row: QueueRow) {
   if (row.kind === "help") return [feedbackOptionLabel(HELP_TOPICS, row.reason), row.detail].filter(Boolean).join(" · ")
   if (row.kind === "report") return [toolName(row.tool), reasonLabel(row.tool, row.reason), row.detail].filter(Boolean).join(" · ")
   if (row.kind === "payment_failed") return [row.reason, row.detail].filter(Boolean).join(" · ")
+  if (row.kind === "reply") return `In the dashboard: ${row.detail}`
   return [toolName(row.tool), row.detail].filter(Boolean).join(" · ")
 }
 
@@ -614,6 +617,8 @@ function focusTitle(focus: FocusDetail) {
       return "Checkout"
     case "feedback":
       return focus.feedback.kind === "help" ? "Help message" : `${toolName(focus.feedback.tool)} feedback`
+    case "reply":
+      return "Dashboard conversation"
   }
 }
 
@@ -626,6 +631,11 @@ function FocusPanel({ focus, userId }: { focus: FocusDetail; userId: string }) {
       </div>
       {focus.kind === "job" && <ItemPhotos userId={userId} tool={focus.job.tool} jobId={focus.job.id} />}
       {focus.kind === "feedback" && focus.feedback.kind === "result" && <ItemPhotos userId={userId} feedbackId={focus.feedback.id} />}
+      {focus.kind === "reply" ? (
+        <Plate>
+          <ConversationPanel thread={focus.thread} userId={userId} />
+        </Plate>
+      ) : (
       <Plate>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 py-4">
           {focus.kind === "job" && <JobFacts job={focus.job} />}
@@ -634,6 +644,7 @@ function FocusPanel({ focus, userId }: { focus: FocusDetail; userId: string }) {
           {focus.kind === "feedback" && <FeedbackFacts f={focus.feedback} job={focus.job} />}
         </dl>
       </Plate>
+      )}
     </section>
   )
 }

@@ -38,6 +38,8 @@ export function presetFor(focus: FocusDetail | null): ActionPreset {
       return { ...NONE, ref: focus.ref, template: "feedback" }
     case "checkout":
       return { ...NONE, ref: focus.ref, template: focus.checkout.state === "failed" ? "payment_failed" : "abandoned_checkout" }
+    case "reply":
+      return { ...NONE, ref: focus.ref }
     case "payment":
       return {
         ...NONE,
