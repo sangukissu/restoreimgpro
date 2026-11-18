@@ -31,17 +31,19 @@ What's still to do, with a short list of what's done or dropped.
 
 ## Email: what has to happen
 
-Free Resend allows about 100 emails a day and 3,000 a month, and the automatic emails (welcome, reminders, first result) already use about 38 a day (55 on the busiest day in the last 14 days, checked 18 Nov). So Christmas emails get about 40 a day.
+Free Resend allows about 100 emails a day and 3,000 a month. Keep at least 80 a day free for automatic emails and support, which will grow in December. So Christmas emails get **20 a day**. Each step skips anyone an earlier step already emailed. Counts checked 18 Nov.
 
-The composer sends a whole group at once and can't stop at 40, so it needs a daily limit before any group larger than about 40 goes out.
+1. 19-20 Nov: E0 to people who bought in Nov-Dec 2025 (35).
+2. 21-24 Nov: E0 to repeat buyers, people with 2+ orders (81).
+3. 25-27 Nov: E1 to "Stopped at checkout" (56).
+4. 28 Nov-1 Dec: E0 to people who paid in the last 90 days (91, about 60 new after steps 1-2).
+5. 2-7 Dec: E0 to the rest of `customers` (about 110).
+6. 8-13 Dec: E5, with E6's post-by-17-December line, to steps 1 and 2 again (about 110).
+7. 28 Dec-10 Jan: E9 to `customers` (280).
+8. Dropped: E7, the 347 who signed up last Christmas and never paid, and everyone else who never paid. Recent sign-ups already get the automatic emails.
+9. Stop if bounces pass 2% or spam complaints pass 0.1%.
 
-1. 19-25 Nov: E0 to `customers` (280), 40 a day. Send yourself a test first.
-2. 26-27 Nov: E1 to "Stopped at checkout" (56).
-3. 28 Nov-7 Dec: E1 to people who signed up in Nov-Dec 2025 and never paid (347). They came last Christmas. This group needs adding to the composer.
-4. 8-14 Dec: E5 to `customers` (280), with E6's post-by-17-December line added.
-5. 28 Dec onwards: E9 to `customers` (280).
-6. Dropped: E7, and E1 for everyone else (about 4,000). Recent sign-ups already get the automatic emails.
-7. Stop if bounces pass 2% or spam complaints pass 0.1%.
+The composer needs three things first: a daily limit of 20 that carries on the next day, skipping people who already got the email, and the new groups in steps 1, 2 and 4.
 
 `{{name}}` fills in automatically in the composer.
 
