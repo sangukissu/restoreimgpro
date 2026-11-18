@@ -23,7 +23,7 @@ const FEATURES: ComparisonFeature[] = [
   {
     label: "Privacy & Security",
     icon: <ShieldCheck size={16} />,
-    bringback: "100% Private (Auto-delete)",
+    bringback: "Private · uploads auto-deleted in 30 days",
     manual: "Generally Private",
     free: "Data Mining Risk",
   },

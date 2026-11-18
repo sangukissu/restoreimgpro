@@ -27,7 +27,7 @@ export default function AnimateFeaturesSection() {
     {
       icon: Shield,
       title: "Secure & Private",
-      description: "Your photos are processed securely and never stored permanently on our servers."
+      description: "Your photos are processed securely. The photo you upload is deleted after 30 days, and your video stays in My Media while you use your account."
     },
     {
       icon: Download,

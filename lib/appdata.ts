@@ -110,7 +110,7 @@ export const appData: Record<string, AppPageData> = {
         },
         {
           title: "Your photos stay yours",
-          description: "You upload one photo at a time — we never read your camera roll. Results stay in your account until you delete them, and we do not use your family photos to train general-purpose AI models."
+          description: "You upload one photo at a time — we never read your camera roll. Results stay in your account while you use it, the photos you upload are deleted after 30 days, and we do not use your family photos to train general-purpose AI models."
         }
       ],
       visuals: {
@@ -436,7 +436,7 @@ export const appData: Record<string, AppPageData> = {
         },
         {
           title: "Privacy Guaranteed",
-          description: "We don't store your photos forever. Auto-deletion ensures your memories stay private.",
+          description: "We don't keep your photos forever: uploads are deleted after 30 days, and results after 3 months without a visit (we email you first).",
           icon: "Shield"
         },
         {
@@ -598,7 +598,7 @@ export const appData: Record<string, AppPageData> = {
       },
       {
         question: "Is it safe for private photos?",
-        answer: "Your privacy is our priority. Photos are processed securely and deleted automatically. We never share your personal wedding moments."
+        answer: "Your privacy is our priority. Photos are processed securely, and the ones you upload are deleted automatically after 30 days. We never share your personal wedding moments."
       }
     ]
   }

@@ -19,7 +19,7 @@ const STATS = [
   },
   {
     value: 'You control',
-    label: 'Generated files stay in your account until you delete them. See our Privacy Policy.',
+    label: 'Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. See our Privacy Policy.',
     dots: [true, false, false, false],
     bullet: false,
     icon: <ShieldCheck size={20} />

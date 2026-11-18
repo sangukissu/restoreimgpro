@@ -58,7 +58,7 @@ export const FeatureDirectory: React.FC = () => {
     {
       name: "Private Media Library",
       cost: "Free Access",
-      description: "Store, organize, download, and manage restorations and animations in one dashboard until you delete them.",
+      description: "Store, organize, download, and manage restorations and animations in one dashboard, kept while you use your account.",
       icon: <FolderOpen size={18} />,
       unlockedOn: "All Tiers"
     }

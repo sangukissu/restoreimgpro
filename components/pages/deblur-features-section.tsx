@@ -33,7 +33,7 @@ export default function DeblurFeaturesSection() {
     },
     {
       title: "Privacy Protection",
-      description: "Generated media stays in your account until you delete it. See our Privacy Policy for retention details.",
+      description: "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. See our Privacy Policy for retention details.",
       icon: <Lock className="h-6 w-6" />,
     },
   ]

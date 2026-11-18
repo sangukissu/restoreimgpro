@@ -13,6 +13,10 @@ type Source = {
 
 const str = (value: unknown) => (typeof value === "string" ? value : "")
 
+/** The customer's uploads behind a result, kept 30 days. */
+const uploads = (r: Row) =>
+  (Array.isArray(r.input_keys) ? r.input_keys : []).map((value, i, all) => ({ label: all.length > 1 ? `Upload ${i + 1}` : "Upload", kind: "image" as const, value }))
+
 /** Where each tool keeps its record and files. Columns checked against the live schema on 2026-11-09. */
 export const JOB_SOURCES: Record<string, Source> = {
   restore: {
@@ -48,27 +52,27 @@ export const JOB_SOURCES: Record<string, Source> = {
   },
   add_person: {
     table: "add_person_generations",
-    columns: ["composed_image_url", "placement", "context", "aspect_ratio"],
+    columns: ["composed_image_url", "placement", "context", "aspect_ratio", "input_keys"],
     cost: FEATURE_CREDIT_COSTS.addPerson.credits,
     facts: (r) => [
       ...(str(r.placement) ? [{ label: "Placement", value: str(r.placement) }] : []),
       ...(str(r.context) ? [{ label: "Their note", value: str(r.context) }] : []),
     ],
-    media: (r) => [{ label: "Result", kind: "image", value: r.composed_image_url }],
+    media: (r) => [{ label: "Result", kind: "image", value: r.composed_image_url }, ...uploads(r)],
   },
   remove_person: {
     table: "remove_person_generations",
-    columns: ["result_image_url", "instruction", "aspect_ratio"],
+    columns: ["result_image_url", "instruction", "aspect_ratio", "input_keys"],
     cost: FEATURE_CREDIT_COSTS.removePerson.credits,
     facts: (r) => (str(r.instruction) ? [{ label: "Their note", value: str(r.instruction) }] : []),
-    media: (r) => [{ label: "Result", kind: "image", value: r.result_image_url }],
+    media: (r) => [{ label: "Result", kind: "image", value: r.result_image_url }, ...uploads(r)],
   },
   family_portrait: {
     table: "family_portraits",
-    columns: ["composed_image_url", "aspect_ratio", "input_image_count"],
+    columns: ["composed_image_url", "aspect_ratio", "input_image_count", "input_keys"],
     cost: FEATURE_CREDIT_COSTS.familyPortrait.credits,
     facts: (r) => (typeof r.input_image_count === "number" ? [{ label: "Photos used", value: String(r.input_image_count) }] : []),
-    media: (r) => [{ label: "Result", kind: "image", value: r.composed_image_url }],
+    media: (r) => [{ label: "Result", kind: "image", value: r.composed_image_url }, ...uploads(r)],
   },
 }
 

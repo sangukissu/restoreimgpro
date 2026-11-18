@@ -53,7 +53,7 @@ function createClientId() {
 
 function proxiedImageUrl(value?: string | null) {
   if (!value) return undefined
-  if (value.startsWith("images/") || value.startsWith("temp/")) {
+  if (value.startsWith("images/") || value.startsWith("inputs/") || value.startsWith("temp/")) {
     return `/api/image-proxy?key=${encodeURIComponent(value)}`
   }
   return value
@@ -735,7 +735,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
                 <Step n={1} title="Add photos" state="done" />
                 <Step n={2} title="Choose colour" state="done" />
                 <Step n={3} title="Restore" state="done">
-                  <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+                  <StepNote>Saved to My Media, where it stays while you use your account.</StepNote>
                 </Step>
                 <ResultActions>
                   <ResultFeedback key={activeItem.restorationId} tool="restore" generationId={activeItem.restorationId} />

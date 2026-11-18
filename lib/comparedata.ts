@@ -131,9 +131,9 @@ const starterPortraitUnit =
 export const COMPARE_CLAIM = {
   lastUpdatedDefault: "2026-08-12",
   privacyShort:
-    "Photos are processed securely for the feature you request. Generated files stay in your account until you delete them. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for processors and retention details.",
+    "Photos are processed securely for the feature you request. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for processors and retention details.",
   privacyFaq:
-    "We process uploads to deliver the feature you requested. Generated media is stored in your account (My Media) so you can download later; you can delete media anytime. Temporary staging uploads are cleaned when no longer needed for processing. We do not use family photos to train general-purpose AI models. See our Privacy Policy for full retention details.",
+    "We process uploads to deliver the feature you requested. Results stay in My Media while you use your account, so you can download them later; after 3 months without a visit we email you, and a week later we delete them. The photos you upload are deleted after 30 days, and you can delete anything yourself at any time. We do not use family photos to train general-purpose AI models. See our Privacy Policy for full retention details.",
   creditsNeverExpire: "Credits never expire",
   payOnce: "One-time credit packs (no forced subscription). Credits never expire.",
   restoreCredit: `${FEATURE_CREDIT_COSTS.restore.credits} credit per photo restoration`,
@@ -275,7 +275,7 @@ export const compareData: Record<string, ComparePageData> = {
         { feature: "Historical damage focus", competitor: "General enhance; can over-smooth vintage", bringBack: "Identity-first restore workflow", winner: "bringBack" },
         { feature: "Animation path", competitor: "Not a memorial restore→animate suite", bringBack: "AI photo animation (10 credits)", winner: "bringBack" },
         { feature: "Creative selfie filters / avatars", competitor: "Strength", bringBack: "Not the product", winner: "competitor" },
-        { feature: "Privacy (BB)", competitor: "Read Remini / Bending Spoons policy", bringBack: "My Media until you delete; no general training on family photos", winner: "tie" }
+        { feature: "Privacy (BB)", competitor: "Read Remini / Bending Spoons policy", bringBack: "My Media while you use your account; no general training on family photos", winner: "tie" }
       ]
     },
     aboutCompetitor: {
@@ -404,7 +404,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Do I need an app?", a: "No. Web browser on desktop or mobile." },
       { q: "Can I cancel Remini and switch?", a: "Yes. Cancel in Apple/Google subscription settings (not always obvious in-app). Then use BringBack packs for finite projects." },
       { q: "Does BringBack animate photos?", a: "Yes—AI photo animation at 10 credits after a clear face. Starter alone cannot fund animation." },
-      { q: "What happens to my photos?", a: "Generated media stays in My Media until you delete it. Temporary staging is cleaned after processing. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
+      { q: "What happens to my photos?", a: "Results stay in My Media while you use your account. The photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { q: "Is Remini better for selfies?", a: "Usually yes—that is their product center of gravity. BringBack is not trying to win Instagram beauty." },
       { q: "Can BringBack colorize black and white photos?", a: "Yes, as optional interpretation—not historical dye proof." },
       { q: "Do credits expire?", a: "No." },
@@ -505,7 +505,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Face animation after restore", "competitor": "No native memorial-style face animation path", "bringBack": "Built-in AI photo animation (10 credits)", "winner": "bringBack" },
         { "feature": "API / automation", "competitor": "Yes (separate API credits)", "bringBack": "No public API (consumer web app)", "winner": "competitor" },
         { "feature": "Background remove / anime / bulk generic", "competitor": "Yes — suite strength", "bringBack": "Not offered", "winner": "competitor" },
-        { "feature": "Media privacy (published)", "competitor": "VanceAI states short deletion windows on some materials—verify policy", "bringBack": "Outputs stay in My Media until you delete; no general training on family photos", "winner": "tie" }
+        { "feature": "Media privacy (published)", "competitor": "VanceAI states short deletion windows on some materials—verify policy", "bringBack": "Outputs stay in My Media while you use your account; no general training on family photos", "winner": "tie" }
       ]
     },
     "aboutCompetitor": {
@@ -636,7 +636,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Does BringBack do everything VanceAI does?", "a": "No. VanceAI is a broad suite (enhance, remove backgrounds, anime, video tools, API). BringBack focuses on family photo restoration, colorization, merging/portraits, and animation." },
       { "q": "Does BringBack have an API like VanceAI?", "a": "No. If you need a developer API, VanceAI is the better fit. BringBack is a consumer web app for individuals and families." },
       { "q": "Which is better for old photo facial detail?", "a": "For heirloom faces, prioritize identity preservation and side-by-side review over marketing claims. BringBack is purpose-built for that workflow; VanceAI offers multiple enhancement tools that can look very different depending on which you pick. Always compare to the original." },
-      { "q": "What happens to my photos on BringBack?", "a": "We process uploads to deliver the feature you requested. Generated media stays in your account (My Media) until you delete it; temporary staging uploads are cleaned when processing is done. We do not use family photos to train general-purpose AI models. See our Privacy Policy." },
+      { "q": "What happens to my photos on BringBack?", "a": "We process uploads to deliver the feature you requested. Results stay in My Media while you use your account; the photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See our Privacy Policy." },
       { "q": "Can I animate a photo after restoring it?", "a": "Yes. Restore first (1 credit), then use AI photo animation (10 credits) when the face is clear. The Starter pack alone cannot fund an animation." },
       { "q": "Does VanceAI Photo Restorer use a fixed credit cost?", "a": "On their public pricing table (August 2026), AI Photo Restorer is listed at 4 credits for ≤4K and 8 credits for 4K. Other tools cost different amounts. Verify live." },
       { "q": "Is BringBack a subscription?", "a": "No. Pay-once credit packs only. Nothing auto-renews for credits." },
@@ -715,7 +715,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Animation Integration", "competitor": "No native photo animation", "bringBack": "Built-in cinematic face animation", "winner": "bringBack" },
         { "feature": "Credit Consumption", "competitor": "Variable (1 to 2 credits per action)", "bringBack": "Simple, transparent 1-credit system", "winner": "bringBack" },
         { "feature": "Batch Processing", "competitor": "Excellent for 100+ modern images", "bringBack": "Manual, high-quality focus", "winner": "competitor" },
-        { "feature": "Data Privacy", "competitor": "Standard corporate retention policies", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" }
+        { "feature": "Data Privacy", "competitor": "Standard corporate retention policies", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" }
       ]
     },
     "aboutCompetitor": {
@@ -839,7 +839,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Do I need a powerful Windows PC to use BringBack?", "a": "No. Unlike Nero AI's desktop software, BringBack processes everything on our enterprise cloud servers. You can use it on any Mac, PC, or mobile browser." },
       { "q": "Is BringBack a subscription service like Nero's web app?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire. There are no recurring monthly charges." },
       { "q": "Why do faces look more natural on BringBack than Nero AI?", "a": "Nero's AI is trained broadly on modern images, e-commerce, and anime, which can cause 'over-smoothing'. BringBack is specifically engineered on historical data to preserve authentic textures and paper grain." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Can BringBack add color to black and white photos?", "a": "Yes. Our restoration engine includes state-of-the-art AI colorization that intelligently maps careful colors to grayscale images." },
       { "q": "Does BringBack consume multiple credits per photo?", "a": "No. We believe in transparent pricing. One credit equals one full restoration, unlike other platforms that charge variable amounts for different filters." },
       { "q": "Can I animate my photos on Nero AI?", "a": "No, Nero AI is focused entirely on static image enhancement. BringBack includes a built-in animation studio to bring your restored portraits to life." },
@@ -916,7 +916,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "User Interface", "competitor": "Basic, utilitarian design", "bringBack": "Premium, streamlined workspace", "winner": "bringBack" },
         { "feature": "Subscription required", "competitor": "Pushes monthly/yearly plans", "bringBack": "No, strictly Pay-as-you-go", "winner": "bringBack" },
         { "feature": "Watermarks on free tier", "competitor": "Yes", "bringBack": "No watermarks on paid downloads", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Standard retention", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" },
+        { "feature": "Data Privacy", "competitor": "Standard retention", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Credit Expiration", "competitor": "Expires on subscription plans", "bringBack": "Never expire", "winner": "bringBack" }
       ]
     },
@@ -959,7 +959,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "Absolute Data Privacy",
-          "description": "Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models. See Privacy Policy."
+          "description": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy."
         }
       ]
     },
@@ -1041,7 +1041,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Do I need to download an app to use BringBack?", "a": "No. BringBack is a powerful, entirely web-based platform. You can access it from any browser on your PC, Mac, or mobile device without installing anything." },
       { "q": "Is BringBack's animation better than JPGHD's Magic Photo?", "a": "Yes. JPGHD's older animation engine often warps the image background and distorts head shapes. BringBack uses advanced 2026 face-mapping to create natural, cinematic motion without artifacts." },
       { "q": "How does BringBack handle severely damaged photos compared to JPGHD?", "a": "Unlike legacy upscalers that just blur over scratches, BringBack utilizes advanced diffusion models specifically trained to understand and structurally repair severe scratches, tears, and heavy fading." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack a subscription service?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire." },
       { "q": "How much does it cost to restore a single photo?", "a": "One restoration uses 1 credit. Packs are $4.99/4, $9.99/20, and $21.99/60. Best public unit cost is about $0.37 per restore on the Family Pack. Credits never expire." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. Many older AI tools like JPGHD 'over-smooth' faces. BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions." },
@@ -1115,7 +1115,7 @@ export const compareData: Record<string, ComparePageData> = {
       "rows":[
         { "feature": "Processing Time", "competitor": "Days or weeks", "bringBack": "Under 60 seconds", "winner": "bringBack" },
         { "feature": "Cost per Photo", "competitor": "Typically $5.00 - $20.00+", "bringBack": "From ~$0.37/restore (Family Pack)", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Downloaded by freelance retouchers", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" },
+        { "feature": "Data Privacy", "competitor": "Downloaded by freelance retouchers", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Consistency", "competitor": "Varies wildly by freelancer", "bringBack": "Consistent, premium AI quality", "winner": "bringBack" },
         { "feature": "Cinematic Animation", "competitor": "Rarely offered or highly expensive", "bringBack": "Built-in AI face animation", "winner": "bringBack" },
         { "feature": "Bespoke Art Modifications", "competitor": "Excellent (human interpretation)", "bringBack": "Strict historical restoration", "winner": "competitor" },
@@ -1158,7 +1158,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "No Strangers Downloading Your Photos",
-          "description": "When you use Phowd, independent freelancers around the world download your family photos to their personal hard drives. BringBack operates on BringBack processes photos to deliver the feature you request. Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models."
+          "description": "When you use Phowd, independent freelancers around the world download your family photos to their personal hard drives. BringBack operates on BringBack processes photos to deliver the feature you request. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models."
         },
         {
           "title": "Consistent, Premium Quality",
@@ -1244,7 +1244,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Do human retouchers look at my photos on BringBack?", "a": "No. Unlike Phowd, BringBack is entirely automated by AI. No human eyes ever see your private family photographs." },
       { "q": "Is BringBack faster than using Phowd?", "a": "Yes. Phowd relies on freelancers, which can take days. BringBack processes and restores your images in under 60 seconds." },
       { "q": "How does the cost compare?", "a": "Posting a bounty on Phowd typically costs between $5 and $20+ per photo. BringBack uses one-time credit packs ($4.99/4, $9.99/20, $21.99/60) at 1 credit per restore—about $0.37 each on the Family Pack." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Can BringBack fix photos that are torn?", "a": "Yes, our generative AI is specifically trained to analyze surrounding textures and structurally bridge gaps caused by physical tears." },
       { "q": "Can I request bespoke artistic changes on BringBack?", "a": "BringBack focuses strictly on authentic, careful restoration. If you want someone to manually paint a dinosaur into your family photo, a human freelancer on Phowd is a better choice." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions, avoiding the 'painted' look common in generic AI." },
@@ -1319,7 +1319,7 @@ export const compareData: Record<string, ComparePageData> = {
         "paragraphs": [
           "If your files are corrupt, use a file-repair or recovery tool. EaseUS offers products for that problem; BringBack will not open broken JPEGs, recover deleted cards, or rebuild missing file headers.",
           "If files open, pick 2–3 difficult prints: one torn across a face, one stained, and one severely faded. Check identity drift, whether the repair adds unsupported details such as jewelry or freckles, and whether natural texture remains. Our [restoration benchmark](/restoration-benchmark) shows how we label demos and failure modes on our own outputs.",
-          "Privacy: BringBack keeps generated media in your account until you delete it and does not use family photos to train general-purpose models—see [Privacy Policy](/privacy). Before using any EaseUS online upload tool, read its current privacy terms and account controls rather than assuming the desktop product’s behavior applies to the browser service."
+          "Privacy: BringBack keeps results in your account while you use it, deletes uploads after 30 days, and does not use family photos to train general-purpose models—see [Privacy Policy](/privacy). Before using any EaseUS online upload tool, read its current privacy terms and account controls rather than assuming the desktop product’s behavior applies to the browser service."
         ]
       }
     ],
@@ -1344,7 +1344,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Credits expire", "competitor": "N/A (license model) or tool-dependent", "bringBack": "Never", "winner": "bringBack" },
         { "feature": "Animation after restore", "competitor": "Online old-photo animation tool available", "bringBack": "Built-in animation (10 credits)", "winner": "tie" },
         { "feature": "Offline processing", "competitor": "Desktop can work offline", "bringBack": "Cloud processing", "winner": "competitor" },
-        { "feature": "Privacy wording", "competitor": "Read their privacy policy (do not assume auto-delete)", "bringBack": "My Media until you delete; no general training on family photos", "winner": "tie" }
+        { "feature": "Privacy wording", "competitor": "Read their privacy policy (do not assume auto-delete)", "bringBack": "My Media while you use your account; no general training on family photos", "winner": "tie" }
       ]
     },
     "aboutCompetitor": {
@@ -1473,7 +1473,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Is EaseUS photo restoration free?", "a": "EaseUS markets free or trial online tools with limits that are not always spelled out on the landing page, and desktop trials often preview without full save. Treat “free” as try-with-limits and read their current checkout. BringBack sells clear one-time credit packs; feature costs are published on our pricing page." },
       { "q": "How much does BringBack cost for an album?", "a": "Restore = 1 credit per photo. Packs: $4.99/4, $9.99/20, $21.99/60 (~$0.37 per restore best unit). Credits never expire." },
       { "q": "Do I need to install software for BringBack?", "a": "No. BringBack is web-based. EaseUS desktop products require installation and licensing per their terms." },
-      { "q": "Does BringBack keep my photos?", "a": "Generated media stays in My Media until you delete it. Temporary staging uploads are cleaned when processing finishes. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
+      { "q": "Does BringBack keep my photos?", "a": "Results stay in My Media while you use your account. The photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { "q": "Can EaseUS animate restored photos?", "a": "Yes. EaseUS currently publishes an online old-photo animation tool. BringBack also offers animation at 10 credits; compare the available motion styles and output on the same portrait." },
       { "q": "Will BringBack make faces look plastic?", "a": "Over-smoothing is a risk in many enhancers. Always compare to the original and reject identity drift. See our guide on why AI changes faces." },
       { "q": "Can I colorize black and white photos?", "a": "Yes, as an optional interpretation—not historical proof of original colors." },
@@ -1613,7 +1613,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "Account media you control",
-          "description": "Outputs remain in My Media until you delete them, with retention described for a consumer account rather than a media-delivery platform."
+          "description": "Outputs remain in My Media while you use your account, with retention described for a consumer account rather than a media-delivery platform."
         },
         {
           "title": "Family product surface",
@@ -1702,7 +1702,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "What is the best PixelBin alternative for family photos?", "a": "For personal old-photo projects with pay-once credits, BringBack is built for that job. For pipelines, stay on PixelBin." },
       { "q": "Do PixelBin credits roll over?", "a": "Their public FAQ says unused monthly credits expire at cycle end and do not carry over. Confirm on pixelbin.io/pricing." },
       { "q": "How much is BringBack per restore?", "a": "1 credit per restore. Best public unit ~$0.37 on the $21.99 / 60 Family Pack. Starter is $4.99 for 4 restores." },
-      { "q": "Does BringBack store my photos forever?", "a": "Generated media stays until you delete it from My Media. That is intentional so you can re-download. Delete anytime. We do not train general-purpose models on your family photos." },
+      { "q": "Does BringBack store my photos forever?", "a": "Results stay in My Media while you use your account, so you can re-download them. After 3 months without a visit we email you, then delete them a week later. Delete anytime. We do not train general-purpose models on your family photos." },
       { "q": "Can PixelBin animate old family faces?", "a": "PixelBin offers broad AI video/image models as a platform; it is not the same as BringBack’s restore-then-animate memorial workflow. Compare outputs if motion is your goal." },
       { "q": "Who operates PixelBin?", "a": "PixelBin’s current website identifies Shopsense Retail Technologies Limited as its operator. Its APIs, storage, CDN, and transformation tools are positioned for creator and commercial image workflows." },
       { "q": "Do I need coding skills for BringBack?", "a": "No. Drag-and-drop web app." },
@@ -1778,7 +1778,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Platform & Workflow", "competitor": "Mobile-first smartphone app", "bringBack": "Desktop-optimized web application", "winner": "bringBack" },
         { "feature": "Pricing Model", "competitor": "Aggressive monthly/yearly subscriptions", "bringBack": "Simple one-time credit packs", "winner": "bringBack" },
         { "feature": "Animation Features", "competitor": "Basic or none for historical faces", "bringBack": "Built-in cinematic face animation", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Standard mobile app data collection", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" },
+        { "feature": "Data Privacy", "competitor": "Standard mobile app data collection", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Physical Damage Repair", "competitor": "Basic blemish removal", "bringBack": "Deep generative repair for tears/creases", "winner": "bringBack" },
         { "feature": "Modern Touch-ups", "competitor": "Industry leading for selfies", "bringBack": "Not designed for modern beauty edits", "winner": "competitor" }
       ]
@@ -1822,7 +1822,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "Absolute Data Privacy",
-          "description": "Mobile apps are notorious for scraping user data and holding onto images. Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models. See Privacy Policy."
+          "description": "Mobile apps are notorious for scraping user data and holding onto images. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy."
         }
       ]
     },
@@ -1906,7 +1906,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Do I need to download an app to use BringBack?", "a": "No. BringBack is a powerful, entirely web-based platform. You can access it from any browser on your PC, Mac, or mobile device without installing anything from the App Store." },
       { "q": "Is BringBack a subscription service like Airbrush?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire. There are no recurring weekly or monthly charges." },
       { "q": "Can BringBack fix photos that are physically torn?", "a": "Yes, our generative AI is specifically trained to analyze surrounding textures and structurally bridge gaps caused by physical tears, something basic blemish-removal tools cannot do." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. Unlike beauty apps that 'over-smooth' faces, BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions." },
       { "q": "Can I animate my photos on Airbrush?", "a": "No, Airbrush is primarily a static photo editor. BringBack includes a built-in cinematic animation engine to bring your restored portraits to life." },
       { "q": "Are there watermarks on my downloaded photos?", "a": "Never. We believe your family memories belong to you. We do not place watermarks on any photos processed through your paid credits." },
@@ -1980,7 +1980,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Deep Damage Repair", "competitor": "Struggles with severe tears", "bringBack": "Generative structural reconstruction", "winner": "bringBack" },
         { "feature": "Pricing Model", "competitor": "Monthly subscriptions & expiring credits", "bringBack": "One-time credit packs from $4.99", "winner": "bringBack" },
         { "feature": "Credit Expiration", "competitor": "Yes (on subscription plans)", "bringBack": "Never expire", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Standard 24-hour retention", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" },
+        { "feature": "Data Privacy", "competitor": "Standard 24-hour retention", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Basic Tinting Speed", "competitor": "Very fast for simple tasks", "bringBack": "Optimized for high-fidelity output", "winner": "tie" }
       ]
     },
@@ -2105,7 +2105,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Is BringBack's colorization better than ImageColorizer?", "a": "BringBack utilizes modern semantic diffusion models, which better understand the difference between materials (like skin vs. clothing), resulting in more careful and distinct colors compared to older tinting methods." },
       { "q": "Do I need to use separate tools to fix scratches and add color on BringBack?", "a": "No. Unlike ImageColorizer's fragmented workflow, BringBack analyzes the image and simultaneously repairs physical damage, upscales resolution, and adds color in a single, unified process." },
       { "q": "Can ImageColorizer animate my old photos?", "a": "No, ImageColorizer is focused entirely on static image transformations. BringBack includes a built-in cinematic animation engine to bring your restored portraits to life." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack a subscription service like ImageColorizer?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire, whereas subscription credits on other platforms often do." },
       { "q": "How much does it cost to restore and colorize a single photo?", "a": "Restore and colorize each use credits per the live pricing page (typically 1 credit per still operation). Packs start at $4.99/4 credits; Family Pack is $21.99/60 (~$0.37 per 1-credit operation). Credits never expire." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions, avoiding the 'over-smoothed' look of generic upscalers." },
@@ -2154,7 +2154,7 @@ export const compareData: Record<string, ComparePageData> = {
         "id": "platform",
         "title": "Install friction and OS support",
         "paragraphs": [
-          "Installed apps can lag new OS versions or lock to one machine. Web restore runs where your scans live in the browser—with cloud processing trade-offs (account media until you delete)."
+          "Installed apps can lag new OS versions or lock to one machine. Web restore runs where your scans live in the browser—with cloud processing trade-offs (results kept while you use your account)."
         ]
       },
       {
@@ -2182,7 +2182,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Pricing Model", "competitor": "Expensive software licenses ($40-$80+)", "bringBack": "One-time credit packs from $4.99", "winner": "bringBack" },
         { "feature": "Offline Capabilities", "competitor": "Works without internet", "bringBack": "Requires internet connection", "winner": "competitor" },
         { "feature": "Upgrades & Updates", "competitor": "Paid upgrades for new versions", "bringBack": "Always using the latest 2026 AI", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Local on your hard drive", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "tie" }
+        { "feature": "Data Privacy", "competitor": "Local on your hard drive", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "tie" }
       ]
     },
     "aboutCompetitor": {
@@ -2308,7 +2308,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Can PhotoGlory animate my old photos?", "a": "No, PhotoGlory is a static photo editing software. BringBack AI includes a built-in cinematic animation engine to bring your restored portraits to life as moving videos." },
       { "q": "Do I need to download heavy software to use BringBack?", "a": "No. BringBack is an entirely cloud-based web application. There is no software to install or update, saving you hard drive space and processing power." },
       { "q": "How does the pricing compare?", "a": "PhotoGlory requires a large upfront software license fee (typically $40 to $80+). BringBack uses a pay-as-you-go credit system starting at $4.99, so you only pay for exactly what you need to restore." },
-      { "q": "Does BringBack keep my photos on their servers?", "a": "No. Photos are processed securely for the feature you request. Generated files stay in your account until you delete them. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers?", "a": "No. Photos are processed securely for the feature you request. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack's colorization better than desktop software?", "a": "Because BringBack uses massive cloud computing power, our AI colorization models are far more sophisticated and semantically aware than what can typically be run locally on an average home PC." },
       { "q": "Can BringBack fix photos that are physically torn?", "a": "Yes, our generative AI is specifically trained to analyze surrounding textures and structurally bridge gaps caused by physical tears in the original paper." },
       { "q": "Are there watermarks on my downloaded photos?", "a": "Never. We believe your family memories belong to you. We do not place watermarks on any photos processed through your paid credits." },
@@ -2380,7 +2380,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Physical Damage Repair", "competitor": "Struggles with large tears/scratches", "bringBack": "Generative structural reconstruction", "winner": "bringBack" },
         { "feature": "Film Grain Handling", "competitor": "Often over-sharpens grain ('crunchy')", "bringBack": "Preserves authentic vintage emulsion", "winner": "bringBack" },
         { "feature": "Animation Features", "competitor": "None (Static image only)", "bringBack": "Built-in cinematic face animation", "winner": "bringBack" },
-        { "feature": "Data Privacy", "competitor": "Standard cloud retention", "bringBack": "Generated media stays until you delete it; no public model training on family photos", "winner": "bringBack" },
+        { "feature": "Data Privacy", "competitor": "Standard cloud retention", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Pricing Model", "competitor": "Varies (often subscription-heavy)", "bringBack": "One-time credit packs from $4.99", "winner": "bringBack" },
         { "feature": "Modern Photo Clarity", "competitor": "Excellent for digital camera blur", "bringBack": "Optimized for vintage print scanning", "winner": "competitor" },
         { "feature": "Workflow Experience", "competitor": "Single-click sharpening utility", "bringBack": "Restore, colorize, and animate unified", "winner": "bringBack" }
@@ -2421,7 +2421,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "Absolute Data Privacy",
-          "description": "When dealing with irreplaceable family heirlooms, privacy is paramount. Unlike generic online utilities, Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models. See Privacy Policy."
+          "description": "When dealing with irreplaceable family heirlooms, privacy is paramount. Unlike generic online utilities, BringBack keeps your results in My Media only while you use your account and deletes your uploads after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy."
         },
         {
           "title": "The Magic of Animation",
@@ -2507,7 +2507,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Does UnblurImage fix torn photos?", "a": "UnblurImage struggles with severe physical damage. Because its core AI is designed to sharpen existing pixels, it cannot effectively generate missing pieces of a photograph. BringBack AI specializes in deep generative repair for tears and missing corners." },
       { "q": "Why do my old photos look 'crunchy' or weird on UnblurImage?", "a": "This is a common issue when using digital unblurring tools on historical photos. The AI interprets natural vintage film grain as 'blur' and aggressively sharpens it, resulting in harsh, unnatural artifacts. BringBack is trained to respect and preserve authentic historical textures." },
       { "q": "Can UnblurImage animate my old photos?", "a": "No, UnblurImage is focused entirely on static image clarity. BringBack AI includes a built-in cinematic animation engine to bring your restored portraits to life as moving videos." },
-      { "q": "Does BringBack keep my photos on their servers like other tools?", "a": "Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
+      { "q": "Does BringBack keep my photos on their servers like other tools?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack a subscription service?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire." },
       { "q": "Can BringBack add color to black and white photos?", "a": "Yes. Our restoration engine includes state-of-the-art AI colorization that intelligently maps careful colors to grayscale images." },
       { "q": "Will BringBack work on severely faded photos?", "a": "Yes, BringBack's AI analyzes underlying contrast and structural data to recover facial features even in severely faded or overexposed vintage prints." },
@@ -2569,7 +2569,7 @@ export const compareData: Record<string, ComparePageData> = {
         paragraphs: [
           "Exaggerated smiles and wide head turns can feel unsuitable for formal or memorial portraits. Start with BringBack’s minimal-motion, blink-and-tilt, or soft-nod presets; Deep Nostalgia lets users choose among recorded driver sequences after an initial automatic selection.",
           "Neither product reproduces how the person actually moved. MyHeritage explicitly describes the result as a technological simulation. Review the generated expression and movement before sharing it in a sensitive setting.",
-          "Privacy: BringBack keeps generated media until you delete it; we do not use family photos to train general-purpose models. Genealogy platforms retain rich profile data by design—read their policies if that matters to you. See [Privacy Policy](/privacy)."
+          "Privacy: BringBack keeps results while you use your account and deletes uploads after 30 days; we do not use family photos to train general-purpose models. Genealogy platforms retain rich profile data by design—read their policies if that matters to you. See [Privacy Policy](/privacy)."
         ]
       }
     ],
@@ -2718,7 +2718,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Do I need a family tree account?", a: "No. Upload a photo, animate, download." },
       { q: "Is this the same as Deep Nostalgia?", a: "Same category of still-to-motion face animation. Models, defaults, and pricing differ. Deep Nostalgia is MyHeritage’s product naming." },
       { q: "Should I restore before animating?", a: "Yes when the print is damaged. Restore is 1 credit; then animate at 10." },
-      { q: "Does BringBack keep my photos?", a: "Generated media stays in My Media until you delete it. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
+      { q: "Does BringBack keep my photos?", a: "Results stay in My Media while you use your account. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { q: "Can I animate multiple faces at once?", a: "We focus quality on a primary face; crop to the person you care about most." },
       { q: "Will I be charged yearly?", a: "Never for credits. No annual animation subscription." },
       { q: "Is MyHeritage better for genealogy?", a: "Yes—that is their core product. BringBack does not compete on records or DNA." },
@@ -2810,7 +2810,7 @@ export const compareData: Record<string, ComparePageData> = {
         { feature: "Credits expire", competitor: "Never (current pricing page)", bringBack: "Never", winner: "tie" },
         { feature: "Add person to existing photo", competitor: "Product-dependent", bringBack: "Dedicated add-person flow (2 credits)", winner: "bringBack" },
         { feature: "Headcount marketing", competitor: "Up to ~12 faces claimed on public pages", bringBack: "Optimized for clear multi-person studio groups—quality over max N", winner: "competitor" },
-        { feature: "Published media retention", competitor: "Uploads and outputs deleted after 30 days", bringBack: "My Media until you delete", winner: "tie" }
+        { feature: "Published media retention", competitor: "Uploads and outputs deleted after 30 days", bringBack: "Uploads deleted after 30 days; results kept while you use your account", winner: "tie" }
       ]
     },
     aboutCompetitor: {
@@ -2940,7 +2940,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "How many people can I include?", a: "BringBack is tuned for clear multi-person studio groups. Extremely large crowds are harder for every AI tool; quality beats forced maximums. PixReunion markets higher headcounts—compare on your set." },
       { q: "How many credits is a family portrait on BringBack?", a: "2 credits per studio family portrait. Packs: $4.99/4, $9.99/20, $21.99/60. Credits never expire." },
       { q: "Can I make a memorial portrait with someone who passed away?", a: "Yes—use a clear photo of them plus living relatives. Be emotionally prepared to regenerate for likeness. Add-person can place someone into an existing photo." },
-      { q: "Do you retain my family photos?", a: "Generated media stays in My Media until you delete it. Temporary staging is cleaned after processing. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
+      { q: "Do you retain my family photos?", a: "Results stay in My Media while you use your account. The photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { q: "Is BringBack a subscription?", a: "No. One-time credit packs only." },
       { q: "Does BringBack fix blurry sources before merging?", a: "Restore damaged or soft vintage stills first for best results. Do not expect merge alone to invent missing facial detail." },
       { q: "Can I print the result?", a: "Download high-resolution stills for print labs; always preview at 100% for artifacts before ordering large canvas." },
@@ -3128,7 +3128,7 @@ export const compareData: Record<string, ComparePageData> = {
         {
           stepNumber: 3,
           title: "Download and share",
-          description: "Download the restored photo or the finished video from My Media, where results stay until you delete them."
+          description: "Download the restored photo or the finished video from My Media, where results stay while you use your account."
         }
       ]
     },
@@ -3167,7 +3167,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Can I mix black and white with color?", a: "Yes. BringBack lets you choose restore-only or colorize for a vintage source before creating a portrait or video. Kinpict’s memorial page also describes colorizing old scans as part of its blending workflow." },
       { q: "Why do AI family portraits look fake?", a: "Mismatched light, missing contact shadows, scale errors, and identity drift. Better sources and photoreal-focused tools reduce—but do not eliminate—the risk." },
       { q: "What does BringBack cost to get started?", a: "The one-time Starter is $4.99 for 4 credits. Restoration is 1 credit, studio portraits 2, and photo animation 10 credits. The $21.99 Family Pack includes 60 credits." },
-      { q: "Do you delete my photos automatically after generate?", a: "No. Generated media stays in My Media until you delete it so you can re-download. Temporary staging uploads are cleaned when processing completes. See Privacy Policy." },
+      { q: "Do you delete my photos automatically after generate?", a: "No. Results stay in My Media while you use your account, so you can re-download them. The photos you upload are deleted after 30 days. See Privacy Policy." },
       { q: "Is BringBack a subscription?", a: "No." },
       { q: "Can BringBack animate a portrait?", a: "Yes. Photo animation adds gentle motion to one portrait and costs 10 credits." },
       { q: "Does BringBack support pets?", a: "Family projects sometimes include pets depending on the flow and references—check the family portrait product UI for current subject guidance." },

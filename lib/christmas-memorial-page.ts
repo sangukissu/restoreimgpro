@@ -145,7 +145,7 @@ export const MEMORIAL_CONSIDER = [
   },
   {
     title: "Your photos",
-    text: "Pictures you make stay in your account until you delete them, and you can delete them at any time from My Media. We do not use your family photos to train general-purpose AI models.",
+    text: "Pictures you make stay in your account while you use it, and you can delete them at any time from My Media. We do not use your family photos to train general-purpose AI models.",
   },
   {
     title: "Sharing it",

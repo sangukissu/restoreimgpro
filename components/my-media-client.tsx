@@ -489,7 +489,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
         <div className="mt-6 rounded-[24px] bg-surface-2 px-6 py-14 text-center">
           <div className="text-[16px] font-medium text-ink">{total ? "Nothing in this view yet" : "Nothing here yet"}</div>
           <div className="mx-auto mt-1.5 max-w-sm text-[14px] leading-[1.5] text-ink-6">
-            Restored photos, portraits and videos appear here as soon as they&apos;re ready, and stay until you delete them.
+            Restored photos, portraits and videos appear here as soon as they&apos;re ready, and stay while you use your account. After 3 months without a visit, we email you and delete them a week later.
           </div>
           {!total ? (
             <Link href="/dashboard/restore" className={`${BTN_PRIMARY} mx-auto mt-5 !w-auto`}>

@@ -8,7 +8,7 @@ export type FeedbackOption = { value: string; label: string }
 export const OTHER_REASON = "other"
 export const MAX_FEEDBACK_NOTE_LENGTH = 300
 export const MAX_HELP_MESSAGE_LENGTH = 1000
-export const REVIEW_COPY_DAYS = 14
+export const REVIEW_COPY_DAYS = 30
 
 const FACE_CHANGED = { value: "face_changed", label: "A face changed" }
 const FACE_MELTED = { value: "face_melted", label: "A face looks melted" }

@@ -531,7 +531,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
       <Step n={1} title="Add a photo" state="done" />
       <Step n={2} title="Choose a movement" state="done" />
       <Step n={3} title="Animate" state="done">
-        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+        <StepNote>Saved to My Media, where it stays while you use your account.</StepNote>
       </Step>
       <ResultActions>
         <ResultFeedback key={currentGeneration?.id} tool="animate" generationId={currentGeneration?.id} />

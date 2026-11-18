@@ -53,7 +53,7 @@ const faqs = [
   {
     question: "What's the difference between your service and free animation apps?",
     answer:
-      "BringBack offers nine selectable motion presets, pay-once credits, and a My Media account where generated videos remain available until you delete them. Compare output quality, pricing, and each provider's privacy policy before choosing a tool.",
+      "BringBack offers nine selectable motion presets, pay-once credits, and a My Media account where generated videos remain available while you use your account. Compare output quality, pricing, and each provider's privacy policy before choosing a tool.",
   },
   {
     question: "Will the animation add sound to my photo?",

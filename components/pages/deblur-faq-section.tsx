@@ -116,7 +116,7 @@ export default function DeblurFAQSection() {
     {
       question: "Is my data safe during processing?",
       answer:
-        "Photos are processed securely for the feature you request. Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models. See our Privacy Policy.",
+        "Photos are processed securely for the feature you request. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy.",
     },
     {
       question: "What if the results aren't perfect?",

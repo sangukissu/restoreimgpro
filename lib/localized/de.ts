@@ -214,7 +214,7 @@ export const de: LocalizedPageData = {
       },
       {
         question: "Was passiert mit meinen Fotos?",
-        answer: "Ergebnisse bleiben in Ihrem Konto gespeichert, damit Sie sie später herunterladen können, und lassen sich jederzeit unter „My Media“ löschen. Dienstleister für Hosting, Zahlung und KI-Verarbeitung erhalten nur die Daten, die für den Dienst nötig sind. Details finden Sie in unserer Datenschutzerklärung.",
+        answer: "Ergebnisse bleiben in Ihrem Konto gespeichert, damit Sie sie später herunterladen können, und lassen sich jederzeit unter „My Media“ löschen. Hochgeladene Fotos löschen wir nach 30 Tagen. Wenn Sie 3 Monate lang nicht vorbeischauen, schreiben wir Ihnen eine E-Mail und löschen Ihre Ergebnisse eine Woche später. Dienstleister für Hosting, Zahlung und KI-Verarbeitung erhalten nur die Daten, die für den Dienst nötig sind. Details finden Sie in unserer Datenschutzerklärung.",
       },
     ],
   },

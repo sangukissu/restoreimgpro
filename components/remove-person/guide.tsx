@@ -11,7 +11,7 @@ const scenarios = ["Distinct figures standing side-by-side", "Backgrounds with c
 const limitations = ["Tightly overlapping faces holding hands", "Very dense, moving crowds", "Heavily compressed or low-res images"]
 const preservationGuidance = [
   { title: "Original preserved", body: "Your original uploaded image is never overwritten." },
-  { title: "Private media storage", body: "Files stay in your dashboard until you delete them." },
+  { title: "Private media storage", body: "Results stay in your dashboard while you use your account, and the photos you upload are deleted after 30 days." },
   { title: "No AI training", body: "Family photos are never used to train external models." },
   { title: "Non-evidentiary", body: "Edits are for personal keepsakes and archives." },
 ]

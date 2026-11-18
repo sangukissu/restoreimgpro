@@ -104,7 +104,7 @@ const PRINCIPLES = [
   },
   {
     title: "Your photos stay yours",
-    body: "Results stay in My Media until you delete them. Your family photos are not used to train general-purpose AI models.",
+    body: "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. Your family photos are not used to train general-purpose AI models.",
     visual: <MyMedia />,
   },
 ];

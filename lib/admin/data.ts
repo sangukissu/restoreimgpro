@@ -21,6 +21,7 @@ import type {
   QueueRow,
   WebhookRow,
 } from "./types"
+import { deletedLabel } from "./types"
 
 export const PAGE_SIZE = 25
 
@@ -221,7 +222,7 @@ export async function getJob(tool: string, id: string, userId: string): Promise<
   const row = record.data as unknown as Record<string, unknown>
   const { facts, credit } = jobFacts(tool, row)
   const deleted = g.deleted_by_customer_at
-    ? [{ label: "Deleted by customer", value: `${new Date(g.deleted_by_customer_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}, with its files` }]
+    ? [{ label: deletedLabel(g) ?? "Deleted", value: `${new Date(g.deleted_by_customer_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}, with its files` }]
     : []
   return {
     row,

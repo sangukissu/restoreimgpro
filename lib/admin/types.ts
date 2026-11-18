@@ -96,8 +96,15 @@ export type GenerationRow = {
   error_message: string | null
   created_at: string
   updated_at: string | null
-  /** The customer deleted it: its files are gone, the record stays. */
+  /** Its files are gone, the record stays: the customer deleted it, or 3 months without a visit (deleted_reason). */
   deleted_by_customer_at: string | null
+  deleted_reason: "customer" | "inactive" | null
+}
+
+/** How the admin names a generation whose files are gone. */
+export function deletedLabel(g: Pick<GenerationRow, "deleted_by_customer_at" | "deleted_reason">) {
+  if (!g.deleted_by_customer_at) return null
+  return g.deleted_reason === "inactive" ? "Deleted after 3 months away" : "Deleted by customer"
 }
 
 export type EmailLogRow = {

@@ -3,7 +3,8 @@ import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { VideoGenerationError, createError, logError, withErrorHandling } from "@/lib/error-handling"
-import { uploadImageToR2 } from "@/lib/r2"
+import { putR2Object } from "@/lib/r2"
+import { UPLOADS_PREFIX } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 
 // Configure Fal AI client
@@ -162,12 +163,9 @@ export async function POST(request: NextRequest) {
 
     // Upload file to Fal AI storage
     const uploadedFile = await fal.storage.upload(blob)
-    const preservedPosterKey = await uploadImageToR2(
-      buffer,
-      `animation-source-${Date.now()}.${file.type.includes("png") ? "png" : "jpg"}`,
-      user.id,
-      file.type
-    )
+    // Kept with the customer's other uploads for 30 days (lib/media-retention).
+    const preservedPosterKey = `${UPLOADS_PREFIX}${user.id}/${Date.now()}-animation-source.${file.type.includes("png") ? "png" : "jpg"}`
+    await putR2Object(preservedPosterKey, buffer, file.type, "private, max-age=31536000")
 
     // Create initial database record
     const { data: videoGeneration, error: insertError } = await supabase

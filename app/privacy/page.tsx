@@ -36,7 +36,7 @@ export default function PrivacyPage() {
               This policy explains what we collect, why we process it, who helps us run the
               service, and how long different kinds of media are kept.
             </p>
-            <div className="mt-4 text-sm text-ink-6 font-mono tabular-nums">Last updated: July 19, 2026</div>
+            <div className="mt-4 text-sm text-ink-6 font-mono tabular-nums">Last updated: November 18, 2026</div>
           </div>
 
           <div className="plate-corners bg-surface-2 p-2 sm:p-2.5 max-w-4xl mx-auto">
@@ -196,25 +196,36 @@ export default function PrivacyPage() {
                   <section>
                     <h2 className="text-2xl font-medium text-ink mb-4">Retention</h2>
                     <div className="border border-edge/10 bg-surface-2 plate-corners-sm p-6 sm:p-8 mb-6">
-                      <h3 className="font-medium text-ink mb-2">Honest retention (not zero)</h3>
+                      <h3 className="font-medium text-ink mb-2">How long we keep your photos on bringback.pro</h3>
                       <p className="text-ink-5">
-                        We do not claim &quot;zero retention&quot; or automatic deletion of all media
-                        in 30 minutes. Different parts of the pipeline have different lifecycles.
+                        We keep your photos only as long as they are useful to you, and we tell you
+                        before anything you made is deleted. We do not claim &quot;zero
+                        retention&quot;.
                       </p>
                     </div>
                     <ul className="list-disc pl-6 space-y-2 text-ink-5">
                       <li>
-                        <strong>Generated restorations, animations, and reunions:</strong> stored in
-                        your account (My Media) so you can download later; delete anytime
+                        <strong>Your results</strong> (restored photos, portraits, videos and other
+                        pictures you make): kept in My Media while you use your account, so you can
+                        download them again. If you don&apos;t visit for 3 months, we email you, and a
+                        week later we delete them. Any visit keeps them for another 3 months
                       </li>
                       <li>
-                        <strong>Temporary staging uploads:</strong> cleaned by scheduled jobs when
-                        no longer needed for processing
+                        <strong>Photos you upload:</strong> kept for 30 days, so we can look into it
+                        if something goes wrong with a result, then deleted automatically. If you
+                        report a problem with a result, the photos behind it are kept until 30 days
+                        after your report
+                      </li>
+                      <li>
+                        <strong>When you delete something:</strong> deleting a photo or video in My
+                        Media deletes it, and the photos you uploaded for it, straight away. We keep
+                        a short record that it was made (which tool, when, and whether it worked),
+                        without any photos, so our support and statistics stay accurate
                       </li>
                       <li>
                         <strong>Feedback:</strong> ratings, reasons and notes you send us are kept
                         without your photo. If you choose to share a result for review, we keep a
-                        private copy for 14 days and then delete it
+                        private copy for 30 days and then delete it
                       </li>
                       <li>
                         <strong>Support access:</strong> our support staff can open your photos and
@@ -253,7 +264,7 @@ export default function PrivacyPage() {
                     <h2 className="text-2xl font-medium text-ink mb-4">Your rights</h2>
                     <ul className="list-disc pl-6 space-y-2 text-ink-5">
                       <li>Access, correct, or delete personal data where applicable</li>
-                      <li>Export or delete media from My Media</li>
+                      <li>Download or delete your photos and videos from My Media at any time</li>
                       <li>Withdraw analytics/support/media consent</li>
                       <li>Contact us about international transfer questions for your region</li>
                     </ul>

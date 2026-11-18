@@ -313,6 +313,6 @@ export const CHRISTMAS_FAQS: FAQItem[] = [
   },
   {
     question: "Can I use it again next year?",
-    answer: "Yes. Your pictures stay in My Media until you delete them, and unused credits don't expire.",
+    answer: "Yes. Your pictures stay in My Media while you use your account, and unused credits don't expire.",
   },
 ]

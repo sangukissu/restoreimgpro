@@ -2,7 +2,7 @@ import { FEEDBACK_REASONS, HELP_TOPICS, feedbackOptionLabel, isFeedbackTool } fr
 import type { UserDetail } from "./data"
 import { formatDate, formatMoney } from "./format"
 import { jobCost } from "./media"
-import { TOOL_LABELS, type HistoryEvent } from "./types"
+import { TOOL_LABELS, deletedLabel, type HistoryEvent } from "./types"
 
 const FIVE_MINUTES = 5 * 60 * 1000
 
@@ -47,7 +47,7 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
       key: `job${g.tool}${g.id}`,
       at: g.created_at,
       title: failed ? `${tool} failed` : g.state === "stuck" ? `${tool} stuck` : g.state === "in_progress" ? `${tool} running` : tool,
-      detail: [g.error_message, g.deleted_by_customer_at ? "Deleted by customer" : null].filter(Boolean).join(" · ") || undefined,
+      detail: [g.error_message, deletedLabel(g)].filter(Boolean).join(" · ") || undefined,
       credits: g.state === "completed" ? -jobCost(g.tool) : undefined,
       tone: failed ? "bad" : g.state === "stuck" ? "warn" : "idle",
       ref: `job:${g.tool}:${g.id}`,
@@ -55,6 +55,10 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
   }
 
   for (const a of d.audit) {
+    if (a.action === "media.expired") {
+      events.push({ key: `audit${a.id}`, at: a.created_at, title: "Results deleted after 3 months without a visit", tone: "warn" })
+      continue
+    }
     if (a.action === "photos.sent") {
       const count = Number(a.details.count ?? 0)
       events.push({ key: `audit${a.id}`, at: a.created_at, title: `You sent ${count === 1 ? "a photo" : `${count} photos`} to My Media`, tone: "good" })

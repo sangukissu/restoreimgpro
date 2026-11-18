@@ -8,7 +8,7 @@ const BENEFITS = [
   { icon: Search, title: "Smart area detection", description: "Applies stronger denoising to backgrounds while preserving detail in faces and subjects." },
   { icon: Palette, title: "Color accuracy", description: "Maintains original colors and tones while removing color noise and digital artifacts." },
   { icon: Shield, title: "Edge preservation", description: "Keeps edges and contours sharp while smoothing out unwanted grain." },
-  { icon: Lock, title: "Private by default", description: "Generated media stays in your account until you delete it. See our Privacy Policy for processors and retention." },
+  { icon: Lock, title: "Private by default", description: "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. See our Privacy Policy for processors and retention." },
 ]
 
 export default function DenoiseFeaturesSection() {

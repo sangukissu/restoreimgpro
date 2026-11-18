@@ -21,9 +21,9 @@ async function collectR2Keys(userId: string): Promise<string[]> {
   const keys: string[] = []
   const candidateTables = [
     { table: "image_restorations", columns: ["restored_image_url", "original_image_url"] },
-    { table: "family_portraits", columns: ["composed_image_url"] },
-    { table: "add_person_generations", columns: ["composed_image_url"] },
-    { table: "remove_person_generations", columns: ["result_image_url"] },
+    { table: "family_portraits", columns: ["composed_image_url", "input_keys"] },
+    { table: "add_person_generations", columns: ["composed_image_url", "input_keys"] },
+    { table: "remove_person_generations", columns: ["result_image_url", "input_keys"] },
     { table: "nostalgic_hug_generations", columns: ["sofa_image_url", "hug_image_url", "video_url"] },
     { table: "video_generations", columns: ["original_image_url", "video_url"] },
     { table: "product_feedback", columns: ["review_key"] },
@@ -37,10 +37,13 @@ async function collectR2Keys(userId: string): Promise<string[]> {
     if (error) continue
     for (const row of data || []) {
       for (const col of columns) {
-        const value = (row as unknown as Record<string, unknown>)[col]
-        // Older rows can hold full URLs on other hosts; only bare keys live in R2.
-        if (typeof value === "string" && value.length > 0 && !/^https?:\/\//.test(value)) {
-          keys.push(value)
+        const raw = (row as unknown as Record<string, unknown>)[col]
+        // input_keys holds a list; the other columns one value.
+        for (const value of Array.isArray(raw) ? raw : [raw]) {
+          // Older rows can hold full URLs on other hosts; only bare keys live in R2.
+          if (typeof value === "string" && value.length > 0 && !/^https?:\/\//.test(value)) {
+            keys.push(value)
+          }
         }
       }
     }

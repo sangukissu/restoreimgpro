@@ -45,7 +45,7 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
   {
     question: "Are my photos kept private?",
     answer:
-      "Photos are processed only for the tool you choose. Results stay in My Media until you delete them. Your family photos are not used to train general-purpose AI models.",
+      "Photos are processed only for the tool you choose. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. Your family photos are not used to train general-purpose AI models.",
   },
   {
     question: "Can I get a refund?",

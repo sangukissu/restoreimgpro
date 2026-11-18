@@ -216,7 +216,7 @@ export const es: LocalizedPageData = {
       },
       {
         question: "¿Qué pasa con mis fotos después?",
-        answer: "Los resultados se guardan en tu cuenta para que puedas descargarlos más tarde, y puedes borrarlos cuando quieras desde «My Media». Los proveedores de alojamiento, pagos e IA solo tratan los datos necesarios para prestar el servicio. Más detalles en nuestra política de privacidad.",
+        answer: "Los resultados se guardan en tu cuenta para que puedas descargarlos más tarde, y puedes borrarlos cuando quieras desde «My Media». Las fotos que subes se borran a los 30 días. Si no entras en 3 meses, te enviamos un correo y borramos tus resultados una semana después. Los proveedores de alojamiento, pagos e IA solo tratan los datos necesarios para prestar el servicio. Más detalles en nuestra política de privacidad.",
       },
     ],
   },

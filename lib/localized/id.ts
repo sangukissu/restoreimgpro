@@ -224,7 +224,7 @@ export const id: LocalizedPageData = {
       },
       {
         question: "Apa yang terjadi dengan foto saya?",
-        answer: "Hasil disimpan di akun Anda supaya bisa diunduh lagi nanti, dan bisa dihapus kapan saja di menu «My Media». Penyedia hosting, pembayaran, dan pemrosesan AI hanya menerima data yang diperlukan agar layanan berjalan. Detailnya ada di kebijakan privasi kami.",
+        answer: "Hasil disimpan di akun Anda supaya bisa diunduh lagi nanti, dan bisa dihapus kapan saja di menu «My Media». Foto yang Anda unggah dihapus setelah 30 hari. Jika Anda tidak berkunjung selama 3 bulan, kami mengirim email lalu menghapus hasil Anda seminggu kemudian. Penyedia hosting, pembayaran, dan pemrosesan AI hanya menerima data yang diperlukan agar layanan berjalan. Detailnya ada di kebijakan privasi kami.",
       },
     ],
   },

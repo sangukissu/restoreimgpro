@@ -906,7 +906,7 @@ export default function FamilyPortraitClient({
         <Step n={1} title="Who's in it" state="done" />
         <Step n={2} title="Setting" state="done" />
         <Step n={3} title="Clothes and shape" state="done">
-          <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+          <StepNote>Saved to My Media, where it stays while you use your account.</StepNote>
         </Step>
         <ResultActions>
           <ResultFeedback key={familyPortraitId} tool="family_portrait" generationId={familyPortraitId} />

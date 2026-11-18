@@ -576,7 +576,7 @@ export default function RemovePersonClient({
       <Step n={1} title="Add a photo" state="done" />
       <Step n={2} title="Paint over what to remove" state="done" />
       <Step n={3} title="Remove it" state="done">
-        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+        <StepNote>Saved to My Media, where it stays while you use your account.</StepNote>
       </Step>
       <ResultActions>
         <ResultFeedback key={generationId} tool="remove_person" generationId={generationId} />

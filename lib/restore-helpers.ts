@@ -70,7 +70,8 @@ export async function preserveOriginalForComparison(
   filename: string,
 ) {
   const extension = mime.getExtension(mime.getType(sourceKey) || "") || filename.split(".").pop() || "png"
-  const destinationKey = `temp/restorations/${userId}/originals/${batchId}/${index}-${Date.now()}-${cleanFilename(filename)}.${extension}`
+  // Kept with the customer's other uploads for 30 days (lib/media-retention), so it's there if they report a problem.
+  const destinationKey = `inputs/${userId}/${Date.now()}-restore-${batchId.slice(0, 8)}-${index}-${cleanFilename(filename)}.${extension}`
   return copyR2Object(sourceKey, destinationKey)
 }
 

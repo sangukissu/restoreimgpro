@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
 import { uploadR2ObjectToFal, validateOwnedTempRemovePersonKey } from "@/lib/restore-helpers"
+import { keepUpload } from "@/lib/media-retention"
 import { changeCredits, recordFailedGeneration } from "@/lib/credits"
 
 fal.config({
@@ -83,6 +84,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image key" }, { status: 400 })
     }
 
+    // The upload, kept 30 days so a problem with the result can be looked into.
+    const kept = await keepUpload(markedPhoto, user.id)
+    const inputKeys = kept ? [kept] : []
+
     let falUrl: string
     try {
       falUrl = await uploadR2ObjectToFal(markedPhoto)
@@ -94,7 +99,7 @@ export async function POST(req: NextRequest) {
     }
 
     const recordFailure = (reason: string) =>
-      recordFailedGeneration("remove_person_generations", user.id, reason, { instruction: instruction || null, aspect_ratio: aspectRatio })
+      recordFailedGeneration("remove_person_generations", user.id, reason, { instruction: instruction || null, aspect_ratio: aspectRatio, input_keys: inputKeys })
 
     let falOutput: any
     try {
@@ -155,6 +160,7 @@ export async function POST(req: NextRequest) {
         result_image_url: finalImageKey,
         instruction: instruction || null,
         aspect_ratio: aspectRatio,
+        input_keys: inputKeys,
         status: "completed",
       })
       .select("id")

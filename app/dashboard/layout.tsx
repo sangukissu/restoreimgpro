@@ -1,12 +1,14 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { createClient } from "@/utils/supabase/server"
 import { Suspense } from "react"
 import { WorkspaceSkeleton } from "@/components/workspace/skeletons"
 import PaymentController from "@/components/dashboard/payment-controller"
 import { TrustpilotReviewPrompt } from "@/components/trustpilot-review-prompt"
 import { getDashboardIdentity } from "@/lib/auth/dashboard-identity"
+import { noteVisit } from "@/lib/media-retention"
 import { SignupTracker } from "@/components/analytics/signup-tracker"
 
 // Dashboard hosts interactive tool flows, chat/dialogue states and user sessions.
@@ -29,6 +31,9 @@ export default async function DashboardLayout({
   if (!user) {
     redirect("/login")
   }
+
+  // Any visit keeps their results for another 3 months (lib/media-retention). After the page is sent, so it never slows it.
+  after(() => noteVisit(user.id))
 
   const layoutUser = {
     name: user.email?.split("@")[0] || "User",

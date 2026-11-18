@@ -33,7 +33,7 @@ export default function AnimateFAQSection() {
     },
     {
       question: "Are my photos stored on your servers?",
-      answer: "No, your photos are processed securely and are not permanently stored on our servers. They are automatically deleted after processing is complete."
+      answer: "Only for as long as you need them. The photo you upload is deleted after 30 days. Your video stays in My Media while you use your account; after 3 months without a visit we email you, then delete it a week later. You can delete it yourself at any time."
     },
     {
       question: "Can I download the animated videos?",

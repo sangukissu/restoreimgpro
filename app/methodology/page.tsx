@@ -166,10 +166,10 @@ export default function MethodologyPage() {
                   <Link href="/privacy" className={INLINE_LINK}>
                     Privacy Policy
                   </Link>
-                  : processing for the requested feature; generated media in the user account until
-                  deleted; temporary staging cleaned when processing completes; no general-purpose model
-                  training on family photos. We do not claim zero retention or auto-delete of My Media
-                  outputs.
+                  : processing for the requested feature; uploads deleted after 30 days; results kept in
+                  My Media while the account is used, and deleted a week after an email once it has gone
+                  3 months without a visit; no general-purpose model training on family photos. We do
+                  not claim zero retention.
                 </p>
               </section>
 

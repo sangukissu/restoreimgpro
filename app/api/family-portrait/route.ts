@@ -4,6 +4,7 @@ import mime from 'mime'
 import { createClient } from '@/utils/supabase/server'
 import { supabaseAdmin } from '@/utils/supabase/admin'
 import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
+import { keepUpload } from '@/lib/media-retention'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
@@ -151,6 +152,8 @@ export async function POST(req: NextRequest) {
 
     // Upload all input images to Fal storage to obtain stable URLs
     const uploadedUrls: string[] = []
+    // The uploads, kept 30 days so a problem with the portrait can be looked into.
+    const inputKeys: string[] = []
     for (const img of images) {
       try {
         if (typeof img === 'string') {
@@ -181,6 +184,8 @@ export async function POST(req: NextRequest) {
             uploadedUrls.push(url)
 
             if (tempKey) {
+              const kept = await keepUpload(tempKey, user.id)
+              if (kept) inputKeys.push(kept)
               try {
                 await deleteR2Object(tempKey)
               } catch (cleanupErr) {
@@ -243,7 +248,7 @@ export async function POST(req: NextRequest) {
     })
 
     const recordFailure = (reason: string) =>
-      recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length })
+      recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length, input_keys: inputKeys })
 
     // Compose the uploaded identity references with GPT Image 2.6 Sunburst.
     let falOutput: any
@@ -319,6 +324,7 @@ export async function POST(req: NextRequest) {
         composed_image_url: finalImageUrl,
         aspect_ratio: aspectRatio,
         input_image_count: images.length,
+        input_keys: inputKeys,
         status: 'completed',
       })
       .select('id')

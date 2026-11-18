@@ -221,7 +221,7 @@ export const ptBr: LocalizedPageData = {
       },
       {
         question: "O que acontece com as minhas fotos depois?",
-        answer: "Os resultados ficam guardados na sua conta para você baixar quando quiser, e você pode apagar tudo a qualquer momento em «My Media». Os fornecedores de hospedagem, pagamento e IA só tratam os dados necessários para o serviço funcionar. Detalhes na nossa política de privacidade.",
+        answer: "Os resultados ficam guardados na sua conta para você baixar quando quiser, e você pode apagar tudo a qualquer momento em «My Media». As fotos que você envia são apagadas após 30 dias. Se você ficar 3 meses sem visitar, enviamos um e-mail e apagamos seus resultados uma semana depois. Os fornecedores de hospedagem, pagamento e IA só tratam os dados necessários para o serviço funcionar. Detalhes na nossa política de privacidade.",
       },
     ],
   },

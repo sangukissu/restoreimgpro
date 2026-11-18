@@ -312,7 +312,7 @@ export default function AddPersonClient({
       <Step n={1} title="Add the family photo" state="done" />
       <Step n={2} title="Add the person" state="done" />
       <Step n={3} title="Choose where they stand" state="done">
-        <StepNote>Saved to My Media, where it stays until you delete it.</StepNote>
+        <StepNote>Saved to My Media, where it stays while you use your account.</StepNote>
       </Step>
       <ResultActions>
         <ResultFeedback key={generationId} tool="add_person" generationId={generationId} />

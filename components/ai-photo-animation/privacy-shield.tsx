@@ -19,7 +19,7 @@ export function AIAnimationPrivacy() {
                 Your Memories Stay Private
                 </h2>
                 <h3 className="text-xl text-gray-300 leading-relaxed mb-8">
-                    Generated media stays in your account until you delete it. We do not use your family photos to train general-purpose AI models.
+                    Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models.
                 </h3>
             </div>
 

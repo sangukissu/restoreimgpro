@@ -45,11 +45,11 @@ export const DASHBOARD_CTA = {
 /** Honest privacy language — do not promise 30-minute deletion until the full pipeline meets it. */
 export const PRIVACY_COPY = {
   short:
-    "Photos are processed securely for the feature you request. Generated files stay in your account until you delete them. We do not use your family photos to train general-purpose AI models.",
+    "Photos are processed securely for the feature you request. Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models.",
   faq:
-    "We process uploads to deliver the feature you requested (restore, animate, reunite, etc.). Generated media is stored in your account so you can download it later; you can delete media anytime from My Media. Third-party processors (hosting, payments, AI inference) handle data only as needed to run the service. See our Privacy Policy for processors and retention details.",
+    "We process uploads to deliver the feature you requested (restore, animate, reunite, etc.). Results stay in My Media while you use your account, so you can download them later; after 3 months without a visit we email you, and a week later we delete them. The photos you upload are deleted after 30 days, and you can delete anything yourself at any time from My Media. Third-party processors (hosting, payments, AI inference) handle data only as needed to run the service. See our Privacy Policy for processors and retention details.",
   noZeroRetention:
-    "We do not claim zero retention. Temporary processing and generated outputs have different lifecycles.",
+    "We do not claim zero retention. Uploads are kept 30 days; results stay while you use your account.",
 } as const
 
 export const LIMITATIONS_COPY = {

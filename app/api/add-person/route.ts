@@ -6,6 +6,7 @@ import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
 import { uploadR2ObjectToFal, validateOwnedTempAddPersonKey } from "@/lib/restore-helpers"
+import { keepUpload } from "@/lib/media-retention"
 import { changeCredits, recordFailedGeneration } from "@/lib/credits"
 import {
   MAX_PEOPLE_IN_PHOTO,
@@ -256,6 +257,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image key" }, { status: 400 })
     }
 
+    // The uploads, kept 30 days so a problem with the result can be looked into.
+    const inputKeys = (await Promise.all([keepUpload(basePhoto, user.id), keepUpload(personPhoto, user.id)])).filter((k): k is string => !!k)
+
     let uploadedUrls: string[]
     try {
       uploadedUrls = await Promise.all([
@@ -358,7 +362,7 @@ export async function POST(req: NextRequest) {
     }
 
     const recordFailure = (reason: string) =>
-      recordFailedGeneration("add_person_generations", user.id, reason, { placement, context: context || null, aspect_ratio: aspectRatio })
+      recordFailedGeneration("add_person_generations", user.id, reason, { placement, context: context || null, aspect_ratio: aspectRatio, input_keys: inputKeys })
 
     let falOutput: any
     try {
@@ -435,6 +439,7 @@ export async function POST(req: NextRequest) {
         placement,
         context: context || null,
         aspect_ratio: aspectRatio,
+        input_keys: inputKeys,
         status: "completed",
       })
       .select("id")

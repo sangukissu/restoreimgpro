@@ -232,7 +232,7 @@ Every control, option, number and limit you draw or write must exist in the prod
   - The result is a new commemorative portrait, not a historical photograph.
 - **Add a person / Remove a person:** 2 credits each. Remove works by painting over the area.
 - **Nostalgic Hug:** 19 credits; two photos (theirs, yours); the result appears in My Media.
-- **Results** stay in My Media until deleted. Family photos are not used to train general-purpose AI models.
+- **Results** stay in My Media while the customer uses their account; after 3 months without a visit we email them, then delete the results a week later. **Uploads** are deleted after 30 days. Family photos are not used to train general-purpose AI models.
 - **Never mention or link:**
   - The **Family Memory Book**, keepsakes or **Digital Frames**. These are retired; `/family-memory-book` returns 410.
   - "Archival grade" or "4K" claims, made-up stats ("142,800+ restored", "99.9%"), or fake testimonials.

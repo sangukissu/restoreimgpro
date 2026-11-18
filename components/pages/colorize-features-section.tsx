@@ -8,7 +8,7 @@ const FEATURES = [
   { title: "Smart Object Recognition", description: "Identifies clothing, backgrounds, and objects to apply contextually accurate colors.", icon: Search },
   { title: "Vibrant Color Palette", description: "Uses rich, natural colors that bring life to photos without looking artificial or oversaturated.", icon: Palette },
   { title: "Detail Preservation", description: "Maintains all original details, textures, and contrast while adding beautiful color.", icon: Shield },
-  { title: "Privacy Protection", description: "Generated media stays in your account until you delete it. We do not use family photos to train general-purpose AI models.", icon: Lock },
+  { title: "Privacy Protection", description: "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models.", icon: Lock },
 ]
 
 export default function ColorizeFeaturesSection() {
