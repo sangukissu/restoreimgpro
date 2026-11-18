@@ -96,6 +96,8 @@ export type GenerationRow = {
   error_message: string | null
   created_at: string
   updated_at: string | null
+  /** The customer deleted it: its files are gone, the record stays. */
+  deleted_by_customer_at: string | null
 }
 
 export type EmailLogRow = {

@@ -219,6 +219,10 @@ export async function getJob(tool: string, id: string, userId: string): Promise<
   if (!generation.data || !record.data) return null
   const g = generation.data as GenerationRow
   const row = record.data as unknown as Record<string, unknown>
+  const { facts, credit } = jobFacts(tool, row)
+  const deleted = g.deleted_by_customer_at
+    ? [{ label: "Deleted by customer", value: `${new Date(g.deleted_by_customer_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}, with its files` }]
+    : []
   return {
     row,
     job: {
@@ -230,7 +234,8 @@ export async function getJob(tool: string, id: string, userId: string): Promise<
       updated_at: g.updated_at,
       error_message: g.error_message,
       cost: jobCost(tool),
-      ...jobFacts(tool, row),
+      facts: [...deleted, ...facts],
+      credit,
     },
   }
 }

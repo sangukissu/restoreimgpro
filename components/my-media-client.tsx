@@ -98,6 +98,15 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
       })
     }
 
+    // A row the customer deleted is kept as a record with its files gone; it leaves the screen, never comes back.
+    const forgetIfDeleted = (row: unknown) => {
+      const r = row as { id?: string; deleted_by_customer_at?: string | null } | null
+      if (!r?.id || !r.deleted_by_customer_at) return false
+      setMediaImages((current) => current.filter((item) => item.id !== r.id))
+      setMediaVideos((current) => current.filter((item) => item.id !== r.id))
+      return true
+    }
+
     const channel = supabase
       .channel(`my-media-${user.id}`)
       .on(
@@ -117,6 +126,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status?: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }
@@ -147,6 +157,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status?: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }
@@ -177,6 +188,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }
@@ -213,6 +225,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }
@@ -243,6 +256,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }
@@ -273,6 +287,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
             status: string
           }
 
+          if (forgetIfDeleted(payload.new)) return
           if (!record?.id) {
             return
           }

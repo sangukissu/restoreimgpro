@@ -244,6 +244,7 @@ export function GenerationsView({ result, users, state, tool, filters, now }: { 
                     <span className="block text-[15px] leading-5 text-ink">{toolName(g.tool)}</span>
                     <span className="block truncate text-[13.5px] leading-[18px] text-ink-5">{users.get(g.user_id)?.email ?? shortId(g.user_id)}</span>
                     {g.error_message && <span className="block truncate text-[13px] leading-[18px] text-red-600">{g.error_message}</span>}
+                    {g.deleted_by_customer_at && <span className="block text-[13px] leading-[18px] text-ink-6">Deleted by customer</span>}
                   </span>
                   <span className="shrink-0 text-[13px] tabular-nums text-ink-6">{timeAgo(g.created_at, now)}</span>
                 </RowLink>

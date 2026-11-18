@@ -29,6 +29,7 @@ export default async function MyMediaPage({
     .from("video_generations")
     .select("id, video_url, preset_name, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .order("created_at", { ascending: false });
 
   // Fetch Nostalgic Hug videos
@@ -36,6 +37,7 @@ export default async function MyMediaPage({
     .from("nostalgic_hug_generations")
     .select("id, video_url, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .order("created_at", { ascending: false });
 
   // Fetch Image Restorations — only completed rows with a real output URL.
@@ -44,6 +46,7 @@ export default async function MyMediaPage({
     .from("image_restorations")
     .select("id, restored_image_url, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .eq("status", "completed")
     .not("restored_image_url", "is", null)
     .order("created_at", { ascending: false });
@@ -53,6 +56,7 @@ export default async function MyMediaPage({
     .from("family_portraits")
     .select("id, composed_image_url, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .eq("status", "completed")
     .order("created_at", { ascending: false });
 
@@ -61,6 +65,7 @@ export default async function MyMediaPage({
     .from("add_person_generations")
     .select("id, composed_image_url, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .eq("status", "completed")
     .order("created_at", { ascending: false });
 
@@ -69,6 +74,7 @@ export default async function MyMediaPage({
     .from("remove_person_generations")
     .select("id, result_image_url, created_at, status")
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .eq("status", "completed")
     .order("created_at", { ascending: false });
 

@@ -34,6 +34,7 @@ export default async function AnimatePage({
     .select("id, status, original_image_url, preset_id, preset_name, created_at")
     .eq("user_id", user.id)
     .in("status", ["uploading", "generating"])
+    .is("deleted_by_customer_at", null)
     .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString())
     .order("created_at", { ascending: false })
     .limit(1)

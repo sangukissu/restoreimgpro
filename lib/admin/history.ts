@@ -47,7 +47,7 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
       key: `job${g.tool}${g.id}`,
       at: g.created_at,
       title: failed ? `${tool} failed` : g.state === "stuck" ? `${tool} stuck` : g.state === "in_progress" ? `${tool} running` : tool,
-      detail: g.error_message ?? undefined,
+      detail: [g.error_message, g.deleted_by_customer_at ? "Deleted by customer" : null].filter(Boolean).join(" · ") || undefined,
       credits: g.state === "completed" ? -jobCost(g.tool) : undefined,
       tone: failed ? "bad" : g.state === "stuck" ? "warn" : "idle",
       ref: `job:${g.tool}:${g.id}`,

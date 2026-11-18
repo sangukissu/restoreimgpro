@@ -20,6 +20,7 @@ export async function GET(
     .from("image_restorations")
     .select("id, user_id, restored_image_url")
     .eq("id", id)
+    .is("deleted_by_customer_at", null)
     .single()
 
   if (restorationError || !restoration) {

@@ -1,32 +1,18 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { deleteImageFromR2 } from "@/lib/r2";
 import { createClient } from "@/utils/supabase/server";
+import { deleteCustomerMedia, type MediaTable } from "@/lib/media-deletion";
 
-const imageSources = {
-  restoration: {
-    table: "image_restorations",
-    urlColumn: "restored_image_url",
-  },
-  "family-portrait": {
-    table: "family_portraits",
-    urlColumn: "composed_image_url",
-  },
-  "add-person": {
-    table: "add_person_generations",
-    urlColumn: "composed_image_url",
-  },
-  "remove-person": {
-    table: "remove_person_generations",
-    urlColumn: "result_image_url",
-  },
-} as const;
+const imageSources: Record<string, MediaTable> = {
+  restoration: "image_restorations",
+  "family-portrait": "family_portraits",
+  "add-person": "add_person_generations",
+  "remove-person": "remove_person_generations",
+};
 
-type ImageSourceType = keyof typeof imageSources;
-
-function isImageSourceType(value: unknown): value is ImageSourceType {
-  return typeof value === "string" && value in imageSources;
-}
-
+/**
+ * "Delete this photo" in My Media. The photo and the customer's own upload behind it are deleted from storage now;
+ * the row stays as a record of the generation ("Deleted by customer") and is never shown to them again.
+ */
 export async function DELETE(req: NextRequest) {
   try {
     const supabase = await createClient();
@@ -41,37 +27,29 @@ export async function DELETE(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}));
     const id = typeof body?.id === "string" ? body.id : "";
-    const sourceType = body?.sourceType;
+    const table = typeof body?.sourceType === "string" ? imageSources[body.sourceType] : undefined;
 
-    if (!id || !isImageSourceType(sourceType)) {
+    if (!id || !table) {
       return NextResponse.json({ error: "Invalid media item" }, { status: 400 });
     }
 
-    const source = imageSources[sourceType];
+    // Their own session decides whether this is theirs.
     const { data: record, error: fetchError } = await supabase
-      .from(source.table)
-      .select(source.urlColumn)
+      .from(table)
+      .select("id")
       .eq("id", id)
       .eq("user_id", user.id)
-      .single();
+      .is("deleted_by_customer_at", null)
+      .maybeSingle();
 
     if (fetchError || !record) {
       return NextResponse.json({ error: "Media item not found" }, { status: 404 });
     }
 
-    const imageKey = (record as Record<string, unknown>)[source.urlColumn];
-    if (typeof imageKey === "string" && imageKey.startsWith("images/")) {
-      await deleteImageFromR2(imageKey);
-    }
-
-    const { error: deleteError } = await supabase
-      .from(source.table)
-      .delete()
-      .eq("id", id)
-      .eq("user_id", user.id);
-
-    if (deleteError) {
-      return NextResponse.json({ error: "Failed to delete media item" }, { status: 500 });
+    const { failures } = await deleteCustomerMedia(user.id, table, [id]);
+    if (failures.length > 0) {
+      // Hidden from them already; the file that failed keeps its link so it can be cleaned up.
+      console.error("[delete-media] file cleanup incomplete", { id, failures });
     }
 
     return NextResponse.json({ success: true });

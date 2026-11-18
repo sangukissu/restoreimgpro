@@ -145,6 +145,7 @@ export async function POST(request: NextRequest) {
     .select("id, user_id, status, restored_image_url, original_image_url, error_message, fal_request_id")
     .eq("user_id", user.id)
     .in("id", ids)
+    .is("deleted_by_customer_at", null)
 
   if (error) {
     return NextResponse.json({ error: "Unable to fetch restorations" }, { status: 500 })

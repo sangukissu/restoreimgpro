@@ -378,6 +378,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
         .from("image_restorations")
         .select("id, status, restored_image_url, original_image_url, error_message")
         .in("id", trackedRestorationIds)
+        .is("deleted_by_customer_at", null)
 
       if (Array.isArray(data)) {
         for (const restoration of data) {

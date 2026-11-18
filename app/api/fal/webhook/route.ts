@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     if (type === "restoration") {
       const { data: restoration, error: fetchError } = await supabase
         .from("image_restorations")
-        .select("id, user_id, status, restored_image_url, fal_request_id")
+        .select("id, user_id, status, restored_image_url, fal_request_id, deleted_by_customer_at")
         .eq("id", generationId)
         .single();
 
@@ -162,6 +162,12 @@ export async function POST(request: NextRequest) {
 
       if (restoration.status === "completed" || !!restoration.restored_image_url) {
         return NextResponse.json({ success: true, message: "Already completed" });
+      }
+
+      // Deleted by the customer while it ran: mark it finished, store nothing.
+      if (restoration.deleted_by_customer_at && !webhook.payloadError) {
+        await supabase.from("image_restorations").update({ status: "completed", updated_at: new Date().toISOString() }).eq("id", restoration.id);
+        return NextResponse.json({ success: true, message: "Deleted by customer" });
       }
 
       if (webhook.payloadError) {
@@ -226,7 +232,7 @@ export async function POST(request: NextRequest) {
 
       const { data: generation, error: fetchError } = await supabase
         .from("video_generations")
-        .select("id, user_id, status, video_url")
+        .select("id, user_id, status, video_url, deleted_by_customer_at")
         .eq("id", generationId)
         .single();
 
@@ -243,6 +249,12 @@ export async function POST(request: NextRequest) {
 
       if (generation.status === "completed" || !!generation.video_url) {
         return NextResponse.json({ success: true, message: "Already completed" });
+      }
+
+      // Deleted by the customer while it ran: mark it finished, store nothing.
+      if (generation.deleted_by_customer_at) {
+        await supabase.from("video_generations").update({ status: "completed", updated_at: new Date().toISOString() }).eq("id", generation.id);
+        return NextResponse.json({ success: true, message: "Deleted by customer" });
       }
 
       const videoBuffer = await downloadVideoFromUrl(videoUrl);

@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
     .select(`id, status, ${source.column}`)
     .eq("id", generationId)
     .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
     .maybeSingle()
   if (generationError) return NextResponse.json({ error: "Could not save feedback" }, { status: 500 })
   if (!generation) return NextResponse.json({ error: "Result not found" }, { status: 404 })
