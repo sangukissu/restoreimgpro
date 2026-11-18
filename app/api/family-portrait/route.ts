@@ -202,13 +202,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Who is in each photo. Normally this is the list the customer confirmed in "Who's in it" (one Gemini call,
-    // made before generating, so none is needed here). If the browser sent none, look now with one call; if that
-    // fails too, count faces per photo as before and let the prompt use generic photo lines.
+    // Who is in each photo: the list the customer confirmed in "Who's in it", from the photo check or filled in by
+    // hand when the check failed, so no Gemini call is needed here. Only an older page sends none; then look now,
+    // and if that fails too, use the counts the page sent and generic photo lines.
     let cast = parseCast(rawCast, uploadedUrls.length)
     if (!cast) {
       const compressed = await Promise.all(uploadedUrls.map(fetchAndCompressImage)).catch(() => null)
-      cast = compressed ? await describePortraitPhotos(compressed) : null
+      cast = compressed ? (await describePortraitPhotos(compressed)).photos : null
     }
     let subjectsInPhotos: number
     if (cast) {

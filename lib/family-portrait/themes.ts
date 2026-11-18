@@ -262,7 +262,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "beside a backyard swimming pool with a stone edge and a green garden behind",
     outfit: "Swimwear with light cover-ups in navy, white and aqua.",
     lighting: "bright midday daylight.",
-    compositionHint: "They sit together on the pool edge with their feet in the water",
+    compositionHint: "They sit close together on the pool edge",
     look: "phone",
   },
   {

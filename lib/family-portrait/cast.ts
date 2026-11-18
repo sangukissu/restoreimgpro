@@ -1,43 +1,71 @@
 /**
  * Who is in each family portrait reference photo. Written by the photo check (one Gemini call, only for
- * customers with credits), adjusted by the customer in "Who's in it", then sent with the generation request.
+ * customers with credits), then labelled and corrected by the customer in "Who's in it", then sent with the
+ * generation request. If the check fails, the customer fills it in by hand, so the prompt never guesses.
  * No server-only imports here: the browser and the API both use these rules.
  */
 
 import { MAX_PORTRAIT_SUBJECTS } from "./themes"
 
+/** Roles a customer can give a person. They go into the prompt as the customer's own words. */
+export const PERSON_ROLES = [
+  "Mom",
+  "Dad",
+  "Grandma",
+  "Grandpa",
+  "Daughter",
+  "Son",
+  "Baby",
+  "Sister",
+  "Brother",
+  "Aunt",
+  "Uncle",
+  "Partner",
+  "Friend",
+] as const
+export type PersonRole = (typeof PERSON_ROLES)[number]
+
+/** Couples the prompt can safely pose together, because the roles say so. */
+const COUPLES: [PersonRole, PersonRole][] = [
+  ["Mom", "Dad"],
+  ["Grandma", "Grandpa"],
+  ["Aunt", "Uncle"],
+]
+
 export interface CastPerson {
-  /** Same letter in two photos means the check thinks it's the same person. */
+  /** Same id in two photos means the check thinks it's the same person. Customer-added people start with "M". */
   id: string
-  /** Short label of plainly visible details, e.g. "a man with a dark beard and a black cap". Never an age. */
+  /** Short label of plainly visible details from the check, e.g. "a person with a dark beard". Empty if added by hand. */
   who: string
+  role?: PersonRole
   sunglasses: boolean
   /** Face is small, blurry or partly hidden. */
   unclear: boolean
+  /** The customer added this person; the check didn't find them. */
+  added?: boolean
+  /** The check thinks this person might also be in that photo (1-based). Only a hint: never merged automatically. */
+  maybeSameAs?: number
 }
 
 export interface CastPhoto {
   /** Every face in the photo, background strangers included. */
   faces: number
-  /** The people the photo is clearly of, left to right. */
+  /** The people to include from this photo. From the check left to right, then anyone the customer added. */
   people: CastPerson[]
   pets: string[]
-  /** The customer's own count for this photo, from +/– or "It's a person". Overrides `people` for the total. */
-  peopleOverride?: number
   /** The customer said this photo's people are not the same as a look-alike in another photo. */
   distinct?: boolean
 }
 
 const keyFor = (photoIndex: number, photo: CastPhoto, person: CastPerson) =>
-  photo.distinct ? `${photoIndex}:${person.id}` : person.id
+  photo.distinct || person.added ? `${photoIndex}:${person.id}` : person.id
 
 /** Earlier photo number (1-based) holding the same person, if this photo only repeats someone. */
 export function repeatsPhoto(photos: CastPhoto[], index: number): number | null {
   const photo = photos[index]
-  if (!photo || photo.distinct || typeof photo.peopleOverride === "number" || photo.people.length === 0) return null
+  if (!photo || photo.distinct || photo.people.length === 0 || photo.people.some((p) => p.added)) return null
   for (let i = 0; i < index; i++) {
     const earlier = photos[i]
-    if (typeof earlier.peopleOverride === "number") continue
     if (photo.people.every((p) => earlier.people.some((e) => keyFor(i, earlier, e) === keyFor(index, photo, p)))) return i + 1
   }
   return null
@@ -46,23 +74,18 @@ export function repeatsPhoto(photos: CastPhoto[], index: number): number | null 
 /** People and pets in the finished portrait: each person once, even if they are in two photos. */
 export function castTotals(photos: CastPhoto[]): { people: number; pets: number } {
   const seen = new Set<string>()
-  let people = 0
   let pets = 0
   photos.forEach((photo, index) => {
     pets += photo.pets.length
-    if (typeof photo.peopleOverride === "number") {
-      people += photo.peopleOverride
-      return
-    }
-    for (const person of photo.people) {
-      const key = keyFor(index, photo, person)
-      if (!seen.has(key)) {
-        seen.add(key)
-        people += 1
-      }
-    }
+    for (const person of photo.people) seen.add(keyFor(index, photo, person))
   })
-  return { people, pets }
+  return { people: seen.size, pets }
+}
+
+/** Couples among the labelled roles, e.g. [["Mom","Dad"]]. Only these may be posed as a couple. */
+export function labelledCouples(photos: CastPhoto[]): [PersonRole, PersonRole][] {
+  const roles = new Set(photos.flatMap((photo) => photo.people.map((p) => p.role).filter(Boolean)))
+  return COUPLES.filter(([a, b]) => roles.has(a) && roles.has(b))
 }
 
 const cleanText = (value: unknown, max: number) =>
@@ -89,6 +112,13 @@ const clampInt = (value: unknown, min: number, max: number) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min
 }
 
+const isRole = (value: unknown): value is PersonRole => typeof value === "string" && (PERSON_ROLES as readonly string[]).includes(value)
+
+/** An empty entry for each photo, for the customer to fill in when the check couldn't. */
+export function emptyCast(photoCount: number): CastPhoto[] {
+  return Array.from({ length: photoCount }, () => ({ faces: 0, people: [], pets: [] }))
+}
+
 /**
  * Reads a cast from untrusted JSON (the Gemini answer, or the browser's request). Returns null unless it has
  * exactly one entry per photo. Descriptions are trimmed and stripped, since they go into the image prompt.
@@ -98,19 +128,25 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
   return raw.map((entry: any) => {
     const people: CastPerson[] = (Array.isArray(entry?.people) ? entry.people : [])
       .slice(0, MAX_PORTRAIT_SUBJECTS * 2)
-      .map((p: any) => ({
-        id: cleanText(p?.id, 4).toUpperCase(),
-        // If stripping ages leaves nothing, keep the person with a neutral label rather than dropping them.
-        who: cleanText(p?.who, 120) ? stripAgeWords(cleanText(p?.who, 120)) || "a person" : "",
-        sunglasses: p?.sunglasses === true,
-        unclear: p?.unclear === true,
-      }))
-      .filter((p: CastPerson) => p.id && p.who)
+      .map((p: any) => {
+        const label = cleanText(p?.who, 120)
+        const person: CastPerson = {
+          id: cleanText(p?.id, 4).toUpperCase(),
+          // If stripping ages leaves nothing, keep the person with a neutral label rather than dropping them.
+          who: label ? stripAgeWords(label) || "a person" : "",
+          sunglasses: p?.sunglasses === true,
+          unclear: p?.unclear === true,
+        }
+        if (isRole(p?.role)) person.role = p.role
+        if (p?.added === true) person.added = true
+        const same = Number(p?.maybeSameAs)
+        if (Number.isInteger(same) && same >= 1 && same <= photoCount) person.maybeSameAs = same
+        return person
+      })
+      // A person needs an id and something to call them by: the check's label, a role, or "added by hand".
+      .filter((p: CastPerson) => p.id && (p.who || p.role || p.added))
     const pets = (Array.isArray(entry?.pets) ? entry.pets : []).slice(0, 5).map((p: unknown) => cleanText(p, 80)).filter(Boolean)
     const photo: CastPhoto = { faces: Math.max(clampInt(entry?.faces, 0, 99), people.length), people, pets }
-    if (entry?.peopleOverride !== undefined && entry?.peopleOverride !== null) {
-      photo.peopleOverride = clampInt(entry.peopleOverride, 0, MAX_PORTRAIT_SUBJECTS)
-    }
     if (entry?.distinct === true) photo.distinct = true
     return photo
   })

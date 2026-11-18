@@ -12,6 +12,9 @@ import { FEATURE_CREDIT_COSTS } from '@/lib/pricing'
  * full-size photos are uploaded later, when the portrait is generated.
  */
 
+/** Room for a 40-second Gemini attempt plus a quick retry, so Vercel doesn't stop the function first. */
+export const maxDuration = 60
+
 const MAX_PHOTOS = 8
 const MAX_PHOTO_BYTES = 1_500_000
 const DAILY_CHECK_LIMIT = 30
@@ -68,13 +71,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'One of the photos could not be read.' }, { status: 400 })
   }
 
-  const photos = await describePortraitPhotos(compressed)
+  const { photos, failure } = await describePortraitPhotos(compressed)
 
   const { error: logError } = await supabaseAdmin
     .from('portrait_photo_checks')
-    .insert({ user_id: user.id, photo_count: compressed.length })
+    .insert({ user_id: user.id, photo_count: compressed.length, ok: Boolean(photos), failure: failure ?? null })
   if (logError && !capError) console.warn('[portrait-check] could not record check:', logError.message)
 
+  // On failure the browser asks the customer who is in each photo instead of guessing.
   if (!photos) return NextResponse.json({ error: 'Check unavailable', code: 'CHECK_FAILED' }, { status: 503 })
   return NextResponse.json({ photos })
 }

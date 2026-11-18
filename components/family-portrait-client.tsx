@@ -1,12 +1,12 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Check, Download, Minus, Plus } from "lucide-react"
+import { Check, Download, X } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
-import { castTotals, parseCast, repeatsPhoto, type CastPhoto } from "@/lib/family-portrait/cast"
+import { PERSON_ROLES, castTotals, emptyCast, parseCast, repeatsPhoto, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
@@ -55,28 +55,39 @@ async function shrinkForCheck(file: File): Promise<string> {
 type CheckState =
   | { status: "idle" }
   | { status: "checking"; key: string }
-  | { status: "done"; key: string; photos: CastPhoto[] }
-  | { status: "unavailable"; key: string; reason: "failed" | "limit" }
+  // source "check": written by the photo check. "customer": the check failed, so the customer fills it in.
+  | { status: "done"; key: string; photos: CastPhoto[]; source: "check" | "customer"; why?: "failed" | "limit" }
 
-type PhotoNote = { kind: "none" | "repeat" | "sunglasses" | "unclear"; text: string; earlier?: number }
+type PhotoNote = { kind: "none" | "repeat" | "maybe" | "sunglasses" | "unclear"; text: string }
 
-/** What the customer should know about one checked photo. "none" blocks Create until they answer it. */
-function photoNotes(photos: CastPhoto[], index: number): PhotoNote[] {
+const isRole = (value: string): value is PersonRole => (PERSON_ROLES as readonly string[]).includes(value)
+const isPlainPet = (pet: string) => /^an? pet$/i.test(pet)
+
+/** What the customer should know about one photo. "none" blocks Create until they answer it. */
+function photoNotes(photos: CastPhoto[], index: number, source: "check" | "customer"): PhotoNote[] {
   const photo = photos[index]
-  const notes: PhotoNote[] = []
-  if (photo.people.length === 0 && photo.pets.length === 0 && photo.peopleOverride === undefined) {
-    notes.push({ kind: "none", text: "We couldn't find a face or a pet in this photo. Replace it, or tell us it's a person." })
-    return notes
+  if (photo.people.length === 0 && photo.pets.length === 0) {
+    return [{ kind: "none", text: source === "check" ? "We couldn't find anyone in this photo. Add who's in it, or remove the photo." : "Add who's in this photo." }]
   }
+  const notes: PhotoNote[] = []
   const earlier = repeatsPhoto(photos, index)
-  if (earlier) notes.push({ kind: "repeat", earlier, text: `Looks like the same person as photo ${earlier}, so they're counted once.` })
-  if (photo.peopleOverride === undefined) {
-    if (photo.people.some((p) => p.sunglasses)) {
-      notes.push({ kind: "sunglasses", text: "Sunglasses hide the eyes, so they'll stay on in the portrait. A photo without them works better." })
-    }
-    if (photo.people.some((p) => p.unclear)) {
-      notes.push({ kind: "unclear", text: "This face is small or blurry, so it may not come out like them. A clearer photo works better." })
-    }
+  if (earlier) notes.push({ kind: "repeat", text: `Looks like the same person as photo ${earlier}, so they're counted once.` })
+  // Only a hint: the customer decides. Shown when both photos point at each other (a one-way hint usually means a
+  // cut-off person who was already left out), once per pair, on the later photo.
+  const maybe = photo.people.find((p) => {
+    const other = p.maybeSameAs
+    if (!other || other >= index + 1 || !photos[other - 1]) return false
+    return photos[other - 1].people.some((q) => q.maybeSameAs === index + 1)
+  })?.maybeSameAs
+  if (maybe) {
+    notes.push({ kind: "maybe", text: `This might be the same person as in photo ${maybe}. If it is, leave one of them out with ×, or they'll appear twice.` })
+  }
+  const found = photo.people.filter((p) => !p.added)
+  if (found.some((p) => p.sunglasses)) {
+    notes.push({ kind: "sunglasses", text: "Sunglasses hide the eyes, so they'll stay on in the portrait. A photo without them works better." })
+  }
+  if (found.some((p) => p.unclear)) {
+    notes.push({ kind: "unclear", text: "This face is small or blurry, so it may not come out like them. A clearer photo works better." })
   }
   return notes
 }
@@ -99,15 +110,16 @@ export default function FamilyPortraitClient({
   // Step 2: Who's in it. One check per set of photos, only for customers who can afford a portrait.
   const [check, setCheck] = useState<CheckState>({ status: "idle" })
   const photoSetKey = useMemo(() => files.map(fileIdentity).join("|"), [files])
-  const checked = check.status === "done" && check.key === photoSetKey ? check.photos : null
-  const checkUnavailable = check.status === "unavailable" && check.key === photoSetKey ? check.reason : null
+  const current = check.status === "done" && check.key === photoSetKey ? check : null
+  const checked = current?.photos ?? null
+  const castSource = current?.source ?? null
   const checking = check.status === "checking" && check.key === photoSetKey
   const canCheck = userCredits >= PORTRAIT_CREDITS
   const totals = checked ? castTotals(checked) : null
-  // Without a check (no credits yet, or the check was unavailable) assume one person per photo for the shape rules.
+  // Before the list exists (no credits yet) assume one person per photo, only for the shape rules below.
   const personCount = totals ? Math.max(1, totals.people) : Math.max(1, files.length)
   const petCount = totals?.pets ?? 0
-  const notesByPhoto = checked ? checked.map((_, i) => photoNotes(checked, i)) : []
+  const notesByPhoto = checked && castSource ? checked.map((_, i) => photoNotes(checked, i, castSource)) : []
   const overLimit = totals ? totals.people + totals.pets > MAX_PORTRAIT_SUBJECTS : false
   const unanswered = notesByPhoto.some((notes) => notes.some((n) => n.kind === "none"))
   const needsAttention = overLimit || notesByPhoto.some((notes) => notes.length > 0)
@@ -213,19 +225,30 @@ export default function FamilyPortraitClient({
     }
   }, [files, startCropping, toast])
 
-  const handleRemoveFile = useCallback((index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index))
-  }, [])
+  const handleRemoveFile = useCallback(
+    (index: number) => {
+      const next = files.filter((_, i) => i !== index)
+      setFiles(next)
+      // Keep the answers for the photos that stay, so removing one doesn't cost a new check.
+      setCheck((prev) =>
+        prev.status === "done" && prev.key === photoSetKey
+          ? { ...prev, key: next.map(fileIdentity).join("|"), photos: prev.photos.filter((_, i) => i !== index) }
+          : prev
+      )
+    },
+    [files, photoSetKey]
+  )
 
   /**
    * The "Who's in it" check: one request with small copies of every photo, one Gemini call on the server.
-   * Returns the photos, or null when there is no answer (no credits, daily cap, or the check failed), in which
-   * case the portrait still works and the server looks at the photos itself when it is created.
+   * If it fails, the list starts empty and the customer fills it in, so the portrait never guesses who is in it.
+   * Null only when the account can't afford a portrait.
    */
-  const runCheck = useCallback(async (): Promise<CastPhoto[] | null> => {
+  const runCheck = useCallback(async (): Promise<{ photos: CastPhoto[]; source: "check" | "customer" } | null> => {
     const key = photoSetKey
     const photoFiles = files
     setCheck({ status: "checking", key })
+    let status = 0
     try {
       const images = await Promise.all(photoFiles.map(shrinkForCheck))
       const res = await fetch("/api/family-portrait/check", {
@@ -233,44 +256,81 @@ export default function FamilyPortraitClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ images }),
       })
+      status = res.status
       const payload = await res.json().catch(() => null)
       const photos = res.ok ? parseCast(payload?.photos, photoFiles.length) : null
       if (photos) {
-        setCheck({ status: "done", key, photos })
-        return photos
+        setCheck({ status: "done", key, photos, source: "check" })
+        return { photos, source: "check" }
       }
-      setCheck(res.status === 402 ? { status: "idle" } : { status: "unavailable", key, reason: res.status === 429 ? "limit" : "failed" })
-      return null
+      if (res.status === 402) {
+        setCheck({ status: "idle" })
+        return null
+      }
     } catch {
-      setCheck({ status: "unavailable", key, reason: "failed" })
-      return null
+      // Network trouble: same as a failed check.
     }
+    const blank = emptyCast(photoFiles.length)
+    setCheck({ status: "done", key, photos: blank, source: "customer", why: status === 429 ? "limit" : "failed" })
+    return { photos: blank, source: "customer" }
   }, [files, photoSetKey])
 
-  /** Applies a customer's answer ("It's a person", +/–, "Not the same person") to one checked photo. */
-  const adjustPhoto = useCallback(
-    (index: number, change: Partial<Pick<CastPhoto, "peopleOverride" | "distinct">>) => {
-      setCheck((prev) =>
-        prev.status === "done"
-          ? { ...prev, photos: prev.photos.map((photo, i) => (i === index ? { ...photo, ...change } : photo)) }
-          : prev
-      )
-    },
-    []
-  )
+  const updatePhoto = useCallback((index: number, change: (photo: CastPhoto) => CastPhoto) => {
+    setCheck((prev) =>
+      prev.status === "done" ? { ...prev, photos: prev.photos.map((photo, i) => (i === index ? change(photo) : photo)) } : prev
+    )
+  }, [])
 
-  const photosNeedAttention = (photos: CastPhoto[]) => {
+  /** "+ Add someone": a role, "someone" (no role) or "pet". */
+  const addToPhoto = useCallback((index: number, value: string) => {
+    setCheck((prev) => {
+      if (prev.status !== "done") return prev
+      const taken = new Set(prev.photos.flatMap((photo) => photo.people.map((p) => p.id)))
+      let id = ""
+      do id = `M${Math.random().toString(36).slice(2, 5).toUpperCase()}`
+      while (taken.has(id))
+      return {
+        ...prev,
+        photos: prev.photos.map((photo, i) => {
+          if (i !== index) return photo
+          if (value === "pet") return { ...photo, pets: [...photo.pets, "a pet"] }
+          const person: CastPerson = { id, who: "", sunglasses: false, unclear: false, added: true }
+          if (isRole(value)) person.role = value
+          return { ...photo, people: [...photo.people, person] }
+        }),
+      }
+    })
+  }, [])
+
+  const setRole = (index: number, personIndex: number, role: string) =>
+    updatePhoto(index, (photo) => ({
+      ...photo,
+      people: photo.people.map((person, j) => {
+        if (j !== personIndex) return person
+        const { role: _old, ...rest } = person
+        return isRole(role) ? { ...rest, role } : rest
+      }),
+    }))
+  const removePerson = (index: number, personIndex: number) =>
+    updatePhoto(index, (photo) => ({ ...photo, people: photo.people.filter((_, j) => j !== personIndex) }))
+  const removePet = (index: number, petIndex: number) =>
+    updatePhoto(index, (photo) => ({ ...photo, pets: photo.pets.filter((_, j) => j !== petIndex) }))
+
+  const photosNeedAttention = (photos: CastPhoto[], source: "check" | "customer") => {
     const t = castTotals(photos)
-    return t.people + t.pets > MAX_PORTRAIT_SUBJECTS || photos.some((_, i) => photoNotes(photos, i).length > 0)
+    return t.people + t.pets > MAX_PORTRAIT_SUBJECTS || photos.some((_, i) => photoNotes(photos, i, source).length > 0)
   }
 
-  /** Next from the photos: check them first (with credits), and stay here if something needs a look. */
+  /**
+   * Next from the photos. With credits, the first press runs the check and shows the list here so people can be
+   * labelled; the next press moves on. Without credits there is no check yet: it runs at Create, after paying.
+   */
   const handleNext = async () => {
-    if (canCheck && !checked && !checkUnavailable) {
-      const photos = await runCheck()
-      if (photos && photosNeedAttention(photos)) return
+    if (!canCheck || checked) {
+      setStage("setting")
+      return
     }
-    setStage("setting")
+    await runCheck()
   }
 
   const handleGenerate = async () => {
@@ -294,21 +354,24 @@ export default function FamilyPortraitClient({
         return
       }
 
-      // Customers who just bought credits haven't had the photo check yet: run it once, before uploading.
+      // Customers who just bought credits haven't had the photo check yet: run it once, before uploading. If it
+      // failed or found something to look at, go back to "Who's in it" instead of guessing.
       let cast = checked
-      if (!cast && !checkUnavailable) {
+      if (!cast) {
         setUploadStatus("Checking who's in your photos...")
-        cast = await runCheck()
-        if (cast && photosNeedAttention(cast)) {
+        const result = await runCheck()
+        if (!result) throw new Error("You need 2 credits to generate a family portrait.")
+        if (result.source === "customer" || photosNeedAttention(result.photos, result.source)) {
           setStage("people")
           setIsLoading(false)
           setUploadStatus(null)
           return
         }
+        cast = result.photos
       }
-      const castTotalsNow = cast ? castTotals(cast) : null
-      const sendPeople = castTotalsNow ? Math.max(1, castTotalsNow.people) : Math.max(1, files.length)
-      const sendPets = castTotalsNow?.pets ?? 0
+      const castTotalsNow = castTotals(cast)
+      const sendPeople = Math.max(1, castTotalsNow.people)
+      const sendPets = castTotalsNow.pets
 
       // 1. Upload files to Cloudflare R2 directly using presigned PUT URLs
       const uploadedKeys: string[] = []
@@ -464,6 +527,7 @@ export default function FamilyPortraitClient({
               stage: resultUrl ? "setting" : stage,
               // Saved so a return from checkout doesn't pay for the same check twice.
               cast: checked,
+              castSource,
             },
           }
         : null,
@@ -471,7 +535,11 @@ export default function FamilyPortraitClient({
       const photos = savedFiles.slice(0, MAX_REFERENCE_PHOTOS)
       setFiles(photos)
       const savedCast = parseCast(settings.cast, photos.length)
-      setCheck(savedCast ? { status: "done", key: photos.map(fileIdentity).join("|"), photos: savedCast } : { status: "idle" })
+      setCheck(
+        savedCast
+          ? { status: "done", key: photos.map(fileIdentity).join("|"), photos: savedCast, source: settings.castSource === "customer" ? "customer" : "check" }
+          : { status: "idle" }
+      )
       if (FAMILY_PORTRAIT_THEMES.some((t) => t.id === settings.themeId)) setThemeId(settings.themeId as string)
       if (settings.clothingMode === "preserve" || settings.clothingMode === "restyle") setClothingMode(settings.clothingMode)
       if (ASPECT_RATIOS.includes(settings.aspectRatio as AspectRatio)) setAspectRatio(settings.aspectRatio as AspectRatio)
@@ -498,67 +566,94 @@ export default function FamilyPortraitClient({
     </button>
   )
 
-  /** People to take from one photo, for photos with more than one face (strangers in the background, say). */
-  const photoStepper = (photoNumber: number, value: number, max: number, onChange: (n: number) => void) => (
-    <span className="inline-flex items-center gap-0.5">
-      <button type="button" aria-label={`Fewer people from photo ${photoNumber}`} disabled={value <= 1} onClick={() => onChange(value - 1)} className={`grid size-7 place-items-center rounded-full text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-30 ${FOCUS}`}>
-        <Minus className="size-3.5" />
-      </button>
-      <span className="w-5 text-center text-[13.5px] font-medium tabular-nums text-ink">{value}</span>
-      <button type="button" aria-label={`More people from photo ${photoNumber}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={`grid size-7 place-items-center rounded-full text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-30 ${FOCUS}`}>
-        <Plus className="size-3.5" />
-      </button>
-    </span>
-  )
-
   const smallLink = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="text-[12.5px] font-medium text-ink underline decoration-edge/30 underline-offset-[3px] hover:decoration-edge/60">
       {label}
     </button>
   )
 
-  /** Step 2 body: what the check found in each photo, or why there is no list yet. */
+  const pickerClass = `h-8 max-w-full rounded-[10px] bg-surface-2 px-2 text-[13px] text-ink ${FOCUS}`
+  const removeButton = (label: string, onClick: () => void) => (
+    <button type="button" aria-label={label} onClick={onClick} className={`grid size-7 shrink-0 place-items-center rounded-full text-ink-5 transition-colors hover:bg-surface-3 hover:text-ink ${FOCUS}`}>
+      <X className="size-3.5" />
+    </button>
+  )
+
+  /** Step 2 body: who is in each photo, with a role for each person, or why there is no list yet. */
   const whoIsInIt = (() => {
     if (!hasFiles) return null
-    if (checked && totals) {
+    if (checked && totals && castSource) {
       return (
         <div className="grid gap-2">
+          <StepNote>
+            {castSource === "customer"
+              ? current?.why === "limit"
+                ? "You've checked a lot of photos today, so tell us who's in each one."
+                : "We couldn't check your photos automatically. Tell us who's in each one, so nobody is left out or added."
+              : "Say who each person is so the portrait poses your family the right way. Remove anyone who shouldn't be in it."}
+          </StepNote>
           <ul className="m-0 grid list-none gap-1.5 p-0">
-            {checked.map((photo, i) => {
-              const notes = notesByPhoto[i]
-              const peopleHere = photo.peopleOverride ?? photo.people.length
-              const multiFace = Math.max(photo.faces, photo.people.length) >= 2
-              const described =
-                photo.peopleOverride !== undefined && photo.peopleOverride !== photo.people.length
-                  ? [plural(photo.peopleOverride, "person", "people")]
-                  : [...photo.people.map((p) => p.who), ...photo.pets]
-              return (
-                <li key={i} className="rounded-[12px] bg-surface px-3 py-2 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 text-[13px] leading-[1.45] text-ink">
-                      <span className="font-medium">Photo {i + 1}</span>
-                      {described.length ? <span className="text-ink-5"> · {described.join("; ")}</span> : null}
-                    </div>
-                    {multiFace && photo.people.length + (photo.peopleOverride ?? 0) > 0
-                      ? photoStepper(i + 1, peopleHere, Math.max(photo.faces, photo.people.length, 1), (n) => adjustPhoto(i, { peopleOverride: n }))
-                      : null}
-                  </div>
-                  {notes.map((note) => (
-                    <div key={note.kind} className="mt-1 text-[12.5px] leading-[1.45] text-amber-700 dark:text-amber-300">
-                      {note.text}{" "}
-                      {note.kind === "none" ? smallLink("It's a person", () => adjustPhoto(i, { peopleOverride: 1 })) : null}
-                      {note.kind === "repeat" ? smallLink("Not the same person", () => adjustPhoto(i, { distinct: true })) : null}
+            {checked.map((photo, i) => (
+              <li key={i} className="rounded-[12px] bg-surface px-3 py-2.5 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
+                <div className="flex items-center gap-2.5">
+                  {previews[i] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={previews[i]} alt="" className="size-9 shrink-0 rounded-[8px] object-cover" />
+                  ) : null}
+                  <span className="text-[13px] font-medium text-ink">Photo {i + 1}</span>
+                </div>
+                <div className="mt-2 grid gap-1.5">
+                  {photo.people.map((person, j) => (
+                    <div key={`${person.id}-${j}`} className="flex items-center gap-2">
+                      <select
+                        aria-label={`Who is this person in photo ${i + 1}?`}
+                        value={person.role ?? ""}
+                        onChange={(e) => setRole(i, j, e.target.value)}
+                        className={pickerClass}
+                      >
+                        <option value="">{person.added ? "Someone else" : "Who is this?"}</option>
+                        {PERSON_ROLES.map((role) => (
+                          <option key={role} value={role}>{role}</option>
+                        ))}
+                      </select>
+                      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-6">{person.who}</span>
+                      {removeButton(`Leave this person out of the portrait`, () => removePerson(i, j))}
                     </div>
                   ))}
-                </li>
-              )
-            })}
+                  {photo.pets.map((pet, j) => (
+                    <div key={`pet-${j}`} className="flex items-center gap-2">
+                      <span className="rounded-[10px] bg-surface-2 px-2 py-1.5 text-[13px] text-ink">Pet</span>
+                      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-6">{isPlainPet(pet) ? "" : pet}</span>
+                      {removeButton("Leave this pet out of the portrait", () => removePet(i, j))}
+                    </div>
+                  ))}
+                  <select
+                    aria-label={`Add someone from photo ${i + 1}`}
+                    value=""
+                    onChange={(e) => e.target.value && addToPhoto(i, e.target.value)}
+                    className={`${pickerClass} justify-self-start`}
+                  >
+                    <option value="">+ Add someone</option>
+                    {PERSON_ROLES.map((role) => (
+                      <option key={role} value={role}>{role}</option>
+                    ))}
+                    <option value="someone">Someone else</option>
+                    <option value="pet">A pet</option>
+                  </select>
+                </div>
+                {notesByPhoto[i].map((note) => (
+                  <div key={note.kind} className="mt-1.5 text-[12.5px] leading-[1.45] text-amber-700 dark:text-amber-300">
+                    {note.text}{" "}
+                    {note.kind === "repeat" ? smallLink("Not the same person", () => updatePhoto(i, (p) => ({ ...p, distinct: true }))) : null}
+                  </div>
+                ))}
+              </li>
+            ))}
           </ul>
           <div className={`text-[12.5px] leading-[1.45] ${overLimit ? "text-red-700 dark:text-red-300" : "text-ink-6"}`}>
             {overLimit
-              ? `That's ${totals.people + totals.pets} in total, and up to ${MAX_PORTRAIT_SUBJECTS} fit. In bigger groups AI distorts faces. Remove a photo or lower a count.`
+              ? `That's ${totals.people + totals.pets} in total, and up to ${MAX_PORTRAIT_SUBJECTS} fit. In bigger groups AI distorts faces. Remove a photo or leave someone out.`
               : `In the portrait: ${who} (${totals.people + totals.pets} of ${MAX_PORTRAIT_SUBJECTS}).`}
-            {!overLimit && needsAttention ? " Replace a photo with the remove button on it, or carry on." : null}
           </div>
         </div>
       )
@@ -567,11 +662,7 @@ export default function FamilyPortraitClient({
       ? "Checking who's in your photos…"
       : !canCheck
         ? "We'll check who's in your photos once you have credits."
-        : checkUnavailable === "limit"
-          ? "You've checked a lot of photos today. You can carry on; we'll check them when you create the portrait."
-          : checkUnavailable === "failed"
-            ? "We couldn't check the photos just now. You can carry on; we'll check them when you create the portrait."
-            : `Press Next and we'll check who's in each photo. Up to ${MAX_PORTRAIT_SUBJECTS} people and pets in total.`
+        : `Press Next and we'll check who's in each photo. Up to ${MAX_PORTRAIT_SUBJECTS} people and pets in total.`
     return <StepNote>{note}</StepNote>
   })()
 
@@ -780,7 +871,9 @@ export default function FamilyPortraitClient({
                 ? "Checking your photos…"
                 : blocked
                   ? "Fix the photos above"
-                  : "Next: choose a setting"}
+                  : canCheck && !checked
+                    ? "Next: check who's in them"
+                    : "Next: choose a setting"}
           </button>
         </div>
       </>

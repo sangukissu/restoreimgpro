@@ -79,14 +79,45 @@ export async function compressImageBuffer(input: Buffer, contentType: string | n
 
 const castPrompt = (count: number) => `You are preparing ${count} photos for a family portrait. They are numbered 1 to ${count} in the order given.
 For each photo give:
-- "faces": the number of distinct human faces, including small faces in the background. Ignore statues, reflections, posters, and photos or screens inside the photo.
 - "photo": the photo's number, exactly as labelled.
-- "people": the main people the photo is clearly of, left to right, never background strangers. "who" is a short label that tells them apart from everyone else in these photos: "a person", "a child" or "a baby" (never man, woman, boy or girl, since you can't know how someone identifies), plus only details anyone can plainly see: hair colour and length, glasses, beard or moustache, a hat, and the colour of their top. Never an age or a number, and nothing about ethnicity, weight or looks. At most 12 words. "sunglasses" is true only if sunglasses hide their eyes. "unclear" is true if their face is very small, blurry or partly hidden. "id" is a capital letter for that person; if the same person clearly appears in more than one photo, reuse their letter.
+- "faces": the number of distinct human faces, including small faces in the background. Ignore statues, reflections, posters, and photos or screens inside the photo.
+- "people": every person whose face is in the photo, left to right, except background strangers. For each:
+  - "who": a short label that tells them apart from everyone else in these photos: "a person", "a child" or "a baby" (never man, woman, boy or girl, since you can't know how someone identifies), plus only details anyone can plainly see: hair colour and length, glasses, beard or moustache, a hat, and the colour of their top. Never an age or a number, and nothing about ethnicity, weight or looks. At most 12 words.
+  - "cut_off": true if part of their face is cut off by the edge of the photo, false if their whole face is inside it.
+  - "sunglasses": true only if sunglasses hide their eyes.
+  - "unclear": true if their face is very small, blurry or partly hidden by something.
+  - "also_in": the number of another photo where this same person very likely appears too, or null. Look carefully: siblings and relatives often look alike but are different people.
 - "pets": each pet as species, breed if obvious and colour, at most 8 words, starting with "a" or "an".
 Answer with JSON only:
-{"photos":[{"photo":1,"faces":1,"people":[{"id":"A","who":"a person with a dark beard, a black cap and a teal top","sunglasses":false,"unclear":false}],"pets":[]}]}`
+{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false,"also_in":null},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"also_in":3}],"pets":[]}]}`
 
-const CAST_TIMEOUT_MS = 20_000
+/**
+ * Turns the check's raw answer into the cast. People cut off at the photo edge are dropped here in code, never left
+ * to the model, so a half-visible relative can't be drawn as an extra person. Every person gets their own id: the
+ * check only hints that two photos might show the same person, and the customer decides. Merging automatically
+ * once dropped a look-alike sister.
+ */
+export function castFromAnswer(ordered: unknown[], count: number): CastPhoto[] | null {
+  const shaped = ordered.map((raw: any, photoIndex) => ({
+    faces: raw?.faces,
+    pets: raw?.pets,
+    people: (Array.isArray(raw?.people) ? raw.people : [])
+      .filter((p: any) => p?.cut_off !== true)
+      .map((p: any, personIndex: number) => {
+        const also = Number(p?.also_in)
+        const maybeSameAs = Number.isInteger(also) && also >= 1 && also <= count && also !== photoIndex + 1 ? also : undefined
+        return { id: `P${photoIndex + 1}${personIndex + 1}`, who: p?.who, sunglasses: p?.sunglasses, unclear: p?.unclear, maybeSameAs }
+      }),
+  }))
+  return parseCast(shaped, count)
+}
+
+/**
+ * Per attempt. With thinking set low, six photos take about 4 seconds locally; production adds cold starts and up to
+ * 8 photos, so allow 40. A timeout is not retried (that would double the wait); a quick failure is retried once.
+ */
+const CAST_TIMEOUT_MS = 40_000
+const CAST_ATTEMPTS = 2
 
 /**
  * Puts Gemini's answers in photo order using the "photo" number on each one, never the order they came back in.
@@ -103,46 +134,61 @@ export function orderByPhotoNumber(answers: unknown, count: number): unknown[] |
   return ordered
 }
 
-/**
- * Looks at all of a family portrait's reference photos together, in one Gemini call, and says who is in each
- * one, so the portrait prompt can name every person by photo number ("Image 2: a man with a dark beard").
- * Labels only say what is plainly visible: an age guess in the prompt can make GPT redraw someone older or younger.
- * Returns null if it couldn't tell. Only call it for customers with credits.
- */
-export async function describePortraitPhotos(images: CompressedImage[]): Promise<CastPhoto[] | null> {
-  const client = getGenAI()
-  if (!client || images.length === 0) return null
+export interface PortraitPhotoCheck {
+  photos: CastPhoto[] | null
+  /** Why there is no answer, for the check log: "no_key", "timeout", "bad_numbers", "bad_json" or the API error. */
+  failure?: string
+}
 
+async function describeOnce(client: GoogleGenAI, images: CompressedImage[]): Promise<PortraitPhotoCheck> {
+  const parts: Part[] = [{ text: castPrompt(images.length) }]
+  images.forEach((image, index) => {
+    parts.push({ text: `Photo ${index + 1}:` })
+    parts.push({ inlineData: { data: image.data.toString("base64"), mimeType: image.mimeType } })
+  })
   try {
-    const parts: Part[] = [{ text: castPrompt(images.length) }]
-    images.forEach((image, index) => {
-      parts.push({ text: `Photo ${index + 1}:` })
-      parts.push({ inlineData: { data: image.data.toString("base64"), mimeType: image.mimeType } })
-    })
-
     const request = client.models.generateContent({
       model: "gemini-flash-latest",
       contents: parts,
-      config: { responseMimeType: "application/json" },
+      // Low thinking: the default thinks for ~15 s on six photos and timed out in production.
+      config: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } } as any,
     })
     const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), CAST_TIMEOUT_MS))
     const result = await Promise.race([request, timeout])
-    if (!result) {
-      console.warn("[people-check] describing portrait photos timed out")
-      return null
+    if (!result) return { photos: null, failure: "timeout" }
+    let parsed: any
+    try {
+      parsed = JSON.parse((result.text ?? "").replace(/```json|```/g, "").trim())
+    } catch {
+      return { photos: null, failure: "bad_json" }
     }
-
-    const parsed = JSON.parse((result.text ?? "").replace(/```json|```/g, "").trim())
     const ordered = orderByPhotoNumber(parsed?.photos, images.length)
-    if (!ordered) {
-      console.warn("[people-check] photo numbers in the answer didn't match the photos sent")
-      return null
-    }
-    return parseCast(ordered, images.length)
+    if (!ordered) return { photos: null, failure: "bad_numbers" }
+    const photos = castFromAnswer(ordered, images.length)
+    return photos ? { photos } : { photos: null, failure: "bad_shape" }
   } catch (error) {
-    console.warn("[people-check] could not describe portrait photos:", error)
-    return null
+    return { photos: null, failure: `api: ${error instanceof Error ? error.message : String(error)}`.slice(0, 300) }
   }
+}
+
+/**
+ * Looks at all of a family portrait's reference photos together, in one Gemini call, and says who is in each
+ * one, so the portrait prompt can name every person by photo number ("Image 2: a person with a dark beard").
+ * Labels only say what is plainly visible: an age guess in the prompt can make GPT redraw someone older or younger.
+ * Tries twice. Only call it for customers with credits.
+ */
+export async function describePortraitPhotos(images: CompressedImage[]): Promise<PortraitPhotoCheck> {
+  const client = getGenAI()
+  if (!client) return { photos: null, failure: "no_key" }
+  if (images.length === 0) return { photos: null, failure: "no_photos" }
+  let last: PortraitPhotoCheck = { photos: null, failure: "not_run" }
+  for (let attempt = 1; attempt <= CAST_ATTEMPTS; attempt++) {
+    last = await describeOnce(client, images)
+    if (last.photos) return last
+    console.warn(`[people-check] portrait photo check attempt ${attempt} failed: ${last.failure}`)
+    if (last.failure === "timeout") break
+  }
+  return last
 }
 
 const COUNT_PROMPT = `Count the distinct human faces in this image, including small faces in the background of a group.
