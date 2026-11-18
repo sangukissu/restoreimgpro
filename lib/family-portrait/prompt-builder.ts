@@ -1,4 +1,5 @@
-import { getThemeById, ClothingMode } from "./themes"
+import { getThemeById, type ClothingMode, type PortraitLook } from "./themes"
+import { castTotals, type CastPhoto } from "./cast"
 
 export interface PromptBuilderOptions {
   themeId: string
@@ -7,34 +8,75 @@ export interface PromptBuilderOptions {
   aspectRatio?: string
   clothingMode?: ClothingMode
   imageCount?: number
+  /** Who is in each reference photo, as confirmed in "Who's in it". Null or missing gives generic photo lines. */
+  cast?: CastPhoto[] | null
 }
 
 /**
- * Faces first. Every face must stay the person in their reference, so this block comes before the scene and
- * ends with the rule that settles every conflict in favour of the face.
+ * How the finished picture should read. Plain words on purpose: "professional", "portrait photographer",
+ * "studio quality", "high detail" and "cinematic" push GPT Image toward a glossy editorial look.
  */
-const IDENTITY_RULES = `Identity (most important): The input images are identity references. Each person in the final image must be instantly recognisable as the same person in their reference, ideally indistinguishable. Keep exactly: face shape and proportions; eye shape, colour and spacing; eyebrows; nose; lips, mouth and teeth; ears; jawline and chin; skin tone and complexion, including freckles, moles and scars; wrinkles and apparent age; hairline, hair colour and hairstyle; facial hair; glasses; body build. Do not beautify, slim, smooth, de-age, age, or change anyone's skin tone. Keep each person's own expression and kind of smile: do not invent a new smile, open a closed mouth, or show teeth the reference does not show.`
+const LOOKS: Record<PortraitLook, string> = {
+  phone:
+    "a real, unedited photo a relative took on a phone: natural light, everyday colours, a little phone-camera noise and softness, framed casually with everyone fully in the picture. Honest and unposed, with no retouching, glamour or dramatic colour grading.",
+  pro:
+    "a real photo from a family's session with a local photographer: simple soft light, true colours, skin left natural. No magazine retouching, glamour or dramatic colour grading.",
+  mono: "a real black-and-white photo from a family's session with a local photographer, on fine-grain film: rich tones, real grain, skin left natural.",
+  "film-studio": "a real 1980s portrait-studio print on colour film: a soft glow, slightly faded warm colours and visible grain, with every face still clear.",
+  "film-snapshot": "a real 1980s family snapshot on 35mm film: direct on-camera flash, slightly faded warm colours and visible grain, with every face still clear.",
+  painting: "a hand-painted oil portrait on canvas, with visible brushwork and every face painted as a faithful likeness.",
+}
+
+const DEFAULT_ARRANGEMENT = "They stand and sit close together in a simple group, taller people behind, children and older people in front"
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 /**
- * The model tends to paste a reference face at its original angle when told to keep identity. This tells it to
- * rebuild each person and how far a head may turn: toward the camera, but only as far as the reference shows.
+ * One line per reference photo, naming who is in it. GPT Image follows "Image 2: the man with the beard" far
+ * better than a bare head count, which is what stops people being dropped or drawn twice. The descriptions are
+ * only used when they agree with the counts the customer chose; otherwise the line stays generic.
  */
-const REPOSE_RULES = `Rebuild, never paste: Recreate every person naturally inside the new scene. Never paste a face, head or cut-out from a reference image. Each face takes on the new scene's lighting, shadows, colour and focus while keeping its identity and skin tone.
-Head angle: Turn each head toward the camera only as far as the identity stays exact. Straighten tilted heads. A person photographed facing the camera or slightly turned should face the camera. A person photographed at a strong angle or in profile should be turned partway, to a gentle three-quarter view, rather than inventing a side of the face the reference does not show. Eyes look toward the camera unless the composition says otherwise. Bodies are fully re-posed to fit the group.
-If any instruction conflicts with keeping a face recognisable, keeping the face recognisable wins.`
+function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number, personCount: number, petCount: number) {
+  const usable = cast && cast.length === imageCount ? cast : null
+  const totals = usable ? castTotals(usable) : null
+  const peopleAgree = totals?.people === personCount
+  const petsAgree = totals?.pets === petCount
+
+  const firstSeen = new Map<string, number>()
+  const lines: string[] = []
+  let sunglasses = false
+  for (let i = 0; i < imageCount; i++) {
+    const photo = usable?.[i]
+    const parts: string[] = []
+    if (photo && peopleAgree) {
+      const override = photo.peopleOverride
+      if (typeof override === "number" && override !== photo.people.length) {
+        // The customer corrected the count for this photo, so the descriptions no longer line up with it.
+        if (override > 0) parts.push(`${plural(override, "person", "people")} to include, the main people in the photo`)
+      } else {
+        for (const person of photo.people) {
+          const key = photo.distinct ? `${i}:${person.id}` : person.id
+          const earlier = firstSeen.get(key)
+          parts.push(earlier ? `the same person as in Image ${earlier}` : person.who)
+          if (!earlier) firstSeen.set(key, i + 1)
+          if (person.sunglasses) sunglasses = true
+        }
+      }
+    }
+    if (photo && petsAgree) parts.push(...photo.pets.map((pet) => `the pet, ${pet}`))
+
+    if (parts.length === 0) lines.push(`Image ${i + 1}: a family member or pet to include.`)
+    else if (parts.length === 1) lines.push(`Image ${i + 1}: ${parts[0]}.`)
+    else lines.push(`Image ${i + 1}, left to right: ${parts.join("; ")}.`)
+  }
+
+  return { lines, sunglasses }
+}
 
 /**
- * The look of a real family photographer's photo instead of a glossy AI editorial. Themes with a deliberate
- * style (monochrome, film, painting) replace this with their own `finish`.
- */
-const NATURAL_PHOTO_FINISH = `Make it look like a real, unretouched photograph taken by a professional family photographer on a full-frame camera with a portrait lens: natural perspective with no wide-angle distortion, every person in sharp focus while the background softens naturally, true-to-life colour with a light natural grade, gentle highlight roll-off and very fine natural grain. Keep each person's real skin texture as it appears in their reference, with pores, lines and marks as they are. Hair has natural loose strands; clothing has real fabric texture and natural creases. Posture is relaxed and natural rather than perfectly symmetrical.
-Avoid: airbrushed, waxy or plastic skin; beauty-filter smoothing; a glossy CGI or retouched editorial look; over-sharpened eyes; HDR; oversaturated colour; glowing outlines or halos around people; cut-out edges.`
-
-const ANATOMY_RULES = `Anatomy & Limb Ownership (Critical): When people overlap in a source photo, first determine which face, torso, clothing, arm, and hand belongs to each person. Use the source images to bind visible features and limbs to the correct person, not to reuse pose or limb placement. Re-pose every subject with anatomically connected limbs and unambiguous hand ownership. keep hands away from other subjects' faces and necks. Never create floating, detached, duplicated, fused, or transferred arms or hands.`
-
-/**
- * Builds the BringBack family portrait prompt: identity first, then the scene from the selected theme, then
- * the finish. Subject counts are explicit so nobody is dropped or duplicated.
+ * Builds the family portrait prompt in OpenAI's recommended order: what to make, the inputs by number and what
+ * each is for, the new scene, then what must not change. Short on purpose: long prompts full of rules and
+ * "avoid" lists gave us pasted faces and invented details.
  */
 export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions): string {
   const { themeId, clothingMode = "preserve" } = options
@@ -43,52 +85,29 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const personCount =
     typeof options.personCount === "number" && Number.isFinite(options.personCount) && options.personCount > 0
       ? Math.floor(options.personCount)
-      : 0
+      : 1
   const petCount =
     typeof options.petCount === "number" && Number.isFinite(options.petCount) && options.petCount > 0
       ? Math.floor(options.petCount)
       : 0
+  const imageCount =
+    typeof options.imageCount === "number" && options.imageCount > 0 ? Math.floor(options.imageCount) : personCount + petCount
 
-  const background = theme.environment
-  const lighting = theme.lighting || "unified, professional studio lighting (e.g., softbox) consistently across all subjects."
+  const { lines, sunglasses } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
+  const clothes =
+    clothingMode === "restyle" && theme.outfit ? theme.outfit : "Everyone wears the clothes from their own photo."
 
-  let clothingLine = "Keep each person's own clothing from their reference accurately."
-  if (clothingMode === "restyle" && theme.outfit) {
-    clothingLine = `Dress all subjects in: ${theme.outfit}`
-  }
+  return `Create one new picture of this family together, ${theme.environment}. It should look like ${LOOKS[theme.look]}
 
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-  const peopleIdentityTarget = personCount > 0
-    ? `all ${plural(personCount, "unique human individual", "unique human individuals")}`
-    : "every unique individual"
-  const peopleCompositionTarget = personCount > 0
-    ? `all ${plural(personCount, "identified human individual", "identified human individuals")}`
-    : "all identified individuals"
-  const petClause = petCount > 0
-    ? ` Include exactly ${plural(petCount, "pet", "pets")} from the provided input images, keeping each pet's exact breed, size, colour and markings.`
-    : ""
-  const petCompositionClause = petCount > 0 ? ` and exactly ${plural(petCount, "pet", "pets")}` : ""
-  const countCheck = personCount > 0
-    ? `The final image shows exactly ${plural(personCount, "person", "people")}${petCompositionClause}, each appearing once; nobody is added, duplicated or left out.`
-    : "Every identified individual appears exactly once; nobody is added, duplicated or left out."
+Reference photos, used only to know what each person looks like:
+${lines.join("\n")}
+Take nothing else from them: not their crop, camera angle, distance, head tilt, expression, lighting, background or pose. Many are close phone selfies; do not paste faces, heads or cut-outs from them.
 
-  const compositionPose = theme.compositionHint || "Generate new, appropriate, three-quarter (half-body) or full-body poses for all subjects. Subjects should be posed naturally as a group, oriented toward the camera."
+The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. One camera takes this picture from a few metres away at eye level, so everyone is seen from the same height and distance, sized right for their age, close together and fully in frame. Pose everyone fresh: upright and relaxed, heads straight and turned toward the camera, each with a calm, natural, friendly expression and a soft smile, whatever their face is doing in their photo. Pose them as a family, not as couples.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+Light: ${theme.lighting}
+Clothes: ${clothes}
 
-  return `You are an experienced family portrait photographer.
-Create one new family portrait.
-
-Subjects: Identify ${peopleIdentityTarget} from the provided input images.${petClause}
-${IDENTITY_RULES}
-${REPOSE_RULES}
-
-Scene & Composition: Place ${peopleCompositionTarget}${petCompositionClause} together in a cohesive group portrait against ${background}
-${compositionPose}
-Lighting: ${lighting}
-Clothing: ${clothingLine}
-
-${ANATOMY_RULES}
-
-Finish: ${theme.finish ?? NATURAL_PHOTO_FINISH}
-
-Constraints: Ignore the original backgrounds, props, lighting and body poses from the input images. Do not create a collage, cut-and-paste or photoshopped composite, and avoid mismatched lighting, shadows, scale or perspective between people. ${countCheck}`
+Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. No beautifying, slimming, smoothing or retouching.
+One single picture, not a collage. No text or watermark.`
 }

@@ -12,9 +12,20 @@ export type ThemeCategory =
 
 export type ClothingMode = "preserve" | "restyle"
 
+/**
+ * How the finished picture should read. "phone" for anything that happens at home or outdoors, "pro" for studio
+ * and formal sessions; the rest are deliberate styles. The wording for each lives in prompt-builder.ts.
+ */
+export type PortraitLook = "phone" | "pro" | "mono" | "film-studio" | "film-snapshot" | "painting"
+
 /** Most people and pets one portrait can hold, in total. The UI and /api/family-portrait both enforce it. */
 export const MAX_PORTRAIT_SUBJECTS = 8
 
+/**
+ * The prompt fields are pasted into one sentence each, so keep them short and plain. Write them as a real family
+ * would describe the photo, never as an advert: words like "breathtaking", "vibrant", "dramatic", "high-end",
+ * "professional" or "editorial" are what make results look AI-made.
+ */
 export interface FamilyPortraitTheme {
   id: string
   name: string
@@ -23,17 +34,18 @@ export interface FamilyPortraitTheme {
   badge?: string
   previewColor: string
   defaultClothingMode: ClothingMode
-  // Prompt components
+  /** Where the photo is taken, continuing "Create one new picture of this family together, ...". */
   environment: string
+  /** Used when the customer picks "Match the setting". Every theme needs one. */
   outfit: string
+  /** The light, as a short phrase. */
   lighting: string
+  /** How the group is arranged, as one sentence without a final full stop. Empty uses the default group. */
   compositionHint: string
-  /**
-   * Replaces the default natural-photo finish for a deliberate style (monochrome, film, painting). Leave it
-   * unset for every ordinary photo setting.
-   */
-  finish?: string
+  look: PortraitLook
 }
+
+const STUDIO_LIGHT = "soft studio light from the front-left, with gentle fill."
 
 export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
   // ── Original Studio Backgrounds (proven high face-match) ──────────────
@@ -45,10 +57,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Proven",
     previewColor: "from-gray-950 via-gray-900 to-black",
     defaultClothingMode: "preserve",
-    environment: "a matte charcoal seamless backdrop with soft falloff to near-black background.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "in front of a plain charcoal studio backdrop that fades to near-black at the edges",
+    outfit: "Coordinated clothes in solid black, white, grey and denim, with no logos.",
+    lighting: STUDIO_LIGHT,
     compositionHint: "",
+    look: "pro",
   },
   {
     id: "studio-neutral-gray",
@@ -57,10 +70,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Even-toned mid-gray seamless paper with slight vignette.",
     previewColor: "from-gray-700 via-gray-600 to-gray-800",
     defaultClothingMode: "preserve",
-    environment: "a neutral mid-gray seamless paper; evenly lit; slight vignette background.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "in front of a plain mid-grey studio paper backdrop, slightly darker at the corners",
+    outfit: "Coordinated clothes in solid navy, white, grey and denim, with no logos.",
+    lighting: STUDIO_LIGHT,
     compositionHint: "",
+    look: "pro",
   },
   {
     id: "studio-warm-beige",
@@ -69,10 +83,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Light warm beige high-key look with soft shadows.",
     previewColor: "from-amber-200 via-orange-100 to-yellow-100",
     defaultClothingMode: "preserve",
-    environment: "a light warm beige background; high-key look; soft shadows only.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "in front of a plain light warm-beige studio backdrop",
+    outfit: "Soft neutral clothes in cream, oatmeal, white and light denim, with no logos.",
+    lighting: "bright, soft studio light with very gentle shadows.",
     compositionHint: "",
+    look: "pro",
   },
   {
     id: "studio-gradient",
@@ -81,10 +96,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Faint center-weighted gradient from dark to light.",
     previewColor: "from-slate-800 via-slate-500 to-slate-300",
     defaultClothingMode: "preserve",
-    environment: "a very faint center-weighted gradient from dark to light; avoid banding background.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "in front of a plain grey studio backdrop, a little lighter behind them and darker towards the edges",
+    outfit: "Coordinated clothes in solid navy, grey, cream and denim, with no logos.",
+    lighting: STUDIO_LIGHT,
     compositionHint: "",
+    look: "pro",
   },
   {
     id: "studio-dark-brown",
@@ -94,10 +110,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Original",
     previewColor: "from-amber-950 via-yellow-950 to-stone-950",
     defaultClothingMode: "preserve",
-    environment: "a classic dark brown background with a gentle vignette.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "in front of a plain dark-brown painted studio backdrop, darker towards the edges",
+    outfit: "Warm neutral clothes in cream, camel, brown and denim, with no logos.",
+    lighting: STUDIO_LIGHT,
     compositionHint: "",
+    look: "pro",
   },
   {
     id: "studio-bokeh",
@@ -106,10 +123,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Abstract shallow depth-of-field bokeh with soft circular highlights.",
     previewColor: "from-emerald-950 via-teal-900 to-cyan-950",
     defaultClothingMode: "preserve",
-    environment: "an abstract shallow depth-of-field bokeh background with soft circular highlights.",
-    outfit: "",
-    lighting: "unified, professional studio lighting (e.g., softbox) consistently across all subjects.",
+    environment: "with small warm lights and dark greenery far behind them, blurred into soft round dots",
+    outfit: "Coordinated casual clothes in cream, olive and denim, with no logos.",
+    lighting: STUDIO_LIGHT,
     compositionHint: "",
+    look: "pro",
   },
 
   // ── Themed Presets ────────────────────────────────────────────────────
@@ -121,10 +139,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Popular",
     previewColor: "from-slate-900 via-slate-800 to-zinc-900",
     defaultClothingMode: "restyle",
-    environment: "A high-end professional photography studio with a subtle neutral dark gray seamless backdrop and soft falloff.",
-    outfit: "Crisp black and navy blue formal suits with ties or bowties for male subjects, and elegant evening dresses or suits for female subjects. Coordinated formal attire.",
-    lighting: "Classic 3-point studio strobe lighting with soft key light, gentle fill light, and subtle hair/rim light separation.",
-    compositionHint: "Arranged naturally in a semi-circular studio pose, with taller adults slightly behind and centered subjects angled inwards.",
+    environment: "in front of a plain dark-grey studio backdrop",
+    outfit: "Formal clothes: dark suits with ties for men and boys, simple dark evening dresses or trouser suits for women and girls.",
+    lighting: STUDIO_LIGHT,
+    compositionHint: "Adults stand behind; children and older people sit or stand in front",
+    look: "pro",
   },
   {
     id: "royal-palace",
@@ -134,10 +153,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Premium",
     previewColor: "from-amber-950 via-amber-900 to-yellow-950",
     defaultClothingMode: "restyle",
-    environment: "An elegant European royal palace drawing room featuring carved mahogany wainscoting, gold leaf ornate framed portraits, and rich damask drapes.",
-    outfit: "Aristocratic royal evening attire: deep royal blue, emerald green, or dark burgundy velvet suits, tailored waistcoats, and ornate silk ball gowns.",
-    lighting: "Warm golden chandelier lighting complemented by soft directional window light, casting rich painterly highlights.",
-    compositionHint: "Regal portrait arrangement with elders seated on carved velvet armchairs and remaining family members standing attentively behind.",
+    environment: "in the old drawing room of a historic country house, with wood panelling, gilt-framed paintings and heavy curtains",
+    outfit: "Formal velvet jackets and waistcoats for men and boys, long velvet or silk gowns for women and girls, in deep blue, green and burgundy.",
+    lighting: "daylight from a tall window on one side, plus a warm chandelier.",
+    compositionHint: "Older family members sit in two armchairs and everyone else stands close behind them",
+    look: "pro",
   },
   {
     id: "cozy-fireplace",
@@ -147,10 +167,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Trending",
     previewColor: "from-orange-950 via-amber-900 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "A rustic modern timber living room with a brick fireplace emitting a gentle warm glow and plush beige sofa.",
-    outfit: "Cozy autumn knitwear: cream, oatmeal, and terracotta cable-knit sweaters, dark denim jeans, and warm wool trousers.",
-    lighting: "Warm ambient fireplace glow mixed with soft indoor incandescent lamps creating a cozy home atmosphere.",
-    compositionHint: "Relaxed family huddle on and around a comfortable couch, leaning into each other with warm smiles.",
+    environment: "in their living room, with a lit brick fireplace and a beige sofa",
+    outfit: "Cosy knitwear in cream, oatmeal and rust, with jeans.",
+    lighting: "warm lamp light and the glow of the fire.",
+    compositionHint: "They sit close together on and around the sofa",
+    look: "phone",
   },
   {
     id: "kitchen-baking",
@@ -159,10 +180,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Baking together at a sunlit marble kitchen island in matching linen aprons.",
     previewColor: "from-stone-700 via-stone-800 to-neutral-900",
     defaultClothingMode: "restyle",
-    environment: "A bright, modern farmhouse kitchen with marble countertops, wooden rolling pins, flour dust, and fresh baked goods.",
-    outfit: "Casual linen clothes, cozy aprons in neutral tones, relaxed home kitchen aesthetic.",
-    lighting: "Abundant morning sunlight streaming through large kitchen windows, bright and airy.",
-    compositionHint: "Gathered around the kitchen island counter, smiling and interacting naturally while holding baking tools.",
+    environment: "in a bright home kitchen, with a marble counter, mixing bowls, a little spilt flour and a tray of cookies",
+    outfit: "Casual clothes with plain linen aprons.",
+    lighting: "morning daylight from the kitchen window.",
+    compositionHint: "They stand together behind the kitchen counter, a couple of them holding a whisk or rolling pin",
+    look: "phone",
   },
   {
     id: "bed-jump",
@@ -171,10 +193,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Playful morning energy jumping on a plush white bed in matching pajamas.",
     previewColor: "from-blue-950 via-indigo-900 to-slate-900",
     defaultClothingMode: "restyle",
-    environment: "A spacious light-filled master bedroom with a large plush white duvet bed and soft pillows.",
-    outfit: "color-coordinated cotton night wear sets as per the suitable gender.",
-    lighting: "High-key bright morning sunshine diffusing through sheer white curtains.",
-    compositionHint: "Dynamic mid-jump or joyful sitting as per best framing pose on the bed mattress with pillow fight energy and genuine laughter.",
+    environment: "on a big bed with a rumpled white duvet and pillows in a bright bedroom",
+    outfit: "Matching cotton pyjama sets.",
+    lighting: "morning daylight through thin white curtains.",
+    compositionHint: "They sit and kneel together on the bed in the middle of a playful pillow fight",
+    look: "phone",
   },
   {
     id: "autumn-park",
@@ -184,10 +207,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Popular",
     previewColor: "from-amber-900 via-orange-950 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "A breathtaking city park in peak autumn, surrounded by golden maple and oak trees with fallen orange leaves on the ground.",
-    outfit: "Classic autumn trench coats, wool overcoats, muted mustard and forest green scarves, and leather boots, clothing must be gender-appropriate.",
-    lighting: "Warm late-afternoon golden hour sunlight casting sun flares and soft rim lighting through tree branches.",
-    compositionHint: "Walking arm-in-arm or standing together on a winding park path surrounded by golden foliage.",
+    environment: "on a park path in autumn, with orange and yellow trees and fallen leaves",
+    outfit: "Autumn coats, jumpers and scarves in mustard, green and camel, with boots.",
+    lighting: "late-afternoon sun low behind the trees.",
+    compositionHint: "They stand close together on the path",
+    look: "phone",
   },
   {
     id: "beach-sunset",
@@ -196,10 +220,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Linen outfits and ocean breeze against a glowing pink and gold coastal sky.",
     previewColor: "from-rose-950 via-orange-900 to-amber-950",
     defaultClothingMode: "restyle",
-    environment: "A pristine sandy beach at sunset with gentle ocean waves and a vibrant golden-pink sky horizon.",
-    outfit: "Lightweight white and beige linen shirts, breezy maxi dresses for women if present, barefoot sandy look, clothing must be gender-appropriate.",
-    lighting: "Vibrant sunset glow with dramatic backlighting and soft warm fill on faces.",
-    compositionHint: "Standing or sitting together on the sand with arms wrapped around each other, the glowing horizon behind them and every face turned toward the camera.",
+    environment: "on a sandy beach at sunset, with small waves behind them",
+    outfit: "Light white and beige linen clothes, barefoot.",
+    lighting: "the low sun behind them, with soft light on their faces.",
+    compositionHint: "They stand close together on the sand with arms around each other's shoulders",
+    look: "phone",
   },
   {
     id: "wildflower-meadow",
@@ -208,10 +233,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "A relaxed family portrait among soft meadow flowers in warm late-afternoon light.",
     previewColor: "from-amber-700 via-rose-700 to-emerald-900",
     defaultClothingMode: "restyle",
-    environment: "A peaceful open meadow with scattered seasonal wildflowers and softly blurred greenery, keeping the foreground around every subject clean and unobstructed.",
-    outfit: "Simple coordinated casual clothing in cream, tan, muted blue, and soft floral accents, with solid fabrics and natural textures.",
-    lighting: "Warm late-afternoon sunlight with soft frontal fill so every face remains evenly exposed and clearly defined.",
-    compositionHint: "A stable, close family grouping in one shallow arrangement, standing or seated naturally with every face oriented toward the camera and fully unobstructed.",
+    environment: "in an open meadow with wildflowers and trees in the distance",
+    outfit: "Simple casual clothes in cream, tan and soft blue.",
+    lighting: "warm late-afternoon sun.",
+    compositionHint: "They stand and sit close together in the grass",
+    look: "phone",
   },
   {
     id: "boho-meadow",
@@ -220,10 +246,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Earth-toned bohemian styling in a quiet sunlit grassland setting.",
     previewColor: "from-stone-700 via-amber-800 to-olive-950",
     defaultClothingMode: "restyle",
-    environment: "A quiet open grassland with pale natural grasses, subtle distant trees, and an uncluttered softly blurred background.",
-    outfit: "Coordinated bohemian-inspired clothing in rust, ivory, olive, and warm brown, using simple flowing fabrics without face-covering hats or oversized accessories.",
-    lighting: "Soft diffused golden daylight with balanced exposure and gentle natural shadows consistently across all faces.",
-    compositionHint: "A classic upright multi-generation portrait arrangement with subjects close together, relaxed shoulders, visible faces, and direct camera engagement.",
+    environment: "in a field of tall pale grass with trees in the distance",
+    outfit: "Loose, earthy clothes in rust, ivory, olive and brown, with no hats.",
+    lighting: "soft golden daylight.",
+    compositionHint: "They stand close together in the grass",
+    look: "phone",
   },
   {
     id: "poolside-summer",
@@ -232,10 +259,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Bright family poolside energy with clean water tones and natural summer smiles.",
     previewColor: "from-cyan-500 via-sky-700 to-teal-900",
     defaultClothingMode: "restyle",
-    environment: "A clean private outdoor swimming pool with calm turquoise water, a simple stone edge, and softly blurred summer greenery behind the family.",
-    outfit: "Tasteful coordinated family swimwear and lightweight summer cover-ups in navy, white, and muted aqua tones.",
-    lighting: "Bright natural daylight softened with even frontal fill, controlling water reflections so faces and skin tones remain clear and consistent.",
-    compositionHint: "A stable group seated or standing together at the pool edge, with gentle water movement kept below shoulder level and every face clearly visible toward the camera.",
+    environment: "beside a backyard swimming pool with a stone edge and a green garden behind",
+    outfit: "Swimwear with light cover-ups in navy, white and aqua.",
+    lighting: "bright midday daylight.",
+    compositionHint: "They sit together on the pool edge with their feet in the water",
+    look: "phone",
   },
   {
     id: "urban-street",
@@ -244,10 +272,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Polished city style on a quiet street with softly blurred architecture.",
     previewColor: "from-zinc-700 via-stone-600 to-slate-900",
     defaultClothingMode: "restyle",
-    environment: "A quiet wide city sidewalk framed by classic brick architecture, with distant urban details softly blurred and no background crowd near the subjects.",
-    outfit: "Polished smart-casual gender-appropriate city clothing.",
-    lighting: "Soft directional daylight with balanced frontal fill, consistent color temperature, and controlled building shadows across every subject.",
-    compositionHint: "A stationary editorial family grouping on the sidewalk, arranged in a shallow line with natural closeness, visible full faces, and all subjects looking toward the camera.",
+    environment: "on a quiet city sidewalk lined with old brick buildings",
+    outfit: "Smart-casual city clothes.",
+    lighting: "soft daylight on an overcast day.",
+    compositionHint: "They stand together on the sidewalk",
+    look: "phone",
   },
   {
     id: "scenic-road-trip",
@@ -256,10 +285,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "A relaxed travel portrait beside a parked vintage car at a scenic overlook.",
     previewColor: "from-sky-700 via-orange-700 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "A scenic open-road overlook with distant desert mountains and one parked vintage convertible positioned clearly behind the family.",
-    outfit: "Relaxed coordinated gender-appropriate travel clothing, muted earth tones, and practical casual layers.",
-    lighting: "Clear late-morning daylight with soft frontal fill and uniform exposure across all faces, avoiding harsh windshield reflections.",
-    compositionHint: "The family stands together safely beside the parked car in a stable camera-facing group pose, with the vehicle serving only as a background element.",
+    environment: "at a roadside viewpoint, with desert mountains and a parked vintage convertible behind them",
+    outfit: "Casual travel clothes in earth tones.",
+    lighting: "clear late-morning daylight.",
+    compositionHint: "They stand together in front of the parked car",
+    look: "phone",
   },
   {
     id: "rooftop-evening",
@@ -268,10 +298,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "An intimate twilight gathering under warm string lights and a distant skyline.",
     previewColor: "from-violet-950 via-orange-900 to-slate-950",
     defaultClothingMode: "restyle",
-    environment: "A private rooftop terrace at twilight with warm string lights overhead, a distant softly blurred city skyline, and a clean uncluttered setting around the family.",
-    outfit: "Coordinated evening smart-casual clothing in navy, burgundy, charcoal, and warm cream with simple refined silhouettes.",
-    lighting: "Warm string-light ambience balanced by soft professional frontal fill so every face remains sharp, naturally colored, and evenly illuminated.",
-    compositionHint: "A close stationary family grouping around a simple rooftop table, with hands and faces unobstructed, no crowd extras, and everyone oriented toward the camera.",
+    environment: "on a rooftop terrace at dusk, with string lights overhead and a city skyline in the distance",
+    outfit: "Evening smart-casual clothes in navy, burgundy, charcoal and cream.",
+    lighting: "warm string lights and the last of the daylight.",
+    compositionHint: "They stand and sit together around a small table",
+    look: "phone",
   },
   // ── Christmas (listed first from 1 Nov to 31 Dec, see getOrderedThemes) ──
   {
@@ -281,10 +312,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Matching plaid pajamas by the tree on Christmas morning, presents half-opened in soft window light.",
     previewColor: "from-red-900 via-rose-950 to-emerald-950",
     defaultClothingMode: "restyle",
-    environment: "a warm, lived-in living room on Christmas morning: a decorated Christmas tree with soft white lights behind the family, wrapped presents and some torn wrapping paper and ribbon on the rug, and a knit throw on the sofa, all kept clear of every face.",
-    outfit: "Matching family Christmas pajamas: red-and-green or red-and-navy tartan flannel pajama sets for every subject in gender- and age-appropriate cuts, with soft natural creases; any pet may wear a simple matching plaid bandana.",
-    lighting: "soft natural morning daylight from a window to one side, mixed with the warm glow of the tree lights, with gentle fill so every face is evenly lit and true to its skin tone.",
-    compositionHint: "The family sits close together on the rug and the sofa edge in front of the tree, children in front and adults behind and beside them, relaxed and happy, with every face fully visible, unobstructed by presents or paper, and turned toward the camera.",
+    environment: "in their living room on Christmas morning, with a lit tree, presents and torn wrapping paper on the rug",
+    outfit: "Matching red-and-green tartan flannel pyjamas; a pet may wear a matching plaid bandana.",
+    lighting: "morning window light and the tree lights.",
+    compositionHint: "They sit close together on the rug in front of the tree, children in front",
+    look: "phone",
   },
   {
     id: "christmas-magic",
@@ -294,10 +326,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Seasonal",
     previewColor: "from-emerald-950 via-red-950 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "A grand holiday living room featuring a tall, illuminated Christmas tree decorated with gold baubles, ribbon, and wrapped gifts.",
-    outfit: "Festive holiday attire: red and dark green knit sweaters, tartan plaid shirts, or elegant holiday dress clothes.",
-    lighting: "Sparkling bokeh from Christmas tree fairy lights combined with warm hearth illumination.",
-    compositionHint: "Seated around the Christmas tree holding ornaments or hot cocoa cups, smiling together.",
+    environment: "in their living room at Christmas, with a tall decorated tree and wrapped presents",
+    outfit: "Red and dark-green Christmas jumpers or tartan shirts.",
+    lighting: "warm lamp light and the tree lights.",
+    compositionHint: "They sit and stand together beside the tree",
+    look: "phone",
   },
   {
     id: "christmas-studio-card",
@@ -306,23 +339,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "A clean studio set with a small lit tree and smart holiday clothes, composed to print on a card.",
     previewColor: "from-emerald-950 via-stone-800 to-red-950",
     defaultClothingMode: "restyle",
-    environment: "a professional portrait studio Christmas set: a warm cream seamless backdrop with a small decorated Christmas tree with warm white lights and a few wrapped presents to one side, softly out of focus, leaving clean space around the group.",
-    outfit: "Coordinated smart holiday clothing in deep green, burgundy, cream, and charcoal: knit sweaters, collared shirts, and simple velvet or wool dresses, gender- and age-appropriate, in solid fabrics with no logos.",
-    lighting: "soft professional studio lighting with a large key softbox, gentle fill, and a subtle hair light, giving clean, even exposure on every face alongside the warm glow of the tree lights.",
-    compositionHint: "A classic card-ready group portrait: adults standing behind, children and elders seated or standing in front, close together and centered at three-quarter length, everyone facing the camera with warm natural smiles.",
-  },
-  {
-    id: "christmas-retro-morning",
-    name: "Retro Christmas Morning",
-    category: "Christmas",
-    description: "A 1980s Christmas-morning snapshot: on-camera flash, a tinsel tree and wood-panelled walls.",
-    previewColor: "from-orange-900 via-amber-950 to-red-950",
-    defaultClothingMode: "restyle",
-    environment: "a 1980s family living room on Christmas morning: wood-panelled walls, a tinsel-covered tree with large coloured bulbs, a patterned carpet scattered with torn wrapping paper, and a plaid sofa, all period-accurate.",
-    outfit: "Period 1980s family clothing: patterned knit Christmas sweaters, corduroy, turtlenecks, and flannel pajamas, gender- and age-appropriate.",
-    lighting: "direct on-camera flash typical of a 1980s 35mm family snapshot, with slightly hard shadows behind the subjects, warm colour-negative film tones, gentle grain, and slightly faded colour, while every face stays sharp and clearly recognisable.",
-    compositionHint: "A casual family snapshot on the sofa and floor by the tree, close together, children holding newly opened gifts below chin level, everyone looking at the camera with real smiles and every face unobstructed.",
-    finish: "Make it look like a genuine 1980s family snapshot on 35mm colour-negative film, scanned from the print: direct on-camera flash, warm slightly faded colour, visible film grain and slight print softness, while every face stays clear and recognisable. Keep each person's real skin texture as in their reference. Avoid: modern digital sharpness, glossy retouched skin, HDR, glowing outlines around people.",
+    environment: "in front of a cream studio backdrop, with a small lit Christmas tree and a few presents to one side",
+    outfit: "Smart holiday clothes in deep green, burgundy, cream and charcoal.",
+    lighting: STUDIO_LIGHT,
+    compositionHint: "Adults stand behind; children and older people sit or stand in front",
+    look: "pro",
   },
   {
     id: "christmas-tree-farm",
@@ -331,10 +352,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Flannel, boots and rows of fir trees, choosing this year's Christmas tree together.",
     previewColor: "from-emerald-900 via-green-950 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "a Christmas tree farm on a crisp winter afternoon: rows of fresh fir trees softly blurred behind the family, a light dusting of frost or snow on the ground, and one freshly cut tree resting beside, never in front of, the group.",
-    outfit: "Coordinated outdoor winter clothing: red-and-green buffalo-check flannel shirts, quilted vests, cable-knit sweaters, wool coats, jeans, and boots, gender- and age-appropriate, with hats kept above the eyebrows and scarves below the chin.",
-    lighting: "soft late-afternoon winter daylight with a warm low sun behind the trees and gentle frontal fill, so every face is evenly lit with natural skin tones.",
-    compositionHint: "The family stands close together in a relaxed, natural group between the rows of trees, one person resting a hand on the cut tree, everyone facing the camera with every face fully visible.",
+    environment: "at a Christmas tree farm on a cold afternoon, with rows of fir trees, frost on the ground and a freshly cut tree beside them",
+    outfit: "Flannel shirts, quilted vests, wool coats, jeans and boots.",
+    lighting: "low winter sun behind the trees.",
+    compositionHint: "They stand close together between the rows of trees",
+    look: "phone",
   },
   {
     id: "winter-snow-day",
@@ -343,10 +365,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "A cheerful snowy portrait beside a classic family-built snowman.",
     previewColor: "from-slate-300 via-blue-600 to-indigo-950",
     defaultClothingMode: "restyle",
-    environment: "A quiet snow-covered park with soft evergreen trees in the distance and one simple snowman positioned beside, never between, the family members.",
-    outfit: "Coordinated winter coats in navy, burgundy, plum, and warm neutrals, with scarves below the chin and hats kept above the eyebrows.",
-    lighting: "Soft overcast winter daylight with gentle warm fill on faces, clean skin tones, and no heavy falling snow crossing facial features.",
-    compositionHint: "The family stands closely together beside the snowman in a calm camera-facing pose, with clear separation between every face and no subject obscured by props.",
+    environment: "in a snowy park, with a snowman beside them and evergreen trees in the distance",
+    outfit: "Winter coats in navy, burgundy and neutrals, with scarves and hats kept off the face.",
+    lighting: "soft overcast winter daylight.",
+    compositionHint: "They stand close together next to the snowman",
+    look: "phone",
   },
   // ── End of Christmas ──
   {
@@ -356,24 +379,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Dramatic high-contrast black and white portrait photography with deep shadows.",
     previewColor: "from-black via-zinc-900 to-neutral-900",
     defaultClothingMode: "restyle",
-    environment: "A pure deep matte black background with zero color distraction.",
-    outfit: "Simple black turtlenecks, charcoal t-shirts, or solid dark clothing emphasizing facial expressions and eye contact.",
-    lighting: "Chiaroscuro studio lighting with strong key light creating dramatic highlights and deep rich shadow contrast.",
-    compositionHint: "Tight group composition focused on close proximity, touch, and expressive facial identity in monochrome.",
-    finish: "Make it a true black-and-white photograph shot on fine-grain monochrome film: rich tonal range from deep blacks to clean highlights, real film grain, no colour. Keep each person's real skin texture, lines and marks as in their reference. Avoid: a desaturated colour look, airbrushed or plastic skin, over-sharpened eyes, glowing outlines around people.",
-  },
-  {
-    id: "retro-80s",
-    name: "Retro Vintage 80s",
-    category: "Retro",
-    description: "Vintage 1980s studio portrait aesthetic with soft laser background effects and classic denim.",
-    previewColor: "from-purple-950 via-indigo-950 to-blue-950",
-    defaultClothingMode: "restyle",
-    environment: "A nostalgic 1980s portrait studio backdrop with subtle blue and magenta lighting vignettes or soft cloud texture.",
-    outfit: "Retro 80s fashion: acid-wash denim jackets, double-breasted suits with shoulder pads, patterned knit sweaters.",
-    lighting: "Vintage film camera lighting soft-focus sheen, subtle grain, and nostalgic color grading.",
-    compositionHint: "Classic multi-tiered pose with stacked shoulders and proud 80s studio posture.",
-    finish: "Make it look like a genuine 1980s portrait studio print on colour-negative film: soft diffusion glow on highlights, warm slightly faded colour, visible film grain, while every face stays clear and recognisable. Keep each person's real skin texture as in their reference. Avoid: modern digital sharpness, glossy retouched skin, HDR, glowing outlines around people.",
+    environment: "in front of a plain black backdrop",
+    outfit: "Simple black and charcoal tops.",
+    lighting: "one large soft light from the side, with deep shadows on the other side.",
+    compositionHint: "They stand in a close group, heads near each other",
+    look: "mono",
   },
   {
     id: "vintage-oil-painting",
@@ -382,11 +392,44 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     description: "Classic Renaissance oil painting style with textured canvas brushwork and rich tones.",
     previewColor: "from-yellow-950 via-stone-900 to-amber-950",
     defaultClothingMode: "restyle",
-    environment: "A textured oil canvas backdrop with mottled earthy brown and deep ochre tones.",
-    outfit: "Timeless vintage attire, wool vests, linen blouses, classical tailored jackets.",
-    lighting: "Rembrandt studio lighting with distinct triangular key light on cheeks and dramatic shadow depth.",
-    compositionHint: "Classical triangular portrait structure reminiscent of 19th century painted family masterworks.",
-    finish: "Make it a hand-painted 19th-century oil portrait: visible brushwork, subtle canvas texture and rich varnished tones, with every face painted as a faithful, instantly recognisable likeness of its reference. Avoid: a digital painting filter, smooth airbrushed gradients, a cartoon or illustration style.",
+    environment: "in front of a dark brown painted background",
+    outfit: "19th-century clothes: waistcoats, linen blouses and tailored jackets.",
+    lighting: "warm light from one side, as in an old master portrait.",
+    compositionHint: "They are arranged in a classic triangular group",
+    look: "painting",
+  },
+]
+
+/**
+ * Retired from the picker on 2026-11-18: modern faces in a period setting always read as a costume. Kept so
+ * old saved settings and links still resolve.
+ */
+const RETIRED_THEMES: FamilyPortraitTheme[] = [
+  {
+    id: "christmas-retro-morning",
+    name: "Retro Christmas Morning",
+    category: "Christmas",
+    description: "A 1980s Christmas-morning snapshot: on-camera flash, a tinsel tree and wood-panelled walls.",
+    previewColor: "from-orange-900 via-amber-950 to-red-950",
+    defaultClothingMode: "restyle",
+    environment: "in a 1980s living room on Christmas morning, with wood-panelled walls, a tinsel tree with big coloured bulbs, a plaid sofa and wrapping paper on the carpet",
+    outfit: "1980s Christmas jumpers, corduroy and flannel pyjamas.",
+    lighting: "direct on-camera flash.",
+    compositionHint: "They sit together on the sofa and the floor by the tree",
+    look: "film-snapshot",
+  },
+  {
+    id: "retro-80s",
+    name: "Retro Vintage 80s",
+    category: "Retro",
+    description: "Vintage 1980s studio portrait aesthetic with soft laser background effects and classic denim.",
+    previewColor: "from-purple-950 via-indigo-950 to-blue-950",
+    defaultClothingMode: "restyle",
+    environment: "in front of a 1980s portrait-studio backdrop with a mottled blue and pink cloud pattern",
+    outfit: "1980s clothes: denim jackets, patterned jumpers and shoulder-padded suits.",
+    lighting: "soft studio light.",
+    compositionHint: "They pose in a classic stacked studio group, heads at different heights",
+    look: "film-studio",
   },
 ]
 
@@ -410,5 +453,5 @@ export function getOrderedThemes(date: Date = new Date()): FamilyPortraitTheme[]
 }
 
 export function getThemeById(id: string): FamilyPortraitTheme {
-  return FAMILY_PORTRAIT_THEMES.find((t) => t.id === id) || FAMILY_PORTRAIT_THEMES[0]
+  return FAMILY_PORTRAIT_THEMES.find((t) => t.id === id) || RETIRED_THEMES.find((t) => t.id === id) || FAMILY_PORTRAIT_THEMES[0]
 }

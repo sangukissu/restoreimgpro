@@ -7,7 +7,8 @@ import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
-import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, tooManyPeopleMessage } from '@/lib/photo-people-check'
+import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, describePortraitPhotos, fetchAndCompressImage, tooManyPeopleMessage } from '@/lib/photo-people-check'
+import { castTotals, parseCast } from '@/lib/family-portrait/cast'
 import { changeCredits, recordFailedGeneration } from '@/lib/credits'
 
 // Configure Fal AI client
@@ -75,10 +76,12 @@ export async function POST(req: NextRequest) {
     let personCount: number = 0
     let petCount: number = 0
     let clothingMode: ClothingMode = 'preserve'
+    let rawCast: unknown = null
 
     if (contentType.includes('application/json')) {
       const body = await req.json()
       images = Array.isArray(body?.images) ? body.images.slice(0, 8) : []
+      rawCast = body?.cast ?? null
       requestedAspectRatio = body?.aspectRatio || requestedAspectRatio
       themeId = body?.themeId || (body?.backgroundStyle ? legacyBackgroundToThemeMap[body.backgroundStyle] : themeId)
       personCount = typeof body?.personCount === 'number' && body.personCount > 0 ? body.personCount : images.length
@@ -199,22 +202,36 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // The person count above is what the user typed; group photos can hold far more. Stop before
-    // any credits are used if the photos really contain too many people.
-    const peopleCounts = await Promise.all(uploadedUrls.map(countPeopleInPhoto))
-    const peopleInPhotos = peopleCounts.reduce<number>((sum, count) => sum + (count ?? 0), 0)
-    if (peopleInPhotos + petCount > MAX_PORTRAIT_SUBJECTS) {
+    // Who is in each photo. Normally this is the list the customer confirmed in "Who's in it" (one Gemini call,
+    // made before generating, so none is needed here). If the browser sent none, look now with one call; if that
+    // fails too, count faces per photo as before and let the prompt use generic photo lines.
+    let cast = parseCast(rawCast, uploadedUrls.length)
+    if (!cast) {
+      const compressed = await Promise.all(uploadedUrls.map(fetchAndCompressImage)).catch(() => null)
+      cast = compressed ? await describePortraitPhotos(compressed) : null
+    }
+    let subjectsInPhotos: number
+    if (cast) {
+      const totals = castTotals(cast)
+      personCount = Math.max(1, totals.people)
+      petCount = totals.pets
+      subjectsInPhotos = personCount + petCount
+    } else {
+      const faces = await Promise.all(uploadedUrls.map(countPeopleInPhoto))
+      subjectsInPhotos = faces.reduce<number>((sum, count) => sum + (count ?? 0), 0) + petCount
+    }
+    if (subjectsInPhotos > MAX_PORTRAIT_SUBJECTS) {
       return NextResponse.json(
         {
-          error: tooManyPeopleMessage(peopleInPhotos + petCount),
+          error: tooManyPeopleMessage(subjectsInPhotos),
           code: TOO_MANY_PEOPLE_CODE,
-          details: { count: peopleInPhotos + petCount, limit: MAX_PORTRAIT_SUBJECTS },
+          details: { count: subjectsInPhotos, limit: MAX_PORTRAIT_SUBJECTS },
         },
         { status: 422 }
       )
     }
 
-    // Build advanced prompt with explicit indexed reference image binding (Input Image 1..N)
+    // The prompt names every reference photo by number and says who is in it (Image 1..N).
     const prompt = buildAdvancedFamilyPortraitPrompt({
       themeId,
       personCount: personCount > 0 ? personCount : Math.max(1, uploadedUrls.length),
@@ -222,6 +239,7 @@ export async function POST(req: NextRequest) {
       aspectRatio,
       clothingMode,
       imageCount: uploadedUrls.length,
+      cast,
     })
 
     const recordFailure = (reason: string) =>
