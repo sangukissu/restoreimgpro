@@ -10,7 +10,6 @@ export const BRAND = {
   url: "https://bringback.pro",
   supportEmail: "support@bringback.pro",
   twitter: "https://x.com/AINotSoSmart",
-  trustpilot: "https://www.trustpilot.com/review/bringback.pro",
 } as const
 
 export const POSITIONING = {

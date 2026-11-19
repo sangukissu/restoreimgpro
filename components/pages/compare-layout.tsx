@@ -330,11 +330,11 @@ export default function CompareLayout({ page }: { page: ComparePageData }) {
                       <Link href="/restoration-benchmark" className={INLINE_LINK}>
                         restoration benchmark
                       </Link>
-                      {", "}
+                      {" and "}
                       <Link href="/methodology" className={INLINE_LINK}>
                         methodology
                       </Link>
-                      , and Trustpilot for third-party reviews.
+                      .
                     </p>
                   </div>
                 </div>

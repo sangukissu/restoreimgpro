@@ -31,7 +31,7 @@ self-reported by respondents, not a census of all abandoners. A
 no payment row exists yet. A later successful payment still counts as completed.
 
 The old timed dashboard discount popup has been removed. The Trustpilot review
-prompt for purchasers remains.
+prompt for purchasers was removed on 2026-11-19.
 
 ## Rollout
 

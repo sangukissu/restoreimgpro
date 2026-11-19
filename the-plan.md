@@ -218,7 +218,7 @@ Author/org consistency (Harvansh/About where guides already do)
 Dates + “verify competitor pricing on their site”
 Quotable definitions (identity drift, file-repair vs visual restore, contact shadow)
 FAQ answers written as standalone citations
-No fake user counts/stars; Trustpilot only as external link
+No fake user counts/stars; no Trustpilot links (removed 2026-11-19, the page had too few reviews)
 llms.txt / internal links only if already part of site practice — don’t invent new boast metrics
 Implementation order
 Schema/template + shared pricing/privacy injection

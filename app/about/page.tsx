@@ -39,7 +39,7 @@ export default function AboutPage() {
             </section>
             <section className="plate-corners bg-surface-2 p-6 sm:p-7">
               <h2 className="!text-[22px] !leading-7">Trust &amp; reviews</h2>
-              <p className="bb-copy bb-copy-sm mt-3">We do not invent star ratings or user counts on marketing pages. Public third-party reviews may appear on <a href={BRAND.trustpilot} className={INLINE_LINK} target="_blank" rel="noopener noreferrer">Trustpilot</a>. See our <Link href="/editorial-policy" className={INLINE_LINK}>editorial policy</Link>, <Link href="/methodology" className={INLINE_LINK}>methodology</Link>, and <Link href="/restoration-benchmark" className={INLINE_LINK}>restoration benchmark</Link>.</p>
+              <p className="bb-copy bb-copy-sm mt-3">We do not invent star ratings or user counts on marketing pages. See our <Link href="/editorial-policy" className={INLINE_LINK}>editorial policy</Link>, <Link href="/methodology" className={INLINE_LINK}>methodology</Link>, and <Link href="/restoration-benchmark" className={INLINE_LINK}>restoration benchmark</Link>.</p>
             </section>
             <section className="plate-corners bg-surface-2 p-6 sm:p-7">
               <h2 className="!text-[22px] !leading-7">Contact</h2>

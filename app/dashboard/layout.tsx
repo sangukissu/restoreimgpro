@@ -6,7 +6,6 @@ import { createClient } from "@/utils/supabase/server"
 import { Suspense } from "react"
 import { WorkspaceSkeleton } from "@/components/workspace/skeletons"
 import PaymentController from "@/components/dashboard/payment-controller"
-import { TrustpilotReviewPrompt } from "@/components/trustpilot-review-prompt"
 import { getDashboardIdentity } from "@/lib/auth/dashboard-identity"
 import { noteVisit } from "@/lib/media-retention"
 import { SignupTracker } from "@/components/analytics/signup-tracker"
@@ -51,22 +50,11 @@ export default async function DashboardLayout({
 
   const initialCreditBalance = profile?.credits ?? 0
 
-  // Check if user has made any successful purchase
-  const { data: payments } = await supabase
-    .from("payments")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("status", "completed")
-    .limit(1)
-
-  const hasPurchased = !!(payments && payments.length > 0)
-
   return (
     <PaymentController user={layoutUser} initialCreditBalance={initialCreditBalance}>
       <Suspense fallback={<WorkspaceSkeleton />}>
         {children}
       </Suspense>
-      <TrustpilotReviewPrompt hasPurchased={hasPurchased} />
       <SignupTracker userId={user.id} createdAt={profile?.created_at ?? null} />
     </PaymentController>
   )
