@@ -79,6 +79,16 @@ const TOOLS = {
     image: ADD_PAIR.after,
     alt: "A family photo with a grandmother included beside her husband",
   },
+  christmasMemorial: {
+    id: "christmas-memorial",
+    title: "Include them in this year's Christmas photo",
+    text: "If it would mean something to you, you can include a deceased loved one in a Christmas photo you already have. See how it works, with real examples, before you start.",
+    href: "/christmas-memorial-family-photo",
+    label: "See how it works",
+    compare: ADD_PAIR,
+    image: ADD_PAIR.after,
+    alt: "A family photo with a grandmother included beside her husband",
+  },
   familyPortrait: {
     id: "family-portrait",
     title: "Make one family portrait from separate photos",
@@ -110,6 +120,11 @@ const TOOLS = {
 
 /** Topic rules, most specific first. Posts about someone who has died never promote video. */
 const RULES: { match: RegExp; tools: [BlogTool, BlogTool] }[] = [
+  // Christmas memorial posts send readers to the Christmas memorial page, so the post feeds that page instead of competing with it.
+  {
+    match: /(deceased|passed.away|memorial|loved.one).*christmas|christmas.*(deceased|passed.away|memorial|loved.one)/,
+    tools: [TOOLS.christmasMemorial, TOOLS.restore],
+  },
   { match: /deceased|passed away|memorial|loved.one/, tools: [TOOLS.memorial, TOOLS.restore] },
   { match: /animat|live.portrait|photos.move/, tools: [TOOLS.animate, TOOLS.restore] },
   { match: /combine|missing.person|composite|family.portrait|grandchildren/, tools: [TOOLS.addPerson, TOOLS.familyPortrait] },

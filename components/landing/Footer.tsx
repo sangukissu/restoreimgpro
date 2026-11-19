@@ -94,6 +94,18 @@ export const Footer: React.FC = () => {
                 Christmas card maker
               </Link>
               <Link
+                href="/christmas-memorial-family-photo"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
+                Christmas memorial photo
+              </Link>
+              <Link
+                href="/restore-old-photo-christmas-gift"
+                className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
+              >
+                Restored photo as a gift
+              </Link>
+              <Link
                 href="/add-person-to-photo"
                 className="text-sm font-normal text-muted-foreground hover:text-[var(--primary)] transition-colors"
               >
