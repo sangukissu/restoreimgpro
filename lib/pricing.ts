@@ -1,7 +1,8 @@
 /**
  * Single source of truth for public pricing, credit packs, and per-feature costs.
  * Checkout still loads live plan rows from the database; these values must stay
- * aligned with production payment_plans (4 / 20 / 60 credits).
+ * aligned with production payment_plans (4 / 20 / 60 credits, plus the 150-credit Christmas Pack
+ * while it is on sale).
  */
 
 export const SITE_URL = "https://bringback.pro" as const
@@ -28,7 +29,7 @@ export const FEATURE_CREDIT_COSTS: Record<
   animate: { credits: 10, label: "Photo animation" },
 }
 
-export type PlanTier = "starter" | "pro" | "family"
+export type PlanTier = "starter" | "pro" | "family" | "christmas"
 
 export interface PublicPlan {
   tier: PlanTier
@@ -71,7 +72,7 @@ export const PUBLIC_PLANS: PublicPlan[] = [
   {
     tier: "pro",
     name: "Value Pack",
-    badge: "Most Popular",
+    badge: "Up to 10 portraits",
     priceUsd: 9.99,
     priceDisplay: "$9.99",
     credits: 20,
@@ -91,8 +92,8 @@ export const PUBLIC_PLANS: PublicPlan[] = [
     tier: "family",
     name: "Family Pack",
     badge: "Best Value",
-    priceUsd: 21.99,
-    priceDisplay: "$21.99",
+    priceUsd: 24.99,
+    priceDisplay: "$24.99",
     credits: 60,
     description:
       "For whole albums and multi-person projects.",
@@ -111,6 +112,57 @@ export const PUBLIC_PLANS: PublicPlan[] = [
 export const STARTER_PLAN = PUBLIC_PLANS[0]
 export const PRO_PLAN = PUBLIC_PLANS[1]
 export const FAMILY_PLAN = PUBLIC_PLANS[2]
+
+/**
+ * Christmas Pack: on sale until 24 Dec 2026, 11:59 pm US Pacific time, then gone for good this year.
+ * The end date is real and must not move or restart. After it, /api/payment-plans hides the row and
+ * checkout refuses it; archive the Dodo product too.
+ */
+export const CHRISTMAS_PACK_ENDS_AT = "2026-12-25T07:59:59Z"
+export const CHRISTMAS_PACK_ENDS_LABEL = "24 December, 11:59 pm Pacific time"
+export const CHRISTMAS_PLAN_ID = "christmas-plan"
+
+export const CHRISTMAS_PLAN: PublicPlan = {
+  tier: "christmas",
+  name: "Christmas Pack",
+  badge: "Best Value",
+  priceUsd: 49.99,
+  priceDisplay: "$49.99",
+  credits: 150,
+  description: "A portrait for every household on your list. On sale until 24 December only.",
+  equivalents: [
+    "Up to 75 studio family portraits",
+    "OR up to 150 photo restorations",
+    "OR up to 15 photo animations",
+    "OR up to 75 add/remove person edits",
+  ],
+  includesAnimation: true,
+  ctaLabel: "Get the Christmas Pack",
+  schemaName: "BringBack Christmas Pack",
+}
+
+export function isChristmasPackOnSale(now: number = Date.now()): boolean {
+  return now <= Date.parse(CHRISTMAS_PACK_ENDS_AT)
+}
+
+/** The packs on sale right now, smallest first. */
+export function plansOnSale(now: number = Date.now()): PublicPlan[] {
+  if (!isChristmasPackOnSale(now)) return PUBLIC_PLANS
+  // While the Christmas Pack is on sale it is the cheapest per credit, so "Best Value" belongs to it alone.
+  return [
+    ...PUBLIC_PLANS.map((plan) => (plan.tier === "family" ? { ...plan, badge: "Whole albums" } : plan)),
+    CHRISTMAS_PLAN,
+  ]
+}
+
+/** What one studio family portrait (2 credits) costs on a pack, e.g. "$0.83". */
+export function pricePerPortrait(priceUsd: number, credits: number): string {
+  return `$${((priceUsd / credits) * FEATURE_CREDIT_COSTS.familyPortrait.credits).toFixed(2)}`
+}
+
+export function pricePerCredit(priceUsd: number, credits: number): string {
+  return `$${(priceUsd / credits).toFixed(2)}`
+}
 
 /** Lowest public offer price for schema Offer blocks */
 export const LOWEST_OFFER_PRICE = STARTER_PLAN.priceUsd.toFixed(2)
@@ -132,6 +184,7 @@ export function planEquivalentsForSchema(): string[] {
 
 /** Schema.org Offer list derived from PUBLIC_PLANS */
 export function schemaOffers() {
+  // Permanent packs only: these offers are baked into static pages, which would outlive the Christmas Pack.
   return PUBLIC_PLANS.map((plan) => ({
     "@type": "Offer" as const,
     name: plan.schemaName,

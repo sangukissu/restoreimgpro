@@ -6,6 +6,7 @@ import {
   buildCheckoutSuccessUrl,
   sanitizeCheckoutReturnPath,
 } from "@/lib/checkout-return";
+import { CHRISTMAS_PLAN_ID, isChristmasPackOnSale } from "@/lib/pricing";
 
 // Infer Dodo Payments base URL by environment
 function getDodoBaseURL() {
@@ -80,6 +81,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "Selected plan not found" },
         { status: 404 }
+      );
+    }
+
+    if (plan.id === CHRISTMAS_PLAN_ID && !isChristmasPackOnSale()) {
+      return NextResponse.json(
+        { error: "The Christmas Pack is no longer on sale" },
+        { status: 410 }
       );
     }
 

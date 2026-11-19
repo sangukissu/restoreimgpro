@@ -6,12 +6,22 @@ import { ArrowRight, Check, LoaderCircle, Minus, ShieldCheck, Users, X } from "l
 import { useToast } from "@/hooks/use-toast"
 import { trackEvent } from "@/lib/analytics"
 import { saveActiveCheckoutDraft } from "@/lib/checkout-draft"
-import { PUBLIC_PLANS, type PlanTier, type PublicPlan } from "@/lib/pricing"
+import {
+  CHRISTMAS_PACK_ENDS_LABEL,
+  CHRISTMAS_PLAN_ID,
+  FEATURE_CREDIT_COSTS,
+  plansOnSale,
+  pricePerPortrait,
+  type PlanTier,
+  type PublicPlan,
+} from "@/lib/pricing"
 import { MAX_PORTRAIT_SUBJECTS } from "@/lib/family-portrait/themes"
 
 interface PaymentPlanProps {
   onSuccess: (newCredits: number) => void
   initialPlanId?: string | null
+  /** The customer's balance when the window opened; below one portrait counts as "ran out". */
+  credits?: number
   onError: (error: string) => void
   isProcessing: boolean
   setIsProcessing: (processing: boolean) => void
@@ -38,6 +48,7 @@ type CheckoutMarker = {
 
 function getPlanTier(plan: PaymentPlanOption): PlanTier | "custom" {
   const name = plan.name.toLowerCase()
+  if (plan.id === CHRISTMAS_PLAN_ID || name.includes("christmas")) return "christmas"
   if (name.includes("starter") || plan.credits === 4) return "starter"
   if (name.includes("pro") || name.includes("plus") || name.includes("value") || plan.credits === 20) return "pro"
   if (name.includes("family") || plan.credits === 60) return "family"
@@ -45,7 +56,51 @@ function getPlanTier(plan: PaymentPlanOption): PlanTier | "custom" {
 }
 
 function getPublicPlan(plan: PaymentPlanOption): PublicPlan | undefined {
-  return PUBLIC_PLANS.find((item) => item.tier === getPlanTier(plan))
+  return plansOnSale().find((item) => item.tier === getPlanTier(plan))
+}
+
+const RAN_OUT_WINDOW_MS = 14 * 24 * 60 * 60 * 1000
+const PAID_STATUSES = ["completed", "succeeded", "paid"]
+
+type RanOutPick = { tier: PlanTier; message: string }
+
+/**
+ * Someone who bought in the last 14 days and can no longer afford a portrait has run out mid-project. Starter
+ * buyers are shown the next step up, not a pack ten times their first spend; Value and Family buyers are shown
+ * the Christmas Pack while it is on sale, otherwise the Family Pack.
+ */
+async function ranOutPick(plans: PaymentPlanOption[]): Promise<RanOutPick | null> {
+  const res = await fetch("/api/payments/history", { cache: "no-store" })
+  if (!res.ok) return null
+  const payments = await res.json()
+  if (!Array.isArray(payments)) return null
+  const last = payments.find((payment: any) => PAID_STATUSES.includes(payment?.status))
+  if (!last || Date.now() - Date.parse(last.created_at) > RAN_OUT_WINDOW_MS) return null
+  const portraits = (credits: number) => Math.floor(credits / FEATURE_CREDIT_COSTS.familyPortrait.credits)
+  const find = (tier: PlanTier) => plans.find((plan) => getPlanTier(plan) === tier)
+
+  if (Number(last.credits_purchased) < 20) {
+    const value = find("pro")
+    const family = find("family")
+    if (!value) return null
+    return {
+      tier: "pro",
+      message: `You've used your credits. The Value Pack has ${value.credits}, enough for ${portraits(value.credits)} portraits${
+        family ? `, and the Family Pack has ${family.credits}` : ""
+      }.`,
+    }
+  }
+  const christmas = find("christmas")
+  if (christmas) {
+    return {
+      tier: "christmas",
+      message: `You've used your credits. The Christmas Pack has ${christmas.credits}, enough for ${portraits(christmas.credits)} portraits, on sale until ${CHRISTMAS_PACK_ENDS_LABEL}.`,
+    }
+  }
+  const family = find("family")
+  return family
+    ? { tier: "family", message: `You've used your credits. The Family Pack has ${family.credits}, enough for ${portraits(family.credits)} portraits.` }
+    : null
 }
 
 function getPlanAnalytics(plan: PaymentPlanOption) {
@@ -72,11 +127,14 @@ function saveCheckoutMarker(marker: CheckoutMarker) {
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`
 
-export default function PaymentPlan({ onError, isProcessing, setIsProcessing, onClose, initialPlanId }: PaymentPlanProps) {
+export default function PaymentPlan({ onError, isProcessing, setIsProcessing, onClose, initialPlanId, credits }: PaymentPlanProps) {
   const { toast, loading } = useToast()
   const [plans, setPlans] = useState<PaymentPlanOption[]>([])
   const [selectedPlanId, setSelectedPlanId] = useState("")
   const [loadingPlans, setLoadingPlans] = useState(true)
+  const [ranOutMessage, setRanOutMessage] = useState("")
+  // Read once when the window opens, so the balance updating later doesn't re-run the plan fetch.
+  const ranOutRef = useRef(credits !== undefined && credits < FEATURE_CREDIT_COSTS.familyPortrait.credits)
   const lastTrackedPlanIdRef = useRef("")
 
   useEffect(() => {
@@ -95,6 +153,14 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
           )
           const starter = data.find((plan: PaymentPlanOption) => plan.credits === 4)
           setSelectedPlanId(requestedPlan?.id || starter?.id || data[0].id)
+          if (!requestedPlan && ranOutRef.current) {
+            const pick = await ranOutPick(data).catch(() => null)
+            const picked = pick && data.find((plan: PaymentPlanOption) => getPlanTier(plan) === pick.tier)
+            if (!cancelled && pick && picked) {
+              setSelectedPlanId(picked.id)
+              setRanOutMessage(pick.message)
+            }
+          }
         }
       } catch {
         if (!cancelled) onError("Failed to load plans. Please try again later.")
@@ -213,6 +279,11 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
       </header>
 
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1.5 text-ink sm:px-7 sm:pb-6">
+        {ranOutMessage ? (
+          <p role="status" className="mb-3 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 !text-[13.5px] !leading-[1.45] !text-ink">
+            {ranOutMessage}
+          </p>
+        ) : null}
         {showGroupLimit ? (
           <p className="mb-3 flex items-start gap-2.5 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 !text-[13.5px] !leading-[1.45] !text-ink-4">
             <Users className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.9} />
@@ -221,7 +292,10 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
             </span>
           </p>
         ) : null}
-        <div className="grid items-start gap-2.5 sm:grid-cols-3 sm:items-stretch" aria-label="Credit packs">
+        <div
+          className={`grid items-start gap-2.5 sm:items-stretch ${plans.length > 3 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}
+          aria-label="Credit packs"
+        >
           {loadingPlans
             ? [0, 1, 2].map((item) => <div key={item} className="h-[104px] animate-pulse plate-corners bg-surface-2" />)
             : plans.map((plan) => {
@@ -250,6 +324,9 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
                         <span className="block text-[15px] font-medium leading-snug text-ink">{publicPlan?.name || plan.name}</span>
                         <span className="mt-1 block text-[12.5px] tabular-nums text-ink-6">
                           {plan.credits} credits · ${(plan.price_cents / plan.credits / 100).toFixed(2)} each
+                        </span>
+                        <span className="mt-0.5 block text-[12.5px] tabular-nums text-ink-6">
+                          {pricePerPortrait(plan.price_cents / 100, plan.credits)} a portrait
                         </span>
                       </span>
                       <span className="shrink-0 text-[19px] font-medium tabular-nums tracking-[-0.025em] text-ink">{money(plan.price_cents)}</span>

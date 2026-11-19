@@ -291,7 +291,7 @@ export default function SubtleAnimationGuidePage() {
             </div>
             <div>
               <h3 className="font-medium text-ink text-base">How much does animation cost on BringBack?</h3>
-              <p className="text-sm text-ink-5 font-normal mt-1 leading-relaxed"><span className="tabular-nums">10</span> credits per animation. Value Pack (<span className="tabular-nums">$9.99</span> / <span className="tabular-nums">20</span>) or Family Pack (<span className="tabular-nums">$21.99</span> / <span className="tabular-nums">60</span>) can fund it; Starter (<span className="tabular-nums">$4.99</span> / <span className="tabular-nums">4</span>) cannot.</p>
+              <p className="text-sm text-ink-5 font-normal mt-1 leading-relaxed"><span className="tabular-nums">10</span> credits per animation. Value Pack (<span className="tabular-nums">$9.99</span> / <span className="tabular-nums">20</span>) or Family Pack (<span className="tabular-nums">$24.99</span> / <span className="tabular-nums">60</span>) can fund it; Starter (<span className="tabular-nums">$4.99</span> / <span className="tabular-nums">4</span>) cannot.</p>
             </div>
           </div>
         </section>

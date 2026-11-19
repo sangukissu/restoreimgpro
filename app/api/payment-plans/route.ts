@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
+import { CHRISTMAS_PLAN_ID, isChristmasPackOnSale } from "@/lib/pricing"
 
 export async function GET() {
   try {
@@ -14,7 +15,9 @@ export async function GET() {
       return NextResponse.json({ error: "Failed to fetch payment plans" }, { status: 500 })
     }
 
-    const response = NextResponse.json(plans || [])
+    // The Christmas Pack is sold only until its real end date, then disappears from every pack list.
+    const onSale = (plans || []).filter((plan) => plan.id !== CHRISTMAS_PLAN_ID || isChristmasPackOnSale())
+    const response = NextResponse.json(onSale)
     
     // Add caching headers
     response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')

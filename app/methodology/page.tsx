@@ -143,11 +143,11 @@ export default function MethodologyPage() {
                 <ul className="list-disc pl-6 space-y-2 tabular-nums">
                   <li>
                     BringBack packs must match production: Starter $4.99 / 4 credits, Value $9.99 / 20,
-                    Family $21.99 / 60; restore = 1 credit; family portrait = 2; animation = 10.
+                    Family $24.99 / 60; restore = 1 credit; family portrait = 2; animation = 10.
                   </li>
                   <li>
                     When unit pricing is useful, show the calculation. The Family Pack currently works
-                    out to about <strong className="font-medium text-ink">$0.37 per one-credit restoration</strong> ($21.99 ÷ 60).
+                    out to about <strong className="font-medium text-ink">$0.42 per one-credit restoration</strong> ($24.99 ÷ 60).
                   </li>
                   <li>
                     Competitor prices are quoted as “publicly listed as of [date]” with currency caveats

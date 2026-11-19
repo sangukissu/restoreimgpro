@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
 import { buildCheckoutSuccessUrl, sanitizeCheckoutReturnPath } from "@/lib/checkout-return"
+import { CHRISTMAS_PLAN_ID, isChristmasPackOnSale } from "@/lib/pricing"
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,6 +32,10 @@ export async function POST(request: NextRequest) {
 
     if (planError || !plan) {
       return NextResponse.json({ error: "Selected plan not found" }, { status: 404 })
+    }
+
+    if (plan.id === CHRISTMAS_PLAN_ID && !isChristmasPackOnSale()) {
+      return NextResponse.json({ error: "The Christmas Pack is no longer on sale" }, { status: 410 })
     }
 
     // Validate product configuration to avoid placeholder IDs

@@ -18,6 +18,7 @@ import { clearCardDraft, loadCardDraft, saveCardDraft } from "@/lib/christmas-ca
 import { OCCASIONS, occasionById } from "@/lib/christmas-card/words"
 import type { CardDesign, CardPhoto, Collection, Fields, PhotoRegion, Treatment } from "@/lib/christmas-card/types"
 import { cardPreviewSrc } from "@/lib/christmas-card/catalog"
+import { plansOnSale, pricePerPortrait } from "@/lib/pricing"
 import { CARD_DESIGNS, CardFace, designById, type BackContent } from "./card-face"
 import { StaticGallery } from "./static-gallery"
 
@@ -29,6 +30,13 @@ const SAMPLE_SOURCES = [
   "/separate-family-portrait-daughter.jpg",
   "/separate-family-portrait-son.jpg",
 ]
+
+/** Lowest portrait price on any pack on sale today (the Christmas Pack until 24 Dec, then the Family Pack). */
+function cheapestPortrait() {
+  const plans = plansOnSale()
+  const cheapest = plans.reduce((best, plan) => (plan.priceUsd / plan.credits < best.priceUsd / best.credits ? plan : best), plans[0])
+  return pricePerPortrait(cheapest.priceUsd, cheapest.credits)
+}
 
 const TREATMENTS: { value: Treatment; label: string }[] = [
   { value: "natural", label: "Natural" },
@@ -937,11 +945,31 @@ export default function CardStudio() {
         )}
         {message ? <div role="status" className="mt-2.5 flex items-start gap-2 text-[13.5px] leading-[1.45] text-ink-4"><Check className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.4} />{message}</div> : null}
         {made ? (
-          <div className="mt-3 rounded-[14px] bg-surface px-3.5 py-3 text-[13.5px] leading-[1.45] text-ink-4 shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
-            Someone missing from the photo?{" "}
-            <Link href="/ai-family-portrait" className="font-medium text-primary underline-offset-2 hover:underline">
-              Put everyone in one picture
-            </Link>
+          <div className="mt-3 overflow-hidden rounded-[14px] bg-surface shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
+            <div className="grid grid-cols-[minmax(0,1fr)_96px] items-stretch gap-0 sm:grid-cols-[minmax(0,1fr)_120px]">
+              <div className="px-3.5 py-3.5">
+                <p className="text-[15px] font-medium leading-snug text-ink">Someone missing from the photo?</p>
+                <p className="mt-1 text-[13.5px] leading-[1.45] text-ink-4">
+                  Send a photo of each person, even if they live far apart, and get one studio family portrait for your card.
+                  From {cheapestPortrait()} a portrait.
+                </p>
+                <Link
+                  href="/ai-christmas-family-photo"
+                  onClick={() => trackEvent("card_maker_portrait_upsell_clicked", { placement: "after_card" })}
+                  className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-[13.5px] font-medium text-white ${FOCUS}`}
+                >
+                  Put everyone in one picture
+                </Link>
+              </div>
+              <Image
+                src={SAMPLE_SOURCES[0]}
+                alt="Four separate photos combined into one family portrait"
+                width={240}
+                height={300}
+                sizes="120px"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         ) : null}
       </>

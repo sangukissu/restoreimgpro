@@ -8,7 +8,15 @@ import { Pricing } from "@/components/landing/Pricing"
 import { BODY_GAP, COLUMN, PlateCard, QuietLink, SECTION, SectionHead } from "@/components/landing/section-head"
 import { ArrowChip, PRIMARY } from "@/components/site/plates"
 import { CHRISTMAS_OFFER, CHRISTMAS_OFFER_PAGE_URL } from "@/lib/christmas-offer"
-import { FAMILY_PLAN, FEATURE_CREDIT_COSTS, PRO_PLAN, STARTER_PLAN } from "@/lib/pricing"
+import {
+  CHRISTMAS_PACK_ENDS_LABEL,
+  CHRISTMAS_PLAN,
+  FAMILY_PLAN,
+  FEATURE_CREDIT_COSTS,
+  PRO_PLAN,
+  STARTER_PLAN,
+  isChristmasPackOnSale,
+} from "@/lib/pricing"
 import type { FAQItem } from "@/lib/feature-faqs"
 
 const TITLE = "BringBack Christmas Offer on Pay-Once Photo Credits"
@@ -23,8 +31,16 @@ export const metadata: Metadata = {
   robots: CHRISTMAS_OFFER ? { index: true, follow: true } : { index: false, follow: true },
 }
 
+// Rebuilt hourly, so the page notices the Christmas Pack's end date without a deploy.
+export const revalidate = 3600
+
 const portrait = FEATURE_CREDIT_COSTS.familyPortrait.credits
 const restore = FEATURE_CREDIT_COSTS.restore.credits
+
+const CHRISTMAS_FIT = {
+  title: `Everyone on your list: ${CHRISTMAS_PLAN.name}`,
+  text: `${CHRISTMAS_PLAN.priceDisplay} for ${CHRISTMAS_PLAN.credits} credits, which is up to ${Math.floor(CHRISTMAS_PLAN.credits / portrait)} family portraits. On sale until ${CHRISTMAS_PACK_ENDS_LABEL}.`,
+}
 
 const PACK_FIT = [
   {
@@ -49,6 +65,8 @@ const FAQS: FAQItem[] = [
 ]
 
 export default function Page() {
+  const offer = isChristmasPackOnSale() ? CHRISTMAS_OFFER : null
+  const packFit = offer ? [...PACK_FIT, CHRISTMAS_FIT] : PACK_FIT
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background font-sans text-ink selection:bg-primary selection:text-primary-foreground">
       <header className="fixed left-0 top-0 z-50 w-full bg-transparent">
@@ -60,20 +78,24 @@ export default function Page() {
       <main>
         <section className={`${SECTION} relative overflow-hidden pt-32 sm:pt-40`}>
           <div className={COLUMN}>
-            {CHRISTMAS_OFFER ? (
+            {offer ? (
               <SectionHead
                 as="h1"
                 eyebrow="Christmas offer"
                 title={["This year's", "Christmas offer."]}
-                lead={CHRISTMAS_OFFER.summary}
-                action={<Link href={CHRISTMAS_OFFER.ctaHref} className={PRIMARY}><span>{CHRISTMAS_OFFER.ctaLabel}</span><ArrowChip /></Link>}
+                lead={offer.summary}
+                action={<Link href={offer.ctaHref} className={PRIMARY}><span>{offer.ctaLabel}</span><ArrowChip /></Link>}
               />
             ) : (
               <SectionHead
                 as="h1"
                 eyebrow="Christmas offer"
                 title={["This year's", "Christmas offer."]}
-                lead="We haven't announced a Christmas offer yet. These are our regular credit packs at their regular prices. You pay once, and nothing renews."
+                lead={
+                  CHRISTMAS_OFFER
+                    ? "This year's Christmas Pack ended on 24 December. These are our regular credit packs at their regular prices. You pay once, and nothing renews."
+                    : "We haven't announced a Christmas offer yet. These are our regular credit packs at their regular prices. You pay once, and nothing renews."
+                }
               />
             )}
           </div>
@@ -84,8 +106,8 @@ export default function Page() {
         <section id="which-pack" className={SECTION}>
           <div className={COLUMN}>
             <SectionHead title={["Which pack", "suits you?"]} />
-            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 md:grid-cols-3`}>
-              {PACK_FIT.map((pack) => <PlateCard key={pack.title} title={pack.title} body={pack.text} />)}
+            <div className={`${BODY_GAP} grid gap-3 sm:gap-4 ${packFit.length > 3 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+              {packFit.map((pack) => <PlateCard key={pack.title} title={pack.title} body={pack.text} />)}
             </div>
             <div className="mt-8 flex flex-col items-center gap-3">
               <QuietLink href="/ai-christmas-family-photo">Make a Christmas family photo</QuietLink>
@@ -94,12 +116,12 @@ export default function Page() {
           </div>
         </section>
 
-        {CHRISTMAS_OFFER ? (
+        {offer ? (
           <section id="terms" className={SECTION}>
             <div className={COLUMN}>
               <SectionHead title={["Offer", "terms."]} />
               <ul className={`${BODY_GAP} mx-auto max-w-[760px] list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-5`}>
-                {CHRISTMAS_OFFER.terms.map((term) => <li key={term}>{term}</li>)}
+                {offer.terms.map((term) => <li key={term}>{term}</li>)}
               </ul>
             </div>
           </section>

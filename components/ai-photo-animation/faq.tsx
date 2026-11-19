@@ -48,7 +48,7 @@ const faqs = [
   {
     question: "How many credits does animation cost?",
     answer:
-      "Each animation uses 10 credits. The Restoration Starter pack ($4.99 / 4 credits) is not enough for animation. Use the Value Pack ($9.99 / 20 credits) or Family Pack ($21.99 / 60 credits).",
+      "Each animation uses 10 credits. The Restoration Starter pack ($4.99 / 4 credits) is not enough for animation. Use the Value Pack ($9.99 / 20 credits) or Family Pack ($24.99 / 60 credits).",
   },
   {
     question: "What's the difference between your service and free animation apps?",

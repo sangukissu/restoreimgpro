@@ -140,7 +140,7 @@ export const COMPARE_CLAIM = {
   familyPortraitCredit: `${FEATURE_CREDIT_COSTS.familyPortrait.credits} credits per studio family portrait`,
   animateCredit: `${FEATURE_CREDIT_COSTS.animate.credits} credits per photo animation`,
   watermarkPaid: "No watermarks on paid credit downloads",
-  /** Honest pack math — Family Pack $21.99 / 60 credits ≈ $0.37 per restore (1 credit) */
+  /** Honest pack math — Family Pack $24.99 / 60 credits ≈ $0.42 per restore (1 credit) */
   packSummary: `One-time packs: ${STARTER_PLAN.name} ${STARTER_PLAN.priceDisplay} / ${STARTER_PLAN.credits} credits, ${PRO_PLAN.name} ${PRO_PLAN.priceDisplay} / ${PRO_PLAN.credits} credits, ${FAMILY_PLAN.name} ${FAMILY_PLAN.priceDisplay} / ${FAMILY_PLAN.credits} credits. Restore = ${FEATURE_CREDIT_COSTS.restore.credits} credit; studio family portrait = ${FEATURE_CREDIT_COSTS.familyPortrait.credits} credits; animation = ${FEATURE_CREDIT_COSTS.animate.credits} credits. Credits never expire.`,
   restoreUnitCost: `Best per-restore unit cost on public packs is about $${familyRestoreUnit.toFixed(2)} (${FAMILY_PLAN.name} ${FAMILY_PLAN.priceDisplay} ÷ ${FAMILY_PLAN.credits} credits). ${STARTER_PLAN.name} is ${STARTER_PLAN.priceDisplay} for ${STARTER_PLAN.credits} restorations (~$${starterRestoreUnit.toFixed(2)} each) if you only need a few photos.`,
   portraitUnitCost: `Studio family portraits cost ${FEATURE_CREDIT_COSTS.familyPortrait.credits} credits each. On the ${FAMILY_PLAN.name} that is about $${familyPortraitUnit.toFixed(2)} per portrait; on ${PRO_PLAN.name} about $${valuePortraitUnit.toFixed(2)}; on ${STARTER_PLAN.name} about $${starterPortraitUnit.toFixed(2)}.`,
@@ -241,7 +241,7 @@ export const compareData: Record<string, ComparePageData> = {
         title: "The subscription problem for a one-weekend project",
         paragraphs: [
           "Remini sells Pro through weekly, monthly, and yearly subscriptions managed in the App Store / Google Play (exact prices vary by region and offer—public listings commonly show weekly Pro around the high single digits USD and other monthly/yearly SKUs; verify live in-store). That model fits daily use. It fits poorly when you have forty prints, one weekend, and then silence for years.",
-          "For a finite album, compare the total subscription period you expect to keep with BringBack’s public packs: $4.99 for 4 credits, $9.99 for 20, and $21.99 for 60. Restoration uses 1 credit and animation uses 10. BringBack credits do not expire.",
+          "For a finite album, compare the total subscription period you expect to keep with BringBack’s public packs: $4.99 for 4 credits, $9.99 for 20, and $24.99 for 60. Restoration uses 1 credit and animation uses 10. BringBack credits do not expire.",
           "For frequent mobile enhancement, Remini’s subscription may offer better value. Match pricing to how often you edit and verify the current offer in your app store."
         ]
       },
@@ -260,7 +260,7 @@ export const compareData: Record<string, ComparePageData> = {
       title: "The attic box: fifty prints, one weekend",
       paragraphs: [
         "A family has about 50 mixed black-and-white and color prints, including one wedding photo they want to frame.",
-        "BringBack path: prioritize the wedding scan → restore (1 credit) → optional colorize → print; process the rest as time allows. A Family Pack ($21.99 / 60) covers the box with room left, and unused credits remain available. Remini may suit someone who already uses its mobile subscription regularly."
+        "BringBack path: prioritize the wedding scan → restore (1 credit) → optional colorize → print; process the rest as time allows. A Family Pack ($24.99 / 60) covers the box with room left, and unused credits remain available. Remini may suit someone who already uses its mobile subscription regularly."
       ]
     },
     matrix: {
@@ -269,7 +269,7 @@ export const compareData: Record<string, ComparePageData> = {
         { feature: "Best for", competitor: "Modern selfie / mobile face enhance", bringBack: "Old family prints, scans, heirloom restore", winner: "tie" },
         { feature: "Pricing model", competitor: "Weekly / monthly / yearly Pro (store-billed)", bringBack: "One-time credit packs only", winner: "bringBack" },
         { feature: "Starting paid entry (BB)", competitor: "Verify live store SKUs", bringBack: "$4.99 for 4 credits (Starter)", winner: "bringBack" },
-        { feature: "Per-restore unit (BB best pack)", competitor: "Subscription time, not per-photo", bringBack: "~$0.37 (Family $21.99÷60)", winner: "bringBack" },
+        { feature: "Per-restore unit (BB best pack)", competitor: "Subscription time, not per-photo", bringBack: "~$0.42 (Family $24.99÷60)", winner: "bringBack" },
         { feature: "Credits expire", competitor: "N/A (access while subscribed)", bringBack: "Never", winner: "bringBack" },
         { feature: "Platform", competitor: "Mobile app first", bringBack: "Web (desktop + mobile browsers)", winner: "tie" },
         { feature: "Historical damage focus", competitor: "General enhance; can over-smooth vintage", bringBack: "Identity-first restore workflow", winner: "bringBack" },
@@ -399,7 +399,7 @@ export const compareData: Record<string, ComparePageData> = {
     faqs: [
       { q: "Is BringBack a free Remini alternative?", a: "BringBack is pay-as-you-go, not unlimited free. Packs start at $4.99 for 4 credits (1 credit per restore). Remini free tiers typically limit quality or volume—confirm in-app. Compare total cost for your photo count and calendar." },
       { q: "Is BringBack a subscription?", a: "No. One-time credit packs; credits never expire." },
-      { q: "How much is one restoration?", a: "1 credit. Best public unit ~$0.37 on Family Pack ($21.99/60). Starter is $4.99 for 4 restores." },
+      { q: "How much is one restoration?", a: "1 credit. Best public unit ~$0.42 on Family Pack ($24.99/60). Starter is $4.99 for 4 restores." },
       { q: "Will BringBack make faces plastic like some Remini old-photo results?", a: "We design for identity-conscious restore, but any AI can oversmooth bad inputs. Always compare to the original and reject drift." },
       { q: "Do I need an app?", a: "No. Web browser on desktop or mobile." },
       { q: "Can I cancel Remini and switch?", a: "Yes. Cancel in Apple/Google subscription settings (not always obvious in-app). Then use BringBack packs for finite projects." },
@@ -466,7 +466,7 @@ export const compareData: Record<string, ComparePageData> = {
         "paragraphs": [
           "Pricing is where specialist vs suite becomes concrete. On VanceAI’s public pricing page (verified August 2026), monthly plans include tiers such as about 200 credits for $9/mo, 500 for $17/mo, 1,000 for $26/mo, and 2,000 for $42/mo (annual discounts are advertised). Subscription credits roll over while you stay subscribed; VanceAI states credits expire when the subscription ends. Pay-as-you-go packs are one-time purchases and are described as valid for a year. Web-app credits and API credits are separate products.",
           "Credit cost is not one credit per photo across the suite. VanceAI’s current pricing table lists AI Photo Restorer at 4 credits for output up to 4K and 8 credits for 4K; other tools use different amounts. At the listed $9 for 200 monthly credits, a 4-credit restore is about $0.18 if the full allowance is used.",
-          "BringBack’s one-time packs are $4.99 for 4 credits, $9.99 for 20, and $21.99 for 60. Restoration costs 1 credit, a studio family portrait costs 2, and animation costs 10. Credits do not expire. The per-restoration cost ranges from about $1.25 on Starter to about $0.37 on Family Pack."
+          "BringBack’s one-time packs are $4.99 for 4 credits, $9.99 for 20, and $24.99 for 60. Restoration costs 1 credit, a studio family portrait costs 2, and animation costs 10. Credits do not expire. The per-restoration cost ranges from about $1.25 on Starter to about $0.42 on Family Pack."
         ],
         "subsections": [
           {
@@ -500,7 +500,7 @@ export const compareData: Record<string, ComparePageData> = {
         { "feature": "Pricing model", "competitor": "Monthly/annual sub + PAYG packs", "bringBack": "One-time credit packs only", "winner": "bringBack" },
         { "feature": "Starting paid entry", "competitor": "From ~$9/mo (200 credits) publicly listed", "bringBack": "$4.99 for 4 credits (Starter)", "winner": "bringBack" },
         { "feature": "Credits expire?", "competitor": "Sub credits end with sub; PAYG valid ~1 year (their FAQ)", "bringBack": "Never expire", "winner": "bringBack" },
-        { "feature": "Cost to restore one photo (published rules)", "competitor": "Photo Restorer 4 cr ≤4K / 8 cr 4K", "bringBack": "1 credit per restore (~$0.37 best pack unit)", "winner": "bringBack" },
+        { "feature": "Cost to restore one photo (published rules)", "competitor": "Photo Restorer 4 cr ≤4K / 8 cr 4K", "bringBack": "1 credit per restore (~$0.42 best pack unit)", "winner": "bringBack" },
         { "feature": "Tool focus for old prints", "competitor": "One tool among many enhancers", "bringBack": "Identity-first restoration workflow", "winner": "bringBack" },
         { "feature": "Face animation after restore", "competitor": "No native memorial-style face animation path", "bringBack": "Built-in AI photo animation (10 credits)", "winner": "bringBack" },
         { "feature": "API / automation", "competitor": "Yes (separate API credits)", "bringBack": "No public API (consumer web app)", "winner": "competitor" },
@@ -631,7 +631,7 @@ export const compareData: Record<string, ComparePageData> = {
     },
     "faqs": [
       { "q": "Do BringBack credits expire like VanceAI credits?", "a": "No. BringBack credits never expire. VanceAI’s public FAQ states subscription credits expire when the subscription ends and pay-as-you-go credits stay valid for about a year—confirm on their site." },
-      { "q": "How much does one restoration cost on BringBack?", "a": "One restoration uses 1 credit. Packs are $4.99/4, $9.99/20, and $21.99/60. Best unit cost is about $0.37 per restore on the Family Pack. Animation is 10 credits; family portrait is 2 credits." },
+      { "q": "How much does one restoration cost on BringBack?", "a": "One restoration uses 1 credit. Packs are $4.99/4, $9.99/20, and $24.99/60. Best unit cost is about $0.42 per restore on the Family Pack. Animation is 10 credits; family portrait is 2 credits." },
       { "q": "Is BringBack cheaper than VanceAI?", "a": "It depends on volume and timeline. For occasional family albums, one-time packs without expiry are usually simpler and can be cheaper than months of subscription. For continuous multi-tool work, VanceAI’s higher tiers may win. Run the math on your photo count and calendar." },
       { "q": "Does BringBack do everything VanceAI does?", "a": "No. VanceAI is a broad suite (enhance, remove backgrounds, anime, video tools, API). BringBack focuses on family photo restoration, colorization, merging/portraits, and animation." },
       { "q": "Does BringBack have an API like VanceAI?", "a": "No. If you need a developer API, VanceAI is the better fit. BringBack is a consumer web app for individuals and families." },
@@ -686,7 +686,7 @@ export const compareData: Record<string, ComparePageData> = {
         "title": "One-time album credits vs suite access",
         "paragraphs": [
           "Nero’s commercial packaging can mix subscriptions, licenses, or multi-credit tools—verify on Nero’s live pricing before buying. Family album work is usually finite; pay-once permanent credits match that shape.",
-          "BringBack: $4.99/4, $9.99/20, $21.99/60 credits; restore = 1 credit (~$0.37 best unit); animation = 10. Credits never expire."
+          "BringBack: $4.99/4, $9.99/20, $24.99/60 credits; restore = 1 credit (~$0.42 best unit); animation = 10. Credits never expire."
         ]
       },
       {
@@ -753,7 +753,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "Transparent, Affordable Pricing",
-          "description": "Nero’s web pricing and per-tool credit rates change—verify live. BringBack uses simple one-time packs ($4.99/4, $9.99/20, $21.99/60): one credit equals one restoration, and credits never expire."
+          "description": "Nero’s web pricing and per-tool credit rates change—verify live. BringBack uses simple one-time packs ($4.99/4, $9.99/20, $24.99/60): one credit equals one restoration, and credits never expire."
         },
         {
           "title": "Seamless Animation",
@@ -889,7 +889,7 @@ export const compareData: Record<string, ComparePageData> = {
         "id": "pricing-finite",
         "title": "Finite album economics",
         "paragraphs": [
-          "If a competitor uses subscriptions or opaque credit burn for upscale tiers, re-check their live page. BringBack publishes packs: $4.99/4, $9.99/20, $21.99/60; 1 credit per restore; never expire."
+          "If a competitor uses subscriptions or opaque credit burn for upscale tiers, re-check their live page. BringBack publishes packs: $4.99/4, $9.99/20, $24.99/60; 1 credit per restore; never expire."
         ]
       },
       {
@@ -1043,7 +1043,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "How does BringBack handle severely damaged photos compared to JPGHD?", "a": "Unlike legacy upscalers that just blur over scratches, BringBack utilizes advanced diffusion models specifically trained to understand and structurally repair severe scratches, tears, and heavy fading." },
       { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack a subscription service?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire." },
-      { "q": "How much does it cost to restore a single photo?", "a": "One restoration uses 1 credit. Packs are $4.99/4, $9.99/20, and $21.99/60. Best public unit cost is about $0.37 per restore on the Family Pack. Credits never expire." },
+      { "q": "How much does it cost to restore a single photo?", "a": "One restoration uses 1 credit. Packs are $4.99/4, $9.99/20, and $24.99/60. Best public unit cost is about $0.42 per restore on the Family Pack. Credits never expire." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. Many older AI tools like JPGHD 'over-smooth' faces. BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions." },
       { "q": "Can BringBack add color to black and white photos?", "a": "Yes. Our restoration engine includes state-of-the-art AI colorization that intelligently maps careful colors to grayscale images, avoiding the 'muddy' look of older tools." },
       { "q": "Are there watermarks on my downloaded photos?", "a": "Never. We believe your family memories belong to you. We do not place watermarks on any photos processed through your paid credits." },
@@ -1084,7 +1084,7 @@ export const compareData: Record<string, ComparePageData> = {
         "paragraphs": [
           "Marketplaces like Phowd connect you to human retouchers—valuable for art direction, complex composites, or when you want a person accountable for every brush stroke. Per-image freelancers often cost many dollars to tens of dollars+.",
           "AI restore is faster and cheaper for standard fade/scratch problems across dozens of scans. It is weaker when you need bespoke illustration or guaranteed hand craft.",
-          "BringBack: ~$0.37/restore best pack unit; 1 credit each; permanent credits. Not a replacement for commissioning an artist for a mural-level edit."
+          "BringBack: ~$0.42/restore best pack unit; 1 credit each; permanent credits. Not a replacement for commissioning an artist for a mural-level edit."
         ]
       },
       {
@@ -1114,7 +1114,7 @@ export const compareData: Record<string, ComparePageData> = {
       "description": "Comparing BringBack AI to Phowd is a comparison between automated, private AI and a crowdsourced human freelance marketplace. Here is how they stack up.",
       "rows":[
         { "feature": "Processing Time", "competitor": "Days or weeks", "bringBack": "Under 60 seconds", "winner": "bringBack" },
-        { "feature": "Cost per Photo", "competitor": "Typically $5.00 - $20.00+", "bringBack": "From ~$0.37/restore (Family Pack)", "winner": "bringBack" },
+        { "feature": "Cost per Photo", "competitor": "Typically $5.00 - $20.00+", "bringBack": "From ~$0.42/restore (Family Pack)", "winner": "bringBack" },
         { "feature": "Data Privacy", "competitor": "Downloaded by freelance retouchers", "bringBack": "Results kept while you use your account; uploads deleted after 30 days; no public model training on family photos", "winner": "bringBack" },
         { "feature": "Consistency", "competitor": "Varies wildly by freelancer", "bringBack": "Consistent, premium AI quality", "winner": "bringBack" },
         { "feature": "Cinematic Animation", "competitor": "Rarely offered or highly expensive", "bringBack": "Built-in AI face animation", "winner": "bringBack" },
@@ -1154,7 +1154,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           "title": "A Fraction of the Cost",
-          "description": "Paying human freelancers $5 to $20 per photo makes large archival projects financially impossible for most families. BringBack credit packs bring a restore to about $0.37 on the Family Pack ($21.99 / 60 credits), with lower pack sizes for small projects."
+          "description": "Paying human freelancers $5 to $20 per photo makes large archival projects financially impossible for most families. BringBack credit packs bring a restore to about $0.42 on the Family Pack ($24.99 / 60 credits), with lower pack sizes for small projects."
         },
         {
           "title": "No Strangers Downloading Your Photos",
@@ -1243,7 +1243,7 @@ export const compareData: Record<string, ComparePageData> = {
     "faqs":[
       { "q": "Do human retouchers look at my photos on BringBack?", "a": "No. Unlike Phowd, BringBack is entirely automated by AI. No human eyes ever see your private family photographs." },
       { "q": "Is BringBack faster than using Phowd?", "a": "Yes. Phowd relies on freelancers, which can take days. BringBack processes and restores your images in under 60 seconds." },
-      { "q": "How does the cost compare?", "a": "Posting a bounty on Phowd typically costs between $5 and $20+ per photo. BringBack uses one-time credit packs ($4.99/4, $9.99/20, $21.99/60) at 1 credit per restore—about $0.37 each on the Family Pack." },
+      { "q": "How does the cost compare?", "a": "Posting a bounty on Phowd typically costs between $5 and $20+ per photo. BringBack uses one-time credit packs ($4.99/4, $9.99/20, $24.99/60) at 1 credit per restore—about $0.42 each on the Family Pack." },
       { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Can BringBack fix photos that are torn?", "a": "Yes, our generative AI is specifically trained to analyze surrounding textures and structurally bridge gaps caused by physical tears." },
       { "q": "Can I request bespoke artistic changes on BringBack?", "a": "BringBack focuses strictly on authentic, careful restoration. If you want someone to manually paint a dinosaur into your family photo, a human freelancer on Phowd is a better choice." },
@@ -1304,7 +1304,7 @@ export const compareData: Record<string, ComparePageData> = {
         "paragraphs": [
           "EaseUS offers browser-based old-photo restoration as well as Repair Pro/Fixo software for photos, videos, and documents. In August 2026, its Repair Pro page lists a one-device desktop licence at $39.95 for the first month ($49.95 renewal), $40.95 for the first year ($69.95 renewal), or $99.95 lifetime. The monthly and annual plans auto-renew unless cancelled.",
           "That packaging can make sense if you also repair corrupted videos, documents, or storage-derived photos. Someone working only on an album of openable scans should compare the visual results and the total cost of the specific online workflow they will use.",
-          "BringBack uses one-time credit packs: $4.99 for 4 credits, $9.99 for 20, and $21.99 for 60. Restoration costs 1 credit and credits do not expire. There is no desktop license, but processing is cloud-based and BringBack cannot repair file corruption."
+          "BringBack uses one-time credit packs: $4.99 for 4 credits, $9.99 for 20, and $24.99 for 60. Restoration costs 1 credit and credits do not expire. There is no desktop license, but processing is cloud-based and BringBack cannot repair file corruption."
         ],
         "subsections": [
           {
@@ -1471,7 +1471,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "What is the difference between EaseUS Fixo and BringBack?", "a": "Fixo and EaseUS Photo Repair can repair corrupted or unopenable files, which BringBack cannot do. EaseUS also has a separate online old-photo restoration tool that overlaps with BringBack on scratches, fading, blur, and colorization." },
       { "q": "How much does EaseUS Repair Pro cost?", "a": "In August 2026, EaseUS lists Repair Pro at $39.95 for the first month with $49.95 renewal, $40.95 for the first year with $69.95 renewal, or $99.95 for a lifetime licence on one desktop device. Verify the checkout for current tax and renewal terms." },
       { "q": "Is EaseUS photo restoration free?", "a": "EaseUS markets free or trial online tools with limits that are not always spelled out on the landing page, and desktop trials often preview without full save. Treat “free” as try-with-limits and read their current checkout. BringBack sells clear one-time credit packs; feature costs are published on our pricing page." },
-      { "q": "How much does BringBack cost for an album?", "a": "Restore = 1 credit per photo. Packs: $4.99/4, $9.99/20, $21.99/60 (~$0.37 per restore best unit). Credits never expire." },
+      { "q": "How much does BringBack cost for an album?", "a": "Restore = 1 credit per photo. Packs: $4.99/4, $9.99/20, $24.99/60 (~$0.42 per restore best unit). Credits never expire." },
       { "q": "Do I need to install software for BringBack?", "a": "No. BringBack is web-based. EaseUS desktop products require installation and licensing per their terms." },
       { "q": "Does BringBack keep my photos?", "a": "Results stay in My Media while you use your account. The photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { "q": "Can EaseUS animate restored photos?", "a": "Yes. EaseUS currently publishes an online old-photo animation tool. BringBack also offers animation at 10 credits; compare the available motion styles and output on the same portrait." },
@@ -1533,7 +1533,7 @@ export const compareData: Record<string, ComparePageData> = {
         "paragraphs": [
           "PixelBin’s current pricing page lists Creator at $15 per month for 150 credits, Lite at $30 for 300, and Pro at $60 for 1,000. Different models and operations consume different amounts. Its pricing FAQ says unused monthly credits expire at the end of each billing cycle, while one-time credits can be purchased when a balance runs out.",
           "That model fits ongoing platform usage. A family-photo project is often irregular: a burst of scanning, a pause, then another box of prints. In that situation, credit validity can matter as much as the headline price.",
-          "BringBack’s one-time packs are $4.99 for 4 credits, $9.99 for 20, and $21.99 for 60. Restoration costs 1 credit and credits do not expire. There is no unlimited free tier; the advantage is a balance designed for occasional use."
+          "BringBack’s one-time packs are $4.99 for 4 credits, $9.99 for 20, and $24.99 for 60. Restoration costs 1 credit and credits do not expire. There is no unlimited free tier; the advantage is a balance designed for occasional use."
         ],
         "subsections": [
           {
@@ -1701,7 +1701,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Does PixelBin have an API?", "a": "Yes—that is a primary strength. BringBack does not offer a public API. Developers should choose PixelBin; families usually should not." },
       { "q": "What is the best PixelBin alternative for family photos?", "a": "For personal old-photo projects with pay-once credits, BringBack is built for that job. For pipelines, stay on PixelBin." },
       { "q": "Do PixelBin credits roll over?", "a": "Their public FAQ says unused monthly credits expire at cycle end and do not carry over. Confirm on pixelbin.io/pricing." },
-      { "q": "How much is BringBack per restore?", "a": "1 credit per restore. Best public unit ~$0.37 on the $21.99 / 60 Family Pack. Starter is $4.99 for 4 restores." },
+      { "q": "How much is BringBack per restore?", "a": "1 credit per restore. Best public unit ~$0.42 on the $24.99 / 60 Family Pack. Starter is $4.99 for 4 restores." },
       { "q": "Does BringBack store my photos forever?", "a": "Results stay in My Media while you use your account, so you can re-download them. After 3 months without a visit we email you, then delete them a week later. Delete anytime. We do not train general-purpose models on your family photos." },
       { "q": "Can PixelBin animate old family faces?", "a": "PixelBin offers broad AI video/image models as a platform; it is not the same as BringBack’s restore-then-animate memorial workflow. Compare outputs if motion is your goal." },
       { "q": "Who operates PixelBin?", "a": "PixelBin’s current website identifies Shopsense Retail Technologies Limited as its operator. Its APIs, storage, CDN, and transformation tools are positioned for creator and commercial image workflows." },
@@ -1752,7 +1752,7 @@ export const compareData: Record<string, ComparePageData> = {
         "id": "subscription-vs-packs",
         "title": "Mobile subscriptions vs permanent credits",
         "paragraphs": [
-          "Many beauty apps bill weekly/monthly in app stores—fine for daily use, poor for a weekend album. BringBack packs never expire: $4.99/4, $9.99/20, $21.99/60."
+          "Many beauty apps bill weekly/monthly in app stores—fine for daily use, poor for a weekend album. BringBack packs never expire: $4.99/4, $9.99/20, $24.99/60."
         ]
       },
       {
@@ -2107,7 +2107,7 @@ export const compareData: Record<string, ComparePageData> = {
       { "q": "Can ImageColorizer animate my old photos?", "a": "No, ImageColorizer is focused entirely on static image transformations. BringBack includes a built-in cinematic animation engine to bring your restored portraits to life." },
       { "q": "Does BringBack keep my photos on their servers?", "a": "Results stay in My Media while you use your account, and the photos you upload are deleted after 30 days. We do not use your family photos to train general-purpose AI models. See our Privacy Policy for details." },
       { "q": "Is BringBack a subscription service like ImageColorizer?", "a": "No. BringBack is strictly pay-as-you-go. You purchase a credit pack, use it at your own pace, and your credits never expire, whereas subscription credits on other platforms often do." },
-      { "q": "How much does it cost to restore and colorize a single photo?", "a": "Restore and colorize each use credits per the live pricing page (typically 1 credit per still operation). Packs start at $4.99/4 credits; Family Pack is $21.99/60 (~$0.37 per 1-credit operation). Credits never expire." },
+      { "q": "How much does it cost to restore and colorize a single photo?", "a": "Restore and colorize each use credits per the live pricing page (typically 1 credit per still operation). Packs start at $4.99/4 credits; Family Pack is $24.99/60 (~$0.42 per 1-credit operation). Credits never expire." },
       { "q": "Will BringBack make my ancestors look like plastic?", "a": "No. BringBack is specifically engineered to preserve historical textures, paper grain, and micro-expressions, avoiding the 'over-smoothed' look of generic upscalers." },
       { "q": "Can BringBack fix photos that are physically torn?", "a": "Yes, our generative AI is specifically trained to analyze surrounding textures and structurally bridge gaps caused by physical tears in the original paper." },
       { "q": "Are there watermarks on my downloaded photos?", "a": "Never. We believe your family memories belong to you. We do not place watermarks on any photos processed through your paid credits." },
@@ -2362,7 +2362,7 @@ export const compareData: Record<string, ComparePageData> = {
         "id": "pricing",
         "title": "Pay-once clarity",
         "paragraphs": [
-          "BringBack: 1 credit per restore; packs $4.99–$21.99; never expire. Re-check competitor free/watermark rules live—they change often in this niche."
+          "BringBack: 1 credit per restore; packs $4.99–$24.99; never expire. Re-check competitor free/watermark rules live—they change often in this niche."
         ]
       }
     ],
@@ -2559,7 +2559,7 @@ export const compareData: Record<string, ComparePageData> = {
         title: "Annual photo access vs 10-credit animations",
         paragraphs: [
           "MyHeritage’s current help pages describe a Photo subscription for unlimited access to Deep Nostalgia and its other photo tools, with separate allowances for LiveMemory videos. Prices and availability vary by region and promotion; verify the current app or site offer rather than assuming a genealogy plan is required.",
-          "BringBack animation costs 10 credits per run. That means: Value Pack $9.99 / 20 credits = up to 2 animations; Family Pack $21.99 / 60 = up to 6 animations (or mix with restores at 1 credit each). Starter $4.99 / 4 cannot fund animation alone. Credits never expire—animate one portrait this year and another next holiday without renewing a research plan.",
+          "BringBack animation costs 10 credits per run. That means: Value Pack $9.99 / 20 credits = up to 2 animations; Family Pack $24.99 / 60 = up to 6 animations (or mix with restores at 1 credit each). Starter $4.99 / 4 cannot fund animation alone. Credits never expire—animate one portrait this year and another next holiday without renewing a research plan.",
           "Restore first (1 credit) when the print is damaged. Animating scratches makes them dance. See [subtle vs exaggerated animation](/guides/subtle-vs-exaggerated-animation)."
         ]
       },
@@ -2714,7 +2714,7 @@ export const compareData: Record<string, ComparePageData> = {
     },
     faqs: [
       { q: "Is BringBack a subscription?", a: "No. One-time credit packs only." },
-      { q: "How much does animation cost?", a: "10 credits per animation. Value Pack $9.99/20 or Family $21.99/60. Starter $4.99/4 cannot fund animation alone." },
+      { q: "How much does animation cost?", a: "10 credits per animation. Value Pack $9.99/20 or Family $24.99/60. Starter $4.99/4 cannot fund animation alone." },
       { q: "Do I need a family tree account?", a: "No. Upload a photo, animate, download." },
       { q: "Is this the same as Deep Nostalgia?", a: "Same category of still-to-motion face animation. Models, defaults, and pricing differ. Deep Nostalgia is MyHeritage’s product naming." },
       { q: "Should I restore before animating?", a: "Yes when the print is damaged. Restore is 1 credit; then animate at 10." },
@@ -2785,7 +2785,7 @@ export const compareData: Record<string, ComparePageData> = {
         id: "portrait-economics",
         title: "Credit economics for finished portraits",
         paragraphs: [
-          "BringBack studio family portraits cost 2 credits each. Its public packs allow up to 2 portraits for $4.99, 10 for $9.99, or 30 for $21.99 (about $0.73 per attempt on the Family Pack). Credits do not expire.",
+          "BringBack studio family portraits cost 2 credits each. Its public packs allow up to 2 portraits for $4.99, 10 for $9.99, or 30 for $24.99 (about $0.83 per attempt on the Family Pack). Credits do not expire.",
           "PixReunion’s public pricing page currently lists $9.90 for 10 credits, with Family Portrait using 10 credits. Its homepage describes that purchase as two portrait outputs, and its credit packs do not expire. Confirm the output count at checkout because product terms can change.",
           "PixReunion may be the better fit when you need its style library, two outputs per portrait run, 4K delivery, or a group size BringBack does not support. Compare total cost per acceptable result, including any regenerations."
         ]
@@ -2850,7 +2850,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           title: "Predictable 2-credit portraits",
-          description: "Studio family portrait = 2 credits. Plan regenerations with pack math ($4.99/4, $9.99/20, $21.99/60)."
+          description: "Studio family portrait = 2 credits. Plan regenerations with pack math ($4.99/4, $9.99/20, $24.99/60)."
         },
         {
           title: "Connected family-photo tools",
@@ -2938,7 +2938,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "How do you make lighting match from different photos?", a: "The model harmonizes subjects into a shared scene. Still inspect shadows and skin temperature; regenerate if someone looks pasted." },
       { q: "Can I combine black and white photos with color photos?", a: "Yes—with care. Restore and optionally colorize vintage sources first so quality matches modern selfies." },
       { q: "How many people can I include?", a: "BringBack is tuned for clear multi-person studio groups. Extremely large crowds are harder for every AI tool; quality beats forced maximums. PixReunion markets higher headcounts—compare on your set." },
-      { q: "How many credits is a family portrait on BringBack?", a: "2 credits per studio family portrait. Packs: $4.99/4, $9.99/20, $21.99/60. Credits never expire." },
+      { q: "How many credits is a family portrait on BringBack?", a: "2 credits per studio family portrait. Packs: $4.99/4, $9.99/20, $24.99/60. Credits never expire." },
       { q: "Can I make a memorial portrait with someone who passed away?", a: "Yes—use a clear photo of them plus living relatives. Be emotionally prepared to regenerate for likeness. Add-person can place someone into an existing photo." },
       { q: "Do you retain my family photos?", a: "Results stay in My Media while you use your account. The photos you upload are deleted after 30 days. We do not use family photos to train general-purpose AI models. See Privacy Policy." },
       { q: "Is BringBack a subscription?", a: "No. One-time credit packs only." },
@@ -3014,7 +3014,7 @@ export const compareData: Record<string, ComparePageData> = {
         id: "economics-finished-portrait",
         title: "Economics of a finished portrait (cost per result)",
         paragraphs: [
-          "Compare the upfront commitment as well as the cost per attempt. BringBack starts at $4.99 for 4 credits; one restoration costs 1 credit, a studio family portrait 2, and animation 10. The $21.99 Family Pack has 60 credits.",
+          "Compare the upfront commitment as well as the cost per attempt. BringBack starts at $4.99 for 4 credits; one restoration costs 1 credit, a studio family portrait 2, and animation 10. The $24.99 Family Pack has 60 credits.",
           "Kinpict lists 120 credits for $15.90 (~30 standard 4-credit generations), 280 for $29.90 (~70), and Pro Monthly VIP at $19.90/month. VIP advertises 160 credits in month one and 200 per month from month two. Its enhanced portrait mode uses 8 credits, so the count of results depends on which mode and workflow you choose.",
           "Kinpict’s pack pricing is lower per credit at scale; BringBack’s strengths are the $4.99 low-commitment entry and the ability to spend across repair, portraits, and animation. Count retries and the actual finished outcome, not just a single generation."
         ]
@@ -3036,7 +3036,7 @@ export const compareData: Record<string, ComparePageData> = {
         { feature: "Add a deceased loved one", competitor: "Dedicated memorial portrait tool", bringBack: "Add-person workflow plus restoration-first prep", winner: "tie" },
         { feature: "New Animate", competitor: "Listed as New / preview; availability and price unclear", bringBack: "Photo animation available (10 credits)", winner: "bringBack" },
         { feature: "Smallest one-time purchase", competitor: "$15.90 for 120 credits", bringBack: "$4.99 for 4 credits", winner: "bringBack" },
-        { feature: "Larger credit options", competitor: "$29.90 for 280 credits; VIP $19.90/mo", bringBack: "$9.99/20 or $21.99/60, one time", winner: "tie" },
+        { feature: "Larger credit options", competitor: "$29.90 for 280 credits; VIP $19.90/mo", bringBack: "$9.99/20 or $24.99/60, one time", winner: "tie" },
         { feature: "Credit policy", competitor: "Packs never expire; monthly VIP credits recur", bringBack: "One-time pack credits never expire", winner: "tie" },
         { feature: "Failed paid generation", competitor: "Pricing page says failed runs auto-refund", bringBack: "Check current support/refund terms", winner: "competitor" }
       ]
@@ -3152,7 +3152,7 @@ export const compareData: Record<string, ComparePageData> = {
         },
         {
           heading: "Restore first, then add motion",
-          text: "Clean the original before generating an animation, so the faces start sharp. The $21.99 Family Pack includes 60 credits."
+          text: "Clean the original before generating an animation, so the faces start sharp. The $24.99 Family Pack includes 60 credits."
         }
       ]
     },
@@ -3166,7 +3166,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Is Kinpict good for realistic prints?", a: "Kinpict explicitly offers a realistic family-photo style and print-oriented output. As with BringBack, inspect faces, hands, scale, light, and edges at the intended print size before ordering." },
       { q: "Can I mix black and white with color?", a: "Yes. BringBack lets you choose restore-only or colorize for a vintage source before creating a portrait or video. Kinpict’s memorial page also describes colorizing old scans as part of its blending workflow." },
       { q: "Why do AI family portraits look fake?", a: "Mismatched light, missing contact shadows, scale errors, and identity drift. Better sources and photoreal-focused tools reduce—but do not eliminate—the risk." },
-      { q: "What does BringBack cost to get started?", a: "The one-time Starter is $4.99 for 4 credits. Restoration is 1 credit, studio portraits 2, and photo animation 10 credits. The $21.99 Family Pack includes 60 credits." },
+      { q: "What does BringBack cost to get started?", a: "The one-time Starter is $4.99 for 4 credits. Restoration is 1 credit, studio portraits 2, and photo animation 10 credits. The $24.99 Family Pack includes 60 credits." },
       { q: "Do you delete my photos automatically after generate?", a: "No. Results stay in My Media while you use your account, so you can re-download them. The photos you upload are deleted after 30 days. See Privacy Policy." },
       { q: "Is BringBack a subscription?", a: "No." },
       { q: "Can BringBack animate a portrait?", a: "Yes. Photo animation adds gentle motion to one portrait and costs 10 credits." },

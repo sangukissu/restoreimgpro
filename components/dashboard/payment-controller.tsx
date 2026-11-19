@@ -185,6 +185,7 @@ export default function PaymentController({ user, initialCreditBalance, children
       <PaymentModal
         isOpen={showPaymentModal}
         initialPlanId={requestedPlanId}
+        credits={Number(credits || 0)}
         onClose={() => setShowPaymentModal(false)}
         onSkip={handlePaymentSkip}
         onSuccess={handlePaymentSuccess}

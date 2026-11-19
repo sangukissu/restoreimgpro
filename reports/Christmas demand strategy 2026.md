@@ -13,11 +13,9 @@ What's still to do, with a short list of what's done or dropped.
 
 1. Pinterest and Facebook posts, starting 1 Dec (captions below).
 
-## Decide now
-
-1. Christmas pricing. Needs to be live before 8 Dec. Being discussed.
-
 ## Done
+
+- Christmas pricing built 19 Nov: Family $24.99 / 60, Christmas Pack $49.99 / 150 on sale until 24 Dec 11:59 pm Pacific, prices per portrait, badges fixed, "ran out" pack pick, card maker portrait panel, homepage card-maker link. 25 Dec: archive the Christmas Pack in Dodo.
 
 - Screen recordings, Christmas page images, Google indexing requests.
 - Real-device tests: card maker on a phone, iPhone HEIC photos, the over-8-people warning.

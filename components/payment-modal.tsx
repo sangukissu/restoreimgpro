@@ -6,6 +6,7 @@ import PaymentPlan from "./payment-plan"
 interface PaymentModalProps {
   isOpen: boolean
   initialPlanId?: string | null
+  credits?: number
   onClose: () => void
   onSkip: () => void
   onSuccess: (newCredits: number) => void
@@ -17,6 +18,7 @@ interface PaymentModalProps {
 export default function PaymentModal({
   isOpen,
   initialPlanId,
+  credits,
   onClose,
   onSuccess,
   onError,
@@ -63,6 +65,7 @@ export default function PaymentModal({
         <PaymentPlan
           onSuccess={onSuccess}
           initialPlanId={initialPlanId}
+          credits={credits}
           onError={onError}
           isProcessing={isProcessing}
           setIsProcessing={setIsProcessing}
