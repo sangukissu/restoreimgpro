@@ -6,7 +6,6 @@ import { appData } from "@/lib/appdata"
 import { countryPages } from "@/lib/countrypages"
 import urlPolicy from "@/config/url-policy.json"
 import sitemapLastmod from "@/config/sitemap-lastmod.json"
-import { CHRISTMAS_OFFER } from "@/lib/christmas-offer"
 
 const BASE = "https://bringback.pro"
 
@@ -102,8 +101,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/christmas-memorial-family-photo", 0.75),
     entry("/christmas-card-maker", 0.75),
     entry("/restore-old-photo-christmas-gift", 0.75),
-    // Stays out, and noindex, until an offer is confirmed in lib/christmas-offer.ts.
-    ...(CHRISTMAS_OFFER ? [entry("/christmas-offer", 0.6)] : []),
     entry("/add-person-to-photo", 0.85),
     entry("/remove-person-from-photo", 0.85),
     entry("/colorize-photos", 0.75),
