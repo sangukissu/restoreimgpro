@@ -222,6 +222,7 @@ export default function CardStudio() {
     const phone = window.matchMedia(PHONE_QUERY)
     const viewport = window.visualViewport
     const root = document.documentElement
+    const shellAtStart = shellRef.current
     let tallest = 0
     let wasOpen = false
 
@@ -264,6 +265,12 @@ export default function CardStudio() {
       phone.removeEventListener("change", remeasure)
       window.removeEventListener("orientationchange", remeasure)
       root.style.overflow = ""
+      // The screen-sized height and offset belong to the editor only; leave nothing behind for the card list.
+      for (const shell of [shellAtStart, shellRef.current]) {
+        if (!shell) continue
+        shell.style.height = ""
+        shell.style.transform = ""
+      }
       setKeyboardOpen(false)
     }
   }, [editing])
@@ -980,7 +987,9 @@ export default function CardStudio() {
     <div id="card-studio" className="mx-auto w-full max-w-[1120px] scroll-mt-20 sm:px-6 lg:pb-10">
       {hiddenInput}
       {/* On phones the editor is the whole screen: the card on top, one step below it, Next at the bottom. Only the step scrolls. */}
+      {/* Its own key: without it React reuses this element for the card list's wrapper, sizes and all. */}
       <div
+        key="editor-shell"
         ref={shellRef}
         className="max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-[60] max-lg:flex max-lg:h-[100dvh] max-lg:flex-col max-lg:bg-surface lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-2 lg:rounded-[30px] lg:bg-surface-2 lg:p-2"
       >
