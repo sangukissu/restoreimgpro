@@ -13,8 +13,9 @@ type Tool = "brush" | "eraser"
 
 const acceptTypes = "image/jpeg,image/jpg,image/png,image/webp"
 const maxSizeBytes = 20 * 1024 * 1024
-const overlayColor = "#ff0000"
-const overlayOpacity = 0.25
+const overlayColor = "#ffffff"
+const overlayOpacity = 0.56
+const maskAlphaThreshold = 32
 const maxUndoSteps = 12
 
 function readFileAsDataUrl(file: File) {
@@ -57,9 +58,22 @@ function drawGuidanceOverlay(
 
   ctx.save()
   ctx.globalAlpha = overlayOpacity
+  ctx.shadowColor = "rgba(0, 0, 0, 0.35)"
+  ctx.shadowBlur = 2
   ctx.drawImage(overlayCanvas, 0, 0, width, height)
   ctx.restore()
 }
+
+function canvasHasPaintedPixels(maskCanvas: HTMLCanvasElement) {
+  const ctx = maskCanvas.getContext("2d")
+  if (!ctx || maskCanvas.width === 0 || maskCanvas.height === 0) return false
+  const { data } = ctx.getImageData(0, 0, maskCanvas.width, maskCanvas.height)
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] > maskAlphaThreshold) return true
+  }
+  return false
+}
+
 function canvasToBlob(canvas: HTMLCanvasElement, type = "image/png", quality?: number) {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -80,7 +94,7 @@ export default function RemovePersonClient({
   const [file, setFile] = useState<File | null>(null)
   const [imageSrc, setImageSrc] = useState("")
   const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null)
-  const [brushSize, setBrushSize] = useState(46)
+  const [brushSize, setBrushSize] = useState(40)
   const [tool, setTool] = useState<Tool>("brush")
   const [instruction, setInstruction] = useState("")
   const [isDrawing, setIsDrawing] = useState(false)
@@ -97,6 +111,7 @@ export default function RemovePersonClient({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const displayCanvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
   const sourceImageRef = useRef<HTMLImageElement | null>(null)
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const lastPointRef = useRef<{ x: number; y: number } | null>(null)
@@ -144,7 +159,7 @@ export default function RemovePersonClient({
     const updateSize = () => {
       const container = containerRef.current
       if (!container || !naturalSize) return
-      const maxWidth = Math.max(260, container.clientWidth)
+      const maxWidth = Math.max(260, container.clientWidth - 24)
       const maxHeight = Math.min(620, Math.max(360, window.innerHeight * 0.58))
       const imageAspect = naturalSize.width / naturalSize.height
       let width = maxWidth
@@ -231,7 +246,8 @@ export default function RemovePersonClient({
     const ctx = maskCanvas.getContext("2d")
     if (!ctx) return
 
-    const scaledBrush = brushSize * (naturalSize.width / Math.max(1, displaySize.width))
+    const renderedWidth = displayCanvasRef.current?.getBoundingClientRect().width || displaySize.width
+    const scaledBrush = brushSize * (naturalSize.width / Math.max(1, renderedWidth))
     ctx.save()
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
@@ -250,9 +266,31 @@ export default function RemovePersonClient({
     ctx.lineTo(to.x, to.y)
     ctx.stroke()
     ctx.restore()
-    setHasMask(true)
+    if (tool === "brush") {
+      setHasMask(true)
+    }
     renderCanvas()
   }, [brushSize, displaySize.width, naturalSize, renderCanvas, tool])
+
+  const updateCursorOverlay = useCallback((event: React.PointerEvent<HTMLCanvasElement>) => {
+    const cursor = cursorRef.current
+    if (!cursor) return
+    if (event.pointerType === "touch" || isLoading) {
+      cursor.style.opacity = "0"
+      return
+    }
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = event.clientX - rect.left
+    const y = event.clientY - rect.top
+    const radius = brushSize / 2
+    cursor.style.transform = `translate3d(${x - radius}px, ${y - radius}px, 0)`
+    cursor.style.opacity = "1"
+  }, [brushSize, isLoading])
+
+  const hideCursorOverlay = useCallback(() => {
+    const cursor = cursorRef.current
+    if (cursor) cursor.style.opacity = "0"
+  }, [])
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!file || isLoading) return
@@ -281,6 +319,9 @@ export default function RemovePersonClient({
     } catch {}
     setIsDrawing(false)
     lastPointRef.current = null
+    if (tool === "eraser" && maskCanvasRef.current) {
+      setHasMask(canvasHasPaintedPixels(maskCanvasRef.current))
+    }
   }
 
   const restoreMaskSnapshot = useCallback(async (snapshot: string) => {
@@ -291,7 +332,7 @@ export default function RemovePersonClient({
     const image = await loadImage(snapshot)
     ctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height)
     ctx.drawImage(image, 0, 0)
-    setHasMask(true)
+    setHasMask(canvasHasPaintedPixels(maskCanvas))
     renderCanvas()
   }, [renderCanvas])
 
@@ -325,11 +366,12 @@ export default function RemovePersonClient({
     renderCanvas()
   }
 
-  const exportMarkedFile = async () => {
-    if (!file || !naturalSize || !sourceImageRef.current || !maskCanvasRef.current) {
-      throw new Error("Upload and mark an image first")
+  const exportCleanPhotoFile = async () => {
+    if (!file || !naturalSize || !sourceImageRef.current) {
+      throw new Error("Upload an image first")
     }
 
+    // Export through a canvas at naturalSize so EXIF-rotated phone photos match the mask's exact dimensions.
     const outputCanvas = document.createElement("canvas")
     outputCanvas.width = naturalSize.width
     outputCanvas.height = naturalSize.height
@@ -337,14 +379,50 @@ export default function RemovePersonClient({
     if (!ctx) throw new Error("Canvas is not available in this browser")
 
     ctx.drawImage(sourceImageRef.current, 0, 0, naturalSize.width, naturalSize.height)
-    drawGuidanceOverlay(ctx, maskCanvasRef.current, naturalSize.width, naturalSize.height)
+    const isJpeg = file.type === "image/jpeg" || file.type === "image/jpg"
+    const mimeType = isJpeg ? "image/jpeg" : "image/png"
+    const quality = isJpeg ? 0.95 : undefined
+    const ext = isJpeg ? "jpg" : "png"
+    const blob = await canvasToBlob(outputCanvas, mimeType, quality)
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo"
+    return new File([blob], `${baseName}-clean.${ext}`, { type: mimeType, lastModified: Date.now() })
+  }
+
+  const exportBinaryMaskFile = async () => {
+    if (!file || !naturalSize || !maskCanvasRef.current) {
+      throw new Error("Upload and paint over the area to remove first")
+    }
+
+    const srcCtx = maskCanvasRef.current.getContext("2d")
+    if (!srcCtx) throw new Error("Canvas is not available in this browser")
+
+    // Exact fal mask format: binary PNG at the photo's natural dimensions (white = edit, black = keep).
+    const outputCanvas = document.createElement("canvas")
+    outputCanvas.width = naturalSize.width
+    outputCanvas.height = naturalSize.height
+    const outCtx = outputCanvas.getContext("2d")
+    if (!outCtx) throw new Error("Canvas is not available in this browser")
+
+    const srcData = srcCtx.getImageData(0, 0, naturalSize.width, naturalSize.height)
+    const outData = outCtx.createImageData(naturalSize.width, naturalSize.height)
+    const src = srcData.data
+    const dst = outData.data
+
+    for (let i = 0; i < src.length; i += 4) {
+      const v = src[i + 3] > maskAlphaThreshold ? 255 : 0
+      dst[i] = v
+      dst[i + 1] = v
+      dst[i + 2] = v
+      dst[i + 3] = 255
+    }
+
+    outCtx.putImageData(outData, 0, 0)
     const blob = await canvasToBlob(outputCanvas, "image/png")
-    const baseName = file.name.replace(/\.[^.]+$/, "") || "marked-image"
-    return new File([blob], `${baseName}-remove-marked.png`, { type: "image/png", lastModified: Date.now() })
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo"
+    return new File([blob], `${baseName}-mask.png`, { type: "image/png", lastModified: Date.now() })
   }
 
   const uploadToR2 = async (uploadFile: File) => {
-    setUploadStatus("Preparing marked image upload...")
     const presignedRes = await fetch("/api/r2/presigned-upload-url", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -357,20 +435,20 @@ export default function RemovePersonClient({
     }
 
     const { uploadUrl, key } = await presignedRes.json()
-    setUploadStatus("Uploading marked image...")
     const uploadRes = await fetch(uploadUrl, {
       method: "PUT",
       headers: { "Content-Type": uploadFile.type },
       body: uploadFile,
     })
 
-    if (!uploadRes.ok) throw new Error("Failed to upload marked image")
+    if (!uploadRes.ok) throw new Error("Failed to upload image")
     return key as string
   }
 
   const handleGenerate = async () => {
     if (!file) return
-    if (!hasMask) {
+    if (!hasMask || !maskCanvasRef.current || !canvasHasPaintedPixels(maskCanvasRef.current)) {
+      setHasMask(false)
       const message = "Brush over the person or object you want removed."
       setError(message)
       toast.error(message)
@@ -398,17 +476,25 @@ export default function RemovePersonClient({
       setError(null)
       setResultUrl(null)
       setGenerationId(null)
-      const markedFile = await exportMarkedFile()
-      const markedKey = await uploadToR2(markedFile)
+      setUploadStatus("Preparing photo and mask...")
+      const [cleanPhotoFile, maskFile] = await Promise.all([
+        exportCleanPhotoFile(),
+        exportBinaryMaskFile(),
+      ])
+      setUploadStatus("Uploading photo and mask...")
+      const [photoKey, maskKey] = await Promise.all([
+        uploadToR2(cleanPhotoFile),
+        uploadToR2(maskFile),
+      ])
 
-      setUploadStatus("Removing the marked area...")
+      setUploadStatus("Removing the masked area...")
       const response = await fetch("/api/remove-person", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          marked_photo: markedKey,
+          photo: photoKey,
+          mask: maskKey,
           instruction,
-          aspect_ratio: "auto",
         }),
       })
 
@@ -486,7 +572,8 @@ export default function RemovePersonClient({
         const bitmap = await createImageBitmap(savedMask)
         maskCanvas.getContext("2d")?.drawImage(bitmap, 0, 0)
         bitmap.close()
-        setHasMask(true)
+        setHasMask(canvasHasPaintedPixels(maskCanvas))
+        renderCanvas()
       }
     },
   })
@@ -539,6 +626,7 @@ export default function RemovePersonClient({
               className="w-20 accent-[var(--primary)] sm:w-28"
               aria-label="Brush size"
             />
+            <span className="w-9 tabular-nums text-ink-5">{brushSize}px</span>
           </label>
           <div className="ml-auto flex items-center gap-0.5">
             <button type="button" onClick={handleUndo} disabled={undoStack.length === 0} className={TOOL_BTN} aria-label="Undo">
@@ -556,16 +644,41 @@ export default function RemovePersonClient({
           </div>
         </div>
         <div ref={containerRef} className="flex flex-1 items-center justify-center bg-surface-2/60 p-3">
-          <canvas
-            ref={displayCanvasRef}
-            className="max-w-full touch-none rounded-[12px] shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishDrawing}
-            onPointerCancel={finishDrawing}
-            onPointerLeave={finishDrawing}
-            style={{ cursor: tool === "eraser" ? "cell" : "crosshair" }}
-          />
+          <div className="relative inline-flex max-w-full overflow-hidden rounded-[12px] shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
+            <canvas
+              ref={displayCanvasRef}
+              className="block max-w-full touch-none"
+              onPointerEnter={updateCursorOverlay}
+              onPointerDown={(event) => {
+                updateCursorOverlay(event)
+                handlePointerDown(event)
+              }}
+              onPointerMove={(event) => {
+                updateCursorOverlay(event)
+                handlePointerMove(event)
+              }}
+              onPointerUp={finishDrawing}
+              onPointerCancel={(event) => {
+                hideCursorOverlay()
+                finishDrawing(event)
+              }}
+              onPointerLeave={(event) => {
+                hideCursorOverlay()
+                finishDrawing(event)
+              }}
+              style={{ cursor: isLoading ? "wait" : "none" }}
+            />
+            <div
+              ref={cursorRef}
+              aria-hidden="true"
+              className={`pointer-events-none absolute left-0 top-0 rounded-full opacity-0 transition-opacity duration-75 ${
+                tool === "eraser"
+                  ? "border-[1.5px] border-dashed border-white bg-black/15 shadow-[0_0_0_1px_rgba(0,0,0,0.65)]"
+                  : "border-[1.5px] border-white bg-white/25 shadow-[0_0_0_1px_rgba(0,0,0,0.55)]"
+              }`}
+              style={{ width: brushSize, height: brushSize }}
+            />
+          </div>
         </div>
       </div>
     )
@@ -602,7 +715,7 @@ export default function RemovePersonClient({
         ) : null}
       </Step>
       <Step n={2} title="Paint over what to remove" state={!file ? "todo" : hasMask ? "done" : "active"}>
-        <StepNote>Paint over the whole person or object, a little past the edges. A faint red shows what you&apos;ve marked; use Erase to fix mistakes.</StepNote>
+        <StepNote>Paint over the whole person or object, a little past the edges. The white highlight shows the masked area to remove; use Erase to fix mistakes.</StepNote>
       </Step>
       <Step n={3} title="Anything else? (optional)" state={file && hasMask ? "active" : "todo"}>
         <textarea

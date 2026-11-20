@@ -30,21 +30,42 @@ export function hasHandedOffPhoto() {
   }
 }
 
+function isAllowedPhotoUrl(url: string) {
+  // Same-origin relative paths (e.g. /api/image-proxy?key=...), rejecting protocol-relative //urls.
+  if (/^\/(?!\/)/.test(url)) return true
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol === "https:") return true
+    return typeof window !== "undefined" && parsed.origin === window.location.origin
+  } catch {
+    return false
+  }
+}
+
 /** The handed-over photo as a file, once. Null when there isn't one or it couldn't be fetched. */
 export async function takeHandedOffPhoto(): Promise<File | null> {
   let url: string | null = null
   try {
-    url = sessionStorage.getItem(KEY)
+    url = sessionStorage.getItem(KEY)?.trim() ?? null
     sessionStorage.removeItem(KEY)
   } catch {
     return null
   }
-  if (!url || !/^https:\/\//i.test(url)) return null
+  if (!url || !isAllowedPhotoUrl(url)) return null
   try {
-    const response = await fetch(url, { cache: "no-store" })
+    const response = await fetch(url, { cache: "no-store", credentials: "same-origin" })
     if (!response.ok) return null
     const blob = await response.blob()
-    const type = /^image\/(jpe?g|png|webp)$/i.test(blob.type) ? blob.type : "image/jpeg"
+    if (!blob.size) return null
+    const rawType = (blob.type || response.headers.get("content-type") || "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase()
+    if (rawType && !rawType.startsWith("image/") && rawType !== "application/octet-stream") {
+      return null
+    }
+    const normalized = rawType === "image/jpg" ? "image/jpeg" : rawType
+    const type = /^image\/(jpeg|png|webp)$/.test(normalized) ? normalized : "image/jpeg"
     const extension = type.split("/")[1].replace("jpeg", "jpg")
     return new File([blob], `bringback-photo.${extension}`, { type, lastModified: Date.now() })
   } catch {
