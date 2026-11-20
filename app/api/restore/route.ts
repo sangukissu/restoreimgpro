@@ -3,6 +3,7 @@ import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import {
+  RESTORATION_MODEL,
   buildRestorationInput,
   getWebhookBaseUrl,
   originalProxyUrl,
@@ -17,16 +18,6 @@ fal.config({
 
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"]
 const MAX_FILE_SIZE = 10 * 1024 * 1024
-
-function sanitizeInput(input: any): any {
-  if (typeof input === "string") {
-    return input.trim().replace(/[<>]/g, "")
-  }
-  if (typeof input === "number") {
-    return Math.max(0, Math.min(input, Number.MAX_SAFE_INTEGER))
-  }
-  return input
-}
 
 function validateFile(file: File): { valid: boolean; error?: string } {
   if (!ALLOWED_TYPES.includes(file.type)) {
@@ -90,8 +81,6 @@ export async function POST(request: NextRequest) {
     const contentTypeHeader = request.headers.get("content-type") || ""
     let uploadedFile: string
     let outputFormat = "png"
-    let safetyTolerance: string | undefined
-    let seed: string | undefined
     let preserveOriginalColors = false
     let originalImageKey: string | null = null
     const batchId = crypto.randomUUID()
@@ -100,8 +89,6 @@ export async function POST(request: NextRequest) {
       const body = await request.json().catch(() => ({}))
       const key = typeof body?.key === "string" ? body.key : undefined
       const bodyOutputFormat = typeof body?.output_format === "string" ? body.output_format : undefined
-      const bodySafety = typeof body?.safety_tolerance === "string" ? body.safety_tolerance : undefined
-      const bodySeed = typeof body?.seed === "string" ? body.seed : undefined
       const bodyPreserveOriginalColors = body?.preserveOriginalColors === true || body?.preserve_original_colors === true
       const filename = typeof body?.filename === "string" ? body.filename : key?.split("/").pop() || "original"
 
@@ -117,8 +104,6 @@ export async function POST(request: NextRequest) {
         }
         outputFormat = bodyOutputFormat
       }
-      if (bodySafety) safetyTolerance = bodySafety
-      if (bodySeed) seed = bodySeed
       preserveOriginalColors = bodyPreserveOriginalColors
 
       try {
@@ -133,10 +118,15 @@ export async function POST(request: NextRequest) {
     } else if (contentTypeHeader.includes("multipart/form-data")) {
       const formData = await request.formData()
       const file = formData.get("image") as File
-      seed = (formData.get("seed") as string) || undefined
-      outputFormat = (formData.get("output_format") as string) || "png"
-      safetyTolerance = (formData.get("safety_tolerance") as string) || undefined
+      const formOutputFormat = (formData.get("output_format") as string) || undefined
       preserveOriginalColors = formData.get("preserve_original_colors") === "true"
+
+      if (formOutputFormat) {
+        if (!["jpeg", "jpg", "png", "webp"].includes(formOutputFormat)) {
+          return NextResponse.json({ error: "Invalid output format" }, { status: 400 })
+        }
+        outputFormat = formOutputFormat
+      }
 
       if (!file) {
         return NextResponse.json({ error: "No image file provided" }, { status: 400 })
@@ -158,11 +148,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const sanitizedSeed = seed ? sanitizeInput(Number.parseInt(seed)) : undefined
     const input = buildRestorationInput(uploadedFile, {
       outputFormat,
-      safetyTolerance,
-      seed: typeof sanitizedSeed === "number" && !isNaN(sanitizedSeed) ? sanitizedSeed : undefined,
       preserveOriginalColors,
     })
 
@@ -205,7 +192,7 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const queueResult = await fal.queue.submit("fal-ai/nano-banana-2/edit", {
+      const queueResult = await fal.queue.submit(RESTORATION_MODEL, {
         input,
         webhookUrl: `${getWebhookBaseUrl(request)}/api/fal/webhook?generationId=${restoration.id}&type=restoration`,
       })

@@ -2,8 +2,10 @@ import { fal } from "@fal-ai/client"
 import mime from "mime"
 import { copyR2Object, deleteR2Object, getR2SignedUrl } from "@/lib/r2"
 
+export const RESTORATION_MODEL = "openai/gpt-image-2.6/sunburst/edit" as const
+
 export const RESTORATION_PROMPT =
-  "Restore this damaged or aged photograph to its original quality while maintaining complete faithfulness to the original context and historical authenticity. Remove all physical damage including scratches, tears, creases, dust spots, stains, and missing sections. target and eradicate all persistent, shiny fold artifacts, scanner glare, and deep emulsion cracks, fully reconstructing the underlying visual details. Repair fading and discoloration by restoring original colors and tones without over-saturation. Fully colorize the image, converting black-and-white or sepia originals into vibrant, lifelike, and historically accurate full color. Enhance clarity and sharpness by reconstructing blurry details into accurate physical details based on surrounding context. Apply natural lighting correction with proper shadows and highlights. Add authentic surface textures including natural skin pores, fabric properties, and material accuracy where damaged areas need reconstruction. Preserve all original composition, poses, expressions, and historical characteristics. Use proper depth of field and realistic color grading that matches the original time period. Output should appear as a clean, well-preserved version of the original photograph with all damage repaired and quality improved while remaining completely true to the source image at maximum resolution. The identity of person to be kept intact wihtout modifications. 8K resolution, ultra-high definition, UHD, HDR, razor-sharp focus, tack-sharp details, extreme micro-detailing, highly intricate surface textures, hyper-realistic, pristine image quality, flawless photographic execution."
+  "Restore this damaged or aged photograph to its original quality while maintaining complete faithfulness to the original context and historical authenticity. Remove all physical damage including scratches, tears, creases, dust spots, stains, and missing sections. target and eradicate all persistent, shiny fold artifacts, scanner glare, and deep emulsion cracks, fully reconstructing the underlying visual details. Repair fading and discoloration by restoring original colors and tones without over-saturation. Fully colorize the image, converting black-and-white or sepia originals into vibrant, lifelike, and historically accurate full color. Enhance clarity and sharpness by reconstructing blurry details into accurate physical details based on surrounding context. Apply natural lighting correction with proper shadows and highlights. Add authentic surface textures including natural skin pores, fabric properties, and material accuracy where damaged areas need reconstruction. Preserve all original composition, poses, expressions, and historical characteristics. Use proper depth of field and realistic color grading that matches the original time period. Output should appear as a clean, well-preserved version of the original photograph with all damage repaired and quality improved while remaining completely true to the source image at maximum resolution. The identity of person to be kept intact wihtout modifications. 8K resolution, ultra-high definition, UHD, HDR, razor-sharp focus, tack-sharp details, extreme micro-detailing, highly intricate surface textures, hyper-realistic, pristine image quality, flawless photographic execution. Stop at the point where you think it might change her identity because exact identity preservation is important."
 
 const PRESERVE_ORIGINAL_COLORS_RESTORATION_PROMPT =
   RESTORATION_PROMPT.replace(
@@ -98,28 +100,25 @@ export async function uploadR2ObjectToFal(key: string, deleteSource = true): Pro
   return falUrl
 }
 
+type RestorationOutputFormat = "jpeg" | "png" | "webp"
+
+function normalizeOutputFormat(format?: string): RestorationOutputFormat {
+  if (format === "jpg" || format === "jpeg") return "jpeg"
+  if (format === "webp") return "webp"
+  return "png"
+}
+
 export function buildRestorationInput(uploadedFile: string, options?: {
   outputFormat?: string
-  safetyTolerance?: string
-  seed?: number
   preserveOriginalColors?: boolean
 }) {
-  const input: any = {
+  return {
     prompt: options?.preserveOriginalColors ? PRESERVE_ORIGINAL_COLORS_RESTORATION_PROMPT : RESTORATION_PROMPT,
+    quality: "medium" as const,
+    reasoning_effort: "medium" as const,
     num_images: 1,
-    aspect_ratio: "auto",
-    resolution: "1K",
-    output_format: options?.outputFormat || "png",
+    output_format: normalizeOutputFormat(options?.outputFormat),
+    enable_safety_checker: true,
     image_urls: [uploadedFile],
   }
-
-  if (options?.safetyTolerance) {
-    input.safety_tolerance = options.safetyTolerance
-  }
-
-  if (typeof options?.seed === "number" && !Number.isNaN(options.seed)) {
-    input.seed = options.seed
-  }
-
-  return input
 }

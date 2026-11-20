@@ -3,13 +3,14 @@ import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
+import { RESTORATION_MODEL } from "@/lib/restore-helpers"
 import { normalizeToPng } from "@/lib/watermark"
 
 fal.config({
   credentials: process.env.FAL_KEY,
 })
 
-const RESTORATION_ENDPOINT = "fal-ai/nano-banana-2/edit"
+const LEGACY_RESTORATION_MODEL = "fal-ai/nano-banana-2/edit" as const
 const MAX_RECONCILE_IDS = 10
 
 type RestorationRecord = {
@@ -58,19 +59,34 @@ async function downloadImageFromUrl(imageUrl: string) {
   return Buffer.from(await response.arrayBuffer())
 }
 
+async function getQueueStatusForRestoration(requestId: string) {
+  try {
+    const queueStatus = await fal.queue.status(RESTORATION_MODEL, { requestId })
+    return { endpoint: RESTORATION_MODEL, queueStatus }
+  } catch (error) {
+    const status =
+      typeof error === "object" && error !== null && "status" in error
+        ? (error as { status?: unknown }).status
+        : undefined
+    if (status !== 404) {
+      throw error
+    }
+    const queueStatus = await fal.queue.status(LEGACY_RESTORATION_MODEL, { requestId })
+    return { endpoint: LEGACY_RESTORATION_MODEL, queueStatus }
+  }
+}
+
 async function completeRestorationFromFal(restoration: RestorationRecord) {
   if (!restoration.fal_request_id) return restoration
   if (restoration.status === "completed" || restoration.restored_image_url) return restoration
 
-  const queueStatus = await fal.queue.status(RESTORATION_ENDPOINT, {
-    requestId: restoration.fal_request_id,
-  })
+  const { endpoint, queueStatus } = await getQueueStatusForRestoration(restoration.fal_request_id)
 
   if (queueStatus.status !== "COMPLETED") {
     return restoration
   }
 
-  const result = await fal.queue.result(RESTORATION_ENDPOINT, {
+  const result = await fal.queue.result(endpoint, {
     requestId: restoration.fal_request_id,
   })
   const restoredImageUrl = getRestorationImageUrl(result.data)

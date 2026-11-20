@@ -3,6 +3,7 @@ import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import {
+  RESTORATION_MODEL,
   buildRestorationInput,
   getWebhookBaseUrl,
   originalProxyUrl,
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
             preserveOriginalColors: item.preserveOriginalColors === true,
           })
 
-          const queueResult = await fal.queue.submit("fal-ai/nano-banana-2/edit", {
+          const queueResult = await fal.queue.submit(RESTORATION_MODEL, {
             input,
             webhookUrl: `${webhookBaseUrl}/api/fal/webhook?generationId=${row.id}&type=restoration`,
           })
