@@ -8,9 +8,9 @@ import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
 import { trackEvent } from "@/lib/analytics";
 import { SANTA_CAMERA_PAGE_PATH, isSantaSeasonOpen } from "@/lib/santa-camera";
 
-/** The seasonal card-maker link above the headline disappears after Christmas Day. */
-const CHRISTMAS_BAR_ENDS = Date.parse("2026-12-26T08:00:00Z");
-const CHRISTMAS_PILL =
+/** Until the end of Christmas Day the hero's second button offers the free card maker instead of the examples. */
+const CHRISTMAS_CARD_ENDS = Date.parse("2026-12-26T08:00:00Z");
+const SEASON_PILL =
   "inline-flex max-w-full items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-[13.5px] text-ink-4 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.08)] outline-none transition-colors hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-primary/35";
 
 const FACES = [
@@ -49,28 +49,17 @@ export const Hero: React.FC = () => {
       />
 
       <div className={`${COLUMN} relative text-center`}>
-        {Date.now() < CHRISTMAS_BAR_ENDS ? (
-          <div className="mb-6 flex flex-wrap justify-center gap-2">
+        {isSantaSeasonOpen() ? (
+          <div className="mb-6 flex justify-center">
             <Link
-              href="/christmas-card-maker"
-              onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card_bar" })}
-              className={CHRISTMAS_PILL}
+              href={SANTA_CAMERA_PAGE_PATH}
+              onClick={() => trackEvent("cta_click", { section: "hero", label: "santa_camera_bar" })}
+              className={SEASON_PILL}
             >
-              <span className="font-medium text-primary">Christmas</span>
-              <span className="truncate">Make your family card free, no account</span>
+              <span className="font-medium text-primary">New</span>
+              <span className="truncate">Catch Santa on camera in your room</span>
               <span aria-hidden="true">→</span>
             </Link>
-            {isSantaSeasonOpen() ? (
-              <Link
-                href={SANTA_CAMERA_PAGE_PATH}
-                onClick={() => trackEvent("cta_click", { section: "hero", label: "santa_camera_bar" })}
-                className={CHRISTMAS_PILL}
-              >
-                <span className="font-medium text-primary">New</span>
-                <span className="truncate">Catch Santa on camera in your room</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            ) : null}
           </div>
         ) : null}
         <h1 className="mx-auto max-w-[17ch] text-balance text-ink sm:max-w-none">
@@ -87,27 +76,37 @@ export const Hero: React.FC = () => {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {Date.now() < CHRISTMAS_CARD_ENDS ? (
+            <Link
+              href="/christmas-card-maker"
+              onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card" })}
+              className={ON_PLATE}
+            >
+              Create your Christmas card
+            </Link>
+          ) : (
+            <Link
+              href="/examples"
+              onClick={() => trackEvent("cta_click", { section: "hero", label: "examples" })}
+              className={`${ON_PLATE} pr-2`}
+            >
+              See real restorations
+              <span className="flex -space-x-2" aria-hidden="true">
+                {FACES.map((f) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={f.src}
+                    src={f.src}
+                    alt=""
+                    style={{ objectPosition: f.pos }}
+                    className="size-7 rounded-full object-cover ring-2 ring-surface"
+                  />
+                ))}
+              </span>
+            </Link>
+          )}
           <Link
-            href="/examples"
-            onClick={() => trackEvent("cta_click", { section: "hero", label: "examples" })}
-            className={`${ON_PLATE} pr-2`}
-          >
-            See real restorations
-            <span className="flex -space-x-2" aria-hidden="true">
-              {FACES.map((f) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={f.src}
-                  src={f.src}
-                  alt=""
-                  style={{ objectPosition: f.pos }}
-                  className="size-7 rounded-full object-cover ring-2 ring-surface"
-                />
-              ))}
-            </span>
-          </Link>
-          <Link
-            href="/old-photo-restoration"
+            href="/login"
             onClick={() => trackEvent("cta_click", { section: "hero", label: "restore_photos" })}
             className={PRIMARY}
           >
