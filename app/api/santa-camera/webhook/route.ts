@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { SANTA_TABLE, completeSantaClip, failSantaClip } from "@/lib/santa-camera-jobs"
+import { SANTA_TABLE, completeSantaStep, failSantaClip } from "@/lib/santa-camera-jobs"
 
 /**
  * fal calls this when a Santa Camera clip finishes. Only acted on when the request id matches the one we stored
@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
       const message = typeof detail === "string" ? detail : JSON.stringify(detail ?? "Generation failed")
       await failSantaClip(id, message)
     } else {
-      await completeSantaClip(id, requestId, body?.payload)
+      // After the still this starts the video (with this same webhook); after the video it finishes the clip.
+      await completeSantaStep(id, requestId, body?.payload)
     }
     return NextResponse.json({ success: true })
   } catch (err) {

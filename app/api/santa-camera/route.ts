@@ -2,57 +2,23 @@ import { NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { getWebhookBaseUrl, validateOwnedTempSantaKey } from "@/lib/restore-helpers"
+import { validateOwnedTempSantaKey } from "@/lib/restore-helpers"
 import { deleteR2Object, getR2ObjectBuffer } from "@/lib/r2"
 import { keepUpload } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
 import { isSantaSeasonOpen, santaDateLabel, santaRoom } from "@/lib/santa-camera"
-import {
-  SANTA_MODEL,
-  SANTA_ROW_COLUMNS,
-  SANTA_TABLE,
-  checkSantaClip,
-  failSantaClip,
-  santaInput,
-  toClip,
-  type SantaRow,
-} from "@/lib/santa-camera-jobs"
+import { SANTA_ROW_COLUMNS, SANTA_TABLE, checkSantaClip, startSantaClip, toClip, type SantaRow } from "@/lib/santa-camera-jobs"
 
 const COST = FEATURE_CREDIT_COSTS.santaCamera.credits
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-function webhookUrl(req: NextRequest, id: string) {
-  const base = getWebhookBaseUrl(req).replace(/\/+$/, "")
-  // fal can't deliver to a local machine; there the GET below checks on the clip instead.
-  if (!base.startsWith("https://") || base.includes("localhost") || base.includes("127.0.0.1")) return undefined
-  return `${base}/api/santa-camera/webhook?id=${id}`
-}
-
 /** Reads the room photo from R2 and hands it to fal. */
-async function photoForFal(key: string, deleteAfter: boolean): Promise<{ url: string }> {
+async function photoForFal(key: string, deleteAfter: boolean): Promise<string> {
   const { body, contentType } = await getR2ObjectBuffer(key)
   const url = await fal.storage.upload(new Blob([body], { type: contentType.startsWith("image/") ? contentType : "image/jpeg" }))
   if (deleteAfter) await deleteR2Object(key).catch(() => {})
-  return { url }
-}
-
-/** Sends a clip to fal and records the request id. On any problem the clip is failed and refunded. */
-async function submit(req: NextRequest, row: SantaRow, photo: { url: string }) {
-  try {
-    const hook = webhookUrl(req, row.id)
-    const queued = await fal.queue.submit(SANTA_MODEL, {
-      input: santaInput(photo.url, row),
-      ...(hook ? { webhookUrl: hook } : {}),
-    })
-    await supabaseAdmin.from(SANTA_TABLE).update({ fal_request_id: queued.request_id }).eq("id", row.id)
-    return { ...row, fal_request_id: queued.request_id }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Could not start the clip"
-    console.error("[santa-camera] submit failed", row.id, message)
-    await failSantaClip(row.id, message)
-    return null
-  }
+  return url
 }
 
 /** Start a new clip (10 credits) or the free redo of a finished one. */
@@ -88,7 +54,7 @@ export async function POST(req: NextRequest) {
 
       const giveBack = () => supabaseAdmin.from(SANTA_TABLE).update({ free_redo_used: false }).eq("id", parent.id)
       const photoKey = (parent.input_keys as string[] | null)?.[0]
-      let photo: { url: string }
+      let photo: string
       try {
         if (!photoKey) throw new Error("missing")
         photo = await photoForFal(photoKey, false)
@@ -115,7 +81,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Could not start the redo. Please try again." }, { status: 500 })
       }
 
-      const started = await submit(req, inserted as SantaRow, photo)
+      // A redo makes both steps again from the photo, so a bad night-vision still can be fixed too.
+      const started = await startSantaClip(inserted as SantaRow, photo)
       if (!started) return NextResponse.json({ error: "Could not start the redo. Your free redo is still there." }, { status: 503 })
       return NextResponse.json({ clip: toClip(started), creditsDeducted: 0 })
     }
@@ -137,7 +104,7 @@ export async function POST(req: NextRequest) {
 
     // Kept 30 days (for the free redo and in case something goes wrong), then deleted.
     const keptKey = await keepUpload(photo, user.id)
-    let roomPhoto: { url: string }
+    let roomPhoto: string
     try {
       roomPhoto = await photoForFal(photo, true)
     } catch (err) {
@@ -166,7 +133,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Could not start the clip. Your credits were not used." }, { status: 500 })
     }
 
-    const started = await submit(req, inserted as SantaRow, roomPhoto)
+    const started = await startSantaClip(inserted as SantaRow, roomPhoto)
     if (!started) {
       return NextResponse.json({ error: "Could not start the clip. Your credits are back.", creditsRemaining: balance + COST }, { status: 503 })
     }

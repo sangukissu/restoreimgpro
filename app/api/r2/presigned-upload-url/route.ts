@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
 
     // Validate contentType is an image format
     const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
-    if (!allowedTypes.includes(contentType)) {
+    // Santa Camera also uploads its finished video once the browser has added the camera text.
+    const santaVideo = folder === "santa-camera" && contentType === "video/mp4"
+    if (!allowedTypes.includes(contentType) && !santaVideo) {
       return NextResponse.json({ error: "Unsupported file type. Only JPG, PNG, and WebP are allowed." }, { status: 400 })
     }
 

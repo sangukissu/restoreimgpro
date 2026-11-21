@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic"
 const COST = FEATURE_CREDIT_COSTS.santaCamera.credits
 const TITLE = "Santa Caught on Camera in Your Own Living Room"
 const DESCRIPTION =
-  "Turn one photo of your room into a night-vision security camera clip of Santa leaving a gift by your tree. Your real room, nothing added. Ready in minutes."
+  "Turn one photo of your room into an 8-second night-vision security camera video of Santa leaving a gift by your tree. Your real room, nothing added. Ready in about a minute."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -64,7 +64,7 @@ const FAQS: FAQItem[] = [
   },
   {
     question: "How long does it take?",
-    answer: "Usually a few minutes. You can leave the page; the clip is saved in My Media.",
+    answer: "Usually about a minute. You can leave the page; the video is saved in My Media.",
   },
   {
     question: "What if it doesn't look right?",
@@ -77,7 +77,7 @@ const FAQS: FAQItem[] = [
   {
     question: "What do I get?",
     answer:
-      "A 6-second animated GIF with a ticking camera clock dated 25 December. It plays on any phone and you can send it in iMessage or WhatsApp.",
+      "An 8-second video with sound, with the camera's room name, a ticking clock and the date 25 December on screen. It plays on any phone; save it to Photos or send it in WhatsApp or Messages.",
   },
   {
     question: "What happens to my photo?",
@@ -147,7 +147,7 @@ export default function Page() {
               layout="center"
               eyebrow="Santa Camera"
               title={["Santa, caught on camera", "in your own living room."]}
-              lead="They don't believe Santa came? Show them. One photo of your room becomes a night-vision security camera clip of Santa leaving a gift by your tree."
+              lead="They don't believe Santa came? Show them. One photo of your room becomes a night-vision security camera video of Santa leaving a gift by your tree."
               action={<Cta open={open} />}
             />
 

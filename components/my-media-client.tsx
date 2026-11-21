@@ -16,7 +16,6 @@ const PHOTO_LABEL: Record<string, string> = {
   "family-portrait": "Family portrait",
   "add-person": "Person added",
   "remove-person": "Person removed",
-  "santa-camera": "Santa Camera clip",
 }
 
 interface MyMediaClientProps {
@@ -356,7 +355,8 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
         throw new Error(errorData.error || 'Failed to delete photo')
       }
       setMediaImages((current) => current.filter((x) => !(x.id === item.id && x.type === item.type)))
-      toast.success('Photo deleted')
+      setMediaVideos((current) => current.filter((x) => !(x.id === item.id && x.type === item.type)))
+      toast.success(item.kind === 'video' ? 'Video deleted' : 'Photo deleted')
       return true
     } catch (error) {
       console.error('Error deleting image:', error)
@@ -406,14 +406,14 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
                 created_at: image.created_at,
                 src: image.url ? imageSrc(image.url) : null,
                 failed: image.status === "failed",
-                downloadName: fileName(label, image.created_at, image.type === "santa-camera" ? "gif" : "jpg"),
+                downloadName: fileName(label, image.created_at, "jpg"),
                 deletable: true,
               }
             })
           : []),
         ...(filter !== "photos"
           ? (mediaVideos ?? []).map((video): MediaItem => {
-              const label = video.type === "nostalgic-hug" ? "Nostalgic hug" : "Animated photo"
+              const label = video.type === "nostalgic-hug" ? "Nostalgic hug" : video.type === "santa-camera" ? "Santa Camera clip" : "Animated photo"
               return {
                 key: `v:${video.type}:${video.id}`,
                 id: video.id,
@@ -424,7 +424,8 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
                 src: video.video_url ? videoSrc(video.video_url) : null,
                 failed: video.status === "failed",
                 downloadName: fileName(label, video.created_at, "mp4"),
-                deletable: false,
+                // Santa Camera clips can be deleted like photos (/api/delete-media knows them).
+                deletable: video.type === "santa-camera",
               }
             })
           : []),

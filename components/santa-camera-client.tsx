@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Download, RotateCcw } from "lucide-react"
+import { Download, RotateCcw, Share2 } from "lucide-react"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, DropZone, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
 import { useToast } from "@/hooks/use-toast"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
 import { SANTA_PHOTO_MAX_EDGE, SANTA_ROOMS, santaDateLabel, santaPhotoName, santaRoom, type SantaClip, type SantaRoomId } from "@/lib/santa-camera"
+import { burnSantaCameraText, santaClock } from "@/lib/santa-camera-hud"
 
 const COST = FEATURE_CREDIT_COSTS.santaCamera.credits
 const ACCEPT = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
@@ -19,11 +20,11 @@ const SHOW_RECENT_MS = 30 * 60_000
 /** What the camera "is doing" while the clip is made, by seconds waited. Real clips take about a minute. */
 const WAIT_LINES: [number, string][] = [
   [0, "Switching the camera to night vision"],
-  [7, "Turning the lights off"],
-  [15, "Waiting for Santa"],
-  [26, "Movement near the tree"],
-  [40, "Saving the footage"],
-  [75, "Santa is taking his time. Nearly there"],
+  [10, "Turning the lights off"],
+  [22, "Waiting for Santa"],
+  [35, "Movement near the tree"],
+  [50, "Saving the footage"],
+  [80, "Santa is taking his time. Nearly there"],
 ]
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -170,7 +171,49 @@ async function prepareRoomPhoto(file: File): Promise<{ file: File; src: string }
   }
 }
 
-async function uploadRoomPhoto(file: File) {
+/**
+ * The finished clip. Once the camera text is burned in it is a plain video; before that (or where the browser can't
+ * re-encode video) the same text is drawn over the player, so it always looks like camera footage.
+ */
+function SantaVideo({ clip }: { clip: SantaClip }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [time, setTime] = useState(0)
+  useEffect(() => {
+    const video = videoRef.current
+    if (clip.hasCameraText || !video) return
+    const onTime = () => setTime(video.currentTime)
+    video.addEventListener("timeupdate", onTime)
+    return () => video.removeEventListener("timeupdate", onTime)
+  }, [clip.hasCameraText])
+  const text =
+    "pointer-events-none absolute font-mono text-[clamp(10px,2.4vw,16px)] font-semibold tracking-[0.04em] text-white/90 [text-shadow:0_0_3px_rgba(0,0,0,0.95)]"
+  return (
+    <div className="flex flex-1 items-center justify-center bg-[#0d0d0d] p-3 sm:p-6">
+      <div className="relative w-full max-w-[880px]">
+        <video
+          ref={videoRef}
+          src={clip.videoUrl!}
+          controls
+          playsInline
+          autoPlay
+          muted
+          loop
+          aria-label="Night-vision camera video of your room with Santa leaving a gift"
+          className="block max-h-[70vh] w-full rounded-[10px] bg-black object-contain"
+        />
+        {!clip.hasCameraText ? (
+          <>
+            <span className={`${text} left-[2.5%] top-[3.5%]`}>CAM 01&nbsp;&nbsp;{clip.roomLabel}</span>
+            <span className={`${text} right-[2.5%] top-[3.5%] tabular-nums`}>{santaClock(time)}</span>
+            <span className={`${text} bottom-[14%] right-[2.5%]`}>{clip.dateLabel}</span>
+          </>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+async function uploadToSanta(file: File) {
   const presigned = await fetch("/api/r2/presigned-upload-url", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -182,7 +225,7 @@ async function uploadRoomPhoto(file: File) {
   }
   const { uploadUrl, key } = await presigned.json()
   const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
-  if (!put.ok) throw new Error("Couldn't upload the photo")
+  if (!put.ok) throw new Error("Couldn't upload the file")
   return key as string
 }
 
@@ -202,8 +245,14 @@ export default function SantaCameraClient({
   const [lastClip, setLastClip] = useState<SantaClip | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** Burning the camera text into the finished video: 0–1 while it runs, null otherwise. */
+  const [finishing, setFinishing] = useState<number | null>(null)
+  const [canShare, setCanShare] = useState(false)
   const { toast } = useToast()
   const pollRef = useRef<number | null>(null)
+  const burnedFor = useRef<string | null>(null)
+
+  useEffect(() => setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function"), [])
 
   useEffect(() => setCredits(initialCredits), [initialCredits])
 
@@ -215,7 +264,7 @@ export default function SantaCameraClient({
       .then((data: { clips?: SantaClip[]; credits?: number } | null) => {
         if (cancelled || !data?.clips) return
         const running = data.clips.find((c) => c.status === "processing")
-        const latestDone = data.clips.find((c) => c.status === "completed") ?? null
+        const latestDone = data.clips.find((c) => c.status === "completed" && c.videoUrl) ?? null
         if (running) setClip(running)
         else if (latestDone && Date.now() - Date.parse(latestDone.createdAt) < SHOW_RECENT_MS) setClip(latestDone)
         setLastClip(latestDone)
@@ -254,6 +303,37 @@ export default function SantaCameraClient({
     }
   }, [clip?.id, clip?.status, toast])
 
+  // A finished clip without the camera text: burn it in here, save that copy, and show it. If the browser can't
+  // re-encode video, the text stays drawn over the player instead (see SantaVideo).
+  useEffect(() => {
+    if (!clip || clip.status !== "completed" || clip.hasCameraText || !clip.videoUrl) return
+    if (burnedFor.current === clip.id) return
+    burnedFor.current = clip.id
+    const target = clip
+    ;(async () => {
+      setFinishing(0)
+      try {
+        const raw = await (await fetch(target.videoUrl!, { cache: "no-store" })).blob()
+        const burned = await burnSantaCameraText(raw, target.roomLabel, target.dateLabel, (p) => setFinishing(p))
+        const key = await uploadToSanta(new File([burned], "santa-camera.mp4", { type: "video/mp4" }))
+        const r = await fetch("/api/santa-camera/camera-text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: target.id, key }),
+        })
+        const data = await r.json().catch(() => ({}))
+        if (r.ok && data.clip) {
+          setClip((current) => (current?.id === target.id ? data.clip : current))
+          setLastClip((current) => (current?.id === target.id ? data.clip : current))
+        }
+      } catch (err) {
+        console.warn("[santa-camera] camera text not burned in; drawing it over the player", err)
+      } finally {
+        setFinishing(null)
+      }
+    })()
+  }, [clip])
+
   const takeFile = useCallback(
     async (file: File) => {
       setError(null)
@@ -280,7 +360,7 @@ export default function SantaCameraClient({
     setError(null)
     try {
       setBusy("Uploading your photo…")
-      const key = await uploadRoomPhoto(photo.file)
+      const key = await uploadToSanta(photo.file)
       setBusy("Sending Santa…")
       const r = await fetch("/api/santa-camera", {
         method: "POST",
@@ -322,6 +402,8 @@ export default function SantaCameraClient({
     }
   }
 
+  const fileName = () => `santa-camera-${new Date().toISOString().slice(0, 10)}.mp4`
+
   const download = async (url: string) => {
     try {
       const r = await fetch(url, { cache: "no-store" })
@@ -329,13 +411,25 @@ export default function SantaCameraClient({
       const href = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = href
-      a.download = `santa-camera-${new Date().toISOString().slice(0, 10)}.gif`
+      a.download = fileName()
       document.body.appendChild(a)
       a.click()
       a.remove()
       URL.revokeObjectURL(href)
     } catch {
       toast.error("Couldn't download the clip")
+    }
+  }
+
+  /** On phones: the share sheet, to save the video to Photos or send it in WhatsApp or Messages. */
+  const share = async (url: string) => {
+    try {
+      const blob = await (await fetch(url, { cache: "no-store" })).blob()
+      const file = new File([blob], fileName(), { type: "video/mp4" })
+      if (navigator.canShare && !navigator.canShare({ files: [file] })) return void download(url)
+      await navigator.share({ files: [file], title: "Santa was here" })
+    } catch (err) {
+      if ((err as { name?: string })?.name !== "AbortError") toast.error("Couldn't open sharing. Try Download instead.")
     }
   }
 
@@ -355,26 +449,22 @@ export default function SantaCameraClient({
     },
   })
 
-  const running = clip?.status === "processing" || Boolean(busy)
-  const done = clip?.status === "completed" && clip.gifUrl ? clip : null
+  const running = clip?.status === "processing" || Boolean(busy) || finishing !== null
+  const done = clip?.status === "completed" && clip.videoUrl ? clip : null
+  const finishingNote = finishing !== null ? `Adding the camera clock ${Math.round(finishing * 100)}%` : null
 
   let canvas: React.ReactNode
-  if (done) {
-    canvas = (
-      <div className="flex flex-1 items-center justify-center bg-[#0d0d0d] p-3 sm:p-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={done.gifUrl!} alt="Night-vision camera clip of your room with Santa leaving a gift" className="max-h-[70vh] w-full max-w-full rounded-[10px] object-contain" />
-      </div>
-    )
-  } else if (running) {
+  if (running) {
     canvas = (
       <SantaWaitingStage
         photo={photo?.src ?? clip?.photoUrl}
         roomHud={clip?.roomLabel ?? santaRoom(room).hud}
         startedAt={clip?.status === "processing" ? clip.createdAt : undefined}
-        note={busy}
+        note={busy || finishingNote}
       />
     )
+  } else if (done) {
+    canvas = <SantaVideo clip={done} />
   } else if (photo) {
     canvas = (
       <div className="flex flex-1 items-center justify-center bg-surface-2/60 p-3">
@@ -413,7 +503,11 @@ export default function SantaCameraClient({
 
   const panel = running ? (
     <>
-      <ToolHeader status title="Santa is on his way" description="Usually about a minute. You can leave this page; your clip will be in My Media." />
+      {finishing !== null ? (
+        <ToolHeader status title="Almost ready" description="Adding the camera text and ticking clock to your video. Keep this page open for a few seconds." />
+      ) : (
+        <ToolHeader status title="Santa is on his way" description="Usually about a minute. You can leave this page; your clip will be in My Media." />
+      )}
       <Step n={1} title="Add a photo of the room" state="done" />
       <Step n={2} title={`Room: ${(clip?.roomLabel ?? santaRoom(room).hud).toLowerCase()}`} state="done" />
       <ActionBar label="Catch Santa on camera" cost={COST} credits={credits} onAction={() => {}} busy busyLabel={busy || "Making your clip…"} />
@@ -431,10 +525,16 @@ export default function SantaCameraClient({
         </div>
       ) : null}
       <ResultActions>
-        <button type="button" onClick={() => void download(done.gifUrl!)} className={BTN_PRIMARY}>
+        <button type="button" onClick={() => void download(done.videoUrl!)} className={BTN_PRIMARY}>
           <Download className="size-4" />
-          Download the clip
+          Download the video
         </button>
+        {canShare ? (
+          <button type="button" onClick={() => void share(done.videoUrl!)} className={BTN_SECONDARY}>
+            <Share2 className="size-4" />
+            Save or send
+          </button>
+        ) : null}
         {done.canRedo ? (
           <button type="button" onClick={() => void redo(done)} disabled={Boolean(busy)} className={BTN_SECONDARY}>
             <RotateCcw className="size-4" />
@@ -448,7 +548,7 @@ export default function SantaCameraClient({
     </>
   ) : (
     <>
-      <ToolHeader title="Santa Camera" description="A night-vision camera clip of your own room, with Santa leaving a gift by the tree." />
+      <ToolHeader title="Santa Camera" description="An 8-second night-vision camera video of your own room, with Santa leaving a gift by the tree." />
       <Step n={1} title="Add a photo of the room" state={photo ? "done" : "active"}>
         {photo ? (
           <button

@@ -1,7 +1,9 @@
 /**
- * Santa Camera: a 6-second night-vision "security camera" GIF of the customer's own room, with Santa
- * leaving a gift by the tree. Seasonal. Shared by the server and the browser, so nothing secret here.
- * Server-side job handling lives in lib/santa-camera-jobs.ts.
+ * Santa Camera: an 8-second night-vision "security camera" video of the customer's own room, with Santa leaving a gift
+ * by the tree. Made in two steps: Sunburst turns the photo into one night-vision still of the empty room, then MiniMax
+ * H3 animates it with Santa. The camera text (room, ticking clock, date) is drawn by code, in the browser, because
+ * video models scramble ticking digits. Seasonal. Shared by the server and the browser, so nothing secret here.
+ * Server-side job handling lives in lib/santa-camera-jobs.ts; the camera text in lib/santa-camera-hud.ts.
  */
 
 export const SANTA_CAMERA_PATH = "/dashboard/santa-camera"
@@ -36,32 +38,8 @@ export function santaDateLabel(now = new Date()) {
   return `25 DEC ${now.getUTCFullYear()}`
 }
 
-/**
- * 16 frames is the model's limit. Each frame shows for 375 ms, so the clip runs 6 seconds at the same cost as 4.
- * (8 seconds at 500 ms a frame was tried and looked too choppy.)
- */
-export const SANTA_GIF = { frameCount: 16, frameDurationMs: 375 } as const
-const SANTA_CLIP_SECONDS = (SANTA_GIF.frameCount * SANTA_GIF.frameDurationMs) / 1000
-
-/**
- * The camera clock, ticking with real time: each frame shows the second it starts in, so at 375 ms a frame it reads
- * frames 1–3 "02:14:31", frames 4–6 "02:14:32", frames 7–8 "02:14:33", … frames 15–16 "02:14:36".
- */
-function santaClockSchedule() {
-  const groups: { first: number; last: number; second: number }[] = []
-  for (let frame = 1; frame <= SANTA_GIF.frameCount; frame++) {
-    const second = Math.floor(((frame - 1) * SANTA_GIF.frameDurationMs) / 1000)
-    const current = groups[groups.length - 1]
-    if (current && current.second === second) current.last = frame
-    else groups.push({ first: frame, last: frame, second })
-  }
-  return groups
-    .map(({ first, last, second }) => {
-      const frames = first === last ? `frame ${first}` : `frames ${first}–${last}`
-      return `${frames} "02:14:${String(31 + second).padStart(2, "0")}"`
-    })
-    .join(", ")
-}
+/** 480p looks like a real home camera, and is the cheapest and fastest MiniMax setting. */
+export const SANTA_VIDEO = { seconds: 8, resolution: "480P" } as const
 
 /** The upload's name records the photo's size (room-<width>x<height>.jpg), handy when looking into a clip. */
 export function santaPhotoName(width: number, height: number) {
@@ -69,40 +47,53 @@ export function santaPhotoName(width: number, height: number) {
 }
 
 /**
- * Based on the prompt that produced the first convincing test clip. The room is never changed: Santa walks in
- * through a doorway or frame edge that is already in the photo, never a new fireplace or door.
+ * Step 1 (Sunburst): the family's photo as one frame of night-vision camera footage of the empty room. No text: the
+ * camera text is drawn by code on the finished video, so it is identical on every frame and the clock really ticks.
  */
-export function buildSantaPrompt({ roomName, roomHud, dateLabel }: { roomName: string; roomHud: string; dateLabel: string }) {
-  return `#image1 is a real photo of a family's ${roomName}. Keep this exact room: the same walls, doorways, windows, furniture, rugs, decorations, Christmas tree, wrapped gifts and camera angle as #image1. Do not add, remove, move or invent anything in the room: no new fireplace, chimney, door, window, furniture or decoration that is not already in #image1. The camera and every object in the room stay completely still across all ${SANTA_GIF.frameCount} frames.
+export function buildSantaStillPrompt({ roomName }: { roomName: string }) {
+  return `#image1 is a real photo of a family's ${roomName}. Turn it into a single frame of real home security camera footage, recorded at 2 AM with the lights off.
 
-LOOK (DAYTIME OR LAMP-LIT PHOTO TO NIGHT-VISION SECURITY CAMERA):
-Turn the whole scene into real late-night indoor infrared (IR) security camera footage. Remove all daylight, window glare and lamp light; windows are pitch black outside. Light the room only from one dim infrared light on the camera: monochrome greyscale with a faint cool tint, mild wide-angle lens softness, fine digital sensor noise, slightly brighter IR reflections on nearby furniture edges, deep grainy shadows in the far corners, and a soft white glow around the Christmas tree lights. Under infrared, red fabric looks dark charcoal grey and white fur trim looks pale grey. Never cinematic, studio-lit or overly sharp.
+Keep the room exactly as it is: the same walls, doorways, windows, furniture, rugs, Christmas tree, wrapped gifts, decorations, and the exact same camera angle and framing as #image1. Do not add, remove or move anything. No people in the room.
 
-SANTA:
-Add one realistic older, slightly stout Santa Claus in a heavy, slightly worn winter suit, dark boots, a natural full white beard and a soft cloth gift sack. Keep him in the middle or far part of the room near the Christmas tree (if #image1 has no tree, near the middle of the room), never close to the camera. Natural three-quarter body angle, real floor contact shadows matching the dim infrared light, and slight low-frame-rate motion blur when he moves. He comes in through a doorway or from the edge of the frame that is actually visible in #image1.
+Look: infrared night vision. Black and white with a faint cool tint, windows pitch black outside, the room lit only by a dim infrared light from the camera, deep grainy shadows in the corners, a soft white glow around the Christmas tree lights, fine sensor noise, a slightly soft wide-angle lens. Not cinematic, not sharp, not colourful.
 
-${SANTA_GIF.frameCount}-FRAME SEQUENCE (${SANTA_CLIP_SECONDS}-SECOND CLIP):
-- Frames 1–4: Santa steps quietly into view from a doorway or frame edge visible in #image1, his sack over one shoulder and one wrapped gift box in his hand.
-- Frames 5–9: He bends at the knees and sets the wrapped gift box on the floor beside the tree.
-- Frames 10–13: He straightens up, turns his head toward the camera high in the corner, and raises one finger to his lips in a quiet "shh", staying at the same distance from the camera.
-- Frames 14–16: He turns away and walks quietly back the way he came.
+No text, numbers, timestamps, borders, corner brackets, logos or watermarks anywhere in the image.`
+}
 
-ON-SCREEN CAMERA TEXT:
-Thin white monospace security-camera text with a faint dark outline, in exactly the same position on every frame, written exactly as given:
-- Top-left: "CAM 01  ${roomHud}"
-- Bottom-right: "${dateLabel}"
-- Top-right: a clock that ticks forward one real second at a time: ${santaClockSchedule()}.
-No other text, logos, borders, red recording dots or watermarks.`
+/**
+ * Step 2 (MiniMax H3): the still comes to life. From the prompt that produced the first steady, convincing test video,
+ * without the on-screen text (the code adds it afterwards).
+ */
+export function buildSantaVideoPrompt() {
+  return `Real home security camera footage. The camera is fixed to the wall: it never moves, pans or zooms, and the room stays completely still the whole time. Keep the black-and-white infrared night-vision look and the grain exactly as they are in the image.
+
+A real, older, slightly heavy Santa Claus in a worn red suit (dark grey under infrared), white fur trim, black boots, a full white beard and a cloth sack over his shoulder.
+
+0–2 s: the room is empty and still.
+2–4 s: Santa walks in quietly through a doorway or from the edge of the picture that is already in the image, carrying one wrapped gift.
+4–6 s: he crouches by the Christmas tree and sets the gift down with the others.
+6–7 s: he stands, looks up at the camera, smiles and puts one finger to his lips: "shh".
+7–8 s: he turns and walks back out the way he came.
+
+He stays in the middle of the room, never close to the camera. Natural, unhurried movement, slight motion blur, a little low-frame-rate choppiness like a cheap camera.
+
+Sound: quiet room tone, soft footsteps, paper rustling. No music, no voices, no "ho ho ho".
+
+Do not add a fireplace, door, furniture or anything that is not in the image. No camera movement, no colour, no cartoon look. No text, numbers, timestamps or captions on screen.`
 }
 
 /** What the browser is told about one clip. */
 export type SantaClip = {
   id: string
   status: "processing" | "completed" | "failed"
-  gifUrl: string | null
+  /** The finished MP4 (streamed with range requests, so phones can play and seek it). */
+  videoUrl: string | null
+  /** False until the browser has burned the camera text into the video and saved that copy. */
+  hasCameraText: boolean
   /** The customer's room photo, so the waiting screen can show it even after a reload. Gone after 30 days. */
   photoUrl: string | null
   roomLabel: string
+  dateLabel: string
   createdAt: string
   isRedo: boolean
   canRedo: boolean
