@@ -89,10 +89,10 @@ export const appData: Record<string, AppPageData> = {
     hero: {
       h1: "A back to life photo app that runs in your browser",
       heading: {
-        primary: "Back to life photo app",
-        secondary: "right in your browser"
+        primary: "Bring your loved ones",
+        secondary: "back to life"
       },
-      subheadline: "Bring old family photos and portraits of loved ones back to life with a gentle blink, soft smile, or subtle head turn. Runs in Safari or Chrome on iPhone, Android, or desktop—nothing to install.",
+      subheadline: "A back to life photo app that runs in your browser: give an old family portrait a gentle blink, soft smile, or subtle head turn. Works in Safari or Chrome on iPhone, Android, or desktop—nothing to install.",
       ctaText: "Animate Your First Photo",
       ctaHref: "/dashboard/animate",
       trustBadge: "Pay once — no subscription",

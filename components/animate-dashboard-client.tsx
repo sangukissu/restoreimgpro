@@ -142,7 +142,8 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
           return response.blob()
         })
         .then(blob => {
-          const file = new File([blob], 'restored-image.png', { type: 'image/png' })
+          const type = /^image\/(jpeg|png|webp)$/.test(blob.type) ? blob.type : 'image/png'
+          const file = new File([blob], `bringback-photo.${type.split('/')[1].replace('jpeg', 'jpg')}`, { type })
           setSelectedFile(file)
           setSelectedImageUrl(preloadedImageUrl)
           setError(null)
@@ -151,6 +152,8 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         })
         .catch(error => {
           console.error('Error loading preloaded image:', error)
+          sessionStorage.removeItem('preloadedImageUrl')
+          setError("We couldn't bring your photo across. Download it from My Media, then add it here.")
         })
         .finally(() => {
           setIsPreloadingImage(false)

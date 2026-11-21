@@ -284,7 +284,7 @@ export const ANIMATION_FAQS: FAQItem[] = [
   {
     question: "Can I display animated old photos on Aura, Skylight, or Frameo digital picture frames?",
     answer:
-      "Yes. BringBack exports a standard high-definition MP4 video file with no watermark. Most modern Wi-Fi digital frames—including Aura, Skylight, and Frameo-compatible frames—support short MP4 clips. Choose a restrained preset such as Warm Gaze or Peaceful Presence so continuous looping looks natural in a living room.",
+      "Yes. BringBack exports a standard high-definition MP4 video file with no watermark. Most modern Wi-Fi digital frames—including Aura, Skylight, and Frameo-compatible frames—support short MP4 clips, though some models only play video on certain plans, so check yours before you wrap it. Choose a restrained preset such as Warm Gaze or Peaceful Presence so continuous looping looks natural in a living room.",
   },
   {
     question: "Do I need to download a mobile app to animate old photos?",

@@ -1074,3 +1074,42 @@ p.bb-copy.bb-copy-sm,
     transform: translateY(100%);
   }
 }
+
+/* "Animate this photo" on finished results: a band of warm brand colours turns slowly around the
+   button's border, with a soft glow, so the next step stands out. Static for reduced motion. */
+@property --bb-cta-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: true;
+}
+@keyframes bb-cta-spin {
+  to {
+    --bb-cta-angle: 360deg;
+  }
+}
+.bb-animate-cta {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  background: conic-gradient(from var(--bb-cta-angle), #cd6928, #f2a541, #ffd88a, #e0562b, #a35824, #cd6928);
+  animation: bb-cta-spin 3.2s linear infinite;
+}
+.bb-animate-cta::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--bb-cta-angle), #cd6928, #f2a541, #ffd88a, #e0562b, #a35824, #cd6928);
+  filter: blur(9px);
+  opacity: 0.45;
+  transition: opacity 150ms;
+}
+.bb-animate-cta:hover::before {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bb-animate-cta {
+    animation: none;
+  }
+}

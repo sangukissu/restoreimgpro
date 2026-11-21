@@ -58,7 +58,9 @@ export async function generateMetadata({
     : `${page.meta.title} | BringBack`
 
   return {
-    title: page.meta.title,
+    // Absolute, so the root "%s | BringBack" template can't add the brand a second time
+    // to titles that already carry it ("… | BringBack | BringBack").
+    title: { absolute: socialTitle },
     description: page.meta.description,
     keywords: page.meta.keywords,
     robots: { index: true, follow: true },

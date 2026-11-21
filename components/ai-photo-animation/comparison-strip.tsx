@@ -8,7 +8,7 @@ const ROWS = [
     label: "Pricing model",
     bringBack: "Pay-once credit packs ($9.99 / 2 animations, $24.99 / 6). No subscription.",
     genealogy: "Recurring annual Photo or Complete subscription required after limited trial.",
-    mobileApps: "Weekly app-store subscriptions ($7.99+/wk) or ad-gated free tiers.",
+    mobileApps: "Weekly or yearly app-store subscriptions, or ad-gated free tiers.",
   },
   {
     label: "Built-in restoration",

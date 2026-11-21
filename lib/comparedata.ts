@@ -3810,7 +3810,7 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Can BringBack make a photo speak a typed script like D-ID?", a: "No. BringBack generates silent five-second MP4 portrait animations with natural blinks, gentle smiles, and soft head movements. If you need voice-synced speaking presenters, D-ID is built for that use case." },
       { q: "Can BringBack restore a damaged black-and-white photo before animating it?", a: "Yes. BringBack includes dedicated [old photo restoration](/old-photo-restoration) (1 credit) so you can repair tears, scratches, and blur before running [AI photo animation](/ai-photo-animation) (10 credits)." },
       { q: "Do BringBack animated videos have a watermark?", a: "No. Every paid download is a clean, watermark-free HD MP4." },
-      { q: "Can I use BringBack animations on digital picture frames?", a: "Yes. Standard five-second MP4 exports work on Aura, Skylight, Frameo, and other video-capable frames." },
+      { q: "Can I use BringBack animations on digital picture frames?", a: "Yes, on frames that play video. The five-second MP4 works on video-capable frames such as Aura, Skylight, and Frameo models; check that your model and plan support video first." },
       { q: "What happens to my family photos after I upload them?", a: COMPARE_CLAIM.privacyFaq }
     ]
   }

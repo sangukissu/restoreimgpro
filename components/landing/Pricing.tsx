@@ -231,7 +231,7 @@ export const Pricing: React.FC<{ focus?: "default" | "animation" }> = ({ focus =
           title={["Pay once.", "No monthly subscription."]}
           lead={
             animationFocus
-              ? `Each five-second photo animation uses ${FEATURE_CREDIT_COSTS.animate.credits} credits (restoring a damaged print first is ${FEATURE_CREDIT_COSTS.restore.credits} credit). Value, Family, and Christmas packs cover animation—credits never expire.`
+              ? `Each five-second photo animation uses ${FEATURE_CREDIT_COSTS.animate.credits} credits (restoring a damaged print first is ${FEATURE_CREDIT_COSTS.restore.credits} credit). ${christmasOnSale ? "Value, Family, and Christmas packs" : "Value and Family packs"} cover animation—credits never expire.`
               : `Restoring a photo costs ${FEATURE_CREDIT_COSTS.restore.credits} credit, a family portrait ${FEATURE_CREDIT_COSTS.familyPortrait.credits}, an animation ${FEATURE_CREDIT_COSTS.animate.credits}. Credits never expire.`
           }
         />

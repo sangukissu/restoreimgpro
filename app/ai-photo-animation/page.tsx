@@ -207,7 +207,7 @@ export default function AIPhotoAnimationPage() {
         {/* 8. Seasonal Digital-Frame Gift Bridge */}
         <SeasonalNote
           title={["Gifting a digital photo frame", "this Christmas?"]}
-          body="Preload a few restored and subtly animated old family portraits onto an Aura, Skylight, or Frameo frame before wrapping—one MP4 download works on every modern frame."
+          body="Preload a few restored and subtly animated old family portraits onto an Aura, Skylight, or Frameo frame before wrapping. Most video-capable frames play short MP4 clips; check that your frame model plays video first."
           links={[
             { href: "/restore-old-photo-christmas-gift", label: "Restore an old photo as a Christmas gift" },
             { href: "/blog/christmas-gifts-from-old-family-photos", label: "12 Christmas gifts you can make from old family photos" },

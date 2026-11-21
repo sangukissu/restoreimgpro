@@ -3,9 +3,10 @@
 import { ImageIcon, Loader2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ImageUpload, { type SelectedRestoreFile } from "@/components/image-upload"
-import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, CanvasCompare, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
-import { Download, Film } from "lucide-react"
+import { ActionBar, BTN_PRIMARY, BTN_QUIET, CanvasCompare, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
+import { Download } from "lucide-react"
 import { MakeCardButton } from "@/components/christmas-card/make-card-button"
+import { AnimatePhotoButton } from "@/components/animate/animate-photo-button"
 import BatchComparisonWorkspace, { type BatchComparisonItem } from "@/components/batch-comparison-workspace"
 import {
   restoreImage,
@@ -744,18 +745,8 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
                     <Download className="size-4" />
                     Download photo
                   </button>
+                  <AnimatePhotoButton url={activeItem.restoredUrl} tool="restore" />
                   <MakeCardButton url={activeItem.restoredUrl} tool="restore" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sessionStorage.setItem("preloadedImageUrl", activeItem.restoredUrl!)
-                      window.location.href = "/dashboard/animate"
-                    }}
-                    className={BTN_SECONDARY}
-                  >
-                    <Film className="size-4" />
-                    Animate this photo · 10 credits
-                  </button>
                   <button type="button" onClick={handleClearImages} className={`${BTN_QUIET} w-full`}>
                     Restore another photo
                   </button>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Check, Download, Plus, Users, X } from "lucide-react"
 import { MakeCardButton } from "@/components/christmas-card/make-card-button"
+import { AnimatePhotoButton } from "@/components/animate/animate-photo-button"
 import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog"
@@ -915,6 +916,7 @@ export default function FamilyPortraitClient({
             <Download className="size-4" />
             Download portrait
           </button>
+          <AnimatePhotoButton url={resultUrl} tool="family_portrait" label="Animate this portrait" />
           <MakeCardButton url={resultUrl} tool="family_portrait" />
           <button
             type="button"
