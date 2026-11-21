@@ -21,7 +21,12 @@ function absoluteUrl(path: string) {
 }
 
 function primaryImageFor(page: ComparePageData) {
-  return page.hero.visuals.afterImage || page.hero.visuals.outputImage || "/og-image.png"
+  return (
+    page.hero.visuals.afterImage ||
+    page.hero.visuals.outputImage ||
+    page.hero.visuals.posterImage ||
+    "/og-image.png"
+  )
 }
 
 function stripMdLinks(text: string) {
@@ -48,6 +53,9 @@ export async function generateMetadata({
   const url = absoluteUrl(path)
   const image = absoluteUrl(primaryImageFor(page))
   const lastUpdated = compareLastUpdated(page)
+  const socialTitle = /bringback/i.test(page.meta.title)
+    ? page.meta.title
+    : `${page.meta.title} | BringBack`
 
   return {
     title: page.meta.title,
@@ -58,7 +66,7 @@ export async function generateMetadata({
       canonical: url,
     },
     openGraph: {
-      title: page.meta.title,
+      title: socialTitle,
       description: page.meta.description,
       type: "article",
       url,
@@ -76,7 +84,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: page.meta.title,
+      title: socialTitle,
       description: page.meta.description,
       images: [image],
     },

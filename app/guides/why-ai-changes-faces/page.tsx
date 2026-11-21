@@ -259,6 +259,23 @@ export default function WhyAiChangesFacesPage() {
             off&rdquo; without being able to pinpoint what, they are likely experiencing the uncanny
             valley. The photo is <em>too perfect</em> to feel authentic.
           </p>
+          <div className="border-l-2 border-primary/40 pl-4 py-2 mt-4">
+            <p className="text-ink-5 font-normal leading-relaxed text-sm">
+              <strong className="text-ink font-medium">High-motion animation increases drift too:</strong>{" "}
+              Identity holds best on still restorations and restrained facial movement (a soft blink
+              or small nod), but drifts rapidly when an animation tool forces large head turns or
+              wide laughs that reveal unseen angles. If you plan to animate a restored portrait, read
+              our{" "}
+              <Link href="/guides/subtle-vs-exaggerated-animation" className={INLINE_LINK}>
+                subtle vs. exaggerated animation guide
+              </Link>{" "}
+              or explore BringBack&apos;s restrained{" "}
+              <Link href="/ai-photo-animation" className={INLINE_LINK}>
+                AI photo animation presets
+              </Link>
+              .
+            </p>
+          </div>
         </section>
 
         {/* 5. How to Verify Likeness */}

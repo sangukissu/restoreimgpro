@@ -192,7 +192,8 @@ export default function CompareLayout({ page }: { page: ComparePageData }) {
             {page.niche === 'animation' && page.hero.visuals.videoUrl && (
               <div className="plate-corners-sm overflow-hidden shadow-md border border-border/80 relative aspect-[4/5] max-w-sm mx-auto bg-black">
                 <video 
-                  src={page.hero.visuals.videoUrl} 
+                  src={page.hero.visuals.videoUrl}
+                  poster={page.hero.visuals.posterImage}
                   autoPlay 
                   loop 
                   muted 

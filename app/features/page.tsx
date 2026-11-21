@@ -28,6 +28,7 @@ const FEATURES = [
 
 const USE_CASE_PAGES = [
   { href: "/features/add-deceased-loved-one-to-photo", label: "Add a deceased loved one to a photo" },
+  { href: "/features/animate-deceased-loved-one-photo", label: "Animate a photo of a deceased loved one" },
   { href: "/app/back-to-life-photo-app", label: "Back to life photo app" },
 ].filter((p) => !(p.href in urlPolicy.retiredKeywordPaths))
 

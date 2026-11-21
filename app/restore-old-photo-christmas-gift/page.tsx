@@ -226,8 +226,9 @@ export default function Page() {
                 title={GIFT_LATE.title}
                 lead={GIFT_LATE.text}
                 action={
-                  <div className="flex justify-center">
+                  <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
                     <QuietLink href="/christmas-card-maker">Or put it on a free Christmas card</QuietLink>
+                    <QuietLink href="/ai-photo-animation">Or animate the restored portrait for a digital frame</QuietLink>
                   </div>
                 }
               />

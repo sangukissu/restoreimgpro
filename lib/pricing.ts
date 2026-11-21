@@ -162,6 +162,11 @@ export function pricePerPortrait(priceUsd: number, credits: number): string {
   return `$${((priceUsd / credits) * FEATURE_CREDIT_COSTS.familyPortrait.credits).toFixed(2)}`
 }
 
+/** What one photo animation (10 credits) costs on a pack, e.g. "$5.00". */
+export function pricePerAnimation(priceUsd: number, credits: number): string {
+  return `$${((priceUsd / credits) * FEATURE_CREDIT_COSTS.animate.credits).toFixed(2)}`
+}
+
 export function pricePerCredit(priceUsd: number, credits: number): string {
   return `$${(priceUsd / credits).toFixed(2)}`
 }

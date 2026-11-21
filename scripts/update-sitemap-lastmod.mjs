@@ -64,7 +64,7 @@ const ROUTE_SOURCES = {
   "/pricing": ["app/pricing", "lib/pricing.ts"],
   "/features": ["app/features/page.tsx"],
   "/examples": ["app/examples"],
-  "/compare": ["app/compare/page.tsx"],
+  "/compare": ["app/compare/page.tsx", "lib/comparedata.ts"],
   "/guides": ["app/guides/page.tsx"],
   "/guides/scan-family-photos-safely": ["app/guides/scan-family-photos-safely"],
   "/guides/restore-only-vs-colorize": ["app/guides/restore-only-vs-colorize"],

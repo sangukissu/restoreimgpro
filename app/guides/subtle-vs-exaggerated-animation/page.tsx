@@ -27,7 +27,7 @@ export default function SubtleAnimationGuidePage() {
     <GuideLayout
       title="Subtle vs exaggerated animation for old family photos (avoid the uncanny valley)"
       description="Choose motion for memorials, digital frames, and tribute clips. Learn which presets tend to preserve a portrait, which movements create artifacts, and why restoration should come first."
-      updated="August 12, 2026"
+      updated="November 21, 2026"
       crumbs={[{ name: "Subtle vs exaggerated animation" }]}
       toc={TOC_ITEMS}
     >
@@ -245,6 +245,95 @@ export default function SubtleAnimationGuidePage() {
             <li><strong className="text-ink font-medium">Use caution:</strong> wave, look-around, and speaking presets ask the model to invent more movement and may create stronger artifacts.</li>
             <li><strong className="text-ink font-medium">Review every result:</strong> BringBack generates a five-second silent video, and likeness or motion can vary from one run to another.</li>
           </ul>
+
+          <div className="overflow-x-auto -mx-2 px-2 pt-3">
+            <table className="w-full text-sm font-normal border-collapse">
+              <thead>
+                <tr className="border-b border-border/80">
+                  <th className="text-left py-3 pr-4 font-medium text-ink">BringBack Preset</th>
+                  <th className="text-left py-3 pr-4 font-medium text-ink">Motion Level</th>
+                  <th className="text-left py-3 pr-4 font-medium text-ink">Best Photo Fit</th>
+                  <th className="text-left py-3 font-medium text-ink">Drift Risk</th>
+                </tr>
+              </thead>
+              <tbody className="text-ink-5">
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Peaceful Presence</td>
+                  <td className="py-2.5 pr-4">Minimal micro-motion</td>
+                  <td className="py-2.5 pr-4">Solemn portraits, memorials, digital frame loops</td>
+                  <td className="py-2.5">Lowest</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Subtle Blink + Head Tilt</td>
+                  <td className="py-2.5 pr-4">Low amplitude</td>
+                  <td className="py-2.5 pr-4">Formal studio portraits &amp; ancestor headshots</td>
+                  <td className="py-2.5">Low</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Soft Nod</td>
+                  <td className="py-2.5 pr-4">Low amplitude</td>
+                  <td className="py-2.5 pr-4">Tightly framed vintage prints &amp; military portraits</td>
+                  <td className="py-2.5">Low</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Warm Gaze</td>
+                  <td className="py-2.5 pr-4">Low–moderate</td>
+                  <td className="py-2.5 pr-4">Couples, wedding photos, digital frame gifts</td>
+                  <td className="py-2.5">Low–moderate</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Gentle Smile</td>
+                  <td className="py-2.5 pr-4">Moderate</td>
+                  <td className="py-2.5 pr-4">Front-facing portraits with a relaxed expression</td>
+                  <td className="py-2.5">Moderate</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Loving Recognition</td>
+                  <td className="py-2.5 pr-4">Moderate</td>
+                  <td className="py-2.5 pr-4">Clear portraits of parents or grandparents</td>
+                  <td className="py-2.5">Moderate</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Smile + Look Around</td>
+                  <td className="py-2.5 pr-4">Higher</td>
+                  <td className="py-2.5 pr-4">Sharp modern or high-res restored portraits</td>
+                  <td className="py-2.5">Higher (check eyes)</td>
+                </tr>
+                <tr className="border-b border-border/40">
+                  <td className="py-2.5 pr-4 font-medium text-ink">Smile + Wave</td>
+                  <td className="py-2.5 pr-4">Higher</td>
+                  <td className="py-2.5 pr-4">Upper-body candids where hands are visible</td>
+                  <td className="py-2.5">Higher (check hands)</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-ink">Gentle Talking</td>
+                  <td className="py-2.5 pr-4">Higher (silent)</td>
+                  <td className="py-2.5 pr-4">Casual candids only—avoid on solemn memorials</td>
+                  <td className="py-2.5">Higher (check mouth)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-ink-5 font-normal leading-relaxed text-sm pt-2">
+            Related reading:{" "}
+            <Link href="/features/animate-deceased-loved-one-photo" className={INLINE_LINK}>
+              animating a memorial photo respectfully
+            </Link>
+            {" · "}
+            <Link href="/guides/why-ai-changes-faces" className={INLINE_LINK}>
+              why AI changes faces
+            </Link>
+            {" · "}
+            <Link href="/app/back-to-life-photo-app" className={INLINE_LINK}>
+              animating in your mobile browser
+            </Link>
+            {" · "}
+            <Link href="/compare/myheritage-alternative" className={INLINE_LINK}>
+              BringBack vs. MyHeritage Deep Nostalgia &amp; LiveMemory
+            </Link>
+            .
+          </p>
         </section>
 
         {/* 6. Archival Context & Digital Frames */}

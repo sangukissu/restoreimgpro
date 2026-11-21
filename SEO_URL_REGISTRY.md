@@ -53,6 +53,23 @@ For the "low volume but distinct query" case, ask: *does an existing page alread
 
 ## Decision log
 
+### 2026-11-21 · Animation SEO recovery — 4 strategic pages added + linking & schema fixes
+
+**Why these 4 new URLs (strict distinct-intent rule, zero cannibalization):**
+- `/features/animate-deceased-loved-one-photo` owns explicit memorial animation intent (`animate photo of deceased loved one`, `bring deceased loved one photo to life`), mirroring `/features/add-deceased-loved-one-to-photo` without competing against `/ai-photo-animation` (general old photos) or still-photo memorial pages.
+- `/compare/cutout-pro-alternative`, `/compare/revive-app-alternative`, and `/compare/d-id-alternative` expand the `animation` comparison niche from 1 page to 4, covering the top competitors dominating Nov 2026 animation SERPs.
+- `/compare/myheritage-alternative` updated to own BOTH Deep Nostalgia and LiveMemory (no separate LiveMemory URL) and its broken 404 hero video `/family-animation-demo.mp4` replaced with `/videos/gentle-smile.mp4`.
+- `/app/back-to-life-photo-app` kept live and fixed (OG/Twitter image, H1 alignment, video poster, CTA to `/dashboard/animate`).
+- Fixed sitewide cross-sell truncation in `components/seo/product-cross-sell.tsx`, blog CTA target in `lib/blog-cta.ts` (`/dashboard/animate` → `/ai-photo-animation`), duplicate `Restore` navbar link → `Animate`, and restored `FAQPage` schema + `AIAnimationUseCases` on `/ai-photo-animation`.
+
+**Blog posts retired (unpublished in WordPress, 301 via `retiredBlogPaths`):**
+- `/blog/christmas-gifts-for-grandparents` → `/blog/christmas-gifts-from-old-family-photos`: same "Christmas gift for grandparents" query; the old post had 0 impressions (crawled, not indexed) and the destination ranks ~5.5.
+- `/blog/gift-animated-photos-to-parents-for-their-anniversary` → `/blog/perfect-50th-wedding-anniversary-gift`: same "animated anniversary gift" query; 0 impressions, and its only internal link went to `/dashboard`.
+- `/blog/how-to-create-a-video-of-you-hugging-loved-ones` was already redirected here but still published in WordPress; unpublished so it leaves the blog index (hug feature deleted).
+- Planned new post `/blog/animate-old-photos-without-subscription` dropped: it would compete with the `/ai-photo-animation` comparison strip and the four animation compare pages. The digital-frame post was also not shipped (owner's call).
+
+**Explicitly NOT created:** standalone `/animate-old-photo-christmas-gift` (SERP is digital frames/gift listicles, served better by blog + `SeasonalNote`), separate `/compare/myheritage-livememory-alternative`, or revived `/app/make-pictures-smile` / `/app/animate-old-photos`.
+
 ### 2026-11-01 · `/family-memory-book` → 410 Gone (feature being retired)
 
 **Why 410, not a redirect:** the owner is removing the Family Memory Book feature. No live page targets "family memory book" queries, so under the same-query rule there is no valid redirect destination; `gone410Paths` is the mechanism for pages removed on purpose.

@@ -1,5 +1,5 @@
 
-import { FEATURE_CREDIT_COSTS, STARTER_PLAN } from "@/lib/pricing";
+import { FEATURE_CREDIT_COSTS, PRO_PLAN, STARTER_PLAN } from "@/lib/pricing";
 import { DASHBOARD_CTA, PRIVACY_COPY } from "@/lib/site-copy";
 
 export interface FeaturePageData {
@@ -18,6 +18,7 @@ export interface FeaturePageData {
     title: string;
     description: string;
     keywords: string[];
+    ogImage?: string;
   };
   hero: {
     h1: string;
@@ -56,10 +57,12 @@ export interface FeaturePageData {
         label: string;
         sublabel?: string;
         badge?: string;
+        poster?: string;
         aspectRatio?: "4/3" | "3/4" | "1/1" | "16/9";
         tags?: string[];
       };
     };
+    relatedLink?: { lead: string; label: string; href: string };
   };
   scenarios?: {
     heading: string;
@@ -346,5 +349,224 @@ export const featuresData: Record<string, FeaturePageData> = {
         answer: "If you simply want to add an absent relative, friend, or coworker who missed a group shot or wedding, head over to our main Add Person to Photo tool.",
       },
     ]
+  },
+
+  "animate-deceased-loved-one-photo": {
+    slug: "/features/animate-deceased-loved-one-photo",
+    seasonalNote: {
+      title: ["Prefer a still memorial", "portrait instead?"],
+      body: "Video isn't the right choice for every photo or every grieving family. If a quiet printed keepsake feels gentler, you can include them in a still family photo or restore their original portrait instead.",
+      links: [
+        { href: "/features/add-deceased-loved-one-to-photo", label: "Add a deceased loved one to a still family photo" },
+        { href: "/christmas-memorial-family-photo", label: "Include someone you miss in a Christmas photo" },
+        { href: "/old-photo-restoration", label: "Restore their original photograph first" },
+      ],
+    },
+    parentBreadcrumb: {
+      name: "AI Photo Animation",
+      href: "/ai-photo-animation",
+    },
+    meta: {
+      title: "Animate a Photo of a Deceased Loved One Respectfully",
+      description: "Bring a photo of a deceased loved one to life with subtle, dignified AI motion—a soft blink or gentle smile. Pay once, no subscription.",
+      ogImage: "/videos/thumbs/warm-gaze.webp",
+      keywords: [
+        "animate photo of deceased loved one",
+        "bring deceased loved one photo to life",
+        "animate photo of passed loved one",
+        "bring loved ones back to life photo",
+        "memorial photo animation",
+        "animate old photo of deceased parent",
+        "respectful ai photo animation",
+      ],
+    },
+    hero: {
+      h1: "Animate a Photo of a Deceased Loved One Respectfully",
+      heading: {
+        primary: "Animate a photo of a deceased loved one",
+        secondary: "with quiet, respectful motion",
+      },
+      subheadline: "Turn one clear portrait into a gentle five-second silent clip—a soft blink, a subtle smile, or a calm nod. Restrained motion stays close to the face you remember, with no subscription and private preview before sharing.",
+      ctaText: "Animate a Memorial Photo",
+      ctaHref: DASHBOARD_CTA.animate,
+      trustBadge: "Restrained Memorial Animation",
+      trustHighlights: [
+        `${FEATURE_CREDIT_COSTS.animate.credits} credits per 5-second clip`,
+        "Silent MP4 — no synthetic voice",
+        "Private preview before sharing",
+        "Zero public AI model training",
+      ],
+    },
+    qualityAnalysis: {
+      heading: "Subtle, dignified motion—never a gimmicky filter",
+      subheading: "Family members notice the smallest shift in a familiar face. Rather than exaggerated head turns, singing, or puppet filters, BringBack offers restrained presets built around calm eye blinks, gentle breathing, and soft warmth.",
+      features: [
+        {
+          title: "Restrained memorial presets",
+          description: "Start with Peaceful Presence, Subtle Blink + Head Tilt, or Soft Nod for formal portraits, or Gentle Smile and Warm Gaze when the original expression already carries warmth.",
+        },
+        {
+          title: "Restore damaged prints first",
+          description: "Motion stretches existing creases, fading, and blur. Repairing an old portrait first (1 credit) gives the animation engine crisp facial landmarks before adding movement.",
+        },
+        {
+          title: "Silent five-second MP4",
+          description: "BringBack never fabricates a voice or adds background music. You get a clean, watermark-free silent video that respects the person's real memory.",
+        },
+        {
+          title: "Private review before sharing",
+          description: "AI reconstructs plausible motion from a single still frame—it is an interpretation, not footage. Watch every clip privately first before deciding whether to share it with family.",
+        },
+      ],
+      visuals: {
+        title: "Restore First, Then Add Quiet Motion",
+        inputs: [
+          {
+            src: "/torn-restored.webp",
+            label: "Restored Vintage Portrait",
+            aspectRatio: "4/3",
+          },
+        ],
+        output: {
+          src: "/videos/warm-gaze.mp4",
+          poster: "/videos/thumbs/warm-gaze.webp",
+          label: "Warm Gaze — Five-Second Silent Animation",
+          aspectRatio: "4/3",
+        },
+      },
+      relatedLink: {
+        lead: "Unsure which movement feels right for a solemn portrait?",
+        label: "Read our subtle vs. exaggerated animation guide",
+        href: "/guides/subtle-vs-exaggerated-animation",
+      },
+    },
+    photoGuide: {
+      heading: "Choosing the right portrait for a memorial animation",
+      subheading: "The single biggest factor in keeping your loved one recognizable is the clarity and expression of the starting photograph.",
+      dos: [
+        {
+          title: "Match the preset to their natural expression",
+          desc: "If the photo is a solemn studio or military portrait, choose Peaceful Presence, Soft Nod, or Subtle Blink + Head Tilt instead of forcing a smile.",
+        },
+        {
+          title: "Restore worn, creased, or blurry prints first",
+          desc: "If their only surviving photo is scratched or faded, run our 1-credit Old Photo Restoration tool first so facial detail is clean before motion starts.",
+        },
+        {
+          title: "Use a clear, front-facing portrait",
+          desc: "Sharp eyes, clear lighting, and a subject facing toward the camera keep facial geometry steady across all five seconds.",
+        },
+        {
+          title: "Preview privately before surprising relatives",
+          desc: "Seeing a late parent or grandparent move can be deeply emotional. Check the clip yourself—and ask close family before playing it at a gathering.",
+        },
+      ],
+      donts: [
+        {
+          title: "Avoid wide waves or speaking presets on formal portraits",
+          desc: "Large gestures force the AI to invent unseen teeth, ears, or background pixels, which quickly triggers the uncanny valley.",
+        },
+        {
+          title: "Do not animate heavy tears across the eyes or mouth",
+          desc: "Physical damage sitting right over facial landmarks will warp unnaturally once the face moves. Always repair damage first.",
+        },
+        {
+          title: "Skip tiny crops from distant group snapshots",
+          desc: "When a face is small or pixelated, AI has to invent missing features, increasing the chance of identity drift.",
+        },
+        {
+          title: "Avoid sunglasses or heavy shadows over the eyes",
+          desc: "Restrained animation relies on natural eye movement and blinking; hidden eyes leave the model guessing.",
+        },
+      ],
+    },
+    showcaseCaptions: [
+      {
+        beforeLabel: "Restored Still",
+        afterLabel: "Quiet Motion",
+        caption: "A restored 1950s portrait given subtle eye movement and calm warmth with the Warm Gaze preset.",
+      },
+      {
+        beforeLabel: "Vintage Portrait",
+        afterLabel: "Gentle Smile",
+        caption: "A soft smile and natural blink prepared for a private family keepsake or digital frame.",
+      },
+    ],
+    howItWorks: {
+      heading: "How to animate a photo of a deceased loved one",
+      subheading: `Upload one clear, front-facing portrait—restoring any scratches or blur first (1 credit)—then select a restrained motion preset such as Peaceful Presence, Subtle Blink + Head Tilt, or Warm Gaze. BringBack creates a five-second silent MP4 video (${FEATURE_CREDIT_COSTS.animate.credits} credits) you review privately before downloading or sharing.`,
+      steps: [
+        {
+          step: 1,
+          title: "Start with a clean portrait",
+          description: "Upload a clear JPG, PNG, or WebP photo of your loved one. If the print is faded, torn, or soft, restore it first (1 credit) so facial features stay sharp.",
+        },
+        {
+          step: 2,
+          title: "Pick a calm, respectful preset",
+          description: "Select from nine named presets—starting with Peaceful Presence, Subtle Blink + Head Tilt, Soft Nod, or Warm Gaze for the most natural memorial look.",
+        },
+        {
+          step: 3,
+          title: "Review privately & save MP4",
+          description: "Inspect every second against the original photograph in your private dashboard before downloading the watermark-free HD MP4.",
+        },
+      ],
+    },
+    benefits: {
+      heading: "Built with restraint for meaningful memories",
+      subheading: "No forced cheer, no synthetic voices, and no recurring subscription tied to a moment of grief.",
+      items: [
+        {
+          title: "Digital frames & quiet keepsakes",
+          description: "Load a gentle five-second MP4 onto an Aura, Skylight, or Frameo digital picture frame, or keep it privately on your phone to revisit on anniversaries.",
+          icon: "Heart",
+        },
+        {
+          title: "Memorial tribute slideshows",
+          description: "Add one calm moving portrait into a celebration-of-life slideshow without exaggerated gestures or distracting cartoon transitions.",
+          icon: "History",
+        },
+        {
+          title: "Pay once, keep control",
+          description: "Buy a one-time credit pack with no auto-renewing membership. Results stay in My Media while you use your account, and you can delete them anytime.",
+          icon: "Shield",
+        },
+      ],
+    },
+    faq: [
+      {
+        question: "Is it okay to animate a photo of someone who has passed away?",
+        answer: "That is a deeply personal choice. Many families find comfort seeing a gentle blink or warm expression on a restored portrait, while others prefer keeping a still photograph. Always review the clip privately first and consider checking with close relatives before sharing it at a family gathering or memorial service.",
+      },
+      {
+        question: "Which animation preset is most respectful for a memorial photo?",
+        answer: "For solemn or formal portraits, start with Peaceful Presence, Soft Nod, or Subtle Blink + Head Tilt. When the original photo already shows a warm expression, Warm Gaze or Gentle Smile usually feels most natural. Avoid Smile + Wave or Gentle Talking on formal tributes.",
+      },
+      {
+        question: "Will the animated photo still look like my loved one?",
+        answer: "AI photo animation reconstructs plausible motion from a single still frame—it is an interpretation, not real video footage. Clear, front-facing portraits with restrained presets preserve likeness best, though eyes or mouth shape can still shift slightly. Always compare the video directly to your original print before sharing.",
+      },
+      {
+        question: "Does BringBack add a voice or make them speak?",
+        answer: "No. Every BringBack animation is a silent five-second MP4 clip. We do not clone or simulate anyone's voice.",
+      },
+      {
+        question: "Should I restore an old or faded photo before animating it?",
+        answer: "Yes. Motion exaggerates cracks, dust, stains, and blur. Running Old Photo Restoration first (1 credit) clears damage so the animation model tracks clean eyes and facial structure.",
+      },
+      {
+        question: "How much does it cost to animate a memorial photo?",
+        answer: `Each animation uses ${FEATURE_CREDIT_COSTS.animate.credits} credits. Because BringBack has no subscription, you buy a one-time pack: ${PRO_PLAN.name} (${PRO_PLAN.priceDisplay} / ${PRO_PLAN.credits} credits = up to 2 animations) or Family Pack ($24.99 / 60 credits = up to 6 animations, or a mix of restorations and animations). The $4.99 Starter pack (4 credits) covers restorations and still portraits but not animation.`,
+      },
+      {
+        question: "Are memorial photos kept private?",
+        answer: PRIVACY_COPY.faq,
+      },
+      {
+        question: "Can I add a deceased loved one to a still family photo instead of making a video?",
+        answer: "Yes. If you would rather create a printed keepsake portrait than a moving clip, use our Add a Deceased Loved One to a Photo tool (2 credits) to place them naturally into an existing family or wedding photograph.",
+      },
+    ],
   },
 };

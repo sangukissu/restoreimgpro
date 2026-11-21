@@ -14,15 +14,21 @@ export type CrossSellLink = {
 const DEFAULT_LINKS: CrossSellLink[] = [
   {
     href: "/old-photo-restoration",
-    title: "Restore Damage",
+    title: "Old Photo Restoration",
     description: "Repair scratches, tears, and sepia fading while preserving authentic facial character.",
     icon: <ScanLine size={18} />,
   },
   {
     href: "/ai-family-portrait",
-    title: "Reunite Loved Ones",
+    title: "AI Family Portrait",
     description: "Combine separate individual photos into one natural, high-definition family portrait.",
     icon: <Users size={18} />,
+  },
+  {
+    href: "/ai-photo-animation",
+    title: "AI Photo Animation",
+    description: "Bring old family photos to life with gentle smiles, natural blinks, and respectful movement.",
+    icon: <Sparkles size={18} />,
   },
   {
     href: "/add-person-to-photo",
@@ -41,12 +47,6 @@ const DEFAULT_LINKS: CrossSellLink[] = [
     title: "Denoise & Grain Cleanup",
     description: "Remove digital noise, high-ISO grain, and compression artifacts while keeping sharp textures.",
     icon: <Volume2 size={18} />,
-  },
-  {
-    href: "/ai-photo-animation",
-    title: "Add Subtle Motion",
-    description: "Bring faces to life with natural facial movements, gentle blinks, and authentic smiles.",
-    icon: <Sparkles size={18} />,
   },
   {
     href: "/remove-person-from-photo",

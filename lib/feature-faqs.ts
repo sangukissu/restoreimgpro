@@ -251,3 +251,58 @@ export const FAMILY_PORTRAIT_FAQS: FAQItem[] = [
       "Some tools make collages, while others generate a new scene. BringBack is built around identity references, explicit people and pet counts, 24 curated portrait themes, clothing control, four canvas ratios, and a My Media account where you can review and delete results.",
   },
 ]
+
+export const ANIMATION_FAQS: FAQItem[] = [
+  {
+    question: "How do you bring an old photo to life with AI?",
+    answer: `Upload one clear portrait to BringBack in your browser, pick one of nine restrained motion presets—such as Gentle Smile, Warm Gaze, or Subtle Blink + Head Tilt—and generate a five-second silent MP4 video. If the original print is torn, faded, or blurry, restore it first (1 credit) so the motion model starts from clean facial landmarks before animating (${FEATURE_CREDIT_COSTS.animate.credits} credits).`,
+  },
+  {
+    question: "Will AI photo animation look weird or create the 'uncanny valley' effect?",
+    answer:
+      "Exaggerated head turns and wide laughs are what usually make animated old photos look unnatural. BringBack defaults to restrained facial motion presets—soft blinks, gentle smiles, and minimal head tilts—to stay close to the original portrait. Because AI motion can still subtly shift eyes, teeth, or expression, always compare the finished clip against your original photo before sharing.",
+  },
+  {
+    question: "Can I animate a photo of a deceased loved one respectfully?",
+    answer:
+      "Yes. Many families animate a portrait of a parent or grandparent for a digital picture frame, anniversary gift, or private keepsake. For formal or memorial portraits, start with Peaceful Presence, Subtle Blink + Head Tilt, or Soft Nod rather than wide-smile or waving presets, and preview the video privately before sharing it with relatives.",
+  },
+  {
+    question: "Which animation styles can I choose from?",
+    answer:
+      "You can choose from nine named motion presets: Gentle Smile, Smile + Wave, Subtle Blink + Head Tilt, Smile + Look Around, Warm Gaze, Soft Nod, Peaceful Presence, Loving Recognition, and Gentle Talking. Every preset produces a silent five-second MP4 clip.",
+  },
+  {
+    question: "Should I restore a blurry, scratched, or black-and-white photo before animating it?",
+    answer:
+      "Yes. Motion amplifies existing damage—scratches, creases, and heavy blur stretch unnaturally once a face starts moving. Running BringBack Old Photo Restoration first (1 credit, restore-only or restore + colorize) gives the animation engine crisp eyes, mouth contours, and lighting so the finished video stays far closer to the person's real likeness.",
+  },
+  {
+    question: "How much does AI photo animation cost—and is there a subscription?",
+    answer: `BringBack is pay-once with no monthly or annual subscription. Each photo animation costs ${FEATURE_CREDIT_COSTS.animate.credits} credits. The Value Pack ($9.99 / 20 credits) covers up to 2 animations, and the Family Pack ($24.99 / 60 credits) covers up to 6 animations—or a mix of restorations (1 credit) and animations. The 4-credit Restoration Starter ($4.99) cannot fund an animation alone. Credits never expire.`,
+  },
+  {
+    question: "Can I display animated old photos on Aura, Skylight, or Frameo digital picture frames?",
+    answer:
+      "Yes. BringBack exports a standard high-definition MP4 video file with no watermark. Most modern Wi-Fi digital frames—including Aura, Skylight, and Frameo-compatible frames—support short MP4 clips. Choose a restrained preset such as Warm Gaze or Peaceful Presence so continuous looping looks natural in a living room.",
+  },
+  {
+    question: "Do I need to download a mobile app to animate old photos?",
+    answer:
+      "No. BringBack runs directly in Safari, Chrome, and desktop browsers on iPhone, Android, Mac, and Windows. There is no App Store download, no camera-roll permissions, and no recurring app-store subscription.",
+  },
+  {
+    question: "Can I animate a group photo with multiple people in it?",
+    answer:
+      "You can upload a photo with more than one person, though results are most predictable on a clear single portrait or closely framed couple. In larger group photos, faces are smaller and may move unevenly—cropping closer to the main person before uploading usually improves stability.",
+  },
+  {
+    question: "Will photo animation add sound or recreate a person's voice?",
+    answer:
+      "No. BringBack creates silent five-second MP4 videos. Even the Gentle Talking preset adds subtle speech-like facial movement without generating or mimicking anyone's real voice.",
+  },
+  {
+    question: "What happens to my family photos after upload? Are they used for AI training?",
+    answer: PRIVACY_COPY.faq,
+  },
+]

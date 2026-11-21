@@ -100,12 +100,21 @@ const TOOLS = {
   },
   animate: {
     id: "animate",
-    title: "Turn an old photo into a short video",
-    text: "Choose a gentle movement, such as a smile or a slow look around, and a still photo becomes a short clip you can keep or share.",
-    href: DASHBOARD_CTA.animate,
-    label: "Animate a photo",
-    image: "/christmas-gift/siblings-after.webp",
-    alt: "A black-and-white photo of a sister and brother, ready to animate",
+    title: "Bring an old photo to life with AI",
+    text: "Choose from nine restrained movement styles—a soft smile, gentle blink, or subtle head tilt—to turn one portrait into a five-second video. Pay once, no subscription.",
+    href: "/ai-photo-animation",
+    label: "Explore photo animation",
+    image: "/videos/thumbs/gentle-smile.webp",
+    alt: "An old family portrait ready for gentle AI photo animation",
+  },
+  animateMemorial: {
+    id: "animate-memorial",
+    title: "Animate a memorial photo gently",
+    text: "If it feels right for your family, you can add a quiet blink or soft smile to one clear portrait. Preview the full clip first—nothing is shared without you.",
+    href: "/features/animate-deceased-loved-one-photo",
+    label: "See how it works",
+    image: "/videos/thumbs/warm-gaze.webp",
+    alt: "A restored vintage portrait prepared for subtle memorial photo animation",
   },
   card: {
     id: "card",
@@ -118,15 +127,23 @@ const TOOLS = {
   },
 } satisfies Record<string, BlogTool>
 
-/** Topic rules, most specific first. Posts about someone who has died never promote video. */
+/**
+ * Topic rules, most specific first.
+ * General posts about someone who has died never promote video; only articles explicitly
+ * about animating deceased relatives link to the opt-in memorial animation guide page.
+ */
 const RULES: { match: RegExp; tools: [BlogTool, BlogTool] }[] = [
   // Christmas memorial posts send readers to the Christmas memorial page, so the post feeds that page instead of competing with it.
   {
     match: /(deceased|passed.away|memorial|loved.one).*christmas|christmas.*(deceased|passed.away|memorial|loved.one)/,
     tools: [TOOLS.christmasMemorial, TOOLS.restore],
   },
+  {
+    match: /(animat|live.portrait|photos.move).*(deceased|passed.away|memorial|dead)|(deceased|passed.away|memorial|dead).*(animat|live.portrait|photos.move)/,
+    tools: [TOOLS.animateMemorial, TOOLS.restore],
+  },
   { match: /deceased|passed away|memorial|loved.one/, tools: [TOOLS.memorial, TOOLS.restore] },
-  { match: /animat|live.portrait|photos.move/, tools: [TOOLS.animate, TOOLS.restore] },
+  { match: /animat|live.portrait|photos.move|digital.picture.frame/, tools: [TOOLS.animate, TOOLS.restore] },
   { match: /combine|missing.person|composite|family.portrait|grandchildren/, tools: [TOOLS.addPerson, TOOLS.familyPortrait] },
   { match: /coloriz|black.(and.)?white/, tools: [TOOLS.colorize, TOOLS.restore] },
   { match: /christmas|calendar/, tools: [TOOLS.restore, TOOLS.card] },
@@ -140,7 +157,7 @@ export function toolsForPost(slug: string, title: string): [BlogTool, BlogTool] 
 }
 
 /** The three tools shown between posts on the blog index. */
-export const BLOG_INDEX_TOOLS: BlogTool[] = [TOOLS.restore, TOOLS.familyPortrait, TOOLS.addPerson]
+export const BLOG_INDEX_TOOLS: BlogTool[] = [TOOLS.restore, TOOLS.familyPortrait, TOOLS.animate]
 
 const BLOCK_TAG = /<(\/?)(div|section|article|figure|ul|ol|table|blockquote|details)\b/gi
 

@@ -4,6 +4,7 @@ export interface AppPageData {
     title: string;
     description: string;
     keywords: string[];
+    ogImage?: string;
   };
   hero: {
     h1: string;
@@ -13,6 +14,7 @@ export interface AppPageData {
     };
     subheadline: string;
     ctaText: string;
+    ctaHref?: string;
     trustBadge: string;
     images?: {
       inputs: string[];
@@ -32,7 +34,7 @@ export interface AppPageData {
     }[];
     visuals: {
       inputs: { src: string; label: string }[];
-      output: { src: string; label: string };
+      output: { src: string; label: string; poster?: string };
     };
     /** Contextual link to the page that owns the broader topic. */
     relatedLink?: { lead: string; label: string; href: string };
@@ -71,9 +73,11 @@ export const appData: Record<string, AppPageData> = {
     slug: "/app/back-to-life-photo-app",
     meta: {
       title: "Back to Life Photo App — Animate Old Family Photos in Your Browser",
-      description: "Bring old family photos back to life with gentle, realistic motion. Runs in your phone browser — no app store download, no subscription. 10 credits per animation.",
+      description: "Bring old family photos back to life with gentle, realistic motion in your phone browser—no app store download, no subscription. Packs from $9.99 (2 animations).",
+      ogImage: "/videos/thumbs/gentle-smile.webp",
       keywords: [
         "back to life app",
+        "back to life photo app",
         "backtolife app",
         "bring your loved ones back to life app",
         "bring photos to life app",
@@ -85,11 +89,12 @@ export const appData: Record<string, AppPageData> = {
     hero: {
       h1: "A back to life photo app that runs in your browser",
       heading: {
-        primary: "Bring your loved ones",
-        secondary: "back to life"
+        primary: "Back to life photo app",
+        secondary: "right in your browser"
       },
-      subheadline: "Turn a still portrait into a short, gentle video — a blink, a soft smile, a small turn of the head. It runs in Safari or Chrome on your phone, so there is nothing to install.",
+      subheadline: "Bring old family photos and portraits of loved ones back to life with a gentle blink, soft smile, or subtle head turn. Runs in Safari or Chrome on iPhone, Android, or desktop—nothing to install.",
       ctaText: "Animate Your First Photo",
+      ctaHref: "/dashboard/animate",
       trustBadge: "Pay once — no subscription",
     },
     appStoreFriction: {
@@ -117,7 +122,7 @@ export const appData: Record<string, AppPageData> = {
         inputs: [
           { src: "/gentle-smile.webp", label: "Original Portrait" },
         ],
-        output: { src: "/videos/gentle-smile.mp4", label: "Back to Life Animation" }
+        output: { src: "/videos/gentle-smile.mp4", label: "Back to Life Animation", poster: "/videos/thumbs/gentle-smile.webp" }
       },
       relatedLink: {
         lead: "Want to see each movement before you choose?",

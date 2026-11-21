@@ -11,6 +11,7 @@ import {
   FEATURE_CREDIT_COSTS,
   isChristmasPackOnSale,
   plansOnSale,
+  pricePerAnimation,
   pricePerCredit,
   pricePerPortrait,
   type PlanTier,
@@ -33,6 +34,8 @@ const TOOL_BY_PAGE: Record<string, string> = {
   "/christmas-memorial-family-photo": DASHBOARD_CTA.addPerson,
   "/remove-person-from-photo": DASHBOARD_CTA.removePerson,
   "/ai-photo-animation": DASHBOARD_CTA.animate,
+  "/app/back-to-life-photo-app": DASHBOARD_CTA.animate,
+  "/features/animate-deceased-loved-one-photo": DASHBOARD_CTA.animate,
 };
 
 /** The real-run video each page's pricing offers, for the moment someone hesitates over the price. */
@@ -43,6 +46,8 @@ const PROOF_BY_PAGE: Record<string, ProofToolId> = {
   "/features/add-deceased-loved-one-to-photo": "add-person",
   "/remove-person-from-photo": "remove-person",
   "/ai-photo-animation": "animate",
+  "/app/back-to-life-photo-app": "animate",
+  "/features/animate-deceased-loved-one-photo": "animate",
 };
 
 function buyHref(pathname: string | null, tier: PlanTier) {
@@ -93,8 +98,21 @@ function ChristmasCountdown() {
   );
 }
 
-function PlanCard({ plan, featured, christmasOnSale, href }: { plan: PublicPlan; featured: boolean; christmasOnSale: boolean; href: string }) {
+function PlanCard({
+  plan,
+  featured,
+  christmasOnSale,
+  href,
+  animationFocus,
+}: {
+  plan: PublicPlan;
+  featured: boolean;
+  christmasOnSale: boolean;
+  href: string;
+  animationFocus: boolean;
+}) {
   const { extra, note, bars } = cardExtras(plan, christmasOnSale);
+  const animationCount = Math.floor(plan.credits / FEATURE_CREDIT_COSTS.animate.credits);
   return (
     <article
       className={`relative isolate flex flex-col overflow-hidden plate-corners bg-surface-2 p-6 sm:p-7 ${
@@ -110,7 +128,9 @@ function PlanCard({ plan, featured, christmasOnSale, href }: { plan: PublicPlan;
               : "shrink-0 rounded-full bg-surface px-2.5 py-0.5 text-[12px] font-medium text-ink-6 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.06)]"
           }
         >
-          {plan.badge}
+          {animationFocus && plan.includesAnimation && !featured && plan.tier === "pro"
+            ? `Up to ${animationCount} animations`
+            : plan.badge}
         </span>
       </header>
 
@@ -154,10 +174,23 @@ function PlanCard({ plan, featured, christmasOnSale, href }: { plan: PublicPlan;
               <span key={i} className="h-1.5 flex-1 rounded-full bg-primary" />
             ))}
           </div>
-          <p className="mt-3 text-[13px] leading-snug text-ink">
-            <span className="font-medium tabular-nums">{pricePerPortrait(plan.priceUsd, plan.credits)}</span>
-            <span className="text-ink-5"> a family portrait</span>
-          </p>
+          {animationFocus ? (
+            <p className="mt-3 text-[13px] leading-snug text-ink">
+              {plan.includesAnimation ? (
+                <>
+                  <span className="font-medium tabular-nums">{pricePerAnimation(plan.priceUsd, plan.credits)}</span>
+                  <span className="text-ink-5"> an animation · up to {animationCount} clips</span>
+                </>
+              ) : (
+                <span className="text-ink-6">Restores &amp; portraits only · does not cover 10-credit animation</span>
+              )}
+            </p>
+          ) : (
+            <p className="mt-3 text-[13px] leading-snug text-ink">
+              <span className="font-medium tabular-nums">{pricePerPortrait(plan.priceUsd, plan.credits)}</span>
+              <span className="text-ink-5"> a family portrait</span>
+            </p>
+          )}
           <p className="mt-1 text-[13px] leading-snug text-ink-5">{note}</p>
           {plan.tier === "christmas" ? <ChristmasCountdown /> : null}
         </div>
@@ -175,13 +208,19 @@ function PlanCard({ plan, featured, christmasOnSale, href }: { plan: PublicPlan;
   );
 }
 
-export const Pricing: React.FC = () => {
+export const Pricing: React.FC<{ focus?: "default" | "animation" }> = ({ focus = "default" }) => {
   const pathname = usePathname();
   const christmasOnSale = isChristmasPackOnSale();
   const plans = plansOnSale();
+  const normalizedPath = pathname?.replace(/\/+$/, "") ?? "";
+  const animationFocus =
+    focus === "animation" ||
+    normalizedPath === "/ai-photo-animation" ||
+    normalizedPath === "/app/back-to-life-photo-app" ||
+    normalizedPath === "/features/animate-deceased-loved-one-photo";
   // The Christmas Pack leads while it is on sale; otherwise the Value Pack, as before.
   const featuredTier: PlanTier = christmasOnSale ? "christmas" : "pro";
-  const proof = PROOF_BY_PAGE[pathname?.replace(/\/+$/, "") ?? ""] ?? "restore";
+  const proof = PROOF_BY_PAGE[normalizedPath] ?? "restore";
 
   return (
     <section id="pricing" className={SECTION}>
@@ -190,7 +229,11 @@ export const Pricing: React.FC = () => {
           layout="center"
           eyebrow="Pricing"
           title={["Pay once.", "No monthly subscription."]}
-          lead={`Restoring a photo costs ${FEATURE_CREDIT_COSTS.restore.credits} credit, a family portrait ${FEATURE_CREDIT_COSTS.familyPortrait.credits}, an animation ${FEATURE_CREDIT_COSTS.animate.credits}. Credits never expire.`}
+          lead={
+            animationFocus
+              ? `Each five-second photo animation uses ${FEATURE_CREDIT_COSTS.animate.credits} credits (restoring a damaged print first is ${FEATURE_CREDIT_COSTS.restore.credits} credit). Value, Family, and Christmas packs cover animation—credits never expire.`
+              : `Restoring a photo costs ${FEATURE_CREDIT_COSTS.restore.credits} credit, a family portrait ${FEATURE_CREDIT_COSTS.familyPortrait.credits}, an animation ${FEATURE_CREDIT_COSTS.animate.credits}. Credits never expire.`
+          }
         />
 
         <div
@@ -205,6 +248,7 @@ export const Pricing: React.FC = () => {
               featured={plan.tier === featuredTier}
               christmasOnSale={christmasOnSale}
               href={buyHref(pathname, plan.tier)}
+              animationFocus={animationFocus}
             />
           ))}
         </div>
@@ -225,7 +269,18 @@ export const Pricing: React.FC = () => {
         </div>
 
         <p className="mx-auto mt-6 max-w-2xl text-pretty text-center text-[14.5px] leading-[1.55] text-ink-5">
-          <span className="font-medium text-ink">Before you buy:</span> family portraits and Add Person work for up to {MAX_PEOPLE} people in total. In bigger groups AI distorts faces, so they aren&apos;t a good fit for large group photos.
+          {animationFocus ? (
+            <>
+              <span className="font-medium text-ink">Before you buy:</span> each animation uses{" "}
+              <span className="tabular-nums">{FEATURE_CREDIT_COSTS.animate.credits}</span> credits, so the 4-credit
+              Restoration Starter pack cannot fund an animation alone. Choose Value Pack ($9.99 / 2 animations) or
+              higher.
+            </>
+          ) : (
+            <>
+              <span className="font-medium text-ink">Before you buy:</span> family portraits and Add Person work for up to {MAX_PEOPLE} people in total. In bigger groups AI distorts faces, so they aren&apos;t a good fit for large group photos.
+            </>
+          )}
         </p>
 
         <div className="mt-3 text-center text-[14.5px] leading-[1.55] text-ink-6">

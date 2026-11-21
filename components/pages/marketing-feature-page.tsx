@@ -43,6 +43,8 @@ import type { ProofToolId } from "@/lib/proof-videos"
 /** Feature pages that show a tool's real-run video under How it works. */
 const PROOF_BY_SLUG: Record<string, ProofToolId> = {
   "/features/add-deceased-loved-one-to-photo": "add-person",
+  "/features/animate-deceased-loved-one-photo": "animate",
+  "/app/back-to-life-photo-app": "animate",
 }
 
 const iconMap: Record<string, React.ElementType> = {
@@ -82,15 +84,16 @@ type MediaProps = {
   src: string
   label: string
   video?: boolean
+  poster?: string
   className?: string
 }
 
-function Media({ src, label, video = src.endsWith(".mp4"), className = "aspect-[4/3]" }: MediaProps) {
+function Media({ src, label, video = src.endsWith(".mp4"), poster, className = "aspect-[4/3]" }: MediaProps) {
   return (
     <figure className="min-w-0">
       <div className={`relative overflow-hidden plate-corners-sm bg-surface-2 ${className}`}>
         {video ? (
-          <video src={src} controls preload="metadata" playsInline className="absolute inset-0 size-full object-cover" />
+          <video src={src} poster={poster} controls preload="metadata" playsInline className="absolute inset-0 size-full object-cover" />
         ) : (
           <img src={src} alt={label} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
         )}
@@ -129,13 +132,14 @@ function QualitySection({ page, variant }: { page: MarketingPageData; variant: "
       : fallbackVideoBySlug[slug] || "/videos/video-animation.mp4"
     : null
   const outputSrc = videoSrc || quality.visuals.output.src
+  const outputPoster = "poster" in quality.visuals.output ? quality.visuals.output.poster : undefined
   const relatedLink = "relatedLink" in quality ? quality.relatedLink : undefined
 
   return (
     <section id="quality-analysis" className={SECTION}>
       <div className={COLUMN}>
         <SectionHead
-          eyebrow={variant === "app" ? "Feature deep dive" : "Professional spatial harmonization"}
+          eyebrow={variant === "app" ? "Feature deep dive" : outputIsVideo ? "Restrained memorial motion" : "Professional spatial harmonization"}
           title={[quality.heading, ""]}
           lead={quality.subheading}
         />
@@ -156,16 +160,17 @@ function QualitySection({ page, variant }: { page: MarketingPageData; variant: "
           </div>
           <div className="my-6 flex items-center gap-3 sm:my-8">
             <div className="h-px flex-1 bg-edge/15" />
-            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-6">{variant === "app" ? "Generated result" : "Harmonized result"} <ArrowRight className="size-3.5 rotate-90 text-primary" /></span>
+            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-6">{variant === "app" || outputIsVideo ? "Generated result" : "Harmonized result"} <ArrowRight className="size-3.5 rotate-90 text-primary" /></span>
             <div className="h-px flex-1 bg-edge/15" />
           </div>
           <Media
             src={outputSrc}
             label={quality.visuals.output.label}
             video={Boolean(videoSrc) || outputIsVideo}
+            poster={outputPoster}
             className={variant === "feature" && "aspectRatio" in quality.visuals.output && quality.visuals.output.aspectRatio === "4/3" ? "aspect-[4/3]" : "aspect-video"}
           />
-          {videoSrc ? <p className="mt-3 text-center text-[13px] text-ink-6">Use the play button to preview motion quality before you continue.</p> : null}
+          {videoSrc || outputIsVideo ? <p className="mt-3 text-center text-[13px] text-ink-6">Use the play button to preview motion quality before you continue.</p> : null}
         </div>
 
         <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
@@ -191,7 +196,13 @@ function QualitySection({ page, variant }: { page: MarketingPageData; variant: "
   )
 }
 
-function AppStoreSection({ friction }: { friction: NonNullable<AppPageData["appStoreFriction"]> }) {
+function AppStoreSection({
+  friction,
+  ctaHref = "/dashboard/animate",
+}: {
+  friction: NonNullable<AppPageData["appStoreFriction"]>
+  ctaHref?: string
+}) {
   return (
     <section className={SECTION}>
       <div className={COLUMN}>
@@ -216,7 +227,7 @@ function AppStoreSection({ friction }: { friction: NonNullable<AppPageData["appS
               <div><dt className="text-[13px] text-ink-6">Storage</dt><dd className="mt-1 text-[15px] font-medium text-ink">No install needed</dd></div>
             </dl>
             <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-edge/10 pt-6">
-              <Link href="/dashboard" className={PRIMARY}>Open BringBack app <ArrowChip /></Link>
+              <Link href={ctaHref} className={PRIMARY}>Open BringBack app <ArrowChip /></Link>
               <span className="text-[13px] text-ink-6">Live in under 10 seconds</span>
             </div>
           </article>
@@ -288,7 +299,12 @@ export function MarketingFeaturePage({ page, variant }: { page: MarketingPageDat
         </div>
       </section>
 
-      {variant === "app" && "appStoreFriction" in page && page.appStoreFriction ? <AppStoreSection friction={page.appStoreFriction} /> : null}
+      {variant === "app" && "appStoreFriction" in page && page.appStoreFriction ? (
+        <AppStoreSection
+          friction={page.appStoreFriction}
+          ctaHref={"ctaHref" in page.hero && page.hero.ctaHref ? page.hero.ctaHref : "/dashboard/animate"}
+        />
+      ) : null}
       <QualitySection page={page} variant={variant} />
       {variant === "feature" ? <PhotoGuide page={page as FeaturePageData} /> : null}
       {"seasonalNote" in page && page.seasonalNote ? <SeasonalNote {...page.seasonalNote} /> : null}

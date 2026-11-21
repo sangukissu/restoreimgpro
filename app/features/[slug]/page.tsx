@@ -32,6 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const socialTitle = `${page.meta.title} | BringBack`
+  const outputSrc = page.qualityAnalysis?.visuals.output.src
+  const ogImage =
+    page.meta.ogImage ||
+    (outputSrc && !outputSrc.endsWith(".mp4") ? outputSrc : undefined) ||
+    "/video-thumbnail.webp"
   return {
     title: page.meta.title,
     description: page.meta.description,
@@ -41,13 +46,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: page.meta.description,
       type: "website",
       url: `https://bringback.pro${page.slug}`,
-      siteName: "BringBack AI",
+      siteName: "BringBack",
       locale: "en_US",
+      images: [
+        {
+          url: ogImage,
+          alt: page.meta.title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: socialTitle,
       description: page.meta.description,
+      images: [ogImage],
     },
     alternates: { canonical: `https://bringback.pro${page.slug}` },
   }

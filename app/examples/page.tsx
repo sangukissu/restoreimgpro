@@ -50,7 +50,10 @@ export default function ExamplesPage() {
               </article>
             ))}
           </div>
-          <div className="mt-10 flex justify-center px-4"><QuietLink href="/ai-family-portrait">To reunite people across separate photos, see AI family portrait</QuietLink></div>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4">
+            <QuietLink href="/ai-family-portrait">To reunite people across separate photos, see AI family portrait</QuietLink>
+            <QuietLink href="/ai-photo-animation#styles">To watch old portraits move gently, explore 9 AI photo animation styles</QuietLink>
+          </div>
         </section>
       </main>
       <Footer />
