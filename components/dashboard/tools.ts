@@ -94,8 +94,8 @@ export const DASHBOARD_TOOLS: DashboardTool[] = [
           blurb: "Catch Santa on a night-vision camera in your room.",
           credits: FEATURE_CREDIT_COSTS.santaCamera.credits,
           icon: Cctv,
-          thumb: "/santa-camera/living-room-after.webp",
-          thumbPos: "80% 50%",
+          thumb: "/santa-camera/living-room-santa-poster.webp",
+          thumbPos: "60% 50%",
         },
       ]
     : []),
