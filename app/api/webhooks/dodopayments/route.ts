@@ -2,9 +2,10 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { headers } from "next/headers"
 import crypto from "crypto"
+import { lazy } from "@/lib/lazy"
 
 const WEBHOOK_SECRET = (process.env.DODO_WEBHOOK_SECRET || process.env.DODO_PAYMENTS_WEBHOOK_KEY)!
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+const supabase = lazy(() => createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!))
 
 export async function POST(request: NextRequest) {
   try {

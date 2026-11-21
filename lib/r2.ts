@@ -7,14 +7,15 @@ const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID as string;
 const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY as string;
 const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME as string;
 
-if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME) {
-  throw new Error("Missing Cloudflare R2 environment variables: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME");
-}
 
 // Cloudflare R2 S3-compatible endpoint
 const R2_ENDPOINT = `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
 
 export function getR2Client() {
+  // Checked per call, not at import: Cloudflare's build machine imports this file without runtime secrets.
+  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME) {
+    throw new Error("Missing Cloudflare R2 environment variables: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME");
+  }
   return new S3Client({
     region: "auto",
     endpoint: R2_ENDPOINT,

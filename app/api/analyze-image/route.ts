@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, Part } from '@google/genai';
 import mime from 'mime';
+import { lazy } from '@/lib/lazy';
 
 // Initialize Google AI client
-const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const genAI = lazy(() => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! }));
 
 // Function to fetch image from URL and convert to a GenerativeAI Part
 async function urlToGenerativePart(url: string): Promise<Part> {

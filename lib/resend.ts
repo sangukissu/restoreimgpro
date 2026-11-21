@@ -1,3 +1,4 @@
 import { Resend } from "resend"
+import { lazy } from "@/lib/lazy"
 
-export const resend = new Resend(process.env.RESEND_API_KEY)
+export const resend = lazy(() => new Resend(process.env.RESEND_API_KEY))
