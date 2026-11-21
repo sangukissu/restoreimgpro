@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
-import sharp from "sharp"
+import { transformImage } from "@/lib/cf-images"
 import { getCurrentAdminUser } from "@/lib/admin"
 import { recordAudit } from "@/lib/admin/audit"
 import { isStoredKey } from "@/lib/admin/media"
@@ -29,12 +29,8 @@ export async function GET(request: NextRequest) {
     const requested = Number(request.nextUrl.searchParams.get("width"))
     if (requested === 320 || requested === 640) {
       const { body } = await getR2ObjectBuffer(key)
-      const resized = await sharp(body, { failOn: "none" })
-        .rotate()
-        .resize({ width: requested, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer()
-      return new Response(new Uint8Array(resized), { headers: { "Content-Type": "image/webp", "Cache-Control": NO_STORE } })
+      const resized = await transformImage(new Uint8Array(body), { width: requested, format: "image/webp", quality: 80 })
+      return new Response(resized, { headers: { "Content-Type": "image/webp", "Cache-Control": NO_STORE } })
     }
 
     const range = request.headers.get("range")

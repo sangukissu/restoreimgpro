@@ -32,3 +32,9 @@ scripts/record-demos/.auth/
 scripts/record-demos/raw/
 scripts/record-demos/build/
 scripts/record-demos/__pycache__/
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars*
+!.dev.vars.example

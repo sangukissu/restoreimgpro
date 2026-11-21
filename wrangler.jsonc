@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bringback",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "bringback.pro", "custom_domain": true },
+    { "pattern": "www.bringback.pro", "custom_domain": true }
+  ],
+  // Paid plan: allow long image + AI routes (Vercel maxDuration was up to 300s).
+  "limits": { "cpu_ms": 300000 },
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "bringback" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "my-v0-project-opennext-cache" }
+  ],
+  // Replaces the crons in vercel.json (UTC). Mapped to routes in worker.ts.
+  "triggers": { "crons": ["0 0 * * *", "0 14 * * *"] },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://bringback.pro"
+  }
+}

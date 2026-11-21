@@ -1,6 +1,6 @@
 import { GoogleGenAI, type Part } from "@google/genai"
 import mime from "mime"
-import sharp from "sharp"
+import { transformImage } from "@/lib/cf-images"
 import { MAX_PORTRAIT_SUBJECTS } from "@/lib/family-portrait/themes"
 import { parseCast, type CastPhoto } from "@/lib/family-portrait/cast"
 
@@ -58,16 +58,15 @@ export async function compressImageBuffer(input: Buffer, contentType: string | n
   const originalBytes = input.byteLength
   const isPng = contentType ? contentType.includes("png") : false
 
-  const pipeline = sharp(input).rotate().resize({
-    width: MAX_DIMENSION,
-    height: MAX_DIMENSION,
-    fit: "inside",
-    withoutEnlargement: true,
-  })
-
-  const compressed = isPng
-    ? await pipeline.png({ compressionLevel: 9 }).toBuffer()
-    : await pipeline.jpeg({ quality: 82, mozjpeg: true }).toBuffer()
+  const compressed = Buffer.from(
+    await transformImage(new Uint8Array(input.buffer, input.byteOffset, input.byteLength), {
+      width: MAX_DIMENSION,
+      height: MAX_DIMENSION,
+      fit: "scale-down",
+      format: isPng ? "image/png" : "image/jpeg",
+      quality: isPng ? undefined : 82,
+    }),
+  )
 
   return {
     data: compressed,
