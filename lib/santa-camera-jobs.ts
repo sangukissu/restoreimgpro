@@ -2,7 +2,7 @@ import { fal } from "@fal-ai/client"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { deleteR2Object, uploadImageToR2 } from "@/lib/r2"
 import { changeCredits } from "@/lib/credits"
-import { SANTA_GIF, buildSantaPrompt, type SantaClip } from "@/lib/santa-camera"
+import { SANTA_GIF, buildSantaPrompt, type SantaClip, type SantaImageSize } from "@/lib/santa-camera"
 
 /** Server only: starting, finishing and failing Santa Camera clips. */
 
@@ -20,6 +20,7 @@ export type SantaRow = {
   status: SantaClip["status"]
   fal_request_id: string | null
   result_gif_url: string | null
+  input_keys: string[] | null
   room_label: string
   date_label: string
   credits_charged: number
@@ -31,9 +32,9 @@ export type SantaRow = {
 }
 
 export const SANTA_ROW_COLUMNS =
-  "id, user_id, status, fal_request_id, result_gif_url, room_label, date_label, credits_charged, redo_of, free_redo_used, error_message, deleted_by_customer_at, created_at"
+  "id, user_id, status, fal_request_id, result_gif_url, input_keys, room_label, date_label, credits_charged, redo_of, free_redo_used, error_message, deleted_by_customer_at, created_at"
 
-export function santaInput(falImageUrl: string, row: { room_label: string; date_label: string }) {
+export function santaInput(falImageUrl: string, row: { room_label: string; date_label: string }, imageSize: SantaImageSize) {
   return {
     prompt: buildSantaPrompt({
       roomName: row.room_label.toLowerCase(),
@@ -47,7 +48,7 @@ export function santaInput(falImageUrl: string, row: { room_label: string; date_
     // The camera text has to be right on every frame; "medium" plans more carefully than "low".
     quality: "high" as const,
     reasoning_effort: "medium" as const,
-    image_size: "auto" as const,
+    image_size: imageSize,
     num_images: 1,
     enable_safety_checker: true,
   }
@@ -72,6 +73,7 @@ export function toClip(row: SantaRow): SantaClip {
     id: row.id,
     status: row.status,
     gifUrl: row.result_gif_url ? `/api/image-proxy?key=${encodeURIComponent(row.result_gif_url)}` : null,
+    photoUrl: row.input_keys?.[0] ? `/api/image-proxy?key=${encodeURIComponent(row.input_keys[0])}` : null,
     roomLabel: row.room_label,
     createdAt: row.created_at,
     isRedo: Boolean(row.redo_of),

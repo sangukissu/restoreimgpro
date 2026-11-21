@@ -6,7 +6,7 @@ import { getWebhookBaseUrl, uploadR2ObjectToFal, validateOwnedTempSantaKey } fro
 import { keepUpload } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
-import { isSantaSeasonOpen, santaDateLabel, santaRoom } from "@/lib/santa-camera"
+import { isSantaSeasonOpen, santaDateLabel, santaImageSizeFromKey, santaRoom } from "@/lib/santa-camera"
 import {
   SANTA_MODEL,
   SANTA_ROW_COLUMNS,
@@ -29,11 +29,11 @@ function webhookUrl(req: NextRequest, id: string) {
 }
 
 /** Sends a clip to fal and records the request id. On any problem the clip is failed and refunded. */
-async function submit(req: NextRequest, row: SantaRow, falImageUrl: string) {
+async function submit(req: NextRequest, row: SantaRow, falImageUrl: string, photoKey: string) {
   try {
     const hook = webhookUrl(req, row.id)
     const queued = await fal.queue.submit(SANTA_MODEL, {
-      input: santaInput(falImageUrl, row),
+      input: santaInput(falImageUrl, row, santaImageSizeFromKey(photoKey)),
       ...(hook ? { webhookUrl: hook } : {}),
     })
     await supabaseAdmin.from(SANTA_TABLE).update({ fal_request_id: queued.request_id }).eq("id", row.id)
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Could not start the redo. Please try again." }, { status: 500 })
       }
 
-      const started = await submit(req, inserted as SantaRow, falImageUrl)
+      const started = await submit(req, inserted as SantaRow, falImageUrl, photoKey)
       if (!started) return NextResponse.json({ error: "Could not start the redo. Your free redo is still there." }, { status: 503 })
       return NextResponse.json({ clip: toClip(started), creditsDeducted: 0 })
     }
@@ -157,7 +157,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Could not start the clip. Your credits were not used." }, { status: 500 })
     }
 
-    const started = await submit(req, inserted as SantaRow, falImageUrl)
+    const started = await submit(req, inserted as SantaRow, falImageUrl, photo)
     if (!started) {
       return NextResponse.json({ error: "Could not start the clip. Your credits are back.", creditsRemaining: balance + COST }, { status: 503 })
     }

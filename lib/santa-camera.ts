@@ -39,6 +39,32 @@ export function santaDateLabel(now = new Date()) {
 export const SANTA_GIF = { frameCount: 16, frameDurationMs: 250 } as const
 
 /**
+ * The clip is made in the photo's own shape ("auto" turned a 16:9 room into a cropped square). The browser names the
+ * upload room-<width>x<height>.jpg, the name survives into the kept copy, and the server reads the shape back from
+ * it, for the first clip and for the free redo alike. All of these sizes fit the 16-frame budget (1024x1024 works).
+ */
+export type SantaImageSize = "landscape_16_9" | "landscape_4_3" | "square_hd" | "portrait_4_3" | "portrait_16_9" | "auto"
+
+export function santaPhotoName(width: number, height: number) {
+  return `room-${Math.round(width)}x${Math.round(height)}.jpg`
+}
+
+export function santaImageSizeFor(width: number, height: number): SantaImageSize {
+  if (!(width > 0 && height > 0)) return "auto"
+  const ratio = width / height
+  if (ratio >= 1.55) return "landscape_16_9"
+  if (ratio >= 1.15) return "landscape_4_3"
+  if (ratio > 0.87) return "square_hd"
+  if (ratio >= 0.65) return "portrait_4_3"
+  return "portrait_16_9"
+}
+
+export function santaImageSizeFromKey(key: string | null | undefined): SantaImageSize {
+  const match = key?.match(/room-(\d{2,5})x(\d{2,5})\.jpg$/)
+  return match ? santaImageSizeFor(Number(match[1]), Number(match[2])) : "auto"
+}
+
+/**
  * Based on the prompt that produced the first convincing test clip. The room is never changed: Santa walks in
  * through a doorway or frame edge that is already in the photo, never a new fireplace or door.
  */
@@ -70,6 +96,8 @@ export type SantaClip = {
   id: string
   status: "processing" | "completed" | "failed"
   gifUrl: string | null
+  /** The customer's room photo, so the waiting screen can show it even after a reload. Gone after 30 days. */
+  photoUrl: string | null
   roomLabel: string
   createdAt: string
   isRedo: boolean

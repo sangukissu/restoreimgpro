@@ -4,16 +4,141 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Download, RotateCcw } from "lucide-react"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, DropZone, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
-import { GenerationStage } from "@/components/workspace/stage"
 import { useToast } from "@/hooks/use-toast"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
-import { SANTA_PHOTO_MAX_EDGE, SANTA_ROOMS, santaRoom, type SantaClip, type SantaRoomId } from "@/lib/santa-camera"
+import { SANTA_PHOTO_MAX_EDGE, SANTA_ROOMS, santaDateLabel, santaPhotoName, santaRoom, type SantaClip, type SantaRoomId } from "@/lib/santa-camera"
 
 const COST = FEATURE_CREDIT_COSTS.santaCamera.credits
 const ACCEPT = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
 const MAX_BYTES = 25 * 1024 * 1024
-const POLL_MS = 6000
+const POLL_MS = 5000
+/** Coming back to the page shows a clip that finished this recently, instead of an empty tool. */
+const SHOW_RECENT_MS = 30 * 60_000
+
+/** What the camera "is doing" while the clip is made, by seconds waited. Real clips take about a minute. */
+const WAIT_LINES: [number, string][] = [
+  [0, "Switching the camera to night vision"],
+  [7, "Turning the lights off"],
+  [15, "Waiting for Santa"],
+  [26, "Movement near the tree"],
+  [40, "Saving the footage"],
+  [75, "Santa is taking his time. Nearly there"],
+]
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
+
+const WAIT_CSS = `
+  .santa-wait-room { filter: grayscale(1) brightness(0.52) contrast(1.3) blur(0.4px); }
+  .santa-wait-grain { animation: santa-grain 0.6s steps(4) infinite; }
+  .santa-wait-sweep { animation: santa-sweep 4.5s linear infinite; }
+  .santa-wait-rec { animation: santa-rec 1.2s steps(1) infinite; }
+  .santa-wait-line { animation: santa-line 0.45s ease-out both; }
+  .santa-wait-dots::after { content: ""; animation: santa-dots 1.5s steps(4) infinite; }
+  @keyframes santa-grain { 0% { transform: translate(0, 0) } 25% { transform: translate(-6%, 4%) } 50% { transform: translate(5%, -5%) } 75% { transform: translate(-3%, -6%) } 100% { transform: translate(0, 0) } }
+  @keyframes santa-sweep { from { top: -35% } to { top: 100% } }
+  @keyframes santa-rec { 0%, 55% { opacity: 1 } 56%, 100% { opacity: 0.15 } }
+  @keyframes santa-line { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+  @keyframes santa-dots { 0% { content: "" } 25% { content: "." } 50% { content: ".." } 75% { content: "..." } }
+  @media (prefers-reduced-motion: reduce) {
+    .santa-wait-grain, .santa-wait-rec, .santa-wait-line, .santa-wait-dots::after { animation: none; }
+    .santa-wait-sweep { display: none; }
+  }
+`
+
+/**
+ * The wait, as the camera itself: the family's own room in night vision, with the camera text, a blinking REC
+ * and a clock that runs. Plain CSS, so it is light on phones and survives a reload (the photo comes from the server).
+ */
+export function SantaWaitingStage({
+  photo,
+  roomHud,
+  startedAt,
+  note,
+}: {
+  photo: string | null | undefined
+  roomHud: string
+  startedAt?: string
+  /** Shown instead of the camera lines, e.g. while the photo uploads. */
+  note?: string | null
+}) {
+  const mountedAt = useRef(Date.now())
+  const [aspect, setAspect] = useState(4 / 3)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(t)
+  }, [])
+  const start = startedAt ? Date.parse(startedAt) : mountedAt.current
+  const waited = Math.max(0, Math.floor((now - start) / 1000))
+  const clockSeconds = 2 * 3600 + 14 * 60 + waited
+  const clock = `${pad(Math.floor(clockSeconds / 3600) % 24)}:${pad(Math.floor(clockSeconds / 60) % 60)}:${pad(clockSeconds % 60)}`
+  const line = note || [...WAIT_LINES].reverse().find(([at]) => waited >= at)?.[1] || WAIT_LINES[0][1]
+  const hud =
+    "pointer-events-none absolute font-mono text-[11px] font-semibold tracking-[0.06em] text-white/90 [text-shadow:0_0_2px_rgba(0,0,0,0.9)] sm:text-[13px]"
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[360px] flex-1 flex-col items-center justify-center gap-5 bg-[#0b0b0b] px-3 py-6 sm:min-h-[460px] sm:px-6 lg:min-h-[600px]"
+    >
+      <div
+        className="relative w-full max-w-[760px] overflow-hidden rounded-[10px] bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
+        style={{ aspectRatio: aspect, maxHeight: "62vh", maxWidth: `min(760px, calc(62vh * ${aspect}))` }}
+      >
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo}
+            alt=""
+            aria-hidden="true"
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+              if (w && h) setAspect(w / h)
+            }}
+            className="santa-wait-room absolute inset-0 size-full object-cover"
+          />
+        ) : null}
+        {/* Cool tint, scanlines, grain, a slow sweep and a vignette: a cheap camera at night. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[rgba(150,185,220,0.07)] mix-blend-screen" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0px,transparent_2px,rgba(0,0,0,0.22)_2px,rgba(0,0,0,0.22)_3px)]"
+        />
+        <div aria-hidden="true" className="santa-wait-grain absolute -inset-[50%] opacity-[0.16]" style={{ backgroundImage: GRAIN }} />
+        <div aria-hidden="true" className="santa-wait-sweep absolute inset-x-0 h-1/3 bg-gradient-to-b from-transparent via-white/[0.06] to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.7)_100%)]" />
+
+        <span className={`${hud} left-[3%] top-[3.5%]`}>CAM 01&nbsp;&nbsp;{roomHud}</span>
+        <span className={`${hud} right-[3%] top-[3.5%] tabular-nums`}>{clock}</span>
+        <span className={`${hud} bottom-[3.5%] left-[3%] flex items-center gap-1.5`}>
+          <span className="santa-wait-rec size-2 rounded-full bg-red-500" />
+          REC
+        </span>
+        <span className={`${hud} bottom-[3.5%] right-[3%]`}>{santaDateLabel()}</span>
+      </div>
+
+      <div className="max-w-[520px] text-center">
+        <div key={line} className="santa-wait-line text-[16px] font-medium tracking-[-0.01em] text-white sm:text-[18px]">
+          {line}
+          <span className="santa-wait-dots" aria-hidden="true" />
+        </div>
+        <div className="mt-1.5 text-[13px] leading-[1.5] text-white/55 sm:text-[14px]">
+          <span className="tabular-nums">
+            {Math.floor(waited / 60)}:{pad(waited % 60)}
+          </span>{" "}
+          · usually about a minute. You can leave this page; the clip will be in My Media.
+        </div>
+      </div>
+
+      <style>{WAIT_CSS}</style>
+    </div>
+  )
+}
 
 /**
  * Draws the photo through a canvas: the browser applies the phone's rotation, and the long edge is capped so the
@@ -38,7 +163,8 @@ async function prepareRoomPhoto(file: File): Promise<{ file: File; src: string }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Your browser couldn't prepare the photo."))), "image/jpeg", 0.9)
     )
-    const prepared = new File([blob], "room.jpg", { type: "image/jpeg", lastModified: Date.now() })
+    // The name carries the shape, so the clip is made in it (see santaImageSizeFromKey).
+    const prepared = new File([blob], santaPhotoName(canvas.width, canvas.height), { type: "image/jpeg", lastModified: Date.now() })
     return { file: prepared, src: canvas.toDataURL("image/jpeg", 0.85) }
   } finally {
     URL.revokeObjectURL(objectUrl)
@@ -90,8 +216,10 @@ export default function SantaCameraClient({
       .then((data: { clips?: SantaClip[]; credits?: number } | null) => {
         if (cancelled || !data?.clips) return
         const running = data.clips.find((c) => c.status === "processing")
+        const latestDone = data.clips.find((c) => c.status === "completed") ?? null
         if (running) setClip(running)
-        setLastClip(data.clips.find((c) => c.status === "completed") ?? null)
+        else if (latestDone && Date.now() - Date.parse(latestDone.createdAt) < SHOW_RECENT_MS) setClip(latestDone)
+        setLastClip(latestDone)
         if (typeof data.credits === "number") setCredits(data.credits)
       })
       .catch(() => {})
@@ -241,12 +369,11 @@ export default function SantaCameraClient({
     )
   } else if (running) {
     canvas = (
-      <GenerationStage
-        scene="add"
-        images={[photo?.src]}
-        startedAt={clip?.createdAt}
-        title={busy || "Santa is on his way"}
-        typical="usually a few minutes. You can leave this page; the clip will be in My Media."
+      <SantaWaitingStage
+        photo={photo?.src ?? clip?.photoUrl}
+        roomHud={clip?.roomLabel ?? santaRoom(room).hud}
+        startedAt={clip?.status === "processing" ? clip.createdAt : undefined}
+        note={busy}
       />
     )
   } else if (photo) {
@@ -285,7 +412,14 @@ export default function SantaCameraClient({
     )
   }
 
-  const panel = done ? (
+  const panel = running ? (
+    <>
+      <ToolHeader status title="Santa is on his way" description="Usually about a minute. You can leave this page; your clip will be in My Media." />
+      <Step n={1} title="Add a photo of the room" state="done" />
+      <Step n={2} title={`Room: ${(clip?.roomLabel ?? santaRoom(room).hud).toLowerCase()}`} state="done" />
+      <ActionBar label="Catch Santa on camera" cost={COST} credits={credits} onAction={() => {}} busy busyLabel={busy || "Making your clip…"} />
+    </>
+  ) : done ? (
     <>
       <ToolHeader status title="Santa was here" description="Play it for them on Christmas morning. Download it so it's on your phone." />
       <StepNote>
