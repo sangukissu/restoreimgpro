@@ -13,7 +13,7 @@
     "RULE before adding anything here: a URL may only be retired if it targets",
     "the SAME primary query as its destination. Do NOT retire a URL because it",
     "has low CTR -- sitewide CTR is suppressed by AI Overviews (see",
-    "SEO_DIAGNOSIS_2026-08.md section 2.3), so low CTR at a good position means",
+    "docs/HISTORY.md, lessons), so low CTR at a good position means",
     "the SERP changed, not that the page is bad. Duplication is the criterion.",
     "",
     "Full decision history: SEO_URL_REGISTRY.md"

@@ -1,0 +1,33 @@
+# History
+
+Finished and dropped work, newest first, a line or two each. Open work lives in [TODO.md](TODO.md).
+The full text of every deleted plan is still in git. Read one with `git show 54a0faf:<file name>`.
+
+## Lessons that still apply
+
+1. **Retire a URL only when it targets the same primary query as its destination.** Never retire one for low CTR: AI Overviews push CTR down even at good positions. Every redirect goes through `config/url-policy.json`, as recorded in [SEO_URL_REGISTRY.md](../SEO_URL_REGISTRY.md).
+2. **Never mass-410 or mass-redirect pages that earned clicks.** Doing that between June and July 2026 cost about half the site's clicks.
+3. **Don't keep rewriting the titles and H1s of pages that rank.** Wait 2–6 weeks after a change before judging it.
+4. **Put the brand once in a title.** The root template already adds "| BringBack".
+5. **Never block `/_next/` in robots.txt.** Google needs it to render pages.
+
+## 2026
+
+- **21 Nov: animation SEO recovery.** Gemini wrote the plan and Claude verified it before shipping (`9f4503f`, `54a0faf`).
+  - **Diagnosis:** the drop started with the July rewrites, not in November.
+  - **Pages:** rebuilt `/ai-photo-animation` and added the memorial animation page. Added the Cutout Pro, Revive, D-ID, MyHeritage and Nero compare pages, and fixed the double "| BringBack" on compare titles.
+  - **Product:** added an "Animate this photo" button on restore and family portrait results.
+  - **Blog:** 2 posts were redirected (both recorded in the URL registry), 3 were set to draft, and links and false claims were fixed in about 10 posts.
+  - **Dropped:** the digital-frame blog post (the owner's call) and the "animate without subscription" post (it overlapped the compare pages).
+- **19 Nov: Christmas pricing.** Family is $24.99/60 and the Christmas Pack $49.99/150, on sale until 24 Dec. Also: `/christmas-offer` deleted, Trustpilot removed from the site, winback reminder emails switched off.
+- **18 Nov: Christmas plan, built part.** The card maker and the "Make it a Christmas card" button went live, along with screen recordings, Christmas page images, indexing requests and product emails in the privacy policy. The plan came from the research of 8 Nov on search intent, competitors, sales data and customer voice. **Dropped:** the YouTube demo and the Add Person memorial preset. The emails still open are in TODO.
+- **18 Nov: family portrait prompt v3** tested on GPT Image 2.6 Sunburst. The live prompt is in the code.
+- **11 Nov: Nostalgic Hug retired.** It had 2 users in 14 months.
+- **2 Nov: front-end revamp.** A multi-agent run built the new homepage and `design.md` (adapted from the Open Analytics "oa-design" guide). The other public pages only got a colour swap, which was rejected. The redo is TODO item 12.
+- **6 Oct: SEO diagnosis.**
+  - **Numbers:** clicks were flat and impressions down 41%. About 20% of impressions were people looking for photojoiner.net and couldn't be won.
+  - **Fixed:** robots.txt blocking `/_next/`, raw HTML in blog meta descriptions, and the brand appearing twice in blog titles.
+  - **Losses:** the animation cluster had slipped from position 9.7 to 17.3.
+- **12 Aug: compare and guide content plan done** (`5079525`). The VanceAI, EaseUS, PixelBin, PixReunion and Kinpict compare pages were rewritten in depth with honest pricing and privacy. The 3 guides were retitled, and methodology and benchmark were given separate jobs.
+- **9 Aug: SEO repair.** 6 wrongly redirected pages came back, among them `/features/add-deceased-loved-one-to-photo`, which earned 569 clicks. `config/url-policy.json` became the single source for redirects.
+- **Aug: SEO diagnosis.** Two Google core updates hit the thin `/restore/*` pages. The response did more damage than the updates: about 40 URLs were 410'd or redirected between 8 Jun and 22 Jul, and clicks fell 49%.

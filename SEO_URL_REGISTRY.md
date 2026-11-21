@@ -35,7 +35,7 @@ The July 2026 incident happened because these three were maintained by hand and 
 
 **Low CTR is not a valid reason to retire a page.** This is the single most important line in this document.
 
-Sitewide non-brand CTR is running at **0.09x–0.68x of benchmark at every position** because AI Overviews sit above the organic results (`SEO_DIAGNOSIS_2026-08.md` §2.3). Position 1 pulls 3.85% where ~28% is normal. So a page at position 5 with 0.6% CTR is not a weak page — that is what *every* page on the site looks like right now, including the money pages you would redirect it into.
+Sitewide non-brand CTR is running at **0.09x–0.68x of benchmark at every position** because AI Overviews sit above the organic results (August 2026 diagnosis, summarised in [docs/HISTORY.md](docs/HISTORY.md)). Position 1 pulls 3.85% where ~28% is normal. So a page at position 5 with 0.6% CTR is not a weak page — that is what *every* page on the site looks like right now, including the money pages you would redirect it into.
 
 Judge a page on **duplication**, not CTR:
 
@@ -265,6 +265,6 @@ Before you revive anything:
 
 | Doc | What it covers |
 |---|---|
-| [SEO_DIAGNOSIS_2026-08.md](SEO_DIAGNOSIS_2026-08.md) | Root-cause analysis of the 69% impression / 49% click decline |
-| [SEO_CHANGELOG_2026-08-09.md](SEO_CHANGELOG_2026-08-09.md) | Every code change made on 2026-08-09 + manual follow-ups |
+| [docs/HISTORY.md](docs/HISTORY.md) | Short history of every SEO diagnosis and fix, with the lessons. The full August and October diagnoses: `git show 54a0faf:SEO_DIAGNOSIS_2026-08.md` (or `-10`, or `SEO_CHANGELOG_2026-08-09.md`) |
+| [docs/TODO.md](docs/TODO.md) | Open SEO work |
 | **SEO_URL_REGISTRY.md** (this file) | Live/retired state of every URL and the reasoning |

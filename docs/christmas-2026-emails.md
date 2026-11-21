@@ -1,31 +1,7 @@
-# Christmas 2026: what's left
+# Christmas 2026: emails and social posts
 
-What's still to do, with a short list of what's done or dropped.
-
-## Key dates
-
-- 1 Dec: stop changing page titles and URLs until January. Body text can still change.
-- 8-21 Dec: last year's buying peak. Pricing and the "Make it a card" button must be live before this.
-- 10 Dec: stop all new builds.
-- After Christmas: keep every Christmas page live, because next year's rankings build on them.
-
-## Your jobs
-
-1. Pinterest and Facebook posts, starting 1 Dec (captions below).
-
-## Done
-
-- Christmas pricing built 19 Nov: Family $24.99 / 60, Christmas Pack $49.99 / 150 on sale until 24 Dec 11:59 pm Pacific, prices per portrait, badges fixed, "ran out" pack pick, card maker portrait panel, homepage card-maker link. 25 Dec: archive the Christmas Pack in Dodo.
-
-- Screen recordings, Christmas page images, Google indexing requests.
-- Real-device tests: card maker on a phone, iPhone HEIC photos, the over-8-people warning.
-- Privacy policy now covers product emails (18 Nov).
-- "Make it a Christmas card" button on finished results (18 Nov).
-
-## Dropped
-
-- The YouTube demo video.
-- The memorial preset for Add Person.
+Working copy for TODO items 6 and 8. Delete this file after 10 Jan 2027.
+Free Resend can't bulk-send or run an unsubscribe flow, so everything here goes out through the admin composer at 20 a day.
 
 ## Email: what has to happen
 
