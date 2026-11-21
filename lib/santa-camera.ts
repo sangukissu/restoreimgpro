@@ -62,20 +62,24 @@ No text, numbers, timestamps, borders, corner brackets, logos or watermarks anyw
 
 /**
  * Step 2 (MiniMax H3): the still comes to life. From the prompt that produced the first steady, convincing test video,
- * without the on-screen text (the code adds it afterwards).
+ * without the on-screen text (the code adds it afterwards). Santa must stay far from the camera: left free to choose,
+ * the model brought him in from the edge beside the camera and he filled the frame. The empty room is also sent as
+ * the last frame (see santa-camera-jobs.ts), so he always leaves.
  */
 export function buildSantaVideoPrompt() {
-  return `Real home security camera footage. The camera is fixed to the wall: it never moves, pans or zooms, and the room stays completely still the whole time. Keep the black-and-white infrared night-vision look and the grain exactly as they are in the image.
+  return `Real home security camera footage. The camera is fixed high on the wall and never moves, pans or zooms. The room stays completely still the whole time. Keep the black-and-white infrared night-vision look and the grain exactly as they are in the image.
 
 A real, older, slightly heavy Santa Claus in a worn red suit (dark grey under infrared), white fur trim, black boots, a full white beard and a cloth sack over his shoulder.
 
-0–2 s: the room is empty and still.
-2–4 s: Santa walks in quietly through a doorway or from the edge of the picture that is already in the image, carrying one wrapped gift.
-4–6 s: he crouches by the Christmas tree and sets the gift down with the others.
-6–7 s: he stands, looks up at the camera, smiles and puts one finger to his lips: "shh".
-7–8 s: he turns and walks back out the way he came.
+He is always far from the camera, in the back half of the room near the Christmas tree. He looks small in the picture: from boots to hat he is about one third of the picture's height. He never walks toward the camera and never passes in front of it.
 
-He stays in the middle of the room, never close to the camera. Natural, unhurried movement, slight motion blur, a little low-frame-rate choppiness like a cheap camera.
+0–2 s: the room is empty and still.
+2–4 s: Santa walks in quietly from the back of the room, through a doorway or from the far side of the picture that is already in the image, carrying one wrapped gift, and goes straight to the tree.
+4–6 s: he crouches by the Christmas tree and sets the gift down with the others.
+6–7 s: still standing by the tree, he looks up at the camera from where he is, smiles and puts one finger to his lips: "shh".
+7–8 s: he turns and walks back out the way he came, and the room is empty again.
+
+Natural, unhurried movement, slight motion blur, a little low-frame-rate choppiness like a cheap camera.
 
 Sound: quiet room tone, soft footsteps, paper rustling. No music, no voices, no "ho ho ho".
 

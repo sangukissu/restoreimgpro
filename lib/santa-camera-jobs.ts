@@ -75,7 +75,7 @@ export async function startSantaClip(row: SantaRow, photoFalUrl: string): Promis
       prompt: buildSantaStillPrompt({ roomName: row.room_label.toLowerCase() }),
       image_urls: [photoFalUrl],
       output_format: "png",
-      quality: "high",
+      quality: "medium",
       reasoning_effort: "medium",
       num_images: 1,
       enable_safety_checker: true,
@@ -94,6 +94,8 @@ async function startSantaVideo(row: Pick<SantaRow, "id">, stillUrl: string) {
   return submit(row, "video", {
     prompt: buildSantaVideoPrompt(),
     image_url: stillUrl,
+    // The same empty room as the last frame: locks the camera, makes sure Santa has left, and lets the video loop.
+    end_image_url: stillUrl,
     duration: SANTA_VIDEO.seconds,
     resolution: SANTA_VIDEO.resolution,
     prompt_expansion_mode: "balanced",
