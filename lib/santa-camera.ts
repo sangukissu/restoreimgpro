@@ -63,31 +63,9 @@ function santaClockSchedule() {
     .join(", ")
 }
 
-/**
- * The clip is made at an exact size in the photo's own shape. "auto" (and leaving image_size out, as the restore
- * tool does) gives a 1024x1024 square for a GIF and crops the room. The server reads the photo's real width and
- * height from the JPEG itself; the upload name (room-<width>x<height>.jpg) is only a fallback.
- */
-export type SantaImageSize = { width: number; height: number }
-
-/** Longest side of each frame. 1024x1024 is known to fit the 16-frame budget, and no shape here has more pixels. */
-export const SANTA_OUTPUT_LONG_EDGE = 1024
-
+/** The upload's name records the photo's size (room-<width>x<height>.jpg), handy when looking into a clip. */
 export function santaPhotoName(width: number, height: number) {
   return `room-${Math.round(width)}x${Math.round(height)}.jpg`
-}
-
-export function santaSizeFromKey(key: string | null | undefined): SantaImageSize | null {
-  const match = key?.match(/room-(\d{2,5})x(\d{2,5})\.jpg$/)
-  return match ? { width: Number(match[1]), height: Number(match[2]) } : null
-}
-
-/** The photo's shape with the long side at 1024, in multiples of 16. Unknown photos get 4:3 landscape, never a square. */
-export function santaOutputSize(photo: SantaImageSize | null): SantaImageSize {
-  const { width, height } = photo && photo.width > 0 && photo.height > 0 ? photo : { width: 4, height: 3 }
-  const scale = SANTA_OUTPUT_LONG_EDGE / Math.max(width, height)
-  const fit = (n: number) => Math.max(256, Math.round((n * scale) / 16) * 16)
-  return { width: fit(width), height: fit(height) }
 }
 
 /**

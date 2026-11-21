@@ -2,7 +2,7 @@ import { fal } from "@fal-ai/client"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { deleteR2Object, uploadImageToR2 } from "@/lib/r2"
 import { changeCredits } from "@/lib/credits"
-import { SANTA_GIF, buildSantaPrompt, type SantaClip, type SantaImageSize } from "@/lib/santa-camera"
+import { SANTA_GIF, buildSantaPrompt, type SantaClip } from "@/lib/santa-camera"
 
 /** Server only: starting, finishing and failing Santa Camera clips. */
 
@@ -34,37 +34,7 @@ export type SantaRow = {
 export const SANTA_ROW_COLUMNS =
   "id, user_id, status, fal_request_id, result_gif_url, input_keys, room_label, date_label, credits_charged, redo_of, free_redo_used, error_message, deleted_by_customer_at, created_at"
 
-/**
- * Width and height from a JPEG's frame header, without decoding it (sharp can't run on Cloudflare). The browser
- * always uploads a JPEG drawn upright through a canvas, so these are the photo as people see it.
- */
-export function jpegSize(bytes: Uint8Array): SantaImageSize | null {
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null
-  let i = 2
-  while (i + 9 < bytes.length) {
-    if (bytes[i] !== 0xff) {
-      i++
-      continue
-    }
-    const marker = bytes[i + 1]
-    if (marker === 0xff || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
-      i += marker === 0xff ? 1 : 2
-      continue
-    }
-    const length = (bytes[i + 2] << 8) | bytes[i + 3]
-    // Start-of-frame markers (C0–CF, except C4 DHT, C8 JPG and CC DAC) hold the size.
-    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      const height = (bytes[i + 5] << 8) | bytes[i + 6]
-      const width = (bytes[i + 7] << 8) | bytes[i + 8]
-      return width > 0 && height > 0 ? { width, height } : null
-    }
-    if (marker === 0xda || length < 2) return null
-    i += 2 + length
-  }
-  return null
-}
-
-export function santaInput(falImageUrl: string, row: { room_label: string; date_label: string }, imageSize: SantaImageSize) {
+export function santaInput(falImageUrl: string, row: { room_label: string; date_label: string }) {
   return {
     prompt: buildSantaPrompt({
       roomName: row.room_label.toLowerCase(),
@@ -78,7 +48,8 @@ export function santaInput(falImageUrl: string, row: { room_label: string; date_
     // The camera text has to be right on every frame; "medium" plans more carefully than "low".
     quality: "high" as const,
     reasoning_effort: "medium" as const,
-    image_size: imageSize,
+    // Left unset on purpose, like the restore tool.
+    image_size: undefined,
     num_images: 1,
     enable_safety_checker: true,
   }

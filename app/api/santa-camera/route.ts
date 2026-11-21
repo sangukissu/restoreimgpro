@@ -7,14 +7,13 @@ import { deleteR2Object, getR2ObjectBuffer } from "@/lib/r2"
 import { keepUpload } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
-import { isSantaSeasonOpen, santaDateLabel, santaOutputSize, santaRoom, santaSizeFromKey, type SantaImageSize } from "@/lib/santa-camera"
+import { isSantaSeasonOpen, santaDateLabel, santaRoom } from "@/lib/santa-camera"
 import {
   SANTA_MODEL,
   SANTA_ROW_COLUMNS,
   SANTA_TABLE,
   checkSantaClip,
   failSantaClip,
-  jpegSize,
   santaInput,
   toClip,
   type SantaRow,
@@ -30,25 +29,20 @@ function webhookUrl(req: NextRequest, id: string) {
   return `${base}/api/santa-camera/webhook?id=${id}`
 }
 
-/**
- * Reads the room photo from R2, measures it, and hands it to fal. The size sent to the model follows the photo's
- * real shape (from the JPEG itself, then the upload name), so a 16:9 room stays 16:9 for new clips and redos alike.
- */
-async function photoForFal(key: string, deleteAfter: boolean): Promise<{ url: string; size: SantaImageSize }> {
+/** Reads the room photo from R2 and hands it to fal. */
+async function photoForFal(key: string, deleteAfter: boolean): Promise<{ url: string }> {
   const { body, contentType } = await getR2ObjectBuffer(key)
-  const size = santaOutputSize(jpegSize(new Uint8Array(body)) ?? santaSizeFromKey(key))
   const url = await fal.storage.upload(new Blob([body], { type: contentType.startsWith("image/") ? contentType : "image/jpeg" }))
   if (deleteAfter) await deleteR2Object(key).catch(() => {})
-  return { url, size }
+  return { url }
 }
 
 /** Sends a clip to fal and records the request id. On any problem the clip is failed and refunded. */
-async function submit(req: NextRequest, row: SantaRow, photo: { url: string; size: SantaImageSize }) {
+async function submit(req: NextRequest, row: SantaRow, photo: { url: string }) {
   try {
     const hook = webhookUrl(req, row.id)
-    console.info("[santa-camera] submitting", row.id, `${photo.size.width}x${photo.size.height}`)
     const queued = await fal.queue.submit(SANTA_MODEL, {
-      input: santaInput(photo.url, row, photo.size),
+      input: santaInput(photo.url, row),
       ...(hook ? { webhookUrl: hook } : {}),
     })
     await supabaseAdmin.from(SANTA_TABLE).update({ fal_request_id: queued.request_id }).eq("id", row.id)
@@ -94,7 +88,7 @@ export async function POST(req: NextRequest) {
 
       const giveBack = () => supabaseAdmin.from(SANTA_TABLE).update({ free_redo_used: false }).eq("id", parent.id)
       const photoKey = (parent.input_keys as string[] | null)?.[0]
-      let photo: { url: string; size: SantaImageSize }
+      let photo: { url: string }
       try {
         if (!photoKey) throw new Error("missing")
         photo = await photoForFal(photoKey, false)
@@ -143,7 +137,7 @@ export async function POST(req: NextRequest) {
 
     // Kept 30 days (for the free redo and in case something goes wrong), then deleted.
     const keptKey = await keepUpload(photo, user.id)
-    let roomPhoto: { url: string; size: SantaImageSize }
+    let roomPhoto: { url: string }
     try {
       roomPhoto = await photoForFal(photo, true)
     } catch (err) {
