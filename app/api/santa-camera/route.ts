@@ -2,17 +2,19 @@ import { NextRequest, NextResponse } from "next/server"
 import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { getWebhookBaseUrl, uploadR2ObjectToFal, validateOwnedTempSantaKey } from "@/lib/restore-helpers"
+import { getWebhookBaseUrl, validateOwnedTempSantaKey } from "@/lib/restore-helpers"
+import { deleteR2Object, getR2ObjectBuffer } from "@/lib/r2"
 import { keepUpload } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 import { FEATURE_CREDIT_COSTS } from "@/lib/pricing"
-import { isSantaSeasonOpen, santaDateLabel, santaImageSizeFromKey, santaRoom } from "@/lib/santa-camera"
+import { isSantaSeasonOpen, santaDateLabel, santaOutputSize, santaRoom, santaSizeFromKey, type SantaImageSize } from "@/lib/santa-camera"
 import {
   SANTA_MODEL,
   SANTA_ROW_COLUMNS,
   SANTA_TABLE,
   checkSantaClip,
   failSantaClip,
+  jpegSize,
   santaInput,
   toClip,
   type SantaRow,
@@ -28,12 +30,25 @@ function webhookUrl(req: NextRequest, id: string) {
   return `${base}/api/santa-camera/webhook?id=${id}`
 }
 
+/**
+ * Reads the room photo from R2, measures it, and hands it to fal. The size sent to the model follows the photo's
+ * real shape (from the JPEG itself, then the upload name), so a 16:9 room stays 16:9 for new clips and redos alike.
+ */
+async function photoForFal(key: string, deleteAfter: boolean): Promise<{ url: string; size: SantaImageSize }> {
+  const { body, contentType } = await getR2ObjectBuffer(key)
+  const size = santaOutputSize(jpegSize(new Uint8Array(body)) ?? santaSizeFromKey(key))
+  const url = await fal.storage.upload(new Blob([body], { type: contentType.startsWith("image/") ? contentType : "image/jpeg" }))
+  if (deleteAfter) await deleteR2Object(key).catch(() => {})
+  return { url, size }
+}
+
 /** Sends a clip to fal and records the request id. On any problem the clip is failed and refunded. */
-async function submit(req: NextRequest, row: SantaRow, falImageUrl: string, photoKey: string) {
+async function submit(req: NextRequest, row: SantaRow, photo: { url: string; size: SantaImageSize }) {
   try {
     const hook = webhookUrl(req, row.id)
+    console.info("[santa-camera] submitting", row.id, `${photo.size.width}x${photo.size.height}`)
     const queued = await fal.queue.submit(SANTA_MODEL, {
-      input: santaInput(falImageUrl, row, santaImageSizeFromKey(photoKey)),
+      input: santaInput(photo.url, row, photo.size),
       ...(hook ? { webhookUrl: hook } : {}),
     })
     await supabaseAdmin.from(SANTA_TABLE).update({ fal_request_id: queued.request_id }).eq("id", row.id)
@@ -79,10 +94,10 @@ export async function POST(req: NextRequest) {
 
       const giveBack = () => supabaseAdmin.from(SANTA_TABLE).update({ free_redo_used: false }).eq("id", parent.id)
       const photoKey = (parent.input_keys as string[] | null)?.[0]
-      let falImageUrl: string
+      let photo: { url: string; size: SantaImageSize }
       try {
         if (!photoKey) throw new Error("missing")
-        falImageUrl = await uploadR2ObjectToFal(photoKey, false)
+        photo = await photoForFal(photoKey, false)
       } catch {
         await giveBack()
         return NextResponse.json({ error: "The room photo for this clip is no longer stored. Please start a new clip." }, { status: 410 })
@@ -106,7 +121,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Could not start the redo. Please try again." }, { status: 500 })
       }
 
-      const started = await submit(req, inserted as SantaRow, falImageUrl, photoKey)
+      const started = await submit(req, inserted as SantaRow, photo)
       if (!started) return NextResponse.json({ error: "Could not start the redo. Your free redo is still there." }, { status: 503 })
       return NextResponse.json({ clip: toClip(started), creditsDeducted: 0 })
     }
@@ -128,9 +143,9 @@ export async function POST(req: NextRequest) {
 
     // Kept 30 days (for the free redo and in case something goes wrong), then deleted.
     const keptKey = await keepUpload(photo, user.id)
-    let falImageUrl: string
+    let roomPhoto: { url: string; size: SantaImageSize }
     try {
-      falImageUrl = await uploadR2ObjectToFal(photo)
+      roomPhoto = await photoForFal(photo, true)
     } catch (err) {
       return NextResponse.json({ error: err instanceof Error ? err.message : "Could not prepare the photo" }, { status: 400 })
     }
@@ -157,7 +172,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Could not start the clip. Your credits were not used." }, { status: 500 })
     }
 
-    const started = await submit(req, inserted as SantaRow, falImageUrl, photo)
+    const started = await submit(req, inserted as SantaRow, roomPhoto)
     if (!started) {
       return NextResponse.json({ error: "Could not start the clip. Your credits are back.", creditsRemaining: balance + COST }, { status: 503 })
     }

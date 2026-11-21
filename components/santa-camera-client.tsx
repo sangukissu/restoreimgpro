@@ -163,7 +163,7 @@ async function prepareRoomPhoto(file: File): Promise<{ file: File; src: string }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Your browser couldn't prepare the photo."))), "image/jpeg", 0.9)
     )
-    // The name carries the shape, so the clip is made in it (see santaImageSizeFromKey).
+    // The server reads the shape from the JPEG itself; the name carries it too, as a fallback.
     const prepared = new File([blob], santaPhotoName(canvas.width, canvas.height), { type: "image/jpeg", lastModified: Date.now() })
     return { file: prepared, src: canvas.toDataURL("image/jpeg", 0.85) }
   } finally {
