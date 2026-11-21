@@ -167,16 +167,19 @@ export default function Page() {
               </figure>
               <figure className="m-0">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-black shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)]">
-                  <Image
-                    src="/santa-camera/living-room-after.webp"
-                    alt="The same room as night-vision camera footage, with Santa by the fireplace holding a gift"
-                    fill
-                    sizes="(min-width: 640px) 480px, 100vw"
-                    className="object-cover"
-                    priority
+                  {/* The real 16-frame clip from this room, as an animated WebP (plain img: it must not be re-encoded to a still). */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/santa-camera/living-room-clip.webp"
+                    alt="The same room as night-vision camera footage: Santa sets a gift down by the tree, then walks out past the fireplace"
+                    width={354}
+                    height={260}
+                    loading="eager"
+                    decoding="async"
+                    className="absolute inset-0 size-full object-cover"
                   />
                 </div>
-                <figcaption className="mt-2 text-center text-[13.5px] text-ink-6">One frame from the clip</figcaption>
+                <figcaption className="mt-2 text-center text-[13.5px] text-ink-6">The clip made from that photo</figcaption>
               </figure>
             </div>
             <p className="mx-auto mt-6 max-w-xl text-center text-[14px] leading-[1.55] text-ink-6">
