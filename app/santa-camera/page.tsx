@@ -77,7 +77,7 @@ const FAQS: FAQItem[] = [
   {
     question: "What do I get?",
     answer:
-      "A 4-second animated GIF with a ticking camera clock dated 25 December. It plays on any phone and you can send it in iMessage or WhatsApp.",
+      "A 6-second animated GIF with a ticking camera clock dated 25 December. It plays on any phone and you can send it in iMessage or WhatsApp.",
   },
   {
     question: "What happens to my photo?",
