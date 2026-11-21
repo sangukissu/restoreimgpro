@@ -12,6 +12,7 @@ export const MEDIA_TABLES = {
   remove_person_generations: ["result_image_url", "input_keys"],
   video_generations: ["video_url", "original_image_url"],
   nostalgic_hug_generations: ["video_url", "sofa_image_url", "hug_image_url"],
+  santa_camera_generations: ["result_gif_url", "input_keys"],
 } as const satisfies Record<string, readonly string[]>
 
 /** Just the uploads (deleted after 30 days); the rest are results. */
@@ -22,6 +23,7 @@ export const UPLOAD_COLUMNS: Record<MediaTable, readonly string[]> = {
   remove_person_generations: ["input_keys"],
   video_generations: ["original_image_url"],
   nostalgic_hug_generations: ["sofa_image_url", "hug_image_url"],
+  santa_camera_generations: ["input_keys"],
 }
 
 export type MediaTable = keyof typeof MEDIA_TABLES

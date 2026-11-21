@@ -26,6 +26,7 @@ async function collectR2Keys(userId: string): Promise<string[]> {
     { table: "remove_person_generations", columns: ["result_image_url", "input_keys"] },
     { table: "nostalgic_hug_generations", columns: ["sofa_image_url", "hug_image_url", "video_url"] },
     { table: "video_generations", columns: ["original_image_url", "video_url"] },
+    { table: "santa_camera_generations", columns: ["result_gif_url", "input_keys"] },
     { table: "product_feedback", columns: ["review_key"] },
   ]
   for (const { table, columns } of candidateTables) {
@@ -126,6 +127,7 @@ export async function deleteAccount(input: {
     { table: "image_restorations" },
     { table: "add_person_generations" },
     { table: "remove_person_generations" },
+    { table: "santa_camera_generations" },
     { table: "nostalgic_hug_generations" },
     { table: "video_generations" },
     { table: "family_portraits" },

@@ -6,7 +6,7 @@
  * buyer returns. Drafts stay on this device, belong to one account and expire after two hours.
  */
 
-export type CheckoutDraftTool = "family-portrait" | "add-person" | "remove-person"
+export type CheckoutDraftTool = "family-portrait" | "add-person" | "remove-person" | "santa-camera"
 
 export type CheckoutDraftSnapshot = {
   files: File[]

@@ -6,9 +6,12 @@ import { HeroProof } from "./hero-proof";
 import { COLUMN } from "./section-head";
 import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
 import { trackEvent } from "@/lib/analytics";
+import { SANTA_CAMERA_PAGE_PATH, isSantaSeasonOpen } from "@/lib/santa-camera";
 
 /** The seasonal card-maker link above the headline disappears after Christmas Day. */
 const CHRISTMAS_BAR_ENDS = Date.parse("2026-12-26T08:00:00Z");
+const CHRISTMAS_PILL =
+  "inline-flex max-w-full items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-[13.5px] text-ink-4 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.08)] outline-none transition-colors hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-primary/35";
 
 const FACES = [
   { src: "/torn-restored.webp", pos: "72% 26%" },
@@ -47,15 +50,28 @@ export const Hero: React.FC = () => {
 
       <div className={`${COLUMN} relative text-center`}>
         {Date.now() < CHRISTMAS_BAR_ENDS ? (
-          <Link
-            href="/christmas-card-maker"
-            onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card_bar" })}
-            className="mx-auto mb-6 inline-flex max-w-full items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-[13.5px] text-ink-4 shadow-[var(--plate-shadow),0_0_0_1px_rgb(var(--edge-rgb)/0.08)] outline-none transition-colors hover:bg-surface-3 focus-visible:ring-[3px] focus-visible:ring-primary/35"
-          >
-            <span className="font-medium text-primary">Christmas</span>
-            <span className="truncate">Make your family card free, no account</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+          <div className="mb-6 flex flex-wrap justify-center gap-2">
+            <Link
+              href="/christmas-card-maker"
+              onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card_bar" })}
+              className={CHRISTMAS_PILL}
+            >
+              <span className="font-medium text-primary">Christmas</span>
+              <span className="truncate">Make your family card free, no account</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            {isSantaSeasonOpen() ? (
+              <Link
+                href={SANTA_CAMERA_PAGE_PATH}
+                onClick={() => trackEvent("cta_click", { section: "hero", label: "santa_camera_bar" })}
+                className={CHRISTMAS_PILL}
+              >
+                <span className="font-medium text-primary">New</span>
+                <span className="truncate">Catch Santa on camera in your room</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ) : null}
+          </div>
         ) : null}
         <h1 className="mx-auto max-w-[17ch] text-balance text-ink sm:max-w-none">
           Bring <HeadlineTile /> old family photos

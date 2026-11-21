@@ -16,6 +16,7 @@ const PHOTO_LABEL: Record<string, string> = {
   "family-portrait": "Family portrait",
   "add-person": "Person added",
   "remove-person": "Person removed",
+  "santa-camera": "Santa Camera clip",
 }
 
 interface MyMediaClientProps {
@@ -405,7 +406,7 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
                 created_at: image.created_at,
                 src: image.url ? imageSrc(image.url) : null,
                 failed: image.status === "failed",
-                downloadName: fileName(label, image.created_at, "jpg"),
+                downloadName: fileName(label, image.created_at, image.type === "santa-camera" ? "gif" : "jpg"),
                 deletable: true,
               }
             })

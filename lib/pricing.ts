@@ -15,6 +15,7 @@ export type CreditFeatureKey =
   | "addPerson"
   | "removePerson"
   | "animate"
+  | "santaCamera"
 
 export const FEATURE_CREDIT_COSTS: Record<
   CreditFeatureKey,
@@ -27,6 +28,7 @@ export const FEATURE_CREDIT_COSTS: Record<
   addPerson: { credits: 2, label: "Add person to photo" },
   removePerson: { credits: 2, label: "Remove person from photo" },
   animate: { credits: 10, label: "Photo animation" },
+  santaCamera: { credits: 10, label: "Santa Camera clip", notes: "Includes one free redo" },
 }
 
 export type PlanTier = "starter" | "pro" | "family" | "christmas"

@@ -33,6 +33,7 @@ const RESULT_COLUMNS: Record<MediaTable, string> = {
   remove_person_generations: "result_image_url",
   video_generations: "video_url",
   nostalgic_hug_generations: "video_url",
+  santa_camera_generations: "result_gif_url",
 }
 
 export type RetentionReport = {

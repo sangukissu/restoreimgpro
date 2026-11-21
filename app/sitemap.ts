@@ -100,6 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/ai-christmas-family-photo", 0.8),
     entry("/christmas-memorial-family-photo", 0.75),
     entry("/christmas-card-maker", 0.75),
+    entry("/santa-camera", 0.75),
     entry("/restore-old-photo-christmas-gift", 0.75),
     entry("/add-person-to-photo", 0.85),
     entry("/remove-person-from-photo", 0.85),

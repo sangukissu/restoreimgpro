@@ -7,6 +7,7 @@ const imageSources: Record<string, MediaTable> = {
   "family-portrait": "family_portraits",
   "add-person": "add_person_generations",
   "remove-person": "remove_person_generations",
+  "santa-camera": "santa_camera_generations",
 };
 
 /**

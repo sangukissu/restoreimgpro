@@ -78,6 +78,15 @@ export default async function MyMediaPage({
     .eq("status", "completed")
     .order("created_at", { ascending: false });
 
+  // Santa Camera clips (animated GIFs, shown with the photos)
+  const { data: santaClips } = await supabase
+    .from("santa_camera_generations")
+    .select("id, result_gif_url, created_at, status")
+    .eq("user_id", user.id)
+    .is("deleted_by_customer_at", null)
+    .eq("status", "completed")
+    .order("created_at", { ascending: false });
+
   // Combine and sort videos
   const allVideos = [
     ...(videos || []).map((v: any) => ({ ...v, type: 'animation' })),
@@ -117,6 +126,14 @@ export default async function MyMediaPage({
       status: img.status || 'completed',
       type: 'remove-person',
       title: 'Removed Object Photo'
+    })),
+    ...(santaClips || []).map((img: any) => ({
+      id: img.id,
+      url: img.result_gif_url,
+      created_at: img.created_at,
+      status: img.status || 'completed',
+      type: 'santa-camera',
+      title: 'Santa Camera clip'
     }))
   ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
