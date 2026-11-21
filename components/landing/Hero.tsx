@@ -7,6 +7,7 @@ import { COLUMN } from "./section-head";
 import { PRIMARY, ON_PLATE, ArrowChip } from "@/components/site/plates";
 import { trackEvent } from "@/lib/analytics";
 import { SANTA_CAMERA_PAGE_PATH, isSantaSeasonOpen } from "@/lib/santa-camera";
+import { Snowfall } from "@/components/snowfall";
 
 /** Until the end of Christmas Day the hero's second button offers the free card maker instead of the examples. */
 const CHRISTMAS_CARD_ENDS = Date.parse("2026-12-26T08:00:00Z");
@@ -40,6 +41,16 @@ function HeadlineTile() {
 }
 
 export const Hero: React.FC = () => {
+  const christmas = Date.now() < CHRISTMAS_CARD_ENDS;
+  // Until Christmas Day ends, snow falls around the two buttons and settles on them; a tap knocks it off.
+  const snowy = (button: React.ReactElement) =>
+    christmas ? (
+      <Snowfall keepFalling intensity={0.9}>
+        {button}
+      </Snowfall>
+    ) : (
+      button
+    );
   return (
     <section className="relative w-full overflow-hidden pb-10 pt-32 sm:pb-16 sm:pt-40">
       {/* Halftone screen, the way old prints were printed; fades out toward the headline */}
@@ -76,14 +87,16 @@ export const Hero: React.FC = () => {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {Date.now() < CHRISTMAS_CARD_ENDS ? (
-            <Link
-              href="/christmas-card-maker"
-              onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card" })}
-              className={ON_PLATE}
-            >
-              Create your Christmas card
-            </Link>
+          {christmas ? (
+            snowy(
+              <Link
+                href="/christmas-card-maker"
+                onClick={() => trackEvent("cta_click", { section: "hero", label: "christmas_card" })}
+                className={ON_PLATE}
+              >
+                Create your Christmas card
+              </Link>
+            )
           ) : (
             <Link
               href="/examples"
@@ -105,14 +118,16 @@ export const Hero: React.FC = () => {
               </span>
             </Link>
           )}
-          <Link
-            href="/login"
-            onClick={() => trackEvent("cta_click", { section: "hero", label: "restore_photos" })}
-            className={PRIMARY}
-          >
-            Restore a photo
-            <ArrowChip />
-          </Link>
+          {snowy(
+            <Link
+              href="/login"
+              onClick={() => trackEvent("cta_click", { section: "hero", label: "restore_photos" })}
+              className={PRIMARY}
+            >
+              Restore a photo
+              <ArrowChip />
+            </Link>
+          )}
         </div>
 
         <div className="mt-5 text-[13.5px] leading-5 text-ink-6">
