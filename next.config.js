@@ -1,5 +1,23 @@
 const urlPolicy = require('./config/url-policy.json')
 
+// Cloudflare Workers Builds (git deploys) sets WORKERS_CI=1. NEXT_PUBLIC_* values are
+// baked into the browser bundle at build time, so a build without them would deploy a
+// site whose login/uploads are broken. Fail the build instead. Set these under
+// Worker > Settings > Build > Variables and secrets.
+if (process.env.WORKERS_CI) {
+  const requiredAtBuild = [
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+    'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
+    'NEXT_PUBLIC_APP_URL',
+    'NEXT_PUBLIC_SITE_URL',
+  ]
+  const missing = requiredAtBuild.filter((key) => !process.env[key])
+  if (missing.length) {
+    throw new Error(`Missing build variables in Cloudflare Workers Builds: ${missing.join(', ')}`)
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
