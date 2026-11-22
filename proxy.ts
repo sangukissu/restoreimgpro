@@ -107,7 +107,9 @@ export async function proxy(request: NextRequest) {
 
   // Check for suspicious activity on sensitive routes
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    const isTrustedCallbackRoute = request.nextUrl.pathname.includes('/webhook')
+    const isTrustedCallbackRoute =
+      request.nextUrl.pathname.includes('/webhook') ||
+      request.nextUrl.pathname.startsWith('/api/cron/')
 
     if (!isTrustedCallbackRoute && detectSuspiciousActivity(request)) {
       return new Response('Forbidden', { status: 403 })

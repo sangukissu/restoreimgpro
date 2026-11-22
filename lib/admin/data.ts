@@ -415,12 +415,13 @@ export async function listEmailLogs(page: number): Promise<Paged<EmailLogRow>> {
   return paged(data as EmailLogRow[], count, page)
 }
 
-export const AUDIT_FILTERS = ["", "credits", "email", "photos", "account", "case"] as const
+export const AUDIT_FILTERS = ["", "credits", "email", "photos", "retention", "account", "case"] as const
 
 export async function listAuditLog(filter: string, page: number): Promise<Paged<AuditRow>> {
   const { from, to } = pageRange(page)
   let query = supabaseAdmin.from("admin_audit_log").select("*", { count: "exact" })
   if (filter === "photos") query = query.like("action", "photo%")
+  else if (filter === "retention") query = query.or("action.like.retention.*,action.eq.media.expired")
   else if (filter) query = query.like("action", `${filter}.%`)
   const { data, error, count } = await query.order("created_at", { ascending: false }).range(from, to)
   if (error) fail("admin_audit_log", error)

@@ -92,9 +92,20 @@ export function describeAudit(row: AuditRow) {
     case "media.expired":
       return `Results deleted after 3 months without a visit (${plural(num("rows"), "item")})`
     case "retention.run": {
-      const r = d as { mode?: string; uploads?: { rows?: number; files?: number }; warnings?: { due?: number; sent?: number }; expired?: { due?: number; deleted?: number } }
+      const r = d as {
+        mode?: string
+        uploads?: { rows?: number; files?: number }
+        warnings?: { due?: number; sent?: number }
+        expired?: { due?: number; deleted?: number }
+        stoppedEarly?: boolean
+        errors?: string[]
+      }
       const counting = r.mode !== "delete"
-      return `${counting ? "Retention check (counting only, nothing deleted)" : "Retention cleanup"}: uploads of ${r.uploads?.rows ?? 0} jobs (${r.uploads?.files ?? 0} files), ${counting ? `${r.warnings?.due ?? 0} warnings due` : `${r.warnings?.sent ?? 0} warnings sent`}, ${counting ? `${r.expired?.due ?? 0} accounts due` : `${r.expired?.deleted ?? 0} accounts cleared`}`
+      const extras = [
+        r.stoppedEarly ? "stopped early" : null,
+        Array.isArray(r.errors) && r.errors.length > 0 ? `${plural(r.errors.length, "error")}: ${r.errors[0]}` : null,
+      ].filter(Boolean)
+      return `${counting ? "Retention check (counting only, nothing deleted)" : "Retention cleanup"}: uploads of ${r.uploads?.rows ?? 0} jobs (${r.uploads?.files ?? 0} files), ${counting ? `${r.warnings?.due ?? 0} warnings due` : `${r.warnings?.sent ?? 0} warnings sent`}, ${counting ? `${r.expired?.due ?? 0} accounts due` : `${r.expired?.deleted ?? 0} accounts cleared`}${extras.length ? ` · ${extras.join(" · ")}` : ""}`
     }
     case "photos.sent":
       return `Sent ${plural(num("count"), "photo")} to their My Media${Array.isArray(d.kinds) && d.kinds.length ? ` (${(d.kinds as string[]).join(", ")})` : ""}`

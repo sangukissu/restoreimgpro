@@ -17,12 +17,22 @@ export default {
       console.error("[cron] no route for schedule", event.cron)
       return
     }
-    const origin = env.NEXT_PUBLIC_SITE_URL || "https://bringback.pro"
-    const request = new Request(new URL(path, origin), {
-      headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
+    if (!env.CRON_SECRET) {
+      throw new Error(`Cron ${path} aborted: CRON_SECRET is not set`)
+    }
+    const url = new URL(path, env.NEXT_PUBLIC_SITE_URL || "https://bringback.pro")
+    const request = new Request(url, {
+      headers: {
+        Authorization: `Bearer ${env.CRON_SECRET}`,
+        Host: url.host,
+        "User-Agent": "BringBack-Cron/1.0",
+      },
     })
     const response: Response = await handler.fetch(request, env, ctx)
-    console.log("[cron]", path, response.status)
-    if (!response.ok) throw new Error(`Cron ${path} failed with ${response.status}`)
+    const body = await response.text()
+    console.log("[cron]", path, response.status, body.slice(0, 500))
+    if (!response.ok) {
+      throw new Error(`Cron ${path} failed with ${response.status}: ${body.slice(0, 300)}`)
+    }
   },
 } satisfies ExportedHandler<Record<string, string>>

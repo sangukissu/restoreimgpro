@@ -495,7 +495,7 @@ export function EmailsView({ logs, groups, context, maxRecipients, now }: { logs
 // Log
 // ---------------------------------------------------------------------------
 
-const AUDIT_LABELS: Record<string, string> = { "": "All", credits: "Credits", email: "Emails", photos: "Photos", account: "Accounts", case: "Done marks", deletions: "Customer deletions" }
+const AUDIT_LABELS: Record<string, string> = { "": "All", credits: "Credits", email: "Emails", photos: "Photos", retention: "Retention", account: "Accounts", case: "Done marks", deletions: "Customer deletions" }
 
 export function LogView(props: { filter: string; filters: string[]; users: Users; now: number } & ({ kind: "audit"; result: Paged<AuditRow> } | { kind: "deletions"; result: Paged<DeletionRow> })) {
   const { filter, filters, users, now } = props
