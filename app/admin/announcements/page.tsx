@@ -3,7 +3,7 @@ import { NewAnnouncementButton, type AudienceOption } from "@/components/admin/A
 import { requireAdminPage } from "@/lib/admin/guard"
 import { getRequestNow, listAnnouncements } from "@/lib/admin/data"
 import { formatDate, plural, timeAgo } from "@/lib/admin/format"
-import { SEGMENTS, countSegment } from "@/lib/admin/segments"
+import { SEGMENTS, groupCounts } from "@/lib/admin/segments"
 
 // One notification is written per person in the group.
 export const maxDuration = 120
@@ -12,10 +12,8 @@ export const maxDuration = 120
 export default async function AdminAnnouncements() {
   await requireAdminPage()
   const now = getRequestNow()
-  const [announcements, audiences] = await Promise.all([
-    listAnnouncements(),
-    Promise.all(SEGMENTS.map(async (s): Promise<AudienceOption> => ({ key: s.key, label: s.label, count: await countSegment(s.key, now) }))),
-  ])
+  const [announcements, counts] = await Promise.all([listAnnouncements(), groupCounts()])
+  const audiences = SEGMENTS.map((s): AudienceOption => ({ key: s.key, label: s.label, count: counts[s.key].total }))
   const labelOf = (key: string) => SEGMENTS.find((s) => s.key === key)?.label ?? key
 
   return (

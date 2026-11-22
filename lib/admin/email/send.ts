@@ -16,6 +16,8 @@ export type AdminEmailDraft = {
   templateKey: string | null
   /** One key per compose form; makes double-submits and retries safe. */
   idempotencyKey: string
+  /** The group this went to, so the next send to that group can skip these people. */
+  segment?: string | null
 }
 
 export type AdminEmailOutcome = { sent: number; failed: number; errors: string[] }
@@ -85,6 +87,7 @@ export async function sendAdminEmails(
       subject: content.subject,
       body_text: content.text,
       template_key: draft.templateKey,
+      segment: draft.segment ?? null,
       batch_id: batchId,
       resend_id: resendId,
       status: error ? "failed" : "sent",

@@ -881,35 +881,41 @@ export function DoneButton({ refId, userId, handled }: { refId: string; userId: 
 // Group email
 // ---------------------------------------------------------------------------
 
-export type GroupOption = { key: string; label: string; count: number; template: string; sample: Vars | null }
+/** A group on the Emails page. `emailed` were already written to for this group; the rest are new. */
+export type GroupOption = { key: string; label: string; count: number; emailed: number; lastSentAt: string | null; template: string; sample: Vars | null }
 
 export function GroupEmailButton({ group, context, maxRecipients }: { group: GroupOption; context: EmailContext; maxRecipients: number }) {
   const [open, setOpen] = useState(false)
-  const tooMany = group.count > maxRecipients
+  // Opening is allowed while either choice (only new people, or everyone) fits under the limit.
+  const tooMany = group.count - group.emailed > maxRecipients
   return (
     <>
       <button type="button" disabled={group.count === 0 || tooMany} onClick={() => setOpen(true)} title={tooMany ? `The limit per send is ${maxRecipients.toLocaleString()}` : undefined} className={BTN_SMALL}>
         Write
       </button>
-      {open && <GroupFlow group={group} context={context} onClose={() => setOpen(false)} />}
+      {open && <GroupFlow group={group} context={context} maxRecipients={maxRecipients} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-function GroupFlow({ group, context, onClose }: { group: GroupOption; context: EmailContext; onClose: () => void }) {
+function GroupFlow({ group, context, maxRecipients, onClose }: { group: GroupOption; context: EmailContext; maxRecipients: number; onClose: () => void }) {
   const draft = useDraft(group.template, {})
   const [step, setStep] = useState<"write" | "review" | "done">("write")
   const [typed, setTyped] = useState("")
+  const [includeEmailed, setIncludeEmailed] = useState(false)
   const [key, setKey] = useState(newIdempotencyKey)
   const [result, setResult] = useState<ActionResult | null>(null)
   const [pending, start] = useTransition()
   const finish = useFinish(onClose)
   const vars = group.sample ?? { name: "there", email: "someone@example.com", credits: 0 }
   const payload = { subject: draft.subject, body: draft.body, templateKey: draft.templateKey, idempotencyKey: key, segment: group.key, confirmed: true }
+  const fresh = group.count - group.emailed
+  const target = includeEmailed ? group.count : fresh
+  const overLimit = target > maxRecipients
 
   const send = () =>
     start(async () => {
-      const r = await sendSegmentEmailAction({ ...payload, confirmCount: Number(typed) })
+      const r = await sendSegmentEmailAction({ ...payload, includeEmailed, confirmCount: Number(typed) })
       setResult(r)
       if (r.ok) {
         setStep("done")
@@ -927,21 +933,46 @@ function GroupFlow({ group, context, onClose }: { group: GroupOption; context: E
         <div className="grid grid-cols-[auto_auto_1fr] gap-2">
           <button type="button" onClick={() => setStep("write")} className={BTN_SOFT}>Back</button>
           <button type="button" disabled={pending} onClick={test} className={BTN_SOFT}>Test to me</button>
-          <button type="button" disabled={pending || Number(typed) !== group.count} onClick={send} className={BTN_MAIN}>{pending ? "Sending…" : `Send to ${group.count.toLocaleString()}`}</button>
+          <button type="button" disabled={pending || target === 0 || overLimit || Number(typed) !== target} onClick={send} className={BTN_MAIN}>{pending ? "Sending…" : `Send to ${target.toLocaleString()}`}</button>
         </div>
       </>
     ) : undefined
+
+  const who =
+    group.emailed === 0
+      ? `Everyone in this group: ${plural(group.count, "person", "people")}.`
+      : includeEmailed
+        ? `All ${plural(group.count, "person", "people")}, including the ${group.emailed.toLocaleString()} already emailed for this group.`
+        : `The ${plural(fresh, "person", "people")} not emailed yet. The ${group.emailed.toLocaleString()} already emailed for this group are skipped.`
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()} title={group.label} footer={footer}>
       {step === "write" && <div className="space-y-4"><DraftFields draft={draft} context={{}} /></div>}
       {step === "review" && (
         <div className="space-y-3">
-          <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={`${plural(group.count, "person", "people")}, one copy each`} from={context.sender.from} />
-          <div className="space-y-2">
-            <Label>Type {group.count} to confirm</Label>
-            <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Confirm count" className={`${FIELD} h-12`} />
+          <div className="rounded-[16px] bg-surface-2 px-3.5 py-3 text-[14px] leading-5 text-ink">
+            {who}
+            {target === 0 && <span className="mt-0.5 block text-[13px] leading-[18px] text-ink-6">No one new since the last email. Tick the box below to write to them again.</span>}
+            {overLimit && <span className="mt-0.5 block text-[13px] leading-[18px] text-red-600">Over the {maxRecipients.toLocaleString()} limit per send.</span>}
           </div>
+          {group.emailed > 0 && (
+            <Toggle
+              on={includeEmailed}
+              onChange={(v) => {
+                setIncludeEmailed(v)
+                setTyped("")
+              }}
+              label={`Also send to the ${group.emailed.toLocaleString()} already emailed`}
+              hint="Already emailed means they got an email sent to this group, or this group's usual template sent one by one."
+            />
+          )}
+          <EmailPreview subject={draft.subject} body={draft.body} vars={vars} appUrl={context.appUrl} to={`${plural(target, "person", "people")}, one copy each`} from={context.sender.from} />
+          {target > 0 && !overLimit && (
+            <div className="space-y-2">
+              <Label>Type {target} to confirm</Label>
+              <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Confirm count" className={`${FIELD} h-12`} />
+            </div>
+          )}
         </div>
       )}
       {step === "done" && <Done message={result?.message ?? "Sent."} />}

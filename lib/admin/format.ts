@@ -22,6 +22,21 @@ export function formatDate(iso: string | null | undefined) {
   )
 }
 
+/** "Nov 19, 2:09 AM" in UTC, the same clock Dodo uses. The year shows only when it isn't this year. */
+export function shortDate(iso: string | null | undefined, now = Date.now()) {
+  if (!iso) return "—"
+  const d = new Date(iso)
+  const sameYear = d.getUTCFullYear() === new Date(now).getUTCFullYear()
+  return d.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  })
+}
+
 export function timeAgo(iso: string | null | undefined, now = Date.now()) {
   if (!iso) return "never"
   const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000))

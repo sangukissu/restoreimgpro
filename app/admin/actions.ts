@@ -249,7 +249,11 @@ export async function sendTestEmailAction(input: EmailInput & { userId?: string;
   }
 }
 
-export async function sendSegmentEmailAction(input: EmailInput & { segment: string; confirmCount: number }): Promise<ActionResult> {
+/**
+ * Emails a group. By default only people not yet emailed for this group get it
+ * (see admin_emailed_for_group); includeEmailed sends to everyone in it.
+ */
+export async function sendSegmentEmailAction(input: EmailInput & { segment: string; confirmCount: number; includeEmailed?: boolean }): Promise<ActionResult> {
   try {
     const actor = await requireAdminAction()
     if (input.confirmed !== true) return { ok: false, message: "Confirm the email first." }
@@ -257,14 +261,15 @@ export async function sendSegmentEmailAction(input: EmailInput & { segment: stri
     if (problem) return { ok: false, message: problem }
     if (!isSegmentKey(input.segment)) return { ok: false, message: "Pick a group." }
 
-    const { rows, total } = await segmentMembers(input.segment, MAX_SEGMENT_RECIPIENTS + 1)
-    if (total === 0) return { ok: false, message: "That group has no one in it." }
-    if (total > MAX_SEGMENT_RECIPIENTS) return { ok: false, message: `That group has ${total} people. The limit per send is ${MAX_SEGMENT_RECIPIENTS}.` }
-    if (input.confirmCount !== rows.length) return { ok: false, message: `The group now has ${rows.length} people. Type ${rows.length} to confirm.` }
+    const freshOnly = input.includeEmailed !== true
+    const { rows, total } = await segmentMembers(input.segment, MAX_SEGMENT_RECIPIENTS + 1, freshOnly)
+    if (total === 0) return { ok: false, message: freshOnly ? "Everyone in that group was already emailed." : "That group has no one in it." }
+    if (total > MAX_SEGMENT_RECIPIENTS) return { ok: false, message: `That's ${total} people. The limit per send is ${MAX_SEGMENT_RECIPIENTS}.` }
+    if (input.confirmCount !== rows.length) return { ok: false, message: `It's now ${rows.length} people. Type ${rows.length} to confirm.` }
 
     const recipients: AdminEmailRecipient[] = rows.map((u) => ({ userId: u.id, email: u.email, name: greetingName(u.name), credits: u.credits }))
-    const draft = draftOf(input)
-    const details = { segment: input.segment, subject: draft.subject, template: draft.templateKey, recipients: recipients.length }
+    const draft = { ...draftOf(input), segment: input.segment }
+    const details = { segment: input.segment, subject: draft.subject, template: draft.templateKey, recipients: recipients.length, only_new: freshOnly }
     const auditId = await startAudit(actor.email, "email.group", null, details, `email:${draft.idempotencyKey}`)
     const outcome = await sendAdminEmails(recipients, draft, actor.email)
     await finishAudit(auditId, { ...details, sent: outcome.sent, failed: outcome.failed }, outcome.failed ? "partly failed" : "sent")

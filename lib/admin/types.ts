@@ -53,6 +53,10 @@ export type AdminUserSummary = {
   last_generation_tool: string | null
   last_emailed_at: string | null
   stage: LifecycleStage
+  last_paid_cents: number | null
+  last_checkout_at: string | null
+  /** Latest of signing up, signing in, opening checkout, paying or starting a job. */
+  last_activity_at: string
 }
 
 export type PaymentRow = {

@@ -14,7 +14,6 @@ import type {
   FocusDetail,
   GenerationRow,
   JobDetail,
-  LifecycleStage,
   NotificationLogRow,
   Overview,
   PaymentRow,
@@ -22,6 +21,7 @@ import type {
   WebhookRow,
 } from "./types"
 import { deletedLabel } from "./types"
+import { groupQuery, type GroupKey } from "./segments"
 
 export const PAGE_SIZE = 25
 
@@ -102,7 +102,7 @@ export async function listQueue(page: number): Promise<Paged<QueueRow>> {
 // Users
 // ---------------------------------------------------------------------------
 
-export const USER_SORTS = ["created_at", "last_sign_in_at", "credits", "revenue_cents", "generations", "last_emailed_at"] as const
+export const USER_SORTS = ["last_activity_at", "created_at", "last_paid_at", "revenue_cents", "generations", "credits", "last_emailed_at"] as const
 export type UserSort = (typeof USER_SORTS)[number]
 
 /** Strip characters that would break a PostgREST or() filter. */
@@ -112,14 +112,13 @@ function cleanSearch(q: string) {
 
 export async function listUsers(opts: {
   q?: string
-  stage?: LifecycleStage
+  group: GroupKey
   page: number
   sort: UserSort
   asc: boolean
 }): Promise<Paged<AdminUserSummary>> {
   const { from, to } = pageRange(opts.page)
-  let query = supabaseAdmin.from("admin_user_summary").select("*", { count: "exact" })
-  if (opts.stage) query = query.eq("stage", opts.stage)
+  let query = groupQuery(opts.group, { count: true })
   const search = cleanSearch(opts.q ?? "")
   if (search) {
     query = isUuid(search) ? query.eq("id", search) : query.or(`email.ilike.*${search}*,name.ilike.*${search}*`)

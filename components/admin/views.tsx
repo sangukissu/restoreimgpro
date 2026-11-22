@@ -10,13 +10,12 @@ import { Pager } from "@/components/admin/Pager"
 import { PAGE_SIZE, type Paged, type SearchHit, type UserDetail, type UserSort } from "@/lib/admin/data"
 import { greetingName } from "@/lib/admin/email/render"
 import { ADMIN_EMAIL_TEMPLATES } from "@/lib/admin/email/templates"
-import { describeAudit, formatDate, formatMoney, plural, shortId, timeAgo } from "@/lib/admin/format"
+import { describeAudit, formatDate, formatMoney, plural, shortDate, shortId, timeAgo } from "@/lib/admin/format"
 import { presetFor } from "@/lib/admin/presets"
-import { STAGE_TEMPLATE } from "@/lib/admin/segments"
+import { STAGE_TEMPLATE, USER_TABS, type GroupCounts, type GroupKey } from "@/lib/admin/segments"
 import {
   LIFECYCLE_LABELS,
   TOOL_LABELS,
-  VISIBLE_STAGES,
   type AdminUserSummary,
   type AuditRow,
   type CheckoutRow,
@@ -28,7 +27,6 @@ import {
   type GenerationRow,
   type HistoryEvent,
   type JobDetail,
-  type LifecycleStage,
   type Overview,
   type PaymentRow,
   type QueueKind,
@@ -80,7 +78,7 @@ function Numbers({ o }: { o: Overview }) {
   const conversion = o.total_users ? ((o.customers / o.total_users) * 100).toFixed(1) : "0"
   const cells: { label: string; value: string; note?: string; href?: string; alert?: boolean }[] = [
     { label: "Users", value: o.total_users.toLocaleString(), note: `+${o.signups_24h} today, +${o.signups_7d} this week`, href: "/admin/users" },
-    { label: "Customers", value: o.customers.toLocaleString(), note: `${conversion}% conversion`, href: "/admin/users?stage=customer" },
+    { label: "Customers", value: o.customers.toLocaleString(), note: `${conversion}% conversion`, href: "/admin/users?group=customers" },
     { label: "Revenue", value: formatMoney(o.revenue_total_cents), note: `${formatMoney(o.revenue_30d_cents)} in 30 days`, href: "/admin/payments?status=completed" },
     { label: "Purchases, 7 days", value: String(o.purchases_7d), note: `${o.abandoned_checkouts} left checkout`, href: "/admin/payments?show=checkouts&status=abandoned" },
     { label: "Generations, 7 days", value: o.generations_7d.toLocaleString(), note: `${o.generations_active} running`, href: "/admin/generations" },
@@ -147,39 +145,76 @@ export function TodayView({ queue, users, overview, now }: { queue: Paged<QueueR
 // ---------------------------------------------------------------------------
 
 const SORT_LABELS: Record<UserSort, string> = {
-  created_at: "Newest",
-  last_sign_in_at: "Last seen",
-  credits: "Credits",
+  last_activity_at: "Latest activity",
+  created_at: "Newest signups",
+  last_paid_at: "Latest payment",
   revenue_cents: "Paid most",
   generations: "Most jobs",
+  credits: "Credits",
   last_emailed_at: "Last emailed",
 }
 
-export function UsersView({ result, overview, q, stage, sort, asc, now }: { result: Paged<AdminUserSummary>; overview: Overview; q: string; stage?: LifecycleStage; sort: UserSort; asc: boolean; now: number }) {
-  const keep = { q: q || undefined, stage, sort: sort === "created_at" ? undefined : sort, dir: asc ? "asc" : undefined }
+const DEFAULT_SORT: UserSort = "last_activity_at"
+
+const sameMoment = (a: string | null | undefined, b: string, slackMs = 0) => !!a && Math.abs(new Date(a).getTime() - new Date(b).getTime()) <= slackMs
+
+/** The thing a user did most recently, matching last_activity_at. */
+function lastActivity(u: AdminUserSummary) {
+  const at = u.last_activity_at
+  if (sameMoment(u.last_paid_at, at)) return `Paid ${formatMoney(u.last_paid_cents ?? 0)}`
+  if (sameMoment(u.last_generation_at, at)) return u.last_generation_state === "failed" ? `${toolName(u.last_generation_tool)} failed` : toolName(u.last_generation_tool)
+  if (sameMoment(u.last_checkout_at, at)) return "Opened checkout"
+  // Signing up signs you in a moment later.
+  if (sameMoment(u.created_at, at, 2 * 60 * 1000)) return "Joined"
+  return "Signed in"
+}
+
+/** One line of facts: name, when they joined, what they paid, jobs and credits. */
+function userFacts(u: AdminUserSummary, now: number) {
+  const money =
+    u.completed_payments > 0
+      ? `paid ${formatMoney(u.revenue_cents)}${u.completed_payments > 1 ? ` (${u.completed_payments}×)` : ""}`
+      : u.stage === "checkout_abandoned"
+        ? "stopped at checkout"
+        : "never paid"
+  return [
+    u.name,
+    `joined ${shortDate(u.created_at, now)}`,
+    money,
+    u.stage === "paid_no_generation" ? "no photo yet" : u.generations > 0 ? plural(u.generations, "job") : null,
+    u.stage === "generation_failed" ? "last job failed" : null,
+    plural(u.credits, "credit"),
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
+export function UsersView({ result, counts, q, group, sort, asc, now }: { result: Paged<AdminUserSummary>; counts: GroupCounts; q: string; group: GroupKey; sort: UserSort; asc: boolean; now: number }) {
+  const keep = { q: q || undefined, group: group === "all" ? undefined : group, sort: sort === DEFAULT_SORT ? undefined : sort, dir: asc ? "asc" : undefined }
   const groups: FilterGroup[] = [
     {
-      label: "Stage",
-      options: [
-        { label: `All ${overview.total_users.toLocaleString()}`, href: hrefWith("/admin/users", { ...keep, stage: undefined }), active: !stage },
-        ...VISIBLE_STAGES.map((s) => ({ label: `${LIFECYCLE_LABELS[s]} ${(overview.stage_counts[s] ?? 0).toLocaleString()}`, href: hrefWith("/admin/users", { ...keep, stage: s }), active: stage === s })),
-      ],
+      label: "Show",
+      options: USER_TABS.map((t) => ({
+        label: `${t.label} ${(counts[t.key]?.total ?? 0).toLocaleString()}`,
+        href: hrefWith("/admin/users", { ...keep, group: t.key === "all" ? undefined : t.key }),
+        active: group === t.key,
+      })),
     },
     {
       label: "Sort",
       options: (Object.keys(SORT_LABELS) as UserSort[]).map((s) => ({
         label: s === sort ? `${SORT_LABELS[s]} ${asc ? "↑" : "↓"}` : SORT_LABELS[s],
-        href: hrefWith("/admin/users", { ...keep, sort: s === "created_at" ? undefined : s, dir: s === sort && !asc ? "asc" : undefined }),
+        href: hrefWith("/admin/users", { ...keep, sort: s === DEFAULT_SORT ? undefined : s, dir: s === sort && !asc ? "asc" : undefined }),
         active: s === sort,
       })),
     },
   ]
   return (
     <>
-      <PageHead title="Users" />
+      <PageHead title="Users" aside={<span className="text-[13px] text-ink-6">Times in UTC</span>} />
       <form action="/admin/users">
         <input name="q" defaultValue={q} placeholder="Search email, name or user ID" aria-label="Search users" className={`${FIELD} h-12`} />
-        {stage && <input type="hidden" name="stage" value={stage} />}
+        {group !== "all" && <input type="hidden" name="group" value={group} />}
       </form>
       <Filters groups={groups} />
       <Plate>
@@ -196,15 +231,11 @@ export function UsersView({ result, overview, q, stage, sort, asc, now }: { resu
                       {u.email || u.id}
                       {u.is_admin && <span className="text-ink-6"> · admin</span>}
                     </span>
-                    <span className="block truncate text-[13px] leading-[18px] text-ink-6">
-                      {[LIFECYCLE_LABELS[u.stage], u.name, u.provider].filter(Boolean).join(" · ")}
-                    </span>
+                    <span className="block truncate text-[13px] leading-[18px] text-ink-6">{userFacts(u, now)}</span>
                   </span>
-                  <span className="hidden w-[84px] shrink-0 text-right text-[13px] tabular-nums text-ink-6 lg:block">{timeAgo(u.last_sign_in_at, now)}</span>
-                  <span className="hidden w-[64px] shrink-0 text-right text-[13px] tabular-nums text-ink-6 lg:block">{u.generations} jobs</span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-[15px] leading-5 tabular-nums text-ink">{u.credits.toLocaleString()}</span>
-                    <span className="block text-[13px] leading-[18px] tabular-nums text-ink-6">{u.revenue_cents ? formatMoney(u.revenue_cents) : "credits"}</span>
+                  <span className="max-w-[45%] shrink-0 text-right" title={formatDate(u.last_activity_at)}>
+                    <span className="block truncate text-[14px] leading-5 text-ink">{lastActivity(u)}</span>
+                    <span className="block text-[13px] leading-[18px] tabular-nums text-ink-6">{timeAgo(u.last_activity_at, now)}</span>
                   </span>
                 </RowLink>
               </li>
@@ -400,6 +431,20 @@ export function FeedbackView({ result, users, stats, filter, filters, now }: { r
 // Emails
 // ---------------------------------------------------------------------------
 
+/** "63 people · 6 already emailed · 57 new · last sent 1d ago" */
+function groupSummary(g: GroupOption, maxRecipients: number, now: number) {
+  const fresh = g.count - g.emailed
+  return [
+    plural(g.count, "person", "people"),
+    g.emailed > 0 ? `${g.emailed.toLocaleString()} already emailed` : null,
+    g.emailed > 0 ? `${fresh.toLocaleString()} new` : null,
+    fresh > maxRecipients ? `over the ${maxRecipients.toLocaleString()} limit` : null,
+    g.lastSentAt ? `last sent ${timeAgo(g.lastSentAt, now)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
 export function EmailsView({ logs, groups, context, maxRecipients, now }: { logs: Paged<EmailLogRow>; groups: GroupOption[]; context: EmailContext; maxRecipients: number; now: number }) {
   return (
     <>
@@ -411,7 +456,7 @@ export function EmailsView({ logs, groups, context, maxRecipients, now }: { logs
               <li key={g.key} className={`${ROW} flex items-center gap-3 py-2.5`}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] leading-5 text-ink">{g.label}</span>
-                  <span className="block text-[13px] leading-[18px] tabular-nums text-ink-6">{plural(g.count, "person", "people")}{g.count > maxRecipients ? `, over the ${maxRecipients.toLocaleString()} limit` : ""}</span>
+                  <span className="block text-[13px] leading-[18px] tabular-nums text-ink-6">{groupSummary(g, maxRecipients, now)}</span>
                 </span>
                 <GroupEmailButton group={g} context={context} maxRecipients={maxRecipients} />
               </li>
@@ -691,8 +736,8 @@ export function CaseView({ detail, focus, history, context, showAll, now }: { de
           {focus && <FocusPanel focus={focus} userId={u.id} />}
           <Plate>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 py-4 sm:grid-cols-3">
-              <Fact label="Signed up">{timeAgo(u.created_at, now)}</Fact>
-              <Fact label="Last seen">{timeAgo(u.last_sign_in_at, now)}</Fact>
+              <Fact label="Signed up"><span title={formatDate(u.created_at)}>{shortDate(u.created_at, now)} UTC</span></Fact>
+              <Fact label="Last active"><span title={formatDate(u.last_activity_at)}>{timeAgo(u.last_activity_at, now)}</span></Fact>
               <Fact label="Paid">{u.revenue_cents ? `${formatMoney(u.revenue_cents)}, ${plural(u.completed_payments, "payment")}` : "Nothing yet"}</Fact>
               <Fact label="Jobs">{u.generations}{u.failed_generations > 0 ? `, ${u.failed_generations} failed` : ""}</Fact>
               <Fact label="Last emailed">{timeAgo(u.last_emailed_at, now)}</Fact>
