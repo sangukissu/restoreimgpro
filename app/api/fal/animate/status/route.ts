@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient } from "@/utils/supabase/server"
 import { logError } from "@/lib/error-handling"
+import { checkVideoWithFal, type VideoJob } from "@/lib/video-jobs"
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,14 +15,22 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
 
     // Get the generation record
-    const { data: generation, error: fetchError } = await supabase
-      .from("video_generations")
-      .select("*")
-      .eq("id", generationId)
-      .single()
+    const fetchGeneration = () =>
+      supabase.from("video_generations").select("*").eq("id", generationId).single()
+    let { data: generation, error: fetchError } = await fetchGeneration()
 
     if (fetchError || !generation) {
       return NextResponse.json({ error: "Generation not found" }, { status: 404 })
+    }
+
+    // If fal's webhook never arrived, ask fal directly and finish the job from its answer.
+    try {
+      if (await checkVideoWithFal(generation as VideoJob)) {
+        const refreshed = await fetchGeneration()
+        if (refreshed.data) generation = refreshed.data
+      }
+    } catch (error) {
+      logError(error instanceof Error ? error : new Error(String(error)), { context: "Video status fal check", generationId })
     }
 
     // If already completed, return the result
@@ -56,7 +65,7 @@ export async function GET(request: NextRequest) {
       status: generation.status,
       videoUrl: generation.video_url,
       falVideoId: generation.fal_video_id,
-      message: "This endpoint is database-backed only. Realtime updates are the primary flow."
+      message: "Still generating."
     })
 
   } catch (error) {

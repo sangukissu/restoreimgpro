@@ -6,6 +6,8 @@ import { VideoGenerationError, createError, logError, withErrorHandling } from "
 import { putR2Object } from "@/lib/r2"
 import { UPLOADS_PREFIX } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
+import { getWebhookBaseUrl } from "@/lib/restore-helpers"
+import { VIDEO_MODEL } from "@/lib/video-jobs"
 
 // Configure Fal AI client
 fal.config({
@@ -198,9 +200,9 @@ export async function POST(request: NextRequest) {
 
     try {
       // Submit video generation request to FAL queue
-      const queueResult = await fal.queue.submit("fal-ai/kling-video/v2.5-turbo/pro/image-to-video", {
+      const queueResult = await fal.queue.submit(VIDEO_MODEL, {
         input: input,
-        webhookUrl: `${process.env.NEXT_PUBLIC_APP_URL}/api/fal/webhook?generationId=${videoGeneration.id}`
+        webhookUrl: `${getWebhookBaseUrl(request)}/api/fal/webhook?generationId=${videoGeneration.id}`
       })
 
       requestId = queueResult.request_id

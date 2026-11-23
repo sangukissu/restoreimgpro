@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/utils/supabase/admin";
-import { uploadImageToR2, uploadVideoToR2, downloadVideoFromUrl } from "@/lib/r2";
+import { uploadImageToR2 } from "@/lib/r2";
+import { VIDEO_JOB_COLUMNS, failVideoJob, saveFinishedVideo, type VideoJob } from "@/lib/video-jobs";
 import { normalizeToPng } from "@/lib/watermark";
 import { logError } from "@/lib/error-handling";
 
@@ -213,7 +214,41 @@ export async function POST(request: NextRequest) {
           p_error_message: webhook.error || "Image restoration failed at FAL",
         });
       }
-    } else if (webhook.status === "OK") {
+    } else {
+      const { data: generation, error: fetchError } = await supabase
+        .from("video_generations")
+        .select(VIDEO_JOB_COLUMNS)
+        .eq("id", generationId)
+        .single();
+
+      if (fetchError || !generation) {
+        logError(new Error("Generation not found"), {
+          generationId,
+          type,
+        });
+        return NextResponse.json(
+          { error: "Generation not found" },
+          { status: 404 }
+        );
+      }
+
+      // Only fal's own request for this job may finish it.
+      if (!generation.fal_video_id || generation.fal_video_id !== webhook.requestId) {
+        return NextResponse.json(
+          { error: "Webhook request_id does not match generation fal_video_id" },
+          { status: 409 }
+        );
+      }
+
+      if (generation.status === "completed" || !!generation.video_url) {
+        return NextResponse.json({ success: true, message: "Already completed" });
+      }
+
+      if (webhook.status === "ERROR") {
+        await failVideoJob(generation.id, webhook.requestId, webhook.error || "Video generation failed at FAL");
+        return NextResponse.json({ success: true });
+      }
+
       if (webhook.payloadError) {
         return NextResponse.json(
           { error: `FAL payload error: ${webhook.payloadError}` },
@@ -230,57 +265,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const { data: generation, error: fetchError } = await supabase
-        .from("video_generations")
-        .select("id, user_id, status, video_url, deleted_by_customer_at")
-        .eq("id", generationId)
-        .single();
-
-      if (fetchError || !generation) {
-        logError(new Error("Generation not found"), {
-          generationId,
-          type,
-        });
-        return NextResponse.json(
-          { error: "Generation not found" },
-          { status: 404 }
-        );
-      }
-
-      if (generation.status === "completed" || !!generation.video_url) {
-        return NextResponse.json({ success: true, message: "Already completed" });
-      }
-
-      // Deleted by the customer while it ran: mark it finished, store nothing.
-      if (generation.deleted_by_customer_at) {
-        await supabase.from("video_generations").update({ status: "completed", updated_at: new Date().toISOString() }).eq("id", generation.id);
-        return NextResponse.json({ success: true, message: "Deleted by customer" });
-      }
-
-      const videoBuffer = await downloadVideoFromUrl(videoUrl);
-      const r2Key = await uploadVideoToR2(
-        videoBuffer,
-        `video-${generation.id}.mp4`,
-        generation.user_id
-      );
-
-      await supabase
-        .from("video_generations")
-        .update({
-          status: "completed",
-          video_url: r2Key,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generation.id);
-    } else if (webhook.status === "ERROR") {
-      await supabase
-        .from("video_generations")
-        .update({
-          status: "failed",
-          error_message: webhook.error || "Video generation failed at FAL",
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", generationId);
+      await saveFinishedVideo(generation as VideoJob, webhook.requestId, videoUrl);
     }
 
     return NextResponse.json({ success: true });
