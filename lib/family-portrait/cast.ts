@@ -6,6 +6,7 @@
  */
 
 import { MAX_PORTRAIT_SUBJECTS } from "./themes"
+import { parseHeadBox, type HeadBox } from "./close-up"
 
 /** Roles a customer can give a person. They go into the prompt as the customer's own words. */
 export const PERSON_ROLES = [
@@ -45,6 +46,8 @@ export interface CastPerson {
   added?: boolean
   /** The check thinks this person might also be in that photo (1-based). Only a hint: never merged automatically. */
   maybeSameAs?: number
+  /** Where the check saw their head, for a face close-up when it is small in the photo. */
+  head?: HeadBox
 }
 
 export interface CastPhoto {
@@ -129,7 +132,7 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
     const people: CastPerson[] = (Array.isArray(entry?.people) ? entry.people : [])
       .slice(0, MAX_PORTRAIT_SUBJECTS * 2)
       .map((p: any) => {
-        const label = cleanText(p?.who, 120)
+        const label = cleanText(p?.who, 140)
         const person: CastPerson = {
           id: cleanText(p?.id, 4).toUpperCase(),
           // If stripping ages leaves nothing, keep the person with a neutral label rather than dropping them.
@@ -141,6 +144,8 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
         if (p?.added === true) person.added = true
         const same = Number(p?.maybeSameAs)
         if (Number.isInteger(same) && same >= 1 && same <= photoCount) person.maybeSameAs = same
+        const head = parseHeadBox(p?.head)
+        if (head) person.head = head
         return person
       })
       // A person needs an id and something to call them by: the check's label, a role, or "added by hand".

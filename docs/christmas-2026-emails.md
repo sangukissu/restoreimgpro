@@ -1,6 +1,6 @@
 # Christmas 2026: emails and social posts
 
-Working copy for TODO items 6 and 8. Delete this file after 10 Jan 2027.
+Working copy for TODO items 6 and 9. Delete this file after 10 Jan 2027.
 Free Resend can't bulk-send or run an unsubscribe flow, so everything here goes out through the admin composer at 20 a day.
 
 ## Email: what has to happen

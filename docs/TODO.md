@@ -22,15 +22,16 @@ Last checked: 2026-11-21.
 
 ## December
 
-7. **Every Monday until mid-January (you):** in Search Console, open Performance, add a Page filter `ai-photo-animation`, and compare the last 28 days with the previous period. Expect movement in 2–6 weeks.
-8. **Optional (you):** Pinterest pins, only if you'll keep posting into 2027. Pinterest is search-driven, so it works without followers, but it's slow. Skip the Facebook page: with no followers it gets almost no reach. Captions are in [christmas-2026-emails.md](christmas-2026-emails.md).
-9. **25 Dec (you):** archive the Christmas Pack in Dodo. Pricing on the site drops it by itself after 24 Dec 11:59 pm Pacific.
+7. **About 5 Dec (Claude): check the family portrait fix of 28 Nov.** Compare "face changed" and head-size reports on portraits of 5 or more people and pets made after 28 Nov with the ones before (from 14 to 27 Nov, 21 of 24 ratings were thumbs-down). Look at the results too: siblings' faces, head sizes, and which photos got a closer view.
+8. **Every Monday until mid-January (you):** in Search Console, open Performance, add a Page filter `ai-photo-animation`, and compare the last 28 days with the previous period. Expect movement in 2–6 weeks.
+9. **Optional (you):** Pinterest pins, only if you'll keep posting into 2027. Pinterest is search-driven, so it works without followers, but it's slow. Skip the Facebook page: with no followers it gets almost no reach. Captions are in [christmas-2026-emails.md](christmas-2026-emails.md).
+10. **25 Dec (you):** archive the Christmas Pack in Dodo. Pricing on the site drops it by itself after 24 Dec 11:59 pm Pacific.
 
 ## January
 
-10. **2 Jan (Claude):** remove the "Gifting a digital photo frame this Christmas?" note from `/ai-photo-animation`.
-11. **5 Jan:** refresh the Christmas blog post (same URL) and export Search Console for the Q1 plan.
-12. **Public pages revamp (Claude, after the freeze).** Bring every public page up to the homepage's design, batch by batch. Nothing has been built yet: the only attempt (2 Nov) just swapped colours and was rejected. The full brief is in [public-pages-revamp-brief.md](public-pages-revamp-brief.md). It must not change any URL, title or H1 that ranks.
+11. **2 Jan (Claude):** remove the "Gifting a digital photo frame this Christmas?" note from `/ai-photo-animation`.
+12. **5 Jan:** refresh the Christmas blog post (same URL) and export Search Console for the Q1 plan.
+13. **Public pages revamp (Claude, after the freeze).** Bring every public page up to the homepage's design, batch by batch. Nothing has been built yet: the only attempt (2 Nov) just swapped colours and was rejected. The full brief is in [public-pages-revamp-brief.md](public-pages-revamp-brief.md). It must not change any URL, title or H1 that ranks.
 
 ## Reference docs (rules, not plans: keep them up to date)
 

@@ -1,5 +1,6 @@
 import { getThemeById, type ClothingMode, type PortraitLook } from "./themes"
-import { castTotals, labelledCouples, type CastPerson, type CastPhoto } from "./cast"
+import { castTotals, labelledCouples, type CastPerson, type CastPhoto, type PersonRole } from "./cast"
+import { onlyHeadAndShoulders } from "./close-up"
 
 export interface PromptBuilderOptions {
   themeId: string
@@ -10,6 +11,11 @@ export interface PromptBuilderOptions {
   imageCount?: number
   /** Who is in each reference photo, as confirmed in "Who's in it". Null or missing gives generic photo lines. */
   cast?: CastPhoto[] | null
+  /**
+   * One flag per reference photo: true when a closer view (head to waist) of that photo's person is sent too. They
+   * follow the photos in the image list, in photo order (photos 1..N, then closer views as Image N+1, N+2…).
+   */
+  closeUps?: boolean[]
 }
 
 /**
@@ -52,6 +58,7 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
   const firstSeen = new Map<string, number>()
   const lines: string[] = []
   let sunglasses = false
+  let headOnly = false
   for (let i = 0; i < imageCount; i++) {
     const photo = usable?.[i]
     const parts: string[] = []
@@ -61,7 +68,10 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
         const earlier = firstSeen.get(key)
         if (earlier) parts.push(person.role ? `${person.role} again, the same person as in Image ${earlier}` : `the same person as in Image ${earlier}`)
         else {
-          parts.push(personLabel(person))
+          // A selfie says nothing about height or build: say so, or GPT keeps the selfie's head size and guesses a body.
+          const tight = person.head ? onlyHeadAndShoulders(person.head) : false
+          if (tight) headOnly = true
+          parts.push(tight ? `${personLabel(person)} (photo shows only the head and shoulders)` : personLabel(person))
           firstSeen.set(key, i + 1)
         }
         if (person.sunglasses) sunglasses = true
@@ -77,7 +87,54 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
     else lines.push(`Image ${i + 1}${ordered ? ", left to right" : " shows"}: ${parts.join("; ")}.`)
   }
 
-  return { lines, sunglasses, named: peopleAgree }
+  return { lines, sunglasses, headOnly, named: peopleAgree }
+}
+
+/**
+ * One line per closer view, numbered after the photos: "Image 9: a closer view of the person in Image 2, head to
+ * waist." Named by image number only, since two cards can share a role ("Daughter").
+ */
+function closeUpLines(closeUps: boolean[] | undefined, imageCount: number): string[] {
+  const lines: string[] = []
+  closeUps?.slice(0, imageCount).forEach((has, i) => {
+    if (has) lines.push(`Image ${imageCount + lines.length + 1}: a closer view of the person in Image ${i + 1}, head to waist.`)
+  })
+  return lines
+}
+
+/**
+ * Roles that make people siblings of each other: a family's children, or the customer's sisters and brothers. Not
+ * Baby: a baby can be a grandchild, and nobody mixes up a baby's face with a grown sibling's.
+ */
+const SIBLING_ROLES: PersonRole[][] = [
+  ["Daughter", "Son"],
+  ["Sister", "Brother"],
+]
+
+const numberList = (numbers: number[]) =>
+  numbers.length === 2 ? `${numbers[0]} and ${numbers[1]}` : `${numbers.slice(0, -1).join(", ")} and ${numbers[numbers.length - 1]}`
+
+/**
+ * "Images 3, 4, 5 and 6 are siblings" for each set of two or more siblings, from the customer's roles. Siblings are
+ * the faces GPT blends most (27 Nov 2026: a family with four sisters made five portraits and reported three as "face changed"), and naming exactly
+ * which images look alike works better than a general "some look alike". Each person counts once, at the first
+ * image they appear in.
+ */
+function siblingSets(cast: CastPhoto[] | null | undefined): number[][] {
+  if (!cast) return []
+  return SIBLING_ROLES.map((roles) => {
+    const images = new Set<number>()
+    const seen = new Set<string>()
+    cast.forEach((photo, i) => {
+      for (const person of photo.people) {
+        const key = photo.distinct || person.added ? `${i}:${person.id}` : person.id
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (person.role && roles.includes(person.role)) images.add(i + 1)
+      }
+    })
+    return [...images]
+  }).filter((images) => images.length >= 2)
 }
 
 /**
@@ -113,21 +170,32 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const imageCount =
     typeof options.imageCount === "number" && options.imageCount > 0 ? Math.floor(options.imageCount) : personCount + petCount
 
-  const { lines, sunglasses, named } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const { lines, sunglasses, headOnly, named } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const faces = closeUpLines(options.closeUps, imageCount)
   const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
   const clothes =
     clothingMode === "restyle" && theme.outfit ? theme.outfit : "Everyone wears the clothes from their own photo."
+  // Families look alike: with only "long brown hair" to tell four sisters apart, GPT blends their faces.
+  const siblings = named
+    ? siblingSets(options.cast)
+        .map((images) => ` The people in Images ${numberList(images)} are siblings and look alike: keep each one's face from their own image.`)
+        .join("")
+    : ""
+  const lookAlike =
+    personCount >= 2
+      ? ` These are relatives and some look alike: each face belongs to one image number${faces.length ? " and its closer view" : ""}.${siblings} Never blend two people's features or give anyone another person's face.`
+      : ""
 
   return `Create one new picture of this family together, ${theme.environment}. It should look like ${LOOKS[theme.look]}
 
 Reference photos, used only to know what each person looks like:
-${lines.join("\n")}
-${named ? "Include only the people and pets named above. " : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose. Many are close phone selfies; do not paste faces, heads or cut-outs from them.
+${[...lines, ...faces].join("\n")}
+${named ? `Include only the people and pets named above${faces.length ? ", each once: a closer view is the same person as its photo, not someone extra" : ""}. ` : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose. Many are close phone selfies${faces.length ? " or closer views" : ""}; do not paste faces, heads or cut-outs from them.${lookAlike}
 
-The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} One camera takes this picture at eye level, framed closely so the group fills the picture and every face is large and clear, never a distant full-length shot. Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Pose everyone fresh: upright and relaxed, heads straight and turned toward the camera. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot. Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies: a child's head is smaller than an adult's, and no head is drawn at the size it fills in a selfie or closer view. Pose everyone fresh: upright and relaxed, heads straight and turned toward the camera. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
 Light: ${theme.lighting}
 Clothes: ${clothes}
 
-Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
+Keep each person's exact likeness${faces.length ? ", taking the face from their closer view where there is one" : ""}: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
 One single picture, not a collage. No text or watermark.`
 }

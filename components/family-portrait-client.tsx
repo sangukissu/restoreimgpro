@@ -10,6 +10,7 @@ import { ImageCropDialog } from "@/components/ui/image-crop-dialog"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
 import { PERSON_ROLES, parseCast, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
+import { closerView, type HeadBox } from "@/lib/family-portrait/close-up"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
@@ -103,6 +104,34 @@ async function prepareForUpload(file: File): Promise<File> {
   }
 }
 
+/**
+ * A closer view, head to waist, cut from the full-size photo where the photo check saw the head, or null when the
+ * person already fills much of the photo or the crop fails. Cut before the upload is shrunk, so a big phone photo
+ * keeps its detail. Drawn through a canvas like the check's copy, so both see the photo the same way up.
+ */
+async function cropCloseUp(file: File, head: HeadBox): Promise<File | null> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const view = closerView(head, img.naturalWidth, img.naturalHeight)
+    if (!view) return null
+    const canvas = document.createElement("canvas")
+    canvas.width = view.outputWidth
+    canvas.height = view.outputHeight
+    const ctx = canvas.getContext("2d")!
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(img, view.x, view.y, view.width, view.height, 0, 0, view.outputWidth, view.outputHeight)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92))
+    return blob ? new File([blob], "closer-view.jpg", { type: "image/jpeg", lastModified: file.lastModified }) : null
+  } catch {
+    return null
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 /** Resolves once the tab is in front again; uploads paused by switching apps retry then. */
 function whenVisible() {
   if (typeof document === "undefined" || document.visibilityState === "visible") return Promise.resolve()
@@ -180,6 +209,7 @@ function castFromCards(cards: PersonCard[], checked: CastPhoto[] | null): CastPh
     if (card.role === "Pet") return { faces: 0, people: [], pets: [photo?.pets[0] || "a pet"] }
     const found = photo && photo.people.length === 1 ? photo.people[0] : null
     const person: CastPerson = { id: `C${i + 1}`, who: found?.who ?? "", sunglasses: !!found?.sunglasses, unclear: !!found?.unclear }
+    if (found?.head) person.head = found.head
     if (isPersonRole(card.role)) person.role = card.role
     if (!person.role && !person.who) person.added = true
     return { faces: Math.max(1, photo?.faces ?? 1), people: [person], pets: [] }
@@ -518,21 +548,29 @@ export default function FamilyPortraitClient({
       const cast = castFromCards(cards, looked)
       const photoFiles = cards.map((c) => c.file as File)
 
-      // Shrink, then upload three at a time; keys stay in card order so Image 1 is still the first card.
+      // Shrink, then upload three at a time; keys stay in card order so Image 1 is still the first card. A face
+      // that is small in its photo also gets a close-up, cut from the full-size photo, uploaded after the photos.
       setUploadStatus("Preparing your photos...")
       const ready = await Promise.all(photoFiles.map(prepareForUpload))
-      const uploadedKeys: string[] = new Array(ready.length)
+      const closeUpFiles = await Promise.all(
+        cast.map((photo, i) => (photo.people[0]?.head ? cropCloseUp(photoFiles[i], photo.people[0].head) : null))
+      )
+      const files = [...ready, ...closeUpFiles.filter((f): f is File => !!f)]
+      const keys: string[] = new Array(files.length)
       let done = 0
-      setUploadStatus(`Uploading your photos (0 of ${ready.length})...`)
-      for (let start = 0; start < ready.length; start += 3) {
+      setUploadStatus(`Uploading your photos (0 of ${files.length})...`)
+      for (let start = 0; start < files.length; start += 3) {
         await Promise.all(
-          ready.slice(start, start + 3).map(async (file, j) => {
-            uploadedKeys[start + j] = await uploadPhoto(file)
+          files.slice(start, start + 3).map(async (file, j) => {
+            keys[start + j] = await uploadPhoto(file)
             done += 1
-            setUploadStatus(`Uploading your photos (${done} of ${ready.length})...`)
+            setUploadStatus(`Uploading your photos (${done} of ${files.length})...`)
           })
         )
       }
+      const uploadedKeys = keys.slice(0, ready.length)
+      let next = ready.length
+      const closeUps = closeUpFiles.map((f) => (f ? keys[next++] : null))
 
       setUploadStatus("Composing your family portrait (this may take 1-2 minutes)...")
       generating = true
@@ -542,7 +580,7 @@ export default function FamilyPortraitClient({
       const res = await fetch("/api/family-portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast }),
+        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast, closeUps }),
       })
 
       const contentType = res.headers.get("content-type") || ""
@@ -977,7 +1015,7 @@ export default function FamilyPortraitClient({
                 : "Some photos could be better (see the notes under them). You can carry on or change them."}
             </div>
           ) : null}
-          <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">Best results: one person per photo, face to the camera, no sunglasses or filters.</div>
+          <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">Best results: one person per photo, from the waist up, face to the camera, no sunglasses or filters.</div>
         </Step>
         <Step n={2} title="Choose a setting" state="todo" />
         <Step n={3} title="Clothes and shape" state="todo" />

@@ -10,6 +10,7 @@ import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
 import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, describePortraitPhotos, fetchAndCompressImage, tooManyPeopleMessage } from '@/lib/photo-people-check'
 import { castTotals, parseCast } from '@/lib/family-portrait/cast'
+import { isPortraitAspectRatio, renderSettings } from '@/lib/family-portrait/render'
 import { changeCredits, recordFailedGeneration } from '@/lib/credits'
 
 // Configure Fal AI client
@@ -29,17 +30,17 @@ const legacyBackgroundToThemeMap: Record<string, string> = {
 
 const FAMILY_PORTRAIT_MODEL = 'openai/gpt-image-2.6/sunburst/edit' as const
 
-const IMAGE_SIZE_BY_ASPECT_RATIO = {
-  '1:1': 'square_hd',
-  '3:4': 'portrait_4_3',
-  '4:3': 'landscape_4_3',
-  '16:9': 'landscape_16_9',
-} as const
-
-type SupportedAspectRatio = keyof typeof IMAGE_SIZE_BY_ASPECT_RATIO
-
-function isSupportedAspectRatio(value: unknown): value is SupportedAspectRatio {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(IMAGE_SIZE_BY_ASPECT_RATIO, value)
+/**
+ * Face close-ups the browser cropped (see lib/family-portrait/close-up.ts): one entry per photo, a storage key or
+ * null. Only the customer's own fresh uploads are accepted. Anything malformed means no close-ups, never an error:
+ * the portrait still works from the photos alone.
+ */
+function parseCloseUps(raw: unknown, photoCount: number, userId: string): (string | null)[] {
+  const none = new Array<string | null>(photoCount).fill(null)
+  if (!Array.isArray(raw) || raw.length !== photoCount) return none
+  const own = (key: unknown): key is string =>
+    typeof key === 'string' && key.startsWith('temp/') && key.includes(`/${userId}/`) && !key.includes('..')
+  return raw.every((key) => key === null || own(key)) ? (raw as (string | null)[]) : none
 }
 
 export async function POST(req: NextRequest) {
@@ -78,11 +79,13 @@ export async function POST(req: NextRequest) {
     let petCount: number = 0
     let clothingMode: ClothingMode = 'preserve'
     let rawCast: unknown = null
+    let rawCloseUps: unknown = null
 
     if (contentType.includes('application/json')) {
       const body = await req.json()
       images = Array.isArray(body?.images) ? body.images.slice(0, 8) : []
       rawCast = body?.cast ?? null
+      rawCloseUps = body?.closeUps ?? null
       requestedAspectRatio = body?.aspectRatio || requestedAspectRatio
       themeId = body?.themeId || (body?.backgroundStyle ? legacyBackgroundToThemeMap[body.backgroundStyle] : themeId)
       personCount = typeof body?.personCount === 'number' && body.personCount > 0 ? body.personCount : images.length
@@ -125,13 +128,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Provide at least 1 image for synthesis.' }, { status: 400 })
     }
 
-    if (!isSupportedAspectRatio(requestedAspectRatio)) {
+    if (!isPortraitAspectRatio(requestedAspectRatio)) {
       return NextResponse.json({
         error: 'Unsupported aspect ratio. Choose 1:1, 3:4, 4:3, or 16:9.',
       }, { status: 400 })
     }
     const aspectRatio = requestedAspectRatio
-    const imageSize = IMAGE_SIZE_BY_ASPECT_RATIO[aspectRatio]
 
     if (!Number.isInteger(personCount) || personCount < 1 || personCount > MAX_PORTRAIT_SUBJECTS) {
       return NextResponse.json({ error: `Person count must be an integer from 1 to ${MAX_PORTRAIT_SUBJECTS}.` }, { status: 400 })
@@ -150,62 +152,66 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Fal AI API key not configured' }, { status: 500 })
     }
 
-    // Upload all input images to Fal storage to obtain stable URLs
-    const uploadedUrls: string[] = []
     // The uploads, kept 30 days so a problem with the portrait can be looked into.
     const inputKeys: string[] = []
+    /** Sends one input to Fal storage for a stable URL; an R2 upload is kept for 30 days, then its temp copy deleted. */
+    const toFal = async (img: string | File): Promise<string> => {
+      if (typeof img !== 'string') {
+        const fileLike: any = img
+        const blob = new Blob([await fileLike.arrayBuffer()], { type: fileLike.type || 'image/png' })
+        return fal.storage.upload(blob)
+      }
+      if (img.startsWith('data:')) {
+        const [meta, b64] = img.split(',')
+        const mimeType = meta.substring(5, meta.indexOf(';')) || 'image/png'
+        return fal.storage.upload(new Blob([Buffer.from(b64, 'base64')], { type: mimeType }))
+      }
+      // An R2 key or a standard URL
+      const tempKey = img.startsWith('http') ? null : img
+      const fetchUrl = tempKey ? await getR2SignedUrl(tempKey) : img
+      const resp = await fetch(fetchUrl)
+      if (!resp.ok) {
+        throw new Error(`Failed to fetch image: ${resp.status}`)
+      }
+      const contentType = resp.headers.get('content-type') || mime.getType(fetchUrl) || 'image/png'
+      const url = await fal.storage.upload(new Blob([await resp.arrayBuffer()], { type: contentType }))
+      if (tempKey) {
+        const kept = await keepUpload(tempKey, user.id)
+        if (kept) inputKeys.push(kept)
+        try {
+          await deleteR2Object(tempKey)
+        } catch (cleanupErr) {
+          console.warn(`[family-portrait] Failed to delete temp R2 object ${tempKey}:`, cleanupErr)
+        }
+      }
+      return url
+    }
+
+    // Upload all input images to Fal storage to obtain stable URLs
+    const uploadedUrls: string[] = []
     for (const img of images) {
       try {
-        if (typeof img === 'string') {
-          if (img.startsWith('data:')) {
-            const [meta, b64] = img.split(',')
-            const mimeType = meta.substring(5, meta.indexOf(';')) || 'image/png'
-            const buffer = Buffer.from(b64, 'base64')
-            const blob = new Blob([buffer], { type: mimeType })
-            const url = await fal.storage.upload(blob)
-            uploadedUrls.push(url)
-          } else {
-            // Check if it is an R2 key or a standard URL
-            let fetchUrl = img
-            let tempKey: string | null = null
-            if (!img.startsWith('http') && !img.startsWith('data:')) {
-              fetchUrl = await getR2SignedUrl(img)
-              tempKey = img
-            }
-
-            const resp = await fetch(fetchUrl)
-            if (!resp.ok) {
-              throw new Error(`Failed to fetch image: ${resp.status}`)
-            }
-            const arrayBuf = await resp.arrayBuffer()
-            const contentType = resp.headers.get('content-type') || mime.getType(fetchUrl) || 'image/png'
-            const blob = new Blob([arrayBuf], { type: contentType })
-            const url = await fal.storage.upload(blob)
-            uploadedUrls.push(url)
-
-            if (tempKey) {
-              const kept = await keepUpload(tempKey, user.id)
-              if (kept) inputKeys.push(kept)
-              try {
-                await deleteR2Object(tempKey)
-              } catch (cleanupErr) {
-                console.warn(`[family-portrait] Failed to delete temp R2 object ${tempKey}:`, cleanupErr)
-              }
-            }
-          }
-        } else {
-          const fileLike: any = img
-          const arrayBuf = await fileLike.arrayBuffer()
-          const contentType = fileLike.type || 'image/png'
-          const blob = new Blob([arrayBuf], { type: contentType })
-          const url = await fal.storage.upload(blob)
-          uploadedUrls.push(url)
-        }
+        uploadedUrls.push(await toFal(img))
       } catch (e) {
         const message = e instanceof Error ? e.message : 'Unknown image upload error'
         return NextResponse.json({ error: `Failed to prepare image: ${message}` }, { status: 400 })
       }
     }
+
+    // Face close-ups go after the photos, in photo order. One that fails to arrive is skipped, not fatal.
+    const closeUpUrls: string[] = []
+    const closeUps = await Promise.all(
+      parseCloseUps(rawCloseUps, uploadedUrls.length, user.id).map(async (key) => {
+        if (!key) return null
+        try {
+          return await toFal(key)
+        } catch (e) {
+          console.warn('[family-portrait] skipped a face close-up:', e)
+          return null
+        }
+      })
+    )
+    for (const url of closeUps) if (url) closeUpUrls.push(url)
 
     // Who is in each photo: the list the customer confirmed in "Who's in it", from the photo check or filled in by
     // hand when the check failed, so no Gemini call is needed here. Only an older page sends none; then look now,
@@ -245,7 +251,9 @@ export async function POST(req: NextRequest) {
       clothingMode,
       imageCount: uploadedUrls.length,
       cast,
+      closeUps: closeUps.map(Boolean),
     })
+    const render = renderSettings(personCount + petCount, aspectRatio)
 
     const recordFailure = (reason: string) =>
       recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length, input_keys: inputKeys })
@@ -256,13 +264,14 @@ export async function POST(req: NextRequest) {
       const result = await fal.subscribe(FAMILY_PORTRAIT_MODEL, {
         input: {
           prompt,
-          image_urls: uploadedUrls,
+          image_urls: [...uploadedUrls, ...closeUpUrls],
           num_images: 1,
           output_format: 'png',
-          quality: 'medium',
+          // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.
+          quality: render.quality,
           // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
           reasoning_effort: 'high',
-          image_size: imageSize,
+          image_size: render.image_size,
         },
         logs: true,
         onQueueUpdate: () => {},

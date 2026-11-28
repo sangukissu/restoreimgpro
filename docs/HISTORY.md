@@ -13,6 +13,7 @@ The full text of every deleted plan is still in git. Read one with `git show 54a
 
 ## 2026
 
+- **28 Nov: family portrait fix for faces changing in groups of 6 or more and heads too big for bodies.** Anyone small in their photo also goes to GPT as a closer view (head to waist, 3:4, cut from the original before the upload is shrunk), placed by the head box the photo check now returns. Portraits of 5 or more people and pets render at about 2048x1152 on high quality (about $0.40 each, estimated). The prompt names siblings as look-alikes, frames from the waist up, and keeps heads in proportion when a photo shows only the head and shoulders. The upload tip now asks for photos from the waist up. Not tested on paid renders before shipping: TODO item 7 checks the results.
 - **21 Nov: animation SEO recovery.** Gemini wrote the plan and Claude verified it before shipping (`9f4503f`, `54a0faf`).
   - **Diagnosis:** the drop started with the July rewrites, not in November.
   - **Pages:** rebuilt `/ai-photo-animation` and added the memorial animation page. Added the Cutout Pro, Revive, D-ID, MyHeritage and Nero compare pages, and fixed the double "| BringBack" on compare titles.
@@ -23,7 +24,7 @@ The full text of every deleted plan is still in git. Read one with `git show 54a
 - **18 Nov: Christmas plan, built part.** The card maker and the "Make it a Christmas card" button went live, along with screen recordings, Christmas page images, indexing requests and product emails in the privacy policy. The plan came from the research of 8 Nov on search intent, competitors, sales data and customer voice. **Dropped:** the YouTube demo and the Add Person memorial preset. The emails still open are in TODO.
 - **18 Nov: family portrait prompt v3** tested on GPT Image 2.6 Sunburst. The live prompt is in the code.
 - **11 Nov: Nostalgic Hug retired.** It had 2 users in 14 months.
-- **2 Nov: front-end revamp.** A multi-agent run built the new homepage and `design.md` (adapted from the Open Analytics "oa-design" guide). The other public pages only got a colour swap, which was rejected. The redo is TODO item 12.
+- **2 Nov: front-end revamp.** A multi-agent run built the new homepage and `design.md` (adapted from the Open Analytics "oa-design" guide). The other public pages only got a colour swap, which was rejected. The redo is TODO item 13.
 - **6 Oct: SEO diagnosis.**
   - **Numbers:** clicks were flat and impressions down 41%. About 20% of impressions were people looking for photojoiner.net and couldn't be won.
   - **Fixed:** robots.txt blocking `/_next/`, raw HTML in blog meta descriptions, and the brand appearing twice in blog titles.
