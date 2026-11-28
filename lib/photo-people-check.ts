@@ -86,9 +86,10 @@ For each photo give:
   - "sunglasses": true only if sunglasses hide their eyes.
   - "unclear": true if their face is very small, blurry or partly hidden by something.
   - "head": the box around their whole head, hair, chin and ears included, as [ymin, xmin, ymax, xmax], each from 0 to 1000 of the photo's height or width.
+  - "looks_like": the numbers of other photos showing a different person who looks so much like this one that a painter could mix up their faces: a similar face, age, hair and glasses. Relatives often do, siblings or not. At most 2, only strong resemblances; [] if nobody does.
 - "pets": each pet as species, breed if obvious and colour, at most 8 words, starting with "a" or "an".
 Answer with JSON only:
-{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false,"head":[112,240,388,470]},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"head":[90,880,420,1000]}],"pets":[]}]}`
+{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false,"head":[112,240,388,470],"looks_like":[]},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"head":[90,880,420,1000],"looks_like":[3]}],"pets":[]}]}`
 
 /**
  * Turns the check's raw answer into one entry per photo. People cut off at the photo edge are dropped here in code,
@@ -104,7 +105,7 @@ export function castFromAnswer(ordered: unknown[], count: number): CastPhoto[] |
       .map((p: any, personIndex: number) => {
         const also = Number(p?.also_in)
         const maybeSameAs = Number.isInteger(also) && also >= 1 && also <= count && also !== photoIndex + 1 ? also : undefined
-        return { id: `P${photoIndex + 1}${personIndex + 1}`, who: p?.who, sunglasses: p?.sunglasses, unclear: p?.unclear, maybeSameAs, head: p?.head }
+        return { id: `P${photoIndex + 1}${personIndex + 1}`, who: p?.who, sunglasses: p?.sunglasses, unclear: p?.unclear, maybeSameAs, head: p?.head, looksLike: p?.looks_like }
       }),
   }))
   return parseCast(shaped, count)

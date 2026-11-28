@@ -46,8 +46,13 @@ export interface CastPerson {
   added?: boolean
   /** The check thinks this person might also be in that photo (1-based). Only a hint: never merged automatically. */
   maybeSameAs?: number
-  /** Where the check saw their head, for a face close-up when it is small in the photo. */
+  /** Where the check saw their head, for a closer view when they are small in the photo. */
   head?: HeadBox
+  /**
+   * Other photos (1-based) whose person the check thinks looks so much like this one that GPT could mix up their
+   * faces: an aunt and a grandmother with the same glasses and short dark hair. The prompt names them together.
+   */
+  looksLike?: number[]
 }
 
 export interface CastPhoto {
@@ -128,7 +133,7 @@ export function emptyCast(photoCount: number): CastPhoto[] {
  */
 export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null {
   if (!Array.isArray(raw) || raw.length !== photoCount) return null
-  return raw.map((entry: any) => {
+  return raw.map((entry: any, photoIndex: number) => {
     const people: CastPerson[] = (Array.isArray(entry?.people) ? entry.people : [])
       .slice(0, MAX_PORTRAIT_SUBJECTS * 2)
       .map((p: any) => {
@@ -146,6 +151,10 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
         if (Number.isInteger(same) && same >= 1 && same <= photoCount) person.maybeSameAs = same
         const head = parseHeadBox(p?.head)
         if (head) person.head = head
+        const alike = Array.isArray(p?.looksLike)
+          ? [...new Set<number>(p.looksLike.map(Number))].filter((n) => Number.isInteger(n) && n >= 1 && n <= photoCount && n !== photoIndex + 1).slice(0, 3)
+          : []
+        if (alike.length) person.looksLike = alike
         return person
       })
       // A person needs an id and something to call them by: the check's label, a role, or "added by hand".

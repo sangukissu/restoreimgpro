@@ -138,6 +138,38 @@ function siblingSets(cast: CastPhoto[] | null | undefined): number[][] {
 }
 
 /**
+ * Groups of people GPT could mix up, named together in the prompt: siblings from the customer's roles, joined with
+ * any pairs the photo check saw as look-alikes (an aunt and a grandmother with the same glasses and short dark hair,
+ * 28 Nov 2026). A pair that shares someone joins one group. Only people the cast names count.
+ */
+function lookAlikeGroups(cast: CastPhoto[] | null | undefined): { images: number[]; siblings: boolean }[] {
+  if (!cast) return []
+  const parent = new Map<number, number>()
+  const find = (n: number): number => {
+    while (parent.get(n) !== n) n = parent.get(n)!
+    return n
+  }
+  const join = (a: number, b: number) => {
+    for (const n of [a, b]) if (!parent.has(n)) parent.set(n, n)
+    parent.set(find(a), find(b))
+  }
+  const siblings = siblingSets(cast)
+  for (const set of siblings) set.slice(1).forEach((n) => join(set[0], n))
+  cast.forEach((photo, i) => {
+    for (const person of photo.people) {
+      for (const n of person.looksLike ?? []) if (n !== i + 1 && cast[n - 1]?.people.length) join(i + 1, n)
+    }
+  })
+  const groups = new Map<number, number[]>()
+  for (const n of parent.keys()) groups.set(find(n), [...(groups.get(find(n)) ?? []), n])
+  return [...groups.values()]
+    .filter((images) => images.length >= 2)
+    .map((images) => images.sort((a, b) => a - b))
+    .sort((a, b) => a[0] - b[0])
+    .map((images) => ({ images, siblings: siblings.some((set) => images.every((n) => set.includes(n))) }))
+}
+
+/**
  * How to pose the group. Couples come only from the customer's labels (Mom and Dad, Grandma and Grandpa…), so a
  * sister is never posed as Dad's partner. Without labels nobody is posed as a couple.
  */
@@ -176,14 +208,14 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const clothes =
     clothingMode === "restyle" && theme.outfit ? theme.outfit : "Everyone wears the clothes from their own photo."
   // Families look alike: with only "long brown hair" to tell four sisters apart, GPT blends their faces.
-  const siblings = named
-    ? siblingSets(options.cast)
-        .map((images) => ` The people in Images ${numberList(images)} are siblings and look alike: keep each one's face from their own image.`)
+  const alike = named
+    ? lookAlikeGroups(options.cast)
+        .map(({ images, siblings }) => ` The people in Images ${numberList(images)} ${siblings ? "are siblings and look alike" : "look alike"}: keep each one's face from their own image.`)
         .join("")
     : ""
   const lookAlike =
     personCount >= 2
-      ? ` These are relatives and some look alike: each face belongs to one image number${faces.length ? " and its closer view" : ""}.${siblings} Never blend two people's features or give anyone another person's face.`
+      ? ` These are relatives and some look alike: each face belongs to one image number${faces.length ? " and its closer view" : ""}.${alike} Never blend two people's features or give anyone another person's face.`
       : ""
 
   return `Create one new picture of this family together, ${theme.environment}. It should look like ${LOOKS[theme.look]}
