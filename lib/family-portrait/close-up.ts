@@ -26,9 +26,13 @@ const VIEW_HEADROOM = 0.3
 const VIEW_ASPECT = 3 / 4
 /** Only cut a closer view when it is at most this share of the photo's height; a bigger one only repeats the photo. */
 const VIEW_MAX_SHARE = 0.7
-/** Closer views are drawn between these heights, so a small figure still arrives as a clear picture. */
+/**
+ * Closer views are drawn between these heights, so a small figure still arrives as a clear picture, but never
+ * enlarged more than twice: a figure cut from a small photo has no more detail to give, only blur.
+ */
 const VIEW_MIN_HEIGHT = 640
 const VIEW_MAX_HEIGHT = 1344
+const VIEW_MAX_ENLARGE = 2
 /** A photo that ends this many head-heights below the top of the head or sooner shows only the head and shoulders. */
 const HEAD_AND_SHOULDERS_HEADS = 2.2
 
@@ -78,7 +82,7 @@ export function closerView(head: HeadBox, width: number, height: number): Closer
   const cx = ((left + right) / 2000) * width
   const x = Math.round(Math.min(Math.max(cx - viewW / 2, 0), width - viewW))
   const y = Math.round(Math.min(Math.max((top / 1000) * height - headH * VIEW_HEADROOM, 0), height - viewH))
-  const outputHeight = Math.min(VIEW_MAX_HEIGHT, Math.max(VIEW_MIN_HEIGHT, viewH))
+  const outputHeight = Math.round(Math.min(VIEW_MAX_HEIGHT, Math.max(viewH, Math.min(VIEW_MIN_HEIGHT, viewH * VIEW_MAX_ENLARGE))))
   const outputWidth = Math.round((outputHeight * viewW) / viewH)
   return { x, y, width: viewW, height: viewH, outputWidth, outputHeight }
 }
