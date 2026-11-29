@@ -30,19 +30,6 @@ const legacyBackgroundToThemeMap: Record<string, string> = {
 
 const FAMILY_PORTRAIT_MODEL = 'openai/gpt-image-2.6/sunburst/edit' as const
 
-/**
- * Face close-ups the browser cropped (see lib/family-portrait/close-up.ts): one entry per photo, a storage key or
- * null. Only the customer's own fresh uploads are accepted. Anything malformed means no close-ups, never an error:
- * the portrait still works from the photos alone.
- */
-function parseCloseUps(raw: unknown, photoCount: number, userId: string): (string | null)[] {
-  const none = new Array<string | null>(photoCount).fill(null)
-  if (!Array.isArray(raw) || raw.length !== photoCount) return none
-  const own = (key: unknown): key is string =>
-    typeof key === 'string' && key.startsWith('temp/') && key.includes(`/${userId}/`) && !key.includes('..')
-  return raw.every((key) => key === null || own(key)) ? (raw as (string | null)[]) : none
-}
-
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
@@ -79,13 +66,11 @@ export async function POST(req: NextRequest) {
     let petCount: number = 0
     let clothingMode: ClothingMode = 'preserve'
     let rawCast: unknown = null
-    let rawCloseUps: unknown = null
 
     if (contentType.includes('application/json')) {
       const body = await req.json()
       images = Array.isArray(body?.images) ? body.images.slice(0, 8) : []
       rawCast = body?.cast ?? null
-      rawCloseUps = body?.closeUps ?? null
       requestedAspectRatio = body?.aspectRatio || requestedAspectRatio
       themeId = body?.themeId || (body?.backgroundStyle ? legacyBackgroundToThemeMap[body.backgroundStyle] : themeId)
       personCount = typeof body?.personCount === 'number' && body.personCount > 0 ? body.personCount : images.length
@@ -198,20 +183,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Face close-ups go after the photos, in photo order. One that fails to arrive is skipped, not fatal.
-    const closeUpUrls: string[] = []
-    const closeUps = await Promise.all(
-      parseCloseUps(rawCloseUps, uploadedUrls.length, user.id).map(async (key) => {
-        if (!key) return null
-        try {
-          return await toFal(key)
-        } catch (e) {
-          console.warn('[family-portrait] skipped a face close-up:', e)
-          return null
-        }
-      })
-    )
-    for (const url of closeUps) if (url) closeUpUrls.push(url)
+    // A person small in their photo arrives as a closer view in place of the photo (lib/family-portrait/close-up),
+    // so every person is one image. A page opened before 29 Nov 2026 may still send close-ups as extras: they are
+    // ignored, never sent, since each image costs and the full photo already shows that person.
 
     // Who is in each photo: the list the customer confirmed in "Who's in it", from the photo check or filled in by
     // hand when the check failed, so no Gemini call is needed here. Only an older page sends none; then look now,
@@ -251,7 +225,6 @@ export async function POST(req: NextRequest) {
       clothingMode,
       imageCount: uploadedUrls.length,
       cast,
-      closeUps: closeUps.map(Boolean),
     })
     const render = renderSettings(personCount + petCount, aspectRatio)
 
@@ -264,7 +237,7 @@ export async function POST(req: NextRequest) {
       const result = await fal.subscribe(FAMILY_PORTRAIT_MODEL, {
         input: {
           prompt,
-          image_urls: [...uploadedUrls, ...closeUpUrls],
+          image_urls: uploadedUrls,
           num_images: 1,
           output_format: 'png',
           // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.

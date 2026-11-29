@@ -550,14 +550,18 @@ export default function FamilyPortraitClient({
       const cast = castFromCards(cards, looked)
       const photoFiles = cards.map((c) => c.file as File)
 
-      // Shrink, then upload three at a time; keys stay in card order so Image 1 is still the first card. A face
-      // that is small in its photo also gets a close-up, cut from the full-size photo, uploaded after the photos.
+      // Shrink, then upload three at a time; keys stay in card order so Image 1 is still the first card. Someone
+      // small in their photo is sent as a closer view instead, cut from the full-size photo: one image per person,
+      // never both (29 Nov 2026: every image sent costs, and the full photo showed nothing the crop doesn't).
       setUploadStatus("Preparing your photos...")
-      const ready = await Promise.all(photoFiles.map(prepareForUpload))
       const closeUpFiles = await Promise.all(
         cast.map((photo, i) => (photo.people[0]?.head ? cropCloseUp(photoFiles[i], photo.people[0].head) : null))
       )
-      const files = [...ready, ...closeUpFiles.filter((f): f is File => !!f)]
+      const files = await Promise.all(photoFiles.map((file, i) => closeUpFiles[i] ?? prepareForUpload(file)))
+      // The head box was measured on the full photo, so it doesn't fit the crop; a head-to-waist view needs none.
+      closeUpFiles.forEach((f, i) => {
+        if (f && cast[i].people[0]) delete cast[i].people[0].head
+      })
       const keys: string[] = new Array(files.length)
       let done = 0
       setUploadStatus(`Uploading your photos (0 of ${files.length})...`)
@@ -570,9 +574,7 @@ export default function FamilyPortraitClient({
           })
         )
       }
-      const uploadedKeys = keys.slice(0, ready.length)
-      let next = ready.length
-      const closeUps = closeUpFiles.map((f) => (f ? keys[next++] : null))
+      const uploadedKeys = keys
 
       setUploadStatus("Composing your family portrait (this may take 1-2 minutes)...")
       generating = true
@@ -582,7 +584,7 @@ export default function FamilyPortraitClient({
       const res = await fetch("/api/family-portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast, closeUps }),
+        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast }),
       })
 
       const contentType = res.headers.get("content-type") || ""

@@ -3,7 +3,8 @@
  * of their photo, and those are the faces customers reported as changed or blended with a relative (27 Nov 2026: in
  * an 8-person portrait the three sent as close selfies kept their faces, the five sent from further away did not).
  * So the photo check reports where each head is, the browser cuts a closer view of anyone small in their photo from
- * the original file (before the upload is shrunk), and it goes to the model next to the photo.
+ * the original file (before the upload is shrunk), and it goes to the model in place of the photo: one image per
+ * person, since every image sent costs and the full photo shows nothing more of them that the portrait uses.
  *
  * The closer view runs from the head to the waist, upright 3:4, never a tight face: GPT draws a head at the size it
  * fills in its reference, and with nothing below the chin it guesses the body. A family that sent only tight selfies

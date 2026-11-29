@@ -11,11 +11,6 @@ export interface PromptBuilderOptions {
   imageCount?: number
   /** Who is in each reference photo, as confirmed in "Who's in it". Null or missing gives generic photo lines. */
   cast?: CastPhoto[] | null
-  /**
-   * One flag per reference photo: true when a closer view (head to waist) of that photo's person is sent too. They
-   * follow the photos in the image list, in photo order (photos 1..N, then closer views as Image N+1, N+2…).
-   */
-  closeUps?: boolean[]
 }
 
 /**
@@ -64,6 +59,16 @@ function groundLine(children: boolean, pets: boolean, adults: boolean): string {
  * what make a group look like it stood together.
  */
 const ONE_LIGHT = " The same light falls on everyone, people and pets alike, from the same direction and in the same colour, with soft shadows where they touch or overlap."
+
+/**
+ * GPT Image pushes skin toward red and the whole picture warm, even when the look asks for true colours: a family's
+ * phone photos came back with skin a tenth redder against green and a seventh redder against blue (29 Nov 2026,
+ * "face changed"; the customer saw everyone turned red). Plain words for what a camera records: whites white, greys
+ * grey, each skin the tone of its own photo. Only for the looks that promise real colour; film and painting looks
+ * have their own colour on purpose.
+ */
+const TRUE_COLOUR =
+  "Colour: neutral white balance, as an unedited phone or camera records it: whites stay white and greys stay grey. Every person's skin keeps the exact tone of their own photo, changed only as much as this light really changes it, with no warm, orange, red or pink cast and no rosy or flushed cheeks they don't have."
 
 const DEFAULT_ARRANGEMENT ="They stand and sit close together in a simple group, taller people behind, children and older people in front"
 
@@ -157,17 +162,6 @@ function cradleLines(infants: number[], cast: CastPhoto[] | null | undefined): s
     .join("")
 }
 
-/**
- * One line per closer view, numbered after the photos: "Image 9: a closer view of the person in Image 2, head to
- * waist." Named by image number only, since two cards can share a role ("Daughter").
- */
-function closeUpLines(closeUps: boolean[] | undefined, imageCount: number): string[] {
-  const lines: string[] = []
-  closeUps?.slice(0, imageCount).forEach((has, i) => {
-    if (has) lines.push(`Image ${imageCount + lines.length + 1}: a closer view of the person in Image ${i + 1}, head to waist.`)
-  })
-  return lines
-}
 
 /**
  * Roles that make people siblings of each other: a family's children, or the customer's sisters and brothers. Not
@@ -279,7 +273,6 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
     adults && (children || petCount > 0)
       ? "One camera at the height of their faces frames the whole group as it rests, close enough that every face is large and clear, never a distant shot."
       : "One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot."
-  const faces = closeUpLines(options.closeUps, imageCount)
   const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
   const clothes =
     clothingMode === "restyle" && theme.outfit ? theme.outfit : "Everyone wears the clothes from their own photo."
@@ -291,19 +284,19 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
     : ""
   const lookAlike =
     personCount >= 2
-      ? ` These are relatives and some look alike: each face belongs to one image number${faces.length ? " and its closer view" : ""}.${alike} Never blend two people's features or give anyone another person's face.`
+      ? ` These are relatives and some look alike: each face belongs to one image number.${alike} Never blend two people's features or give anyone another person's face.`
       : ""
 
   return `Create one new picture of this family together, ${theme.environment}. It should look like ${LOOKS[theme.look]}
 
 Reference photos, used only to know what each person looks like:
-${[...lines, ...faces].join("\n")}
-${named ? `Include only the people and pets named above${faces.length ? ", each once: a closer view is the same person as its photo, not someone extra" : ""}. ` : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies${faces.length ? " or closer views" : ""}; do not paste faces, heads or cut-outs from them.${lookAlike}
+${lines.join("\n")}
+${named ? "Include only the people and pets named above. " : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies; do not paste faces, heads or cut-outs from them.${lookAlike}
 
-The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies: a child's head is smaller than an adult's, and no head is drawn at the size it fills in a selfie or closer view.${groundLine(children, petCount > 0, adults)}${cradled} Pose everyone${infants.length ? " else" : ""} fresh and relaxed, faces turned toward the camera, not tilted as in a selfie. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
-Light: ${theme.lighting}${ONE_LIGHT}
+The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies: a child's head is smaller than an adult's, and no head is drawn at the size it fills in a selfie.${groundLine(children, petCount > 0, adults)}${cradled} Pose everyone${infants.length ? " else" : ""} fresh and relaxed, faces turned toward the camera, not tilted as in a selfie. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+Light: ${theme.lighting}${ONE_LIGHT}${theme.look === "phone" || theme.look === "pro" ? `\n${TRUE_COLOUR}` : ""}
 Clothes: ${clothes}
 
-Keep each person's exact likeness${faces.length ? ", taking the face from their closer view where there is one" : ""}: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
+Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
 One single picture, not a collage. No text or watermark.`
 }
