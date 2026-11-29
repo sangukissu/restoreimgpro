@@ -33,7 +33,39 @@ const LOOKS: Record<PortraitLook, string> = {
   painting: "a hand-painted oil portrait on canvas, with visible brushwork and every face painted as a faithful likeness.",
 }
 
-const DEFAULT_ARRANGEMENT = "They stand and sit close together in a simple group, taller people behind, children and older people in front"
+/**
+ * Whether the check saw a child or a baby. Its labels start "a child" or "a baby"; roles can't say it, since a
+ * Daughter can be forty.
+ */
+const isChild = (person: CastPerson) => person.infant === true || person.role === "Baby" || /^an? (child|baby)\b/i.test(person.who)
+
+/**
+ * Where bodies really are. Framed close with everyone standing, GPT had one way to show a child's and a dog's face:
+ * float them up to the adults' chests (28 Nov 2026: a girl and a dog hovering at shoulder height on a beach, a dog
+ * at Dad's chest in the studio with nothing under it, "looks fake"). A real family brings its faces together by
+ * coming down: adults kneel or sit, children lean in or sit on a lap, pets sit on the ground or a lap. A pet's pose
+ * is left alone on purpose: like a baby's, its face is only known from one angle.
+ */
+function groundLine(children: boolean, pets: boolean, adults: boolean): string {
+  const facts = [
+    children ? "a standing child's head comes only to an adult's chest or lower" : "",
+    pets ? "a pet on the ground stays near an adult's knees" : "",
+  ].filter(Boolean)
+  const level =
+    adults && facts.length
+      ? ` Bodies keep their real heights: ${facts.join(", and ")}. So the adults come down to their level, kneeling, sitting back on their heels or sitting, or bring them up onto a hip, a lap or a seat${children ? "; the children stand or sit close against them" : ""}${pets ? "; each pet sits or stands on the ground in front or lies on a lap, with a hand on it" : ""}. Arms go around each other and hands rest on shoulders.`
+      : ""
+  return `${level} Nobody floats or is lifted into the picture: everyone rests on the ground, a seat, a lap or someone's arms.`
+}
+
+/**
+ * Faces keep the light of the photo they came from unless told otherwise: on a sunset beach, a family lit evenly from
+ * the front in neutral studio white, like faces pasted on a postcard (28 Nov 2026). Shadows where people touch are
+ * what make a group look like it stood together.
+ */
+const ONE_LIGHT = " The same light falls on everyone, people and pets alike, from the same direction and in the same colour, with soft shadows where they touch or overlap."
+
+const DEFAULT_ARRANGEMENT ="They stand and sit close together in a simple group, taller people behind, children and older people in front"
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -59,6 +91,7 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
   const lines: string[] = []
   let sunglasses = false
   let headOnly = false
+  const infants: number[] = []
   for (let i = 0; i < imageCount; i++) {
     const photo = usable?.[i]
     const parts: string[] = []
@@ -69,7 +102,9 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
         if (earlier) parts.push(person.role ? `${person.role} again, the same person as in Image ${earlier}` : `the same person as in Image ${earlier}`)
         else {
           // A selfie says nothing about height or build: say so, or GPT keeps the selfie's head size and guesses a body.
-          const tight = person.head ? onlyHeadAndShoulders(person.head) : false
+          // Not for a young baby, who is cradled, not given a height.
+          if (person.infant) infants.push(i + 1)
+          const tight = person.head && !person.infant ? onlyHeadAndShoulders(person.head) : false
           if (tight) headOnly = true
           parts.push(tight ? `${personLabel(person)} (photo shows only the head and shoulders)` : personLabel(person))
           firstSeen.set(key, i + 1)
@@ -87,7 +122,39 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
     else lines.push(`Image ${i + 1}${ordered ? ", left to right" : " shows"}: ${parts.join("; ")}.`)
   }
 
-  return { lines, sunglasses, headOnly, named: peopleAgree }
+  return { lines, sunglasses, headOnly, named: peopleAgree, infants: peopleAgree ? infants : [] }
+}
+
+/**
+ * Adults who may cradle a newborn, most likely first. Only the customer's roles say who is an adult: Daughter, Son,
+ * Sister and Brother can be children themselves, and a Friend holding the baby reads oddly in a family portrait.
+ */
+const HOLDER_ORDER: PersonRole[] = ["Mom", "Dad", "Grandma", "Grandpa", "Aunt", "Uncle", "Partner"]
+
+/**
+ * Who cradles each young baby, in `infants` order: a different adult for each (twins go to Mom and Dad), then
+ * "one of the adults" / "another adult" once the labelled adults run out or nobody is labelled.
+ */
+function infantHolders(cast: CastPhoto[] | null | undefined, count: number): string[] {
+  const roles = new Set((cast ?? []).flatMap((photo) => photo.people.map((p) => p.role)).filter(Boolean) as PersonRole[])
+  const adults = HOLDER_ORDER.filter((role) => roles.has(role))
+  return Array.from({ length: count }, (_, k) => adults[k] ?? (k === 0 ? "one of the adults" : "another adult"))
+}
+
+/**
+ * A baby too young to hold up their own head can't be posed: GPT props them upright facing the camera and, with only
+ * a side view or closed eyes to go on, invents the rest of the face (28 Nov 2026: a sleeping newborn came back awake
+ * and laughing, "looks fake"). So an adult cradles them the way they lie in their own photo, and their face keeps that
+ * photo's angle and expression.
+ */
+function cradleLines(infants: number[], cast: CastPhoto[] | null | undefined): string {
+  const holders = infantHolders(cast, infants.length)
+  return infants
+    .map(
+      (image, k) =>
+        ` The baby from Image ${image} is too young to sit up or hold up their own head, so ${holders[k]} cradles them in both arms, lying the way they lie in Image ${image}, head supported in the crook of an elbow, never sitting or standing on their own. The baby's face keeps the same side and angle toward the camera as in Image ${image}, with the same expression and eyes (closed if they are asleep there). Whoever holds the baby holds nothing else.`,
+    )
+    .join("")
 }
 
 /**
@@ -202,7 +269,16 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const imageCount =
     typeof options.imageCount === "number" && options.imageCount > 0 ? Math.floor(options.imageCount) : personCount + petCount
 
-  const { lines, sunglasses, headOnly, named } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const { lines, sunglasses, headOnly, named, infants } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const cradled = cradleLines(infants, options.cast)
+  const people = named ? (options.cast ?? []).flatMap((photo) => photo.people) : []
+  const children = people.some(isChild)
+  const adults = !named || people.some((person) => !isChild(person))
+  // With children or pets the adults come down to them, so the frame follows the group instead of the adults' waists.
+  const framing =
+    adults && (children || petCount > 0)
+      ? "One camera at the height of their faces frames the whole group as it rests, close enough that every face is large and clear, never a distant shot."
+      : "One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot."
   const faces = closeUpLines(options.closeUps, imageCount)
   const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
   const clothes =
@@ -222,10 +298,10 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
 
 Reference photos, used only to know what each person looks like:
 ${[...lines, ...faces].join("\n")}
-${named ? `Include only the people and pets named above${faces.length ? ", each once: a closer view is the same person as its photo, not someone extra" : ""}. ` : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose. Many are close phone selfies${faces.length ? " or closer views" : ""}; do not paste faces, heads or cut-outs from them.${lookAlike}
+${named ? `Include only the people and pets named above${faces.length ? ", each once: a closer view is the same person as its photo, not someone extra" : ""}. ` : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies${faces.length ? " or closer views" : ""}; do not paste faces, heads or cut-outs from them.${lookAlike}
 
-The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot. Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies: a child's head is smaller than an adult's, and no head is drawn at the size it fills in a selfie or closer view. Pose everyone fresh: upright and relaxed, heads straight and turned toward the camera. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
-Light: ${theme.lighting}
+The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies: a child's head is smaller than an adult's, and no head is drawn at the size it fills in a selfie or closer view.${groundLine(children, petCount > 0, adults)}${cradled} Pose everyone${infants.length ? " else" : ""} fresh and relaxed, faces turned toward the camera, not tilted as in a selfie. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+Light: ${theme.lighting}${ONE_LIGHT}
 Clothes: ${clothes}
 
 Keep each person's exact likeness${faces.length ? ", taking the face from their closer view where there is one" : ""}: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.

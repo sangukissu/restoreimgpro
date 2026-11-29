@@ -22,7 +22,7 @@ Last checked: 2026-11-21.
 
 ## December
 
-7. **About 5 Dec (Claude): check the family portrait fix of 28 Nov.** Compare "face changed" and head-size reports on portraits of 5 or more people and pets made after 28 Nov with the ones before (from 14 to 27 Nov, 21 of 24 ratings were thumbs-down). Look at the results too: siblings' faces, head sizes, and which photos got a closer view.
+7. **About 5 Dec (Claude): check the family portrait fix of 28 Nov.** Compare "face changed" and head-size reports on portraits of 5 or more people and pets made after 28 Nov with the ones before (from 14 to 27 Nov, 21 of 24 ratings were thumbs-down). Look at the results too: siblings' faces, head sizes, and which photos got a closer view. Since 29 Nov, also check that babies are cradled, nobody floats, and pets sit on the ground or a lap.
 8. **Every Monday until mid-January (you):** in Search Console, open Performance, add a Page filter `ai-photo-animation`, and compare the last 28 days with the previous period. Expect movement in 2–6 weeks.
 9. **Optional (you):** Pinterest pins, only if you'll keep posting into 2027. Pinterest is search-driven, so it works without followers, but it's slow. Skip the Facebook page: with no followers it gets almost no reach. Captions are in [christmas-2026-emails.md](christmas-2026-emails.md).
 10. **25 Dec (you):** archive the Christmas Pack in Dodo. Pricing on the site drops it by itself after 24 Dec 11:59 pm Pacific.

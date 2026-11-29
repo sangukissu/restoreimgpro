@@ -53,6 +53,13 @@ export interface CastPerson {
    * faces: an aunt and a grandmother with the same glasses and short dark hair. The prompt names them together.
    */
   looksLike?: number[]
+  /**
+   * The check sees a baby too young to sit up or hold up their own head. The prompt has an adult cradle them the way
+   * they lie in their photo instead of posing them upright facing the camera, which propped a sleeping newborn up
+   * between her parents and invented her open eyes and a laugh (28 Nov 2026, "looks fake"). The role "Baby" alone
+   * doesn't decide it: customers give it to toddlers too.
+   */
+  infant?: boolean
 }
 
 export interface CastPhoto {
@@ -155,6 +162,7 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
           ? [...new Set<number>(p.looksLike.map(Number))].filter((n) => Number.isInteger(n) && n >= 1 && n <= photoCount && n !== photoIndex + 1).slice(0, 3)
           : []
         if (alike.length) person.looksLike = alike
+        if (p?.infant === true) person.infant = true
         return person
       })
       // A person needs an id and something to call them by: the check's label, a role, or "added by hand".

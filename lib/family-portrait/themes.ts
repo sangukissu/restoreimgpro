@@ -142,7 +142,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in front of a plain dark-grey studio backdrop",
     outfit: "Formal clothes: dark suits with ties for men and boys, simple dark evening dresses or trouser suits for women and girls.",
     lighting: STUDIO_LIGHT,
-    compositionHint: "Adults stand behind; children and older people sit or stand in front",
+    compositionHint: "Adults behind; children and older people in front",
     look: "pro",
   },
   {
@@ -210,7 +210,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "on a park path in autumn, with orange and yellow trees and fallen leaves",
     outfit: "Autumn coats, jumpers and scarves in mustard, green and camel, with boots.",
     lighting: "late-afternoon sun low behind the trees.",
-    compositionHint: "They stand close together on the path",
+    compositionHint: "They gather close together on the path",
     look: "phone",
   },
   {
@@ -222,8 +222,8 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     defaultClothingMode: "restyle",
     environment: "on a sandy beach at sunset, with small waves behind them",
     outfit: "Light white and beige linen clothes, barefoot.",
-    lighting: "the low sun behind them, with soft light on their faces.",
-    compositionHint: "They stand close together on the sand with arms around each other's shoulders",
+    lighting: "the low sun behind them: warm light along their hair and shoulders, their faces in soft, even shade, and the bright sky a little washed out, the way a phone exposes for faces at sunset.",
+    compositionHint: "They gather close together on the sand, arms around each other",
     look: "phone",
   },
   {
@@ -249,7 +249,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in a field of tall pale grass with trees in the distance",
     outfit: "Loose, earthy clothes in rust, ivory, olive and brown, with no hats.",
     lighting: "soft golden daylight.",
-    compositionHint: "They stand close together in the grass",
+    compositionHint: "They gather close together in the grass",
     look: "phone",
   },
   {
@@ -275,7 +275,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "on a quiet city sidewalk lined with old brick buildings",
     outfit: "Smart-casual city clothes.",
     lighting: "soft daylight on an overcast day.",
-    compositionHint: "They stand together on the sidewalk",
+    compositionHint: "They gather close together on the sidewalk",
     look: "phone",
   },
   {
@@ -288,7 +288,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "at a roadside viewpoint, with desert mountains and a parked vintage convertible behind them",
     outfit: "Casual travel clothes in earth tones.",
     lighting: "clear late-morning daylight.",
-    compositionHint: "They stand together in front of the parked car",
+    compositionHint: "They gather close together in front of the parked car",
     look: "phone",
   },
   {
@@ -342,7 +342,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in front of a cream studio backdrop, with a small lit Christmas tree and a few presents to one side",
     outfit: "Smart holiday clothes in deep green, burgundy, cream and charcoal.",
     lighting: STUDIO_LIGHT,
-    compositionHint: "Adults stand behind; children and older people sit or stand in front",
+    compositionHint: "Adults behind; children and older people in front",
     look: "pro",
   },
   {
@@ -355,7 +355,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "at a Christmas tree farm on a cold afternoon, with rows of fir trees, frost on the ground and a freshly cut tree beside them",
     outfit: "Flannel shirts, quilted vests, wool coats, jeans and boots.",
     lighting: "low winter sun behind the trees.",
-    compositionHint: "They stand close together between the rows of trees",
+    compositionHint: "They gather close together between the rows of trees",
     look: "phone",
   },
   {
@@ -368,7 +368,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in a snowy park, with a snowman beside them and evergreen trees in the distance",
     outfit: "Winter coats in navy, burgundy and neutrals, with scarves and hats kept off the face.",
     lighting: "soft overcast winter daylight.",
-    compositionHint: "They stand close together next to the snowman",
+    compositionHint: "They gather close together next to the snowman",
     look: "phone",
   },
   // ── End of Christmas ──
@@ -382,7 +382,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in front of a plain black backdrop",
     outfit: "Simple black and charcoal tops.",
     lighting: "one large soft light from the side, with deep shadows on the other side.",
-    compositionHint: "They stand in a close group, heads near each other",
+    compositionHint: "They are in a close group, heads near each other",
     look: "mono",
   },
   {
