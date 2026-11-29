@@ -4,14 +4,28 @@ import { copyR2Object, deleteR2Object, getR2SignedUrl } from "@/lib/r2"
 
 export const RESTORATION_MODEL = "openai/gpt-image-2.6/sunburst/edit" as const
 
-export const RESTORATION_PROMPT =
-  "Restore this damaged or aged photograph to its original quality while maintaining complete faithfulness to the original context and historical authenticity. Remove all physical damage including scratches, tears, creases, dust spots, stains, and missing sections. target and eradicate all persistent, shiny fold artifacts, scanner glare, and deep emulsion cracks, fully reconstructing the underlying visual details. Repair fading and discoloration by restoring original colors and tones without over-saturation. Fully colorize the image, converting black-and-white or sepia originals into vibrant, lifelike, and historically accurate full color. Enhance clarity and sharpness by reconstructing blurry details into accurate physical details based on surrounding context. Apply natural lighting correction with proper shadows and highlights. Add authentic surface textures including natural skin pores, fabric properties, and material accuracy where damaged areas need reconstruction. Preserve all original composition, poses, expressions, and historical characteristics. Use proper depth of field and realistic color grading that matches the original time period. Output should appear as a clean, well-preserved version of the original photograph with all damage repaired and quality improved while remaining completely true to the source image at maximum resolution. The identity of person to be kept intact wihtout modifications. 8K resolution, ultra-high definition, UHD, HDR, razor-sharp focus, tack-sharp details, extreme micro-detailing, highly intricate surface textures, hyper-realistic, pristine image quality, flawless photographic execution. Stop at the point where you think it might change her identity because exact identity preservation is important."
+/*
+ * Identity first (29 Nov 2026). The old prompt, written for the previous model, asked for "8K, razor-sharp,
+ * hyper-realistic", "natural skin pores" and "reconstructing blurry details". GPT Image can only obey that on a
+ * small, blurry or glare-covered face by drawing a new one: three restores were rated "face changed" (three people
+ * on a harbour, faces about 60 px tall; an over-sharpened sepia scan; a face under full glare). Large clear faces
+ * were always kept. So a face is brought out only as far as the photo shows it, and a missing part is rebuilt
+ * from the same face. Every photo here has a person or a pet in it. Each colour mode is a whole sentence of its own.
+ */
+const RESTORATION_PROMPT_START =
+  "Restore this photograph so it looks like the same photo after careful professional conservation, not a new picture. Every person and animal in it stays exactly who they are. For people, keep the shape of the head, jaw, cheeks and chin, the width and fullness of the face, the eyes and the space between them, the nose, the mouth and smile, the teeth as they show, eyebrows, ears, skin tone, age, weight, wrinkles, moles, glasses and their frames, the hairline and hairstyle. For animals, keep the breed look, face shape, fur or feather pattern, markings and eye colour. Keep every pose, head angle, gaze, expression and hand as it is.\n\n" +
+  "Bring out each face only as far as the photo itself shows it. Where a face is small, blurry or faded, clean away the damage and noise and even out the tone, but leave the face as soft as the photo has it: a soft face that is still the same individual is right, a sharp face that is someone new is wrong. Where a tear, missing piece or glare takes away part of a face, rebuild only that part from the same face: mirror the visible eye, eyebrow, cheek or half of the mouth, with the same age, skin and light, so it joins the rest seamlessly and the face is still theirs. Fill torn or missing areas elsewhere in the photo to match what surrounds them.\n\n" +
+  "Remove scratches, dust, spots, stains, creases, tears, fold lines, emulsion cracks, scanner glare and sharpening halos. Keep the composition, crop, background, clothing and objects, and add nothing that is not in the photo. Sharpen hair, fur, clothing and background only as far as the photo shows them.\n\n"
 
-const PRESERVE_ORIGINAL_COLORS_RESTORATION_PROMPT =
-  RESTORATION_PROMPT.replace(
-    "Repair fading and discoloration by restoring original colors and tones without over-saturation. Fully colorize the image, converting black-and-white or sepia originals into vibrant, lifelike, and historically accurate full color.",
-    "Repair fading and discoloration while preserving the source photograph's existing color treatment and tonal palette without over-saturation. Do not colorize black-and-white, sepia, monochrome, or faded originals; keep their nostalgic color character while restoring damage, contrast, clarity, and natural detail.",
-  )
+const NEW_COLOUR_SENTENCE =
+  "Colourize black-and-white or sepia photos with natural, period-true colour, and fix fading and colour casts in colour photos. Hair, eye, skin and fur colour follow the light and dark tones the original shows."
+
+const ORIGINAL_COLOUR_SENTENCE =
+  "Keep the photo's own colour treatment: black-and-white stays black-and-white, sepia stays sepia, and a colour photo keeps its palette. Only fix fading, colour casts and contrast."
+
+export const RESTORATION_PROMPT = RESTORATION_PROMPT_START + NEW_COLOUR_SENTENCE
+
+const PRESERVE_ORIGINAL_COLORS_RESTORATION_PROMPT = RESTORATION_PROMPT_START + ORIGINAL_COLOUR_SENTENCE
 
 export function getWebhookBaseUrl(request: Request) {
   const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim()
