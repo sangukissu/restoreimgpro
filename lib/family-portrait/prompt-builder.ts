@@ -51,7 +51,7 @@ const isChild = (person: CastPerson) => person.infant === true || person.role ==
  */
 function groundLine(children: boolean, pets: boolean, adults: boolean, seatedOn: string | undefined): string {
   const facts = [
-    children ? "a standing child's head comes only to an adult's chest or lower" : "",
+    children ? "standing beside a standing adult, a school-age child's head reaches only the adult's chest and a toddler's only the adult's hip" : "",
     pets ? "a pet on the ground stays near an adult's knees" : "",
   ].filter(Boolean)
   const set = seatedOn
@@ -279,12 +279,13 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   // With children or pets the adults come down to them, so the frame follows the group instead of the adults' waists,
   // and shows what holds everyone up: cropped under the children's chins, nobody visibly sits on anything.
   const staged = adults && (children || petCount > 0)
-  // Close, cropped near the knees (the owner, 29 Nov 2026): seated, the laps and the little ones on them are in; standing,
-  // children in front show from the head to about the waist. Feet and floor fall below the frame either way.
+  // Cropped near the adults' knees (the owner, 29 Nov 2026). Seated, the camera can stay close: the laps and the little
+  // ones on them are in. Standing, a close camera cropped above the adults' waists and the children in front grew to
+  // their necks to fit in (beach test, 29 Nov 2026), so the camera steps back and the children keep their true height.
   const framing = staged
       ? theme.seatedOn
         ? "One camera stands close at the height of their faces and frames the group from just above the heads to about the adults' knees: the laps, and the little ones sitting on them, are in the picture, while the feet and the floor fall below the frame. Faces stay large, sharp and clear."
-        : "One camera stands close at the height of the adults' faces and frames the group from just above the heads to about the adults' knees: children standing in front are seen from the head to about the waist, and the feet and the ground fall below the frame. Faces stay large, sharp and clear."
+        : "One camera stands a few steps back, at about the adults' chest height, and frames the group from just above the adults' heads to about their knees: the adults' hips and thighs are in the picture, and children standing in front are seen from the head to about the knee, at their true small height. Faces stay sharp and clear."
       : "One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot."
   const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
   // Said firmly: GPT Image 2.6 Flare kept every photo's own clothes when the outfit was only named (29 Nov 2026).
