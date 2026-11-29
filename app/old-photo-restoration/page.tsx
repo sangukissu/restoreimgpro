@@ -8,6 +8,7 @@ import { RestorationGuide } from "@/components/old-photo-restoration/Restoration
 import { Benefits } from "@/components/landing/Benefits"
 import { PhotoAnimation } from "@/components/landing/PhotoAnimation"
 import { Pricing } from "@/components/landing/Pricing"
+import { CustomerReviews } from "@/components/landing/CustomerReviews"
 import { Comparison } from "@/components/old-photo-restoration/Comparison"
 import { FAQ } from "@/components/old-photo-restoration/FAQ"
 import { CTA } from "@/components/landing/CTA"
@@ -135,6 +136,7 @@ export default function OldPhotoRestorationPage() {
         {/* 7. Photo Animation Feature */}
         <PhotoAnimation />
         {/* 8. Pricing */}
+        <CustomerReviews />
         <Pricing />
         {/* 9. Competitor Comparison */}
         <Comparison />

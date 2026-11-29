@@ -11,6 +11,7 @@ import { FamilyPortrait } from '@/components/landing/FamilyPortrait';
 import { WhyUs } from '@/components/landing/WhyUs';
 import { Benefits } from '@/components/landing/Benefits';
 import { Pricing } from '@/components/landing/Pricing';
+import { CustomerReviews } from '@/components/landing/CustomerReviews'
 import { FAQ } from '@/components/landing/FAQ';
 import { HOME_FAQS } from '@/lib/home-faqs';
 import { Footer } from '@/components/landing/Footer';
@@ -99,6 +100,7 @@ export default function Page() {
         <PhotoAnimation />
         <WhyUs />
         <Benefits />
+        <CustomerReviews />
         <Pricing />
         <FAQ />
         <CTA />

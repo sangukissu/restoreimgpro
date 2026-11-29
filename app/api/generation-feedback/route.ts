@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { copyR2Object } from "@/lib/r2"
+import { claimThumbsUpAsk } from "@/lib/reviews-server"
 import {
   FEEDBACK_REASONS,
   MAX_FEEDBACK_NOTE_LENGTH,
@@ -102,5 +103,14 @@ export async function POST(request: NextRequest) {
     await keepCopyForReview(data as string, result[source.column])
   }
 
-  return NextResponse.json({ ok: true })
+  // A thumbs up is the happiest moment to ask for a review: the answer says whether to open the review box.
+  let reviewAsk = false
+  if (verdict === "like") {
+    reviewAsk = await claimThumbsUpAsk(user.id).catch((err) => {
+      console.error("[generation-feedback] review ask check failed", err)
+      return false
+    })
+  }
+
+  return NextResponse.json({ ok: true, reviewAsk })
 }

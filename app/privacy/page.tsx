@@ -232,6 +232,13 @@ export default function PrivacyPage() {
                         private copy for 30 days and then delete it
                       </li>
                       <li>
+                        <strong>Reviews:</strong> if you write a review, we keep it with the name and
+                        country you give. It appears on our website only if you tick that we may show
+                        it, with your name only if you tick that too, and only after we&apos;ve read it.
+                        We may fix spelling mistakes but never change what you said. It is deleted with
+                        your account, and you can ask us to remove it at any time
+                      </li>
+                      <li>
                         <strong>Support access:</strong> our support staff can open your photos and
                         results when helping with your account or a problem with a result. Every
                         time they do, it is recorded in an internal log

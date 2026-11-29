@@ -10,6 +10,7 @@ import { PetFamilyPortraits } from "@/components/ai-family-portrait/pet-family-p
 import FamilyPortraitUseCases from "@/components/ai-family-portrait/features"
 import FamilyPortraitFAQ from "@/components/ai-family-portrait/faq"
 import { Pricing } from "@/components/landing/Pricing"
+import { CustomerReviews } from "@/components/landing/CustomerReviews"
 import { ProductCrossSell } from "@/components/seo/product-cross-sell"
 import { FamilyPortraitFinalCTA } from "@/components/ai-family-portrait/final-cta"
 import { SeasonalNote } from "@/components/site/seasonal-note"
@@ -151,6 +152,7 @@ export default function Page() {
         {/* 5. Why choose BringBack */}
         <FamilyPortraitUseCases />
         {/* 6. Pricing */}
+        <CustomerReviews />
         <Pricing />
         {/* 7. FAQ */}
         <FamilyPortraitFAQ />

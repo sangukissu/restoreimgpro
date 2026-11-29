@@ -3,6 +3,7 @@ import Script from "next/script"
 import { Navbar } from "@/components/landing/Navbar"
 import { Footer } from "@/components/landing/Footer"
 import { Pricing } from "@/components/landing/Pricing"
+import { CustomerReviews } from "@/components/landing/CustomerReviews"
 import { FeatureDirectory } from "@/components/landing/FeatureDirectory"
 import { Comparison } from "@/components/landing/Comparison"
 import { FAQ } from "@/components/landing/FAQ"
@@ -76,6 +77,7 @@ export default function PricingPage() {
 
         <Pricing />
         <FeatureDirectory />
+        <CustomerReviews />
         <Guarantees />
         <Comparison />
         <FAQ />

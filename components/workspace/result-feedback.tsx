@@ -1,9 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Check, ThumbsDown, ThumbsUp } from "lucide-react"
 import { FOCUS } from "@/components/workspace/kit"
+import { ReviewForm } from "@/components/reviews/review-form"
 import { trackEvent } from "@/lib/analytics"
+import { NOTIFICATIONS_REFRESH_EVENT } from "@/lib/notifications/shared"
+import { REVIEW_INVITE_BODY, REVIEW_INVITE_TITLE } from "@/lib/reviews"
 import {
   FEEDBACK_REASONS,
   MAX_FEEDBACK_NOTE_LENGTH,
@@ -27,6 +30,12 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
   const [shareForReview, setShareForReview] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState("")
+  const [reviewOpen, setReviewOpen] = useState(false)
+
+  // A new finished result can be the one that earns the review message: let the inbox look again.
+  useEffect(() => {
+    if (generationId) window.dispatchEvent(new Event(NOTIFICATIONS_REFRESH_EVENT))
+  }, [generationId])
 
   if (!generationId) return null
 
@@ -37,6 +46,7 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
       body: JSON.stringify({ tool, generationId, ...payload }),
     })
     if (!response.ok) throw new Error("Could not save feedback")
+    return (await response.json().catch(() => ({}))) as { reviewAsk?: boolean }
   }
 
   const vote = (next: Verdict) => {
@@ -44,10 +54,18 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
     setVerdict(next)
     setError("")
     setStage(next === "like" ? "done" : "reasons")
+    if (next !== "like") setReviewOpen(false)
     trackEvent("result_feedback", { tool, verdict: next })
-    send({ verdict: next }).catch(() => {
-      // The tap is a bonus signal; the reason form still works if this one failed.
-    })
+    send({ verdict: next })
+      .then((result) => {
+        if (next === "like" && result?.reviewAsk) {
+          setReviewOpen(true)
+          trackEvent("review_asked", { source: "thumbs_up", tool })
+        }
+      })
+      .catch(() => {
+        // The tap is a bonus signal; the reason form still works if this one failed.
+      })
   }
 
   const noteRequired = reason === OTHER_REASON
@@ -106,6 +124,15 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
           {thumb("dislike", "It didn't work", ThumbsDown)}
         </div>
       </div>
+
+      {reviewOpen && verdict === "like" ? (
+        <div className="pb-2.5 pt-1">
+          <p className="!mb-2.5 !text-[13px] !leading-[1.45] !text-ink-5">
+            {REVIEW_INVITE_TITLE} {REVIEW_INVITE_BODY}
+          </p>
+          <ReviewForm source="thumbs_up" onDismiss={() => setReviewOpen(false)} />
+        </div>
+      ) : null}
 
       {stage === "done" && verdict === "dislike" ? (
         <p className="pb-1.5 !text-[13px] !leading-[1.45] !text-ink-5">

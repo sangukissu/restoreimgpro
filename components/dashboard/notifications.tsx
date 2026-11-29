@@ -5,6 +5,7 @@ import { ArrowLeft, Bell, Send } from "lucide-react"
 import { CreditsChip, NotificationBody, OriginAvatar } from "@/components/notifications/NotificationBody"
 import {
   MAX_REPLY_LENGTH,
+  NOTIFICATIONS_REFRESH_EVENT,
   SENDER_NAME,
   canReply,
   originOf,
@@ -54,8 +55,13 @@ export function NotificationsProvider({ children, enabled = true }: { children: 
   useEffect(() => {
     refresh()
     const onVisible = () => document.visibilityState === "visible" && refresh()
+    const onRefresh = () => refresh()
     document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefresh)
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible)
+      window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefresh)
+    }
   }, [refresh])
 
   const show = useCallback((id: string) => {

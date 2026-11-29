@@ -11,6 +11,9 @@
 
 export type NotificationKind = "message" | "account" | "announcement"
 
+/** Fired in the browser when something may have created a notification (a new finished result), so the inbox looks again. */
+export const NOTIFICATIONS_REFRESH_EVENT = "bringback:notifications-refresh"
+
 /** A frozen copy of what the customer reported, shown as "You told us: ..." in the notification. */
 export type ReportSnapshot = {
   kind: "result" | "help" | "job"
