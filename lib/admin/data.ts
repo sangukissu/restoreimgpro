@@ -20,7 +20,7 @@ import type {
   QueueRow,
   WebhookRow,
 } from "./types"
-import { deletedLabel } from "./types"
+import { deletedLabel, type RetentionRun } from "./types"
 import { groupQuery, type GroupKey } from "./segments"
 
 export const PAGE_SIZE = 25
@@ -79,6 +79,23 @@ export const getOverview = cache(async (): Promise<Overview> => {
 // ---------------------------------------------------------------------------
 // Today
 // ---------------------------------------------------------------------------
+
+/**
+ * The media cleanup's latest nightly report (lib/media-retention-cleanup writes one to the audit log after every
+ * run), so the Today page shows whether it ran and what it counted, without digging through the log.
+ */
+export async function getLatestRetentionRun(): Promise<RetentionRun | null> {
+  const { data, error } = await supabaseAdmin
+    .from("admin_audit_log")
+    .select("created_at, details")
+    .eq("actor_email", "system:media-retention")
+    .eq("action", "retention.run")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) fail("admin_audit_log", error)
+  return data ? { at: data.created_at as string, report: (data.details ?? {}) as RetentionRun["report"] } : null
+}
 
 export async function countQueue() {
   const { count, error } = await supabaseAdmin.from("admin_queue").select("ref", { head: true, count: "exact" })

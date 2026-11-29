@@ -31,6 +31,7 @@ import {
   type PaymentRow,
   type QueueKind,
   type QueueRow,
+  type RetentionRun,
   deletedLabel,
 } from "@/lib/admin/types"
 import { FEEDBACK_REASONS, FEEDBACK_TOOL_LABELS, HELP_TOPICS, feedbackOptionLabel, isFeedbackTool } from "@/lib/product-feedback"
@@ -102,7 +103,78 @@ function Numbers({ o }: { o: Overview }) {
   )
 }
 
-export function TodayView({ queue, users, overview, now }: { queue: Paged<QueueRow>; users: Users; overview: Overview; now: number }) {
+/** The cleanup runs at 00:00 UTC; a report older than this means a night was missed. */
+const CLEANUP_LATE_MS = 36 * 3_600_000
+
+/**
+ * Media cleanup: whether last night's run happened and what it counted or deleted, and how to switch deleting on.
+ * Until MEDIA_CLEANUP=on it only counts (lib/media-retention-cleanup).
+ */
+function MediaCleanup({ run, cleanupOn, now }: { run: RetentionRun | null; cleanupOn: boolean; now: number }) {
+  const r = run?.report
+  const late = !run || now - Date.parse(run.at) > CLEANUP_LATE_MS
+  const counting = r?.mode !== "delete"
+  const errors = r?.errors ?? []
+  const tone: Tone = late || errors.length ? "bad" : counting ? "warn" : "good"
+  const state = !run ? "Hasn't run yet" : late ? `Hasn't run since ${timeAgo(run.at, now)}` : counting ? "Counting only, nothing deleted" : "Deleting"
+  const n = (v: number | undefined) => (v ?? 0).toLocaleString()
+  const lines = r
+    ? [
+        counting
+          ? `Would delete the uploads of ${plural(r.uploads?.rows ?? 0, "job")} older than 30 days (${plural(r.uploads?.files ?? 0, "file")})`
+          : `Deleted the uploads of ${plural(r.uploads?.rows ?? 0, "job")} older than 30 days (${plural(r.uploads?.files ?? 0, "file")})${r.uploads?.orphansDeleted ? `, plus ${n(r.uploads.orphansDeleted)} stray uploads` : ""}`,
+        counting ? `${n(r.warnings?.due)} inactive accounts to warn by email` : `${n(r.warnings?.sent)} warning emails sent`,
+        counting ? `${n(r.expired?.due)} inactive accounts to clear` : `${n(r.expired?.deleted)} inactive accounts cleared`,
+      ]
+    : []
+  return (
+    <Plate className="space-y-2 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-medium text-ink">Media cleanup</span>
+        {run ? <span className="text-[13px] tabular-nums text-ink-6">Last run {timeAgo(run.at, now)}</span> : null}
+      </div>
+      <div className="flex items-center gap-1.5 text-[13.5px] text-ink-4">
+        <Dot tone={tone} />
+        {state}
+      </div>
+      {lines.length > 0 && (
+        <ul className="space-y-0.5 text-[13.5px] leading-5 text-ink-5">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+      {errors.length > 0 && <div className="text-[13px] leading-5 text-red-600 dark:text-red-400">{plural(errors.length, "error")}: {errors[0]}</div>}
+      {r?.stoppedEarly && <div className="text-[13px] leading-5 text-ink-6">Ran out of time; the rest is picked up the next night.</div>}
+      {counting && (
+        <div className="text-[13px] leading-5 text-ink-6">
+          {cleanupOn
+            ? "Switched on: deleting starts at the next nightly run (00:00 UTC)."
+            : "Happy with the count? In Cloudflare, open the bringback Worker, Settings, Variables and Secrets, and add MEDIA_CLEANUP with the value on. Deleting starts at the next nightly run (00:00 UTC)."}
+        </div>
+      )}
+      <Link href="/admin/audit?filter=retention" className="inline-block text-[13px] text-ink-5 underline decoration-dashed underline-offset-4">
+        Every report
+      </Link>
+    </Plate>
+  )
+}
+
+export function TodayView({
+  queue,
+  users,
+  overview,
+  retention,
+  cleanupOn,
+  now,
+}: {
+  queue: Paged<QueueRow>
+  users: Users
+  overview: Overview
+  retention: RetentionRun | null
+  cleanupOn: boolean
+  now: number
+}) {
   return (
     <>
       <PageHead title="Today" aside={queue.total > 0 ? <span className="text-[14px] tabular-nums text-ink-6">{plural(queue.total, "thing")} to do</span> : undefined} />
@@ -136,6 +208,7 @@ export function TodayView({ queue, users, overview, now }: { queue: Paged<QueueR
       </Plate>
       <Pager basePath="/admin" params={{}} page={queue.page} totalPages={queue.totalPages} total={queue.total} pageSize={PAGE_SIZE} noun="to do" />
       <Numbers o={overview} />
+      <MediaCleanup run={retention} cleanupOn={cleanupOn} now={now} />
     </>
   )
 }

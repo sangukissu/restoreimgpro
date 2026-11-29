@@ -26,5 +26,8 @@
   "triggers": { "crons": ["0 0 * * *", "0 14 * * *"] },
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://bringback.pro"
-  }
+  },
+  // Keep variables added in the Cloudflare dashboard (MEDIA_CLEANUP=on) when deploying; without this, every
+  // deploy would reset them to the vars above.
+  "keep_vars": true
 }

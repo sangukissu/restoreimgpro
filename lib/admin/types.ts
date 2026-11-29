@@ -127,6 +127,19 @@ export type EmailLogRow = {
   created_at: string
 }
 
+/** One nightly media cleanup report, as lib/media-retention-cleanup records it. */
+export type RetentionRun = {
+  at: string
+  report: {
+    mode?: "report" | "delete"
+    uploads?: { rows?: number; files?: number; failures?: number; orphansDeleted?: number }
+    warnings?: { due?: number; sent?: number; failed?: number }
+    expired?: { due?: number; deleted?: number }
+    stoppedEarly?: boolean
+    errors?: string[]
+  }
+}
+
 export type AuditRow = {
   id: string
   actor_email: string
