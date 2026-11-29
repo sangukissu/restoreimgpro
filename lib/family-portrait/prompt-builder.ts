@@ -41,17 +41,23 @@ const isChild = (person: CastPerson) => person.infant === true || person.role ==
  * coming down: adults kneel or sit, children lean in or sit on a lap, pets sit on the ground or a lap. A pet's pose
  * is left alone on purpose: like a baby's, its face is only known from one angle. Coming down wasn't enough for a
  * family with six children: GPT lined five of them, aged one to seven, up at one head height under the adults'
- * chins, with nothing visible to sit on (29 Nov 2026), so ages now sit at different heights.
+ * chins, with nothing visible to sit on (29 Nov 2026), so ages now sit at different heights. Rules about heights
+ * still left GPT a close-up, and in a close-up there is no room for laps or a floor, so small children float beside
+ * the adults' faces whatever the words say (the owner, 29 Nov 2026). So the group is staged the way a family
+ * photographer sets it: a base to sit on, adults on it with the little ones on their laps, older children around
+ * them, and the camera far enough back to show the base. The set comes from the scene (theme.seatedOn): seated scenes
+ * sit on their own base, a bench in a studio or the sofa at home; standing scenes (beach, street, snow) have no
+ * base, so the adults stand at their true height and carry the little ones.
  */
-function groundLine(children: boolean, pets: boolean, adults: boolean): string {
+function groundLine(children: boolean, pets: boolean, adults: boolean, seatedOn: string | undefined): string {
   const facts = [
     children ? "a standing child's head comes only to an adult's chest or lower" : "",
     pets ? "a pet on the ground stays near an adult's knees" : "",
   ].filter(Boolean)
-  const level =
-    adults && facts.length
-      ? ` Bodies keep their real heights: ${facts.join(", and ")}. So the adults come down to their level, kneeling, sitting back on their heels or sitting, or bring them up onto a hip, a lap or a seat${children ? "; the children stand or sit close against them" : ""}${pets ? "; each pet sits or stands on the ground in front or lies on a lap, with a hand on it" : ""}.${children ? " Children of different ages are at different heights: a baby or toddler sits on an adult's lap or hip, older children kneel or stand, so heads never line up in one row." : ""} Arms go around each other and hands rest on shoulders.`
-      : ""
+  const set = seatedOn
+    ? `Set the group up the way a family photographer would, on ${seatedOn}: the adults sit on it${children ? ", with any babies and toddlers sitting on their laps; older children stand beside and behind them or sit in front, each at their own height, never all in one row" : ""}${pets ? "; each pet sits on the floor in front or lies on a lap, with a hand on it" : ""}.`
+    : `Set the group up the way a family photographer would on location: the adults stand at their true height${children ? ", carrying any babies and toddlers in their arms or on a hip; older children stand in front of and beside them at their own height, close against them, never lifted to the adults' height" : ""}${pets ? "; each pet stands or sits on the ground in front, with a hand on it" : ""}.`
+  const level = adults && facts.length ? ` ${set} Bodies keep their real heights: ${facts.join(", and ")}. Arms go around each other and hands rest on shoulders.` : ""
   return `${level} Nobody floats or is lifted into the picture: everyone rests on the ground, a seat, a lap or someone's arms.`
 }
 
@@ -272,13 +278,22 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const adults = !named || people.some((person) => !isChild(person))
   // With children or pets the adults come down to them, so the frame follows the group instead of the adults' waists,
   // and shows what holds everyone up: cropped under the children's chins, nobody visibly sits on anything.
-  const framing =
-    adults && (children || petCount > 0)
-      ? "One camera at the height of their faces frames the whole group as it rests, wide enough to show what holds each person up (a lap, a hip, a seat or the floor) and close enough that every face stays clear, never a distant shot."
+  const staged = adults && (children || petCount > 0)
+  // Close, cropped near the knees (the owner, 29 Nov 2026): seated, the laps and the little ones on them are in; standing,
+  // children in front show from the head to about the waist. Feet and floor fall below the frame either way.
+  const framing = staged
+      ? theme.seatedOn
+        ? "One camera stands close at the height of their faces and frames the group from just above the heads to about the adults' knees: the laps, and the little ones sitting on them, are in the picture, while the feet and the floor fall below the frame. Faces stay large, sharp and clear."
+        : "One camera stands close at the height of the adults' faces and frames the group from just above the heads to about the adults' knees: children standing in front are seen from the head to about the waist, and the feet and the ground fall below the frame. Faces stay large, sharp and clear."
       : "One camera takes this picture at eye level, framed from about the waist up so the group fills the picture and every face is large and clear, never a full-length shot."
   const who = `${plural(personCount, "person", "people")}${petCount ? ` and ${plural(petCount, "pet", "pets")}` : ""}`
+  // Said firmly: GPT Image 2.6 Flare kept every photo's own clothes when the outfit was only named (29 Nov 2026).
   const clothes =
-    clothingMode === "restyle" && theme.outfit ? theme.outfit : "Everyone wears the clothes from their own photo."
+    clothingMode === "restyle" && theme.outfit
+      ? `Everyone has changed out of the clothes in their photos into new ones: ${theme.outfit} No top, colour or print from a photo stays.`
+      : "Everyone wears the clothes from their own photo."
+  // A staged group gets its arrangement from the set; the generic "stand and sit, taller behind" would contradict it.
+  const arrangement = theme.compositionHint || (staged ? "" : DEFAULT_ARRANGEMENT)
   // Families look alike: with only "long brown hair" to tell four sisters apart, GPT blends their faces.
   const alike = named
     ? lookAlikeGroups(options.cast)
@@ -296,10 +311,10 @@ Reference photos, used only to know what each person looks like:
 ${lines.join("\n")}
 ${named ? "Include only the people and pets named above. " : ""}Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. Take nothing else from the photos: not their crop, camera angle, distance, head tilt, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies; do not paste faces, heads or cut-outs from them.${lookAlike}
 
-The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${theme.compositionHint || DEFAULT_ARRANGEMENT}. ${familyPosing(options.cast)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies and ages: a child's head is smaller than an adult's, a baby's smaller still, and no head is drawn at the size it fills in a selfie.${groundLine(children, petCount > 0, adults)}${cradled} Pose everyone${infants.length ? " else" : ""} fresh and relaxed, faces turned toward the camera, not tilted as in a selfie. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${arrangement ? `${arrangement}. ` : ""}${familyPosing(options.cast)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build and are clearly taller than children, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies and ages: a child's head is smaller than an adult's, a baby's smaller still, and no head is drawn at the size it fills in a selfie.${groundLine(children, petCount > 0, adults, theme.seatedOn)}${cradled} Nobody's body ends where their photo was cut off: it continues naturally into the new pose, as their photo shows it, keeping any wheelchair, prosthetic or limb difference exactly as it is. Pose everyone${infants.length ? " else" : ""} fresh and relaxed, faces turned toward the camera, not tilted as in a selfie. Each keeps their own smile, just relaxed into a natural version of it: a squint, pulled face or wide-open laugh softens, but their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
 Light: ${theme.lighting}${ONE_LIGHT}${theme.look === "phone" || theme.look === "pro" ? `\n${TRUE_COLOUR}` : ""}
 Clothes: ${clothes}
 
-Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
-One single picture, not a collage. No text or watermark.`
+Each person's face identity must match their own reference image 100%: the same person, never a look-alike, whatever name the family uses for them. Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
+This is one real photograph taken in one moment. Do not make a collage, a cut-and-paste or a photoshopped composite: everyone shares the same lighting, shadows, scale and perspective, with nothing mismatched. No text or watermark.`
 }

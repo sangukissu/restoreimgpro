@@ -42,6 +42,12 @@ export interface FamilyPortraitTheme {
   lighting: string
   /** How the group is arranged, as one sentence without a final full stop. Empty uses the default group. */
   compositionHint: string
+  /**
+   * With children or pets in the group, the scene is staged so nobody floats: on a seated scene the adults sit on
+   * this, with the little ones on their laps; leave it out for a standing scene (beach, street, snow), where the
+   * adults stand at their true height and carry the little ones. A bench belongs in a studio, never on a beach.
+   */
+  seatedOn?: string
   look: PortraitLook
 }
 
@@ -61,6 +67,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Coordinated clothes in solid black, white, grey and denim, with no logos.",
     lighting: STUDIO_LIGHT,
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -74,6 +81,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Coordinated clothes in solid navy, white, grey and denim, with no logos.",
     lighting: STUDIO_LIGHT,
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -87,6 +95,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Soft neutral clothes in cream, oatmeal, white and light denim, with no logos.",
     lighting: "bright, soft studio light with very gentle shadows.",
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -100,6 +109,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Coordinated clothes in solid navy, grey, cream and denim, with no logos.",
     lighting: STUDIO_LIGHT,
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -114,6 +124,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Warm neutral clothes in cream, camel, brown and denim, with no logos.",
     lighting: STUDIO_LIGHT,
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -127,6 +138,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Coordinated casual clothes in cream, olive and denim, with no logos.",
     lighting: STUDIO_LIGHT,
     compositionHint: "",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
 
@@ -142,7 +154,8 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in front of a plain dark-grey studio backdrop",
     outfit: "Formal clothes: dark suits with ties for men and boys, simple dark evening dresses or trouser suits for women and girls.",
     lighting: STUDIO_LIGHT,
-    compositionHint: "Adults behind; children and older people in front",
+    compositionHint: "Older people and anyone holding a little one sit; everyone else stands close around them",
+    seatedOn: "a low upholstered bench",
     look: "pro",
   },
   {
@@ -157,6 +170,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Formal velvet jackets and waistcoats for men and boys, long velvet or silk gowns for women and girls, in deep blue, green and burgundy.",
     lighting: "daylight from a tall window on one side, plus a warm chandelier.",
     compositionHint: "Older family members sit in two armchairs and everyone else stands close behind them",
+    seatedOn: "two armchairs",
     look: "pro",
   },
   {
@@ -171,6 +185,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Cosy knitwear in cream, oatmeal and rust, with jeans.",
     lighting: "warm lamp light and the glow of the fire.",
     compositionHint: "They sit close together on and around the sofa",
+    seatedOn: "the sofa",
     look: "phone",
   },
   {
@@ -197,6 +212,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Matching cotton pyjama sets.",
     lighting: "morning daylight through thin white curtains.",
     compositionHint: "They sit and kneel together on the bed in the middle of a playful pillow fight",
+    seatedOn: "the bed",
     look: "phone",
   },
   {
@@ -237,6 +253,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Simple casual clothes in cream, tan and soft blue.",
     lighting: "warm late-afternoon sun.",
     compositionHint: "They stand and sit close together in the grass",
+    seatedOn: "a blanket in the grass",
     look: "phone",
   },
   {
@@ -263,6 +280,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Swimwear with light cover-ups in navy, white and aqua.",
     lighting: "bright midday daylight.",
     compositionHint: "They sit close together on the pool edge",
+    seatedOn: "the pool edge",
     look: "phone",
   },
   {
@@ -302,6 +320,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Evening smart-casual clothes in navy, burgundy, charcoal and cream.",
     lighting: "warm string lights and the last of the daylight.",
     compositionHint: "They stand and sit together around a small table",
+    seatedOn: "the chairs around the small table",
     look: "phone",
   },
   // ── Christmas (listed first from 1 Nov to 31 Dec, see getOrderedThemes) ──
@@ -316,6 +335,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Matching red-and-green tartan flannel pyjamas; a pet may wear a matching plaid bandana.",
     lighting: "morning window light and the tree lights.",
     compositionHint: "They sit close together on the rug in front of the tree, children in front",
+    seatedOn: "the rug in front of the tree",
     look: "phone",
   },
   {
@@ -330,6 +350,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Red and dark-green Christmas jumpers or tartan shirts.",
     lighting: "warm lamp light and the tree lights.",
     compositionHint: "They sit and stand together beside the tree",
+    seatedOn: "the rug beside the tree",
     look: "phone",
   },
   {
@@ -342,7 +363,8 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     environment: "in front of a cream studio backdrop, with a small lit Christmas tree and a few presents to one side",
     outfit: "Smart holiday clothes in deep green, burgundy, cream and charcoal.",
     lighting: STUDIO_LIGHT,
-    compositionHint: "Adults behind; children and older people in front",
+    compositionHint: "Older people and anyone holding a little one sit; everyone else stands close around them",
+    seatedOn: "a low wooden bench",
     look: "pro",
   },
   {
@@ -383,6 +405,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "Simple black and charcoal tops.",
     lighting: "one large soft light from the side, with deep shadows on the other side.",
     compositionHint: "They are in a close group, heads near each other",
+    seatedOn: "a low wooden bench",
     look: "mono",
   },
   {
@@ -396,6 +419,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     outfit: "19th-century clothes: waistcoats, linen blouses and tailored jackets.",
     lighting: "warm light from one side, as in an old master portrait.",
     compositionHint: "They are arranged in a classic triangular group",
+    seatedOn: "an upholstered settee",
     look: "painting",
   },
 ]
@@ -416,6 +440,7 @@ const RETIRED_THEMES: FamilyPortraitTheme[] = [
     outfit: "1980s Christmas jumpers, corduroy and flannel pyjamas.",
     lighting: "direct on-camera flash.",
     compositionHint: "They sit together on the sofa and the floor by the tree",
+    seatedOn: "the sofa",
     look: "film-snapshot",
   },
   {
@@ -429,6 +454,7 @@ const RETIRED_THEMES: FamilyPortraitTheme[] = [
     outfit: "1980s clothes: denim jackets, patterned jumpers and shoulder-padded suits.",
     lighting: "soft studio light.",
     compositionHint: "They pose in a classic stacked studio group, heads at different heights",
+    seatedOn: "a carpeted posing bench",
     look: "film-studio",
   },
 ]
