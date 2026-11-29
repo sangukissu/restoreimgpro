@@ -1,6 +1,6 @@
 /**
- * "Send a photo": a photo you fixed by hand goes into a customer's My Media, as if the tool had made it. Shared by
- * the admin sheet and the server actions.
+ * "Send a photo": a photo or video you fixed or made by hand goes into a customer's My Media, as if the tool had made
+ * it. Shared by the admin sheet and the server actions.
  */
 
 export const SENT_PHOTO_TOOLS = ["restore", "family_portrait", "add_person", "remove_person"] as const
@@ -32,3 +32,20 @@ export function isSentPhotoKey(key: unknown, userId: string): key is string {
   if (typeof key !== "string" || !key.startsWith(`images/${userId}/`)) return false
   return /^images\/[0-9a-f-]{36}\/\d{13}-from-bringback-[0-9a-f]{8}\.(jpg|png|webp)$/.test(key)
 }
+
+// Videos: an animation you made by hand. It goes to their own videos folder (the video proxy only plays keys in
+// their folder) and into video_generations, so My Media plays, downloads and deletes it like any animation.
+
+export const SENT_VIDEO_TYPES: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm" }
+export const MAX_SENT_VIDEO_BYTES = 300 * 1024 * 1024
+/** What My Media calls a video you sent: it shows a video under its movement's name. */
+export const SENT_VIDEO_LABEL = "Animated photo"
+
+/** Keys the upload step hands out for a video, in the customer's own videos folder. */
+export function isSentVideoKey(key: unknown, userId: string): key is string {
+  if (typeof key !== "string" || !key.startsWith(`videos/${userId}/`)) return false
+  return /^videos\/[0-9a-f-]{36}\/\d{13}-from-bringback-[0-9a-f]{8}\.(mp4|webm)$/.test(key)
+}
+
+/** Whether a file the admin picked is a video (else it's checked as a photo). */
+export const isVideoType = (type: string) => type.startsWith("video/")

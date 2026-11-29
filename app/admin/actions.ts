@@ -21,8 +21,12 @@ import {
   MAX_SENT_PHOTOS,
   SENT_PHOTO_LABELS,
   SENT_PHOTO_TYPES,
+  MAX_SENT_VIDEO_BYTES,
+  SENT_VIDEO_LABEL,
+  SENT_VIDEO_TYPES,
   isSentPhotoKey,
   isSentPhotoTool,
+  isSentVideoKey,
   type SentPhotoTool,
 } from "@/lib/admin/sent-photos"
 
@@ -503,15 +507,29 @@ export async function sendAnnouncementAction(input: AnnouncementInput): Promise<
 }
 
 // ---------------------------------------------------------------------------
-// Send a photo: one you fixed by hand, into their My Media
+// Send a photo or video: one you fixed or made by hand, into their My Media
 // ---------------------------------------------------------------------------
 
-/** Where each kind lives, so it shows in My Media, downloads, deletes and goes with the account like any result. */
-const SENT_PHOTO_TABLES: Record<SentPhotoTool, { table: string; column: string; extra?: Record<string, unknown> }> = {
+/**
+ * Where each kind lives, so it shows in My Media, downloads, deletes and goes with the account like any result. A
+ * video goes into video_generations as an animation: no source photo, and its movement is named for My Media.
+ */
+const SENT_PHOTO_TABLES: Record<SentPhotoTool | "animate", { table: string; column: string; extra?: Record<string, unknown> }> = {
   restore: { table: "image_restorations", column: "restored_image_url", extra: { credits_charged: 0 } },
   family_portrait: { table: "family_portraits", column: "composed_image_url" },
   add_person: { table: "add_person_generations", column: "composed_image_url" },
   remove_person: { table: "remove_person_generations", column: "result_image_url" },
+  animate: {
+    table: "video_generations",
+    column: "video_url",
+    extra: { original_image_url: "", preset_id: "from-bringback", preset_name: SENT_VIDEO_LABEL, prompt: "" },
+  },
+}
+
+/** "photo", "videos", "photos and video"...: what the admin is sending, for the result line and the message. */
+function sentWords(photos: number, videos: number) {
+  const word = (n: number, one: string) => (n === 0 ? "" : n === 1 ? one : `${one}s`)
+  return [word(photos, "photo"), word(videos, "video")].filter(Boolean).join(" and ")
 }
 
 /**
@@ -522,10 +540,13 @@ export async function sentPhotoUploadAction(input: { userId: string; contentType
   try {
     await requireAdminAction()
     if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
-    const ext = SENT_PHOTO_TYPES[input.contentType]
-    if (!ext) return { ok: false, message: "Use a JPG, PNG or WebP photo." }
-    if (!(input.size > 0) || input.size > MAX_SENT_PHOTO_BYTES) return { ok: false, message: `Photos can be up to ${MAX_SENT_PHOTO_BYTES / 1024 / 1024} MB.` }
-    const key = `images/${input.userId}/${Date.now()}-from-bringback-${randomUUID().replace(/-/g, "").slice(0, 8)}.${ext}`
+    const videoExt = SENT_VIDEO_TYPES[input.contentType]
+    const ext = videoExt ?? SENT_PHOTO_TYPES[input.contentType]
+    if (!ext) return { ok: false, message: "Use a JPG, PNG or WebP photo, or an MP4 or WebM video." }
+    const max = videoExt ? MAX_SENT_VIDEO_BYTES : MAX_SENT_PHOTO_BYTES
+    if (!(input.size > 0) || input.size > max) return { ok: false, message: `${videoExt ? "Videos" : "Photos"} can be up to ${max / 1024 / 1024} MB.` }
+    // Videos go to their videos folder: the video proxy only plays keys in the customer's own folder.
+    const key = `${videoExt ? "videos" : "images"}/${input.userId}/${Date.now()}-from-bringback-${randomUUID().replace(/-/g, "").slice(0, 8)}.${ext}`
     const url = await getR2PresignedUploadUrl(key, input.contentType)
     return { ok: true, message: "", key, url }
   } catch (err) {
@@ -535,6 +556,7 @@ export async function sentPhotoUploadAction(input: { userId: string; contentType
 
 export type SendPhotosInput = {
   userId: string
+  /** Each photo with the tool it shows as in My Media; a video's tool is "animate". */
   photos: { key: string; tool: string }[]
   /** A message from you in their dashboard, with the photo and a button to My Media. */
   notify: boolean
@@ -554,9 +576,11 @@ export async function sendPhotosAction(input: SendPhotosInput): Promise<ActionRe
     if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
     if (!KEY.test(input.idempotencyKey)) return { ok: false, message: "This form expired. Close it and try again." }
     const photos = Array.isArray(input.photos) ? input.photos : []
-    if (photos.length === 0) return { ok: false, message: "Add a photo." }
-    if (photos.length > MAX_SENT_PHOTOS) return { ok: false, message: `Send up to ${MAX_SENT_PHOTOS} photos at a time.` }
-    if (photos.some((p) => !isSentPhotoTool(p.tool) || !isSentPhotoKey(p.key, input.userId))) {
+    if (photos.length === 0) return { ok: false, message: "Add a photo or video." }
+    if (photos.length > MAX_SENT_PHOTOS) return { ok: false, message: `Send up to ${MAX_SENT_PHOTOS} at a time.` }
+    const fits = (p: { key: string; tool: string }) =>
+      p.tool === "animate" ? isSentVideoKey(p.key, input.userId) : isSentPhotoTool(p.tool) && isSentPhotoKey(p.key, input.userId)
+    if (photos.some((p) => !fits(p))) {
       return { ok: false, message: "Something about these photos is off. Close this and try again." }
     }
     if (input.notify) {
@@ -568,11 +592,11 @@ export async function sendPhotosAction(input: SendPhotosInput): Promise<ActionRe
     if (!profile) return { ok: false, message: "User not found." }
 
     const sizes = await Promise.all(photos.map((p) => getR2ObjectSize(p.key)))
-    if (sizes.some((size) => !size)) return { ok: false, message: "A photo didn't finish uploading. Remove it, add it again and send." }
+    if (sizes.some((size) => !size)) return { ok: false, message: "A file didn't finish uploading. Remove it, add it again and send." }
 
     const now = Date.now()
     for (const [i, p] of photos.entries()) {
-      const { table, column, extra } = SENT_PHOTO_TABLES[p.tool as SentPhotoTool]
+      const { table, column, extra } = SENT_PHOTO_TABLES[p.tool as SentPhotoTool | "animate"]
       const { data: existing, error: findError } = await supabaseAdmin.from(table).select("id").eq("user_id", input.userId).eq(column, p.key).maybeSingle()
       if (findError) throw new Error(findError.message)
       if (existing) continue
@@ -584,12 +608,14 @@ export async function sendPhotosAction(input: SendPhotosInput): Promise<ActionRe
       if (error) throw new Error(error.message)
     }
 
-    const kinds = [...new Set(photos.map((p) => SENT_PHOTO_LABELS[p.tool as SentPhotoTool]))]
+    const kinds = [...new Set(photos.map((p) => (p.tool === "animate" ? SENT_VIDEO_LABEL : SENT_PHOTO_LABELS[p.tool as SentPhotoTool])))]
     const ref = input.ref && REF.test(input.ref) ? input.ref : null
     await recordAudit(actor.email, "photos.sent", input.userId, { count: photos.length, kinds, notified: input.notify, ...(ref ? { ref } : {}) })
     if (ref) await markHandled(actor, ref, input.userId)
 
-    const placed = `${photos.length === 1 ? "The photo is" : `All ${photos.length} photos are`} in their My Media`
+    const stills = photos.filter((p) => p.tool !== "animate")
+    const sent = sentWords(stills.length, photos.length - stills.length)
+    const placed = `The ${sent} ${photos.length === 1 ? "is" : "are"} in their My Media`
     if (input.notify) {
       const report = await reportSnapshot(ref, input.userId)
       const created = await createNotification({
@@ -599,8 +625,9 @@ export async function sendPhotosAction(input: SendPhotosInput): Promise<ActionRe
         body: input.body,
         reportRef: report ? ref : null,
         report,
-        action: { label: photos.length === 1 ? "See your photo" : "See your photos", href: MY_MEDIA_PATH },
-        imagePath: `/api/image-proxy?key=${encodeURIComponent(photos[0].key)}&width=640`,
+        action: { label: `See your ${sent}`, href: MY_MEDIA_PATH },
+        // A message shows a picture, not a video: the first photo when there is one.
+        imagePath: stills[0] ? `/api/image-proxy?key=${encodeURIComponent(stills[0].key)}&width=640` : null,
         sentBy: actor.email,
         dedupeKey: `photos:${input.idempotencyKey}`,
       })

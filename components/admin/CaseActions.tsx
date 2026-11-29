@@ -22,7 +22,19 @@ import { fillPlaceholders, renderEmailHtml } from "@/lib/admin/email/render"
 import { newIdempotencyKey, plural } from "@/lib/admin/format"
 import type { ActionPreset } from "@/lib/admin/presets"
 import type { ActionResult } from "@/lib/admin/types"
-import { MAX_SENT_PHOTO_BYTES, MAX_SENT_PHOTOS, SENT_PHOTO_LABELS, SENT_PHOTO_TOOLS, SENT_PHOTO_TYPES, sentPhotoToolFor, type SentPhotoTool } from "@/lib/admin/sent-photos"
+import {
+  MAX_SENT_PHOTO_BYTES,
+  MAX_SENT_PHOTOS,
+  MAX_SENT_VIDEO_BYTES,
+  SENT_PHOTO_LABELS,
+  SENT_PHOTO_TOOLS,
+  SENT_PHOTO_TYPES,
+  SENT_VIDEO_LABEL,
+  SENT_VIDEO_TYPES,
+  isVideoType,
+  sentPhotoToolFor,
+  type SentPhotoTool,
+} from "@/lib/admin/sent-photos"
 import { NotificationBody } from "@/components/notifications/NotificationBody"
 import type { CustomerNotification } from "@/lib/notifications/shared"
 import { cn } from "@/lib/utils"
@@ -538,15 +550,20 @@ function MessageFlow({ user, preset, onClose }: { user: CaseUser; preset: Action
 }
 
 // ---------------------------------------------------------------------------
-// Send a photo: one you fixed by hand, into their My Media
+// Send a photo or video: one you fixed or made by hand, into their My Media
 // ---------------------------------------------------------------------------
 
-type PhotoUpload = { id: string; file: File; preview: string; state: "uploading" | "done" | "failed"; key?: string; error?: string }
+/** A file being sent. A video goes into their animations; a photo shows as the tool picked below. */
+type PhotoUpload = { id: string; file: File; preview: string; video: boolean; state: "uploading" | "done" | "failed"; key?: string; error?: string }
 
-const photoMessage = (greeting: string, count: number) =>
-  count > 1
-    ? `Hi ${greeting},\n\nI fixed your photos by hand. They're in My Media now, ready to download.`
-    : `Hi ${greeting},\n\nI fixed your photo by hand. It's in My Media now, ready to download.`
+/** "photo", "videos", "photos and video"...: what you're sending, in the message and the buttons. */
+const sentWords = (photos: number, videos: number) => {
+  const word = (n: number, one: string) => (n === 0 ? "" : n === 1 ? one : `${one}s`)
+  return [word(photos, "photo"), word(videos, "video")].filter(Boolean).join(" and ") || "photo"
+}
+
+const photoMessage = (greeting: string, photos: number, videos: number) =>
+  `Hi ${greeting},\n\nI ${photos ? "fixed" : "made"} your ${sentWords(photos, videos)} by hand. ${photos + videos > 1 ? "They're" : "It's"} in My Media now, ready to download.`
 
 function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPreset; onClose: () => void }) {
   const [step, setStep] = useState<"pick" | "review" | "done">("pick")
@@ -566,10 +583,13 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
   const previews = useRef<string[]>([])
   useEffect(() => () => previews.current.forEach((u) => URL.revokeObjectURL(u)), [])
 
-  // The wording follows the number of photos until you change it yourself.
+  // The wording follows what you add (photos, videos, how many) until you change it yourself.
   const count = photos.length
-  const shownTitle = edited.title ? title : count > 1 ? "Your photos are ready" : "Your photo is ready"
-  const shownBody = edited.body ? body : photoMessage(user.greeting, count)
+  const videoCount = photos.filter((p) => p.video).length
+  const stillCount = count - videoCount
+  const sent = sentWords(stillCount, videoCount)
+  const shownTitle = edited.title ? title : `Your ${sent} ${count > 1 ? "are" : "is"} ready`
+  const shownBody = edited.body ? body : photoMessage(user.greeting, stillCount, videoCount)
 
   const patch = (id: string, change: Partial<PhotoUpload>) => setPhotos((list) => list.map((p) => (p.id === id ? { ...p, ...change } : p)))
   const upload = async (p: PhotoUpload) => {
@@ -591,14 +611,16 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
     const problems: string[] = []
     for (const original of Array.from(files)) {
       const type = original.type === "image/jpg" ? "image/jpeg" : original.type
-      if (!SENT_PHOTO_TYPES[type]) problems.push(`${original.name}: use JPG, PNG or WebP.`)
-      else if (original.size > MAX_SENT_PHOTO_BYTES) problems.push(`${original.name}: over ${MAX_SENT_PHOTO_BYTES / 1024 / 1024} MB.`)
-      else if (fresh.length >= room) problems.push(`Up to ${MAX_SENT_PHOTOS} photos at a time.`)
+      const video = isVideoType(type)
+      const max = video ? MAX_SENT_VIDEO_BYTES : MAX_SENT_PHOTO_BYTES
+      if (video ? !SENT_VIDEO_TYPES[type] : !SENT_PHOTO_TYPES[type]) problems.push(`${original.name}: use JPG, PNG or WebP, or an MP4 or WebM video.`)
+      else if (original.size > max) problems.push(`${original.name}: over ${max / 1024 / 1024} MB.`)
+      else if (fresh.length >= room) problems.push(`Up to ${MAX_SENT_PHOTOS} at a time.`)
       else {
         const file = type === original.type ? original : new File([original], original.name, { type })
         const preview = URL.createObjectURL(file)
         previews.current.push(preview)
-        fresh.push({ id: newIdempotencyKey(), file, preview, state: "uploading" })
+        fresh.push({ id: newIdempotencyKey(), file, preview, video, state: "uploading" })
       }
     }
     setNote([...new Set(problems)].join(" "))
@@ -616,7 +638,7 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
     start(async () => {
       const r = await sendPhotosAction({
         userId: user.id,
-        photos: photos.map((p) => ({ key: p.key ?? "", tool })),
+        photos: photos.map((p) => ({ key: p.key ?? "", tool: p.video ? "animate" : tool })),
         notify,
         title: shownTitle,
         body: shownBody,
@@ -637,9 +659,10 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
     body: shownBody.trim() || "Message",
     creditsAdded: null,
     report: null,
-    actionLabel: count === 1 ? "See your photo" : "See your photos",
+    actionLabel: `See your ${sent}`,
     actionHref: "#",
-    imagePath: photos[0]?.preview ?? null,
+    // A message shows a picture, not a video: the first photo when there is one.
+    imagePath: photos.find((p) => !p.video)?.preview ?? null,
     createdAt: new Date().toISOString(),
     lastActivityAt: new Date().toISOString(),
     read: false,
@@ -649,7 +672,7 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
   const footer =
     step === "pick" ? (
       <button type="button" disabled={!ready || !messageOk} onClick={() => setStep("review")} className={`${BTN_MAIN} w-full`}>
-        {uploading ? "Uploading…" : count === 0 ? "Add a photo first" : "Review"}
+        {uploading ? "Uploading…" : count === 0 ? "Add a photo or video first" : "Review"}
       </button>
     ) : step === "review" ? (
       <>
@@ -657,21 +680,21 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
         <div className="grid grid-cols-[auto_1fr] gap-2">
           <button type="button" onClick={() => setStep("pick")} className={BTN_SOFT}>Back</button>
           <button type="button" disabled={pending} onClick={send} className={BTN_MAIN}>
-            {pending ? "Sending…" : count === 1 ? "Send the photo" : `Send ${count} photos`}
+            {pending ? "Sending…" : count === 1 ? `Send the ${sent}` : `Send ${count} ${videoCount === 0 ? "photos" : stillCount === 0 ? "videos" : "files"}`}
           </button>
         </div>
       </>
     ) : undefined
 
   return (
-    <Sheet open onOpenChange={(o) => !o && !pending && onClose()} title="Send a photo" footer={footer}>
+    <Sheet open onOpenChange={(o) => !o && !pending && onClose()} title="Send a photo or video" footer={footer}>
       {step === "pick" && (
         <div className="space-y-4">
           <div className="text-[14px] leading-5 text-ink-5">Goes into their My Media at full quality, like their own results. No credits used.</div>
           <input
             ref={input}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
             multiple
             className="hidden"
             onChange={(e) => {
@@ -701,8 +724,8 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
             )}
           >
             <ImagePlus className="size-5 text-ink-5" />
-            <span className="text-[15px] font-medium text-ink">{count ? "Add another" : "Choose photos"}</span>
-            {count ? null : <span className="text-[13px] text-ink-6">or drop them here · JPG, PNG or WebP</span>}
+            <span className="text-[15px] font-medium text-ink">{count ? "Add another" : "Choose photos or videos"}</span>
+            {count ? null : <span className="text-[13px] text-ink-6">or drop them here · JPG, PNG, WebP, MP4 or WebM</span>}
           </button>
           {note ? <div className="text-[13px] leading-5 text-red-600">{note}</div> : null}
 
@@ -710,8 +733,16 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {photos.map((p) => (
                 <li key={p.id} className="relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.preview} alt="" className={cn("aspect-square w-full rounded-[14px] object-cover object-top", p.state !== "done" && "opacity-60")} />
+                  {p.video ? (
+                    // The first frame stands in for the video; it isn't played here.
+                    <video src={p.preview} muted playsInline preload="metadata" className={cn("aspect-square w-full rounded-[14px] bg-black object-cover", p.state !== "done" && "opacity-60")} />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.preview} alt="" className={cn("aspect-square w-full rounded-[14px] object-cover object-top", p.state !== "done" && "opacity-60")} />
+                  )}
+                  {p.video ? (
+                    <span className="absolute left-1.5 top-1.5 inline-flex h-6 items-center rounded-full bg-black/60 px-2 text-[12px] font-medium text-white">Video</span>
+                  ) : null}
                   <span className="absolute inset-x-1.5 bottom-1.5 flex justify-center">
                     {p.state === "uploading" ? (
                       <span className="inline-flex h-6 items-center gap-1 rounded-full bg-black/60 px-2 text-[12px] text-white"><Loader2 className="size-3 animate-spin" />Uploading</span>
@@ -726,7 +757,7 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
                   <button
                     type="button"
                     onClick={() => setPhotos((list) => list.filter((x) => x.id !== p.id))}
-                    aria-label="Remove photo"
+                    aria-label={p.video ? "Remove video" : "Remove photo"}
                     className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="size-3.5" />
@@ -741,16 +772,28 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
             </div>
           ) : null}
 
-          <div className="space-y-2">
-            <Label>Shows in My Media as</Label>
-            <div className="flex flex-wrap gap-1.5">
-              {SENT_PHOTO_TOOLS.map((t) => (
-                <Pill key={t} on={tool === t} onClick={() => setTool(t)}>{SENT_PHOTO_LABELS[t]}</Pill>
-              ))}
+          {stillCount > 0 || videoCount === 0 ? (
+            <div className="space-y-2">
+              <Label>{videoCount ? "Photos show in My Media as" : "Shows in My Media as"}</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {SENT_PHOTO_TOOLS.map((t) => (
+                  <Pill key={t} on={tool === t} onClick={() => setTool(t)}>{SENT_PHOTO_LABELS[t]}</Pill>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : null}
+          {videoCount > 0 ? (
+            <div className="text-[13px] leading-5 text-ink-5">
+              {videoCount > 1 ? "The videos show" : "The video shows"} in My Media as {SENT_VIDEO_LABEL}, with their animations.
+            </div>
+          ) : null}
 
-          <Toggle on={notify} onChange={setNotify} label="Tell them in their dashboard" hint="A message from you with the photo and a button to My Media. They can reply. No email." />
+          <Toggle
+            on={notify}
+            onChange={setNotify}
+            label="Tell them in their dashboard"
+            hint={`A message from you${stillCount ? " with the photo" : ""} and a button to My Media. They can reply. No email.`}
+          />
           {notify && (
             <>
               <div className="space-y-2">
@@ -789,7 +832,8 @@ function PhotoFlow({ user, preset, onClose }: { user: CaseUser; preset: ActionPr
           <Summary
             rows={[
               { label: "To", value: user.email || "Their dashboard" },
-              { label: "Photos", value: `${count}, as ${SENT_PHOTO_LABELS[tool]}` },
+              ...(stillCount ? [{ label: "Photos", value: `${stillCount}, as ${SENT_PHOTO_LABELS[tool]}` }] : []),
+              ...(videoCount ? [{ label: "Videos", value: `${videoCount}, as ${SENT_VIDEO_LABEL}` }] : []),
               { label: "Credits", value: "None used" },
               { label: "Dashboard message", value: notify ? "Yes, from you" : "No" },
               ...(preset.ref ? [{ label: "Report", value: "Marked done" }] : []),
@@ -841,7 +885,7 @@ export function CaseActions({ user, preset, context, emailTemplate }: { user: Ca
             <Bell className="size-4 shrink-0" />
             <span className="truncate">Message</span>
           </button>
-          <button type="button" onClick={() => setFlow("photo")} aria-label="Send a photo" className={cn(BAR_BTN, "text-white/85 hover:bg-white/10")}>
+          <button type="button" onClick={() => setFlow("photo")} aria-label="Send a photo or video" className={cn(BAR_BTN, "text-white/85 hover:bg-white/10")}>
             <ImagePlus className="size-4 shrink-0" />
             <span className="truncate">Photo</span>
           </button>
