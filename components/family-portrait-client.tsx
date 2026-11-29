@@ -956,7 +956,7 @@ export default function FamilyPortraitClient({
             <Download className="size-4" />
             Download portrait
           </button>
-          <AnimatePhotoButton url={resultUrl} tool="family_portrait" label="Animate this portrait" />
+          <AnimatePhotoButton url={resultUrl} tool="family_portrait" label="Animate this portrait" people={personCount >= 3 ? "group" : personCount === 2 ? "two" : undefined} />
           <MakeCardButton url={resultUrl} tool="family_portrait" />
           <button
             type="button"

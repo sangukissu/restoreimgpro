@@ -8,6 +8,7 @@ import { UPLOADS_PREFIX } from "@/lib/media-retention"
 import { changeCredits } from "@/lib/credits"
 import { getWebhookBaseUrl } from "@/lib/restore-helpers"
 import { VIDEO_MODEL } from "@/lib/video-jobs"
+import { ANIMATION_NEGATIVE_PROMPT, ANIMATION_PRESETS, animationPrompt, isPhotoPeople } from "@/lib/animation-presets"
 
 // Configure Fal AI client
 fal.config({
@@ -17,46 +18,6 @@ fal.config({
 // Allowed file types and size limits
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"]
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
-
-// Animation presets
-const ANIMATION_PRESETS = {
-  "gentle-smile": {
-    name: "Gentle Smile",
-    prompt: "The persons in the image develop a warm, natural smile that appears gradually and holds for a moment"
-  },
-  "smile-wave": {
-    name: "Smile + Wave",
-    prompt: "The persons in the image smiles warmly and waves their hand in a friendly greeting gesture"
-  },
-"soft-nod": {
-  name: "Soft Nod",
-  prompt: "Natural ambient motion with subtle life. The people exhibit gentle breathing, slight shifts in posture, and a brief, casual micro-nod at slightly staggered times, maintaining a warm and relaxed expression throughout."
-},
-  "blink-tilt": {
-    name: "Subtle Blink + Head Tilt",
-    prompt: "The persons in the image blinks naturally and tilts their head slightly with a gentle expression"
-  },
-  "smile-look": {
-    name: "Smile + Look Around",
-    prompt: "The persons in the image smiles and looks around curiously, moving their eyes and head naturally with a gentle expression"
-  },
-  "warm-gaze": {
-    name: "Warm Gaze",
-    prompt: "The persons in the image looks at each other with steady, warm eye contact with a loving, subtle smile and peaceful expression"
-  },
-  "peaceful-presence": {
-    name: "Peaceful Presence",
-    prompt: "The persons in the image show very subtle, natural micro-movements that suggest life and presence without much dramatic changes"
-  },
-  "loving-recognition": {
-    name: "Loving Recognition",
-    prompt: "The persons in the image show a moment of gentle recognition, with eyes softening and a hint of a smile"
-  },
-  "serene-moment": {
-    name: "Gentle Talking",
-    prompt: "The people in the image filmed speaking to each other with lifelike, minimal movements, and micro-expressions. Keep it realistic and respectful."
-  }
-}
 
 // Input sanitization function
 function sanitizeInput(input: any): any {
@@ -137,6 +98,9 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData()
     const file = formData.get("image") as File
     const presetId = formData.get("preset_id") as string
+    // One person, or two or more, as the customer said. A tab opened before 29 Nov 2026 sends nothing.
+    const peopleField = formData.get("people")
+    const people = isPhotoPeople(peopleField) ? peopleField : null
 
     // Validate required fields
     if (!file) {
@@ -144,7 +108,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(error.toApiResponse(), { status: error.statusCode })
     }
 
-    if (!presetId || !ANIMATION_PRESETS[presetId as keyof typeof ANIMATION_PRESETS]) {
+    const prompt = presetId ? animationPrompt(presetId, people) : null
+    if (!prompt) {
       return NextResponse.json({ error: "Invalid animation preset" }, { status: 400 })
     }
 
@@ -155,7 +120,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(error.toApiResponse(), { status: error.statusCode })
     }
 
-    const preset = ANIMATION_PRESETS[presetId as keyof typeof ANIMATION_PRESETS]
+    const preset = ANIMATION_PRESETS.find((p) => p.id === presetId)!
 
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
@@ -178,7 +143,7 @@ export async function POST(request: NextRequest) {
         status: "uploading",
         preset_id: presetId,
         preset_name: preset.name,
-        prompt: preset.prompt
+        prompt
       })
       .select()
       .single()
@@ -190,9 +155,9 @@ export async function POST(request: NextRequest) {
     // Prepare input for Fal AI image-to-video model (following official documentation)
     const input = {
       image_url: uploadedFile,
-      prompt: preset.prompt,
+      prompt,
       duration: "5" as const,
-      negative_prompt: "blur, distort, and low quality",
+      negative_prompt: ANIMATION_NEGATIVE_PROMPT,
       cfg_scale: 0.5
     }
 
@@ -273,7 +238,7 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     falConfigured: hasKey,
     keyPreview,
-    presets: Object.keys(ANIMATION_PRESETS),
+    presets: ANIMATION_PRESETS.map((p) => p.id),
     environment: process.env.NODE_ENV || 'development'
   })
 }

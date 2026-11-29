@@ -10,6 +10,7 @@ import { GenerationStage } from "@/components/workspace/stage"
 import { ResultFeedback } from "@/components/workspace/result-feedback"
 import { videoSrc } from "@/lib/media-src"
 import { trackEvent } from "@/lib/analytics"
+import { ANIMATION_PRESETS, PHOTO_PEOPLE, isPhotoPeople, presetsFor, type AnimationPreset, type PhotoPeople } from "@/lib/animation-presets"
 
 type AppState = "upload" | "processing" | "results"
 
@@ -35,72 +36,6 @@ interface VideoGeneration {
   created_at: string
 }
 
-interface AnimationPreset {
-  id: string
-  name: string
-  description: string
-  prompt: string
-}
-
-const ANIMATION_PRESETS: AnimationPreset[] = [
-  {
-    id: 'gentle-smile',
-    name: 'Gentle Smile',
-    description: 'A warm, natural smile that develops gradually',
-    prompt: 'The people in the image develop a warm, natural smile that appears gradually and holds for a moment'
-  },
-  {
-    id: 'smile-wave',
-    name: 'Smile + Wave',
-    description: 'Friendly smile with a gentle wave gesture',
-    prompt: 'The person in the image smiles warmly and waves their hand in a friendly greeting gesture'
-  },
-  {
-    id: 'soft-nod',
-    name: 'Soft Nod',
-    description: 'A single, gentle nod of acknowledgment',
-    prompt: 'The people in the image give a single, slow, gentle nod of acknowledgment with a peaceful expression'
-  },
-  {
-    id: 'blink-tilt',
-    name: 'Subtle Blink + Head Tilt',
-    description: 'Natural blinking with slight head movement',
-    prompt: 'The person in the image blinks naturally and tilts their head slightly with a gentle expression'
-  },
-  {
-    id: 'smile-look',
-    name: 'Smile + Look Around',
-    description: 'Light smile with curious gaze movement',
-    prompt: 'The person in the image smiles and looks around curiously, moving their eyes and head naturally'
-  },
-  {
-    id: 'warm-gaze',
-    name: 'Warm Gaze',
-    description: 'Steady, loving eye contact with warmth',
-    prompt: 'The people in the image maintain steady, warm eye contact with a loving, subtle smile and peaceful expression'
-  },
-  {
-    id: 'peaceful-presence',
-    name: 'Peaceful Presence',
-    description: 'Minimal natural micro-movements',
-    prompt: 'The people in the image show very subtle, natural micro-movements that suggest life and presence without dramatic changes'
-  },
-  {
-    id: 'loving-recognition',
-    name: 'Loving Recognition',
-    description: 'A moment of gentle recognition and warmth',
-    prompt: 'The people in the image show a moment of gentle recognition, with eyes softening and a hint of a smile'
-  },
-  {
-    id: 'serene-moment',
-    name: 'Gentle Talking',
-    description: 'Calm expression with minimal movement while talking',
-    prompt: 'The people in the image talks softly with lifelike, minimal movements, and micro-expressions. Keep it realistic and respectful.'
-  }
-]
-
-
-
 export default function AnimateDashboardClient({ user, initialCredits, isPaymentSuccess, resumeJob }: AnimateDashboardClientProps) {
   const [appState, setAppState] = useState<AppState>(resumeJob ? "processing" : "upload")
   const [credits, setCredits] = useState(initialCredits)
@@ -108,6 +43,8 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null)
   const [isPreloadingImage, setIsPreloadingImage] = useState(false)
   const [selectedPreset, setSelectedPreset] = useState<AnimationPreset>(ANIMATION_PRESETS[0])
+  // Who is in the photo, asked once a photo is added: the movements on offer and their words depend on it.
+  const [people, setPeople] = useState<PhotoPeople | null>(null)
   const [showAllPresets, setShowAllPresets] = useState(false)
 
   const [isProcessing, setIsProcessing] = useState(false)
@@ -133,7 +70,10 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
   // Check for preloaded image from sessionStorage on mount
   useEffect(() => {
     const preloadedImageUrl = sessionStorage.getItem('preloadedImageUrl')
+    const preloadedPeople = sessionStorage.getItem('preloadedPeople')
+    sessionStorage.removeItem('preloadedPeople')
     if (preloadedImageUrl) {
+      if (isPhotoPeople(preloadedPeople)) setPeople(preloadedPeople)
       setIsPreloadingImage(true)
       // Convert URL to File object
       fetch(preloadedImageUrl)
@@ -291,7 +231,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     formData.append('image', file)
     formData.append('preset_id', preset.id)
     formData.append('preset_name', preset.name)
-    formData.append('prompt', preset.prompt)
+    if (people) formData.append('people', people)
 
     const response = await fetch('/api/fal/animate', {
       method: 'POST',
@@ -386,6 +326,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     setSelectedFile(null)
     setSelectedImageUrl(null)
     setCurrentGeneration(null)
+    setPeople(null)
 
     setError(null)
     setIsProcessing(false)
@@ -444,9 +385,41 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
     setError(null)
   }
 
-  const presetList = (
+  const choosePeople = (next: PhotoPeople) => {
+    setPeople(next)
+    // Keep the movement if it suits this photo too; otherwise start from the first one that does.
+    if (!selectedPreset.offeredFor.includes(next)) setSelectedPreset(presetsFor(next)[0])
+  }
+
+  const peopleChoice = (
+    <div className="mb-2">
+      <div id="photo-people" className="mb-1.5 px-1 text-[13px] text-ink-6">Who&apos;s in the photo?</div>
+      <div role="radiogroup" aria-labelledby="photo-people" className="grid grid-cols-3 gap-1">
+        {PHOTO_PEOPLE.map((option) => {
+          const on = option.id === people
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={working}
+              onClick={() => choosePeople(option.id)}
+              className={`h-10 rounded-[12px] px-2 text-[13.5px] font-medium whitespace-nowrap transition-colors ${FOCUS} ${
+                on ? "bg-surface text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.12)]" : "text-ink-6 shadow-[inset_0_0_0_1px_rgb(var(--edge-rgb)/0.1)] hover:bg-surface-3 hover:text-ink"
+              }`}
+            >
+              {option.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  const presetList = people ? (
     <div role="radiogroup" aria-label="Movement" className="grid gap-1">
-      {ANIMATION_PRESETS.map((p) => {
+      {presetsFor(people).map((p) => {
         const on = p.id === selectedPreset.id
         return (
           <button
@@ -474,6 +447,8 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         )
       })}
     </div>
+  ) : (
+    <StepNote>Choose one, so the movement suits your photo: in a group, people move gently and one at a time.</StepNote>
   )
 
   let canvas: React.ReactNode
@@ -554,6 +529,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         {selectedFile ? null : <StepNote>A clear, front-facing portrait works best. Restore a damaged photo first.</StepNote>}
       </Step>
       <Step n={2} title="Choose a movement" state={selectedFile ? "active" : "todo"}>
+        {peopleChoice}
         {presetList}
       </Step>
       {failed ? (
@@ -567,7 +543,7 @@ export default function AnimateDashboardClient({ user, initialCredits, isPayment
         proof="animate"
         credits={credits}
         onAction={failed ? handleRetry : handleGenerate}
-        disabled={!selectedFile || isPreloadingImage}
+        disabled={!selectedFile || isPreloadingImage || !people}
         busy={working || isProcessing}
         busyLabel="Creating your video…"
         secondary={
