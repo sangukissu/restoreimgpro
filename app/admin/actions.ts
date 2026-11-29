@@ -522,7 +522,7 @@ const SENT_PHOTO_TABLES: Record<SentPhotoTool | "animate", { table: string; colu
   animate: {
     table: "video_generations",
     column: "video_url",
-    extra: { original_image_url: "", preset_id: "from-bringback", preset_name: SENT_VIDEO_LABEL, prompt: "" },
+    extra: { original_image_url: null, preset_id: "from-bringback", preset_name: SENT_VIDEO_LABEL, prompt: "" },
   },
 }
 
