@@ -10,6 +10,13 @@ import sitemapLastmod from "@/config/sitemap-lastmod.json"
 const BASE = "https://bringback.pro"
 
 /**
+ * Rebuild the sitemap hourly instead of freezing it at deploy time. A deploy
+ * that ran while WordPress was down (Nov 2026) shipped a sitemap with zero
+ * blog posts and it stayed that way until the next deploy.
+ */
+export const revalidate = 3600
+
+/**
  * lastModified must be TRUE per page — Google ignores lastmod on sites where it
  * is constant or always "now". Sources, most to least specific:
  *   - blog posts     → WordPress modifiedGmt
@@ -158,6 +165,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
   } catch (error) {
     console.error("Error generating blog sitemap:", error)
+    // Live refresh: throwing keeps the last good sitemap instead of replacing
+    // it with one that has no blog posts. During a deploy we still ship
+    // without them so a WordPress outage never blocks a release; the hourly
+    // refresh above fills them in once WordPress answers again.
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw error
   }
 
   // The blog index changes whenever a post does, so it takes the newest post's

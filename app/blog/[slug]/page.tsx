@@ -66,88 +66,79 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   }
 }
 
+// A WordPress fetch error is deliberately NOT caught in generateMetadata or the
+// page. When a cached page is being refreshed, a thrown error makes Next.js
+// keep serving the last good copy. Catching it turned the Nov 2026 WordPress
+// outage into cached 404s / noindex pages for every post. Only a post that
+// WordPress says does not exist (null) is a real 404.
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  try {
-    const post = await getPostBySlug(slug)
+  const post = await getPostBySlug(slug)
 
-    if (!post) {
-      return {
-        title: "Post Not Found - BringBack Blog",
-        description: "The requested blog post could not be found.",
-        robots: { index: false, follow: false },
-      }
-    }
-
-    // WPGraphQL returns rendered HTML: titles carry entities (&#8217;) and the
-    // excerpt is "<p>… [&hellip;]</p>". Search snippets need plain text.
-    const seoTitle = decodeHtmlEntities(post.title)
-    const seoDescription =
-      toMetaDescription(post.excerpt) ||
-      toMetaDescription(post.content) ||
-      "Read this article on the BringBack blog."
-    const ogImage = post.featuredImage?.node?.sourceUrl || "/placeholder.svg"
-
+  if (!post) {
     return {
-      // The root layout template appends " | BringBack" — adding the brand here
-      // too produced "… - BringBack Blog | BringBack" in search results.
-      title: seoTitle,
-      description: seoDescription,
-      openGraph: {
-        title: seoTitle,
-        description: seoDescription,
-        type: "article",
-        publishedTime: post.date,
-        modifiedTime: post.modified,
-        authors: [post.author.node.name],
-        images: [{
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: post.featuredImage?.node?.altText || post.title,
-        }],
-        url: `https://bringback.pro/blog/${post.slug}`,
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: seoTitle,
-        description: seoDescription,
-        images: [ogImage],
-      },
-      alternates: {
-        canonical: `https://bringback.pro/blog/${post.slug}`,
-      },
-    }
-  } catch (error) {
-    console.error('Error generating metadata:', error)
-    return {
-      title: "Blog Post - BringBack",
-      description: "Read the latest articles about photo restoration and preservation.",
+      title: "Post Not Found - BringBack Blog",
+      description: "The requested blog post could not be found.",
       robots: { index: false, follow: false },
     }
+  }
+
+  // WPGraphQL returns rendered HTML: titles carry entities (&#8217;) and the
+  // excerpt is "<p>… [&hellip;]</p>". Search snippets need plain text.
+  const seoTitle = decodeHtmlEntities(post.title)
+  const seoDescription =
+    toMetaDescription(post.excerpt) ||
+    toMetaDescription(post.content) ||
+    "Read this article on the BringBack blog."
+  const ogImage = post.featuredImage?.node?.sourceUrl || "/placeholder.svg"
+
+  return {
+    // The root layout template appends " | BringBack" — adding the brand here
+    // too produced "… - BringBack Blog | BringBack" in search results.
+    title: seoTitle,
+    description: seoDescription,
+    openGraph: {
+      title: seoTitle,
+      description: seoDescription,
+      type: "article",
+      publishedTime: post.date,
+      modifiedTime: post.modified,
+      authors: [post.author.node.name],
+      images: [{
+        url: ogImage,
+        width: 1200,
+        height: 630,
+        alt: post.featuredImage?.node?.altText || post.title,
+      }],
+      url: `https://bringback.pro/blog/${post.slug}`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description: seoDescription,
+      images: [ogImage],
+    },
+    alternates: {
+      canonical: `https://bringback.pro/blog/${post.slug}`,
+    },
   }
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  try {
-    const post = await getPostBySlug(slug)
+  const post = await getPostBySlug(slug)
 
-    if (!post) {
-      notFound()
-    }
-
-    const { posts } = await getAllPosts(100)
-    const [tool] = toolsForPost(post.slug, post.title)
-    const others = posts.filter((item) => item.slug !== post.slug)
-    const sameTopic = others.filter((item) => toolsForPost(item.slug, item.title)[0].id === tool.id)
-    const related = [...sameTopic, ...others.filter((item) => !sameTopic.includes(item))].slice(0, 3)
-
-    return <BlogPostContent post={post} related={related} />
-  } catch (error) {
-    console.error('Error fetching blog post:', error)
+  if (!post) {
     notFound()
   }
+
+  const { posts } = await getAllPosts(100)
+  const [tool] = toolsForPost(post.slug, post.title)
+  const others = posts.filter((item) => item.slug !== post.slug)
+  const sameTopic = others.filter((item) => toolsForPost(item.slug, item.title)[0].id === tool.id)
+  const related = [...sameTopic, ...others.filter((item) => !sameTopic.includes(item))].slice(0, 3)
+
+  return <BlogPostContent post={post} related={related} />
 }
 
 function BlogPostContent({ post, related }: { post: WordPressPost; related: WordPressPost[] }) {
