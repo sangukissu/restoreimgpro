@@ -89,6 +89,8 @@ export function describeAudit(row: AuditRow) {
       return `Viewed ${plural(num("count"), "photo")}${text("scope") ? ` (${text("scope")})` : ""}`
     case "photo.opened":
       return "Opened a photo at full size"
+    case "touch_up.given":
+      return `Gave 1 portrait touch-up (extra ${num("before")} to ${num("after")})`
     case "media.expired":
       return `Results deleted after 3 months without a visit (${plural(num("rows"), "item")})`
     case "retention.run": {

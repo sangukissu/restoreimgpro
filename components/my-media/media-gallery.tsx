@@ -1,7 +1,8 @@
 "use client"
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Download, Loader2, Play, Trash2, X } from "lucide-react"
+import Link from "next/link"
+import { ChevronLeft, ChevronRight, Download, Loader2, Play, Sparkles, Trash2, X } from "lucide-react"
 
 /*
  * My Media. Photos keep their own shape (nothing cropped off the top of a head), laid out in columns and grouped
@@ -21,6 +22,8 @@ export type MediaItem = {
   failed?: boolean
   downloadName: string
   deletable: boolean
+  /** Family portraits: the touch-up page for this one, for when someone doesn't look like themselves. */
+  touchUpHref?: string
 }
 
 const EASE = "cubic-bezier(0.32,0.72,0,1)"
@@ -508,6 +511,12 @@ function Viewer({
                 <Download className="size-[18px]" strokeWidth={2} />
                 Download
               </button>
+              {item.touchUpHref ? (
+                <Link href={item.touchUpHref} className={`${BTN} bg-white/10 text-white hover:bg-white/[0.16]`}>
+                  <Sparkles className="size-[18px]" strokeWidth={2} />
+                  <span className="hidden min-[400px]:inline">Touch up</span>
+                </Link>
+              ) : null}
               {item.deletable ? (
                 <button type="button" onClick={() => setConfirming(true)} className={`${BTN} bg-white/10 text-white hover:bg-white/[0.16]`}>
                   <Trash2 className="size-[18px]" strokeWidth={2} />

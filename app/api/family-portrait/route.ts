@@ -140,6 +140,8 @@ export async function POST(req: NextRequest) {
 
     // The uploads, kept 30 days so a problem with the portrait can be looked into.
     const inputKeys: string[] = []
+    // The kept upload behind each image, in Image order (null for one that wasn't kept), for a touch-up's "remake".
+    const keptPerImage: (string | null)[] = []
     /** Sends one input to Fal storage for a stable URL; an R2 upload is kept for 30 days, then its temp copy deleted. */
     const toFal = async (img: string | File): Promise<string> => {
       if (typeof img !== 'string') {
@@ -164,6 +166,7 @@ export async function POST(req: NextRequest) {
       if (tempKey) {
         const kept = await keepUpload(tempKey, user.id)
         if (kept) inputKeys.push(kept)
+        keptPerImage[uploadedUrls.length] = kept
         try {
           await deleteR2Object(tempKey)
         } catch (cleanupErr) {
@@ -228,6 +231,17 @@ export async function POST(req: NextRequest) {
       cast,
     })
     const render = renderSettings(personCount + petCount, aspectRatio)
+    const falInput = {
+      prompt,
+      image_urls: uploadedUrls,
+      num_images: 1,
+      output_format: 'png',
+      // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.
+      quality: render.quality,
+      // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
+      reasoning_effort: 'high',
+      image_size: render.image_size,
+    }
 
     // Rendered in the background (lib/family-portrait-jobs): this answers as soon as the render is queued, and fal's
     // webhook saves the portrait even if the customer's connection drops. The page then waits on
@@ -238,16 +252,15 @@ export async function POST(req: NextRequest) {
       inputImageCount: images.length,
       inputKeys,
       finishOptions: { themeId, skinTone: parseSkinTone(rawSkinTone) },
-      input: {
-        prompt,
-        image_urls: uploadedUrls,
-        num_images: 1,
-        output_format: 'png',
-        // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.
-        quality: render.quality,
-        // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
-        reasoning_effort: 'high',
-        image_size: render.image_size,
+      input: falInput,
+      // The exact render, so a touch-up can remake the whole portrait from the same photos (lib/portrait-touch-up).
+      columns: {
+        render_input: {
+          ...falInput,
+          image_urls: undefined,
+          inputKeys: uploadedUrls.map((_, i) => keptPerImage[i] ?? null),
+          cast,
+        },
       },
     })
     if (!started.ok) {

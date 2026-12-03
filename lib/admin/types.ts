@@ -229,11 +229,20 @@ export type JobDetail = {
   credit: "returned" | "not_returned" | null
 }
 
+/** A family portrait's touch-up chat (lib/portrait-touch-up), shown on its report. */
+export type AdminTouchUp = {
+  /** Touch-ups the customer has left. */
+  left: number
+  status: "open" | "sent_to_team"
+  events: { at: string; by: string; step: string; text?: string; data?: Record<string, unknown> }[]
+  attempts: { id: string; kind: string; status: string; verdict: string | null; used: boolean; people: number; resultId: string | null; created_at: string }[]
+}
+
 export type FocusDetail =
   | { kind: "job"; ref: string; handled: boolean; job: JobDetail }
   | { kind: "payment"; ref: string; handled: boolean; payment: PaymentRow; webhooks: WebhookRow[] }
   | { kind: "checkout"; ref: string; handled: boolean; checkout: CheckoutRow }
-  | { kind: "feedback"; ref: string; handled: boolean; feedback: FeedbackRow; job: JobDetail | null }
+  | { kind: "feedback"; ref: string; handled: boolean; feedback: FeedbackRow; job: JobDetail | null; touchUp: AdminTouchUp | null }
   | { kind: "reply"; ref: string; handled: boolean; thread: AdminThread }
 
 /** A dashboard conversation as admin sees it: the notification you sent and every reply on both sides. */

@@ -741,6 +741,7 @@ export default function FamilyPortraitClient({
       const finished = await waitForPortrait(pending, () => leftPage.current)
       if (!leftPage.current) showFinishedPortrait(finished)
     } catch (err: any) {
+      console.error("[family-portrait] create failed", err)
       const msg = isNetworkError(err)
         ? generating
           ? "The connection dropped while your portrait was starting. If it started, it will be in My Media in a couple of minutes; if it isn't there, no credits were used."

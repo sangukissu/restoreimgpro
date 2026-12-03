@@ -140,6 +140,20 @@ export function ResultFeedback({ tool, generationId }: { tool: FeedbackTool; gen
         </p>
       ) : null}
 
+      {/* A family portrait someone doesn't look right in can be touched up straight away (lib/portrait-touch-up). */}
+      {verdict === "dislike" && tool === "family_portrait" && stage !== "vote" ? (
+        <a
+          href={`/dashboard/touch-up?portrait=${generationId}`}
+          className={`mb-2 mt-1 flex items-center justify-between gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-[13.5px] leading-[1.4] text-ink shadow-[0_0_0_1px_rgb(var(--edge-rgb)/0.08)] transition-colors hover:bg-surface-3 ${FOCUS}`}
+        >
+          <span>
+            <span className="font-medium">Someone doesn&apos;t look like themselves?</span>{" "}
+            <span className="text-ink-5">Mark them and we&apos;ll touch up just their face.</span>
+          </span>
+          <span className="shrink-0 font-medium text-primary">Touch up</span>
+        </a>
+      ) : null}
+
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${
           stage === "reasons" ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"

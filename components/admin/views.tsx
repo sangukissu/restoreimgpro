@@ -6,6 +6,7 @@ import { SentEmailRow, TemplateRow } from "@/components/admin/EmailLog"
 import { Filters, type FilterGroup } from "@/components/admin/Filters"
 import { BackLink, CopyTextButton } from "@/components/admin/FormBits"
 import { ConversationPanel } from "@/components/admin/Conversation"
+import { TouchUpPanel } from "@/components/admin/TouchUpPanel"
 import { Pager } from "@/components/admin/Pager"
 import { PAGE_SIZE, type Paged, type SearchHit, type UserDetail, type UserSort } from "@/lib/admin/data"
 import { greetingName } from "@/lib/admin/email/render"
@@ -765,6 +766,7 @@ function FocusPanel({ focus, userId }: { focus: FocusDetail; userId: string }) {
         </dl>
       </Plate>
       )}
+      {focus.kind === "feedback" && focus.touchUp ? <TouchUpPanel touchUp={focus.touchUp} userId={userId} /> : null}
     </section>
   )
 }

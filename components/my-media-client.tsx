@@ -441,7 +441,8 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
       [
         ...(filter !== "videos"
           ? (mediaImages ?? []).map((image): MediaItem => {
-              const label = PHOTO_LABEL[image.type] ?? image.title
+              const touchedUp = image.title === "Touched-up portrait"
+              const label = touchedUp ? image.title : PHOTO_LABEL[image.type] ?? image.title
               return {
                 key: `p:${image.type}:${image.id}`,
                 id: image.id,
@@ -453,6 +454,11 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
                 failed: image.status === "failed",
                 downloadName: fileName(label, image.created_at, "jpg"),
                 deletable: true,
+                // Quietly offered on finished family portraits only (lib/portrait-touch-up).
+                touchUpHref:
+                  image.type === "family-portrait" && image.status === "completed" && image.url
+                    ? `/dashboard/touch-up?portrait=${image.id}`
+                    : undefined,
               }
             })
           : []),

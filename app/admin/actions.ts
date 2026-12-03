@@ -674,6 +674,36 @@ export async function setHandledAction(input: { ref: string; userId: string | nu
 }
 
 // ---------------------------------------------------------------------------
+// Portrait touch-ups (lib/portrait-touch-up)
+// ---------------------------------------------------------------------------
+
+/** Gives a customer one more portrait touch-up, e.g. after one that went wrong. Logged. */
+export async function giveTouchUpBackAction(input: { userId: string }): Promise<ActionResult> {
+  try {
+    const actor = await requireAdminAction()
+    if (!isUuid(input.userId)) return { ok: false, message: "User not found." }
+    const { data, error } = await supabaseAdmin.from("user_profiles").select("extra_touch_ups").eq("user_id", input.userId).maybeSingle()
+    if (error) return { ok: false, message: error.message }
+    if (!data) return { ok: false, message: "User not found." }
+    const before = data.extra_touch_ups ?? 0
+    await recordAudit(actor.email, "touch_up.given", input.userId, { before, after: before + 1 })
+    // Only if nobody changed it in the meantime, so two clicks give one.
+    const { data: updated, error: updateError } = await supabaseAdmin
+      .from("user_profiles")
+      .update({ extra_touch_ups: before + 1 })
+      .eq("user_id", input.userId)
+      .eq("extra_touch_ups", before)
+      .select("user_id")
+    if (updateError) return { ok: false, message: updateError.message }
+    if (!updated?.length) return { ok: false, message: "It changed while you were looking. Refresh and try again." }
+    refresh()
+    return { ok: true, message: "Gave them 1 touch-up." }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err) }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Photos. Each reveal is logged before any link is handed over.
 // ---------------------------------------------------------------------------
 
@@ -712,6 +742,29 @@ export async function revealFeedbackMediaAction(input: { feedbackId: string; use
     if (data.tool && data.generation_id) {
       const found = await getJob(data.tool, data.generation_id, input.userId)
       if (found) items.push(...jobMedia(data.tool, found.row))
+    }
+    // A family portrait's touch-ups: each attempt's result and the marked portrait and photos it sent.
+    if (data.tool === "family_portrait" && data.generation_id) {
+      const { data: attempts } = await supabaseAdmin
+        .from("portrait_touch_ups")
+        .select("result_portrait_id")
+        .eq("user_id", input.userId)
+        .eq("root_id", data.generation_id)
+        .not("result_portrait_id", "is", null)
+        .order("created_at", { ascending: true })
+      let n = 0
+      for (const attempt of attempts ?? []) {
+        n++
+        const found = await getJob("family_portrait", attempt.result_portrait_id as string, input.userId)
+        if (found) {
+          items.push(
+            ...jobMedia("family_portrait", found.row).map((m) => ({
+              ...m,
+              label: `Touch-up ${n} · ${m.label === "Upload 1" || m.label === "Upload" ? "Marked portrait" : m.label}`,
+            }))
+          )
+        }
+      }
     }
     await recordAudit(actor.email, "photos.viewed", input.userId, { count: items.length, scope: "feedback report", feedback: input.feedbackId })
     return { ok: true, message: "", items }

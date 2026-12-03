@@ -69,9 +69,13 @@ export const JOB_SOURCES: Record<string, Source> = {
   },
   family_portrait: {
     table: "family_portraits",
-    columns: ["composed_image_url", "aspect_ratio", "input_image_count", "input_keys"],
+    columns: ["composed_image_url", "aspect_ratio", "input_image_count", "input_keys", "fixed_from_id"],
     cost: FEATURE_CREDIT_COSTS.familyPortrait.credits,
-    facts: (r) => (typeof r.input_image_count === "number" ? [{ label: "Photos used", value: String(r.input_image_count) }] : []),
+    facts: (r) => [
+      ...(typeof r.input_image_count === "number" ? [{ label: "Photos used", value: String(r.input_image_count) }] : []),
+      // A touch-up (lib/portrait-touch-up): it used one of their free touch-ups, not credits.
+      ...(str(r.fixed_from_id) ? [{ label: "Touch-up of", value: `portrait ${str(r.fixed_from_id).slice(0, 8)}, no credits` }] : []),
+    ],
     media: (r) => [{ label: "Result", kind: "image", value: r.composed_image_url }, ...uploads(r)],
   },
 }

@@ -55,7 +55,7 @@ export default async function MyMediaPage({
   // they're done; the gallery checks on them through /api/family-portrait/status).
   const { data: familyPortraits } = await supabase
     .from("family_portraits")
-    .select("id, composed_image_url, created_at, status")
+    .select("id, composed_image_url, created_at, status, fixed_from_id")
     .eq("user_id", user.id)
     .is("deleted_by_customer_at", null)
     .in("status", ["completed", "processing"])
@@ -111,7 +111,8 @@ export default async function MyMediaPage({
       created_at: img.created_at,
       status: img.status || 'completed',
       type: 'family-portrait',
-      title: 'Family Portrait'
+      // A touch-up is saved as a portrait of its own, next to the one it was made from.
+      title: img.fixed_from_id ? 'Touched-up portrait' : 'Family Portrait'
     })),
     ...(addPersonImages || []).map((img: any) => ({
       id: img.id,

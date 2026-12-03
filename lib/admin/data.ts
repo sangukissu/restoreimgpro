@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/utils/supabase/admin"
 import { JOB_SOURCES, jobCost, jobFacts } from "./media"
 import type {
   AdminThread,
+  AdminTouchUp,
   AnnouncementRow,
   AdminUserSummary,
   AuditRow,
@@ -257,6 +258,45 @@ export async function getJob(tool: string, id: string, userId: string): Promise<
   }
 }
 
+/** The touch-up chat and attempts behind a family portrait (by the portrait the customer first made). */
+export async function getTouchUp(userId: string, rootId: string): Promise<AdminTouchUp | null> {
+  if (!isUuid(rootId)) return null
+  const [chat, attempts, left] = await Promise.all([
+    supabaseAdmin.from("portrait_touch_up_chats").select("events, status").eq("user_id", userId).eq("root_id", rootId).maybeSingle(),
+    supabaseAdmin
+      .from("portrait_touch_ups")
+      .select("id, kind, verdict, used, targets, result_portrait_id, created_at")
+      .eq("user_id", userId)
+      .eq("root_id", rootId)
+      .order("created_at", { ascending: true }),
+    supabaseAdmin.rpc("touch_ups_left", { p_user_id: userId }),
+  ])
+  // Before the touch-up tables exist (or with nothing to show) there's no panel.
+  if (chat.error || attempts.error) return null
+  if (!chat.data && !attempts.data?.length) return null
+  const resultIds = (attempts.data ?? []).map((a) => a.result_portrait_id).filter((id): id is string => !!id)
+  const statuses = new Map<string, string>()
+  if (resultIds.length) {
+    const { data } = await supabaseAdmin.from("family_portraits").select("id, status").in("id", resultIds)
+    for (const row of data ?? []) statuses.set(row.id, row.status)
+  }
+  return {
+    left: typeof left.data === "number" ? left.data : 0,
+    status: chat.data?.status === "sent_to_team" ? "sent_to_team" : "open",
+    events: (chat.data?.events ?? []) as AdminTouchUp["events"],
+    attempts: (attempts.data ?? []).map((a) => ({
+      id: a.id,
+      kind: a.kind,
+      status: a.result_portrait_id ? statuses.get(a.result_portrait_id) ?? "unknown" : a.used ? "starting" : "failed",
+      verdict: a.verdict,
+      used: a.used,
+      people: Array.isArray(a.targets) ? a.targets.length : 0,
+      resultId: a.result_portrait_id,
+      created_at: a.created_at,
+    })),
+  }
+}
+
 export async function getFocus(ref: string | undefined, userId: string): Promise<FocusDetail | null> {
   if (!ref) return null
   const [kind, first, second] = ref.split(":")
@@ -293,8 +333,11 @@ export async function getFocus(ref: string | undefined, userId: string): Promise
     if (error) fail("admin_feedback", error)
     if (!data) return null
     const feedback = data as FeedbackRow
-    const linked = feedback.tool && feedback.generation_id ? await getJob(feedback.tool, feedback.generation_id, userId) : null
-    return { kind: "feedback", ref, handled: !!feedback.handled_at, feedback, job: linked?.job ?? null }
+    const [linked, touchUp] = await Promise.all([
+      feedback.tool && feedback.generation_id ? getJob(feedback.tool, feedback.generation_id, userId) : null,
+      feedback.tool === "family_portrait" && feedback.generation_id ? getTouchUp(userId, feedback.generation_id) : null,
+    ])
+    return { kind: "feedback", ref, handled: !!feedback.handled_at, feedback, job: linked?.job ?? null, touchUp }
   }
   return null
 }

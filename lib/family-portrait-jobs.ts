@@ -1,10 +1,11 @@
 import { fal } from "@fal-ai/client"
 import mime from "mime"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { deleteR2Object, uploadImageToR2 } from "@/lib/r2"
+import { deleteR2Object, getR2ObjectBuffer, uploadImageToR2 } from "@/lib/r2"
 import { changeCredits } from "@/lib/credits"
 import { getThemeById } from "@/lib/family-portrait/themes"
 import { isWarmLight, parseSkinTone, type SkinTone } from "@/lib/family-portrait/colour-balance"
+import type { HeadBox } from "@/lib/family-portrait/close-up"
 
 /**
  * Server only: Family portraits made in the background, the way Santa Camera clips are.
@@ -27,11 +28,30 @@ const GIVE_UP_AFTER_MS = 30 * 60_000
 
 fal.config({ credentials: process.env.FAL_KEY })
 
+/**
+ * A portrait made by a touch-up (lib/portrait-touch-up): which attempt it belongs to, so a failure gives the touch-up
+ * back, and for a face touch-up the heads to paste back onto the portrait it was made from.
+ */
+export type TouchUpFinish = {
+  id: string
+  kind: "face" | "remake"
+  /** The marked heads, 0-1000 boxes of the portrait. */
+  heads?: HeadBox[]
+  /**
+   * Every face found in the portrait, so each marked person is pasted back whole while the other faces stay as they
+   * were. Null or missing when they aren't known: then only the marked heads are pasted.
+   */
+  faces?: HeadBox[] | null
+  /** The portrait the heads are pasted onto (an R2 key). */
+  baseKey?: string
+}
+
 /** What the finishing step needs that only the starting request knew. */
 export type PortraitFinishOptions = {
   themeId: string
   /** The skin colour the page measured in the people's photos, for the colour balance; null when it couldn't. */
   skinTone: SkinTone | null
+  touchUp?: TouchUpFinish
 }
 
 export type PortraitRow = {
@@ -100,6 +120,10 @@ export type BeginPortraitJob = {
   finishOptions: PortraitFinishOptions
   /** The fal input: prompt, image_urls, quality, image_size and the rest. */
   input: Record<string, unknown>
+  /** Credits it costs; a touch-up costs none (it uses a touch-up instead). */
+  cost?: number
+  /** Other columns for the new row: fixed_from_id for a touch-up, render_input for a new portrait. */
+  columns?: Record<string, unknown>
 }
 
 export type BeginPortraitResult =
@@ -111,7 +135,8 @@ export type BeginPortraitResult =
  * finished by the webhook (or a status check). Anything that goes wrong here gives the credits back.
  */
 export async function beginPortrait(job: BeginPortraitJob): Promise<BeginPortraitResult> {
-  const balance = await changeCredits(job.userId, -PORTRAIT_COST)
+  const cost = job.cost ?? PORTRAIT_COST
+  const balance = cost > 0 ? await changeCredits(job.userId, -cost) : 0
   if (balance === null) return { ok: false, status: 500, error: "Could not update your credits. Please try again." }
 
   const { data: inserted, error: insertError } = await supabaseAdmin
@@ -123,12 +148,13 @@ export async function beginPortrait(job: BeginPortraitJob): Promise<BeginPortrai
       input_image_count: job.inputImageCount,
       input_keys: job.inputKeys,
       finish_options: job.finishOptions,
-      credits_charged: PORTRAIT_COST,
+      credits_charged: cost,
+      ...job.columns,
     })
     .select(PORTRAIT_ROW_COLUMNS)
     .single()
   if (insertError || !inserted) {
-    await changeCredits(job.userId, PORTRAIT_COST)
+    if (cost > 0) await changeCredits(job.userId, cost)
     console.error("[family-portrait] insert failed", insertError?.message)
     return { ok: false, status: 500, error: "Could not start your portrait. Your credits were not used." }
   }
@@ -143,18 +169,21 @@ export async function beginPortrait(job: BeginPortraitJob): Promise<BeginPortrai
     const message = err instanceof Error ? err.message : "Could not start the portrait"
     console.error("[family-portrait] submit failed", row.id, message)
     await failPortrait(row.id, message)
-    return { ok: false, status: 503, error: "Could not start your portrait. Your credits are back.", creditsRemaining: balance + PORTRAIT_COST }
+    return { ok: false, status: 503, error: "Could not start your portrait. Your credits are back.", creditsRemaining: balance + cost }
   }
 }
 
-/** Marks a portrait failed, once, and gives back what it cost. Returns false when it had already finished. */
+/**
+ * Marks a portrait failed, once, and gives back what it cost: its credits, or for a touch-up the touch-up. Returns
+ * false when it had already finished.
+ */
 export async function failPortrait(id: string, message: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from(PORTRAIT_TABLE)
     .update({ status: "failed", error_message: message.slice(0, 500) })
     .eq("id", id)
     .eq("status", "processing")
-    .select("user_id, credits_charged")
+    .select("user_id, credits_charged, finish_options")
   if (error) {
     console.error("[family-portrait] could not mark failed", id, error.message)
     return false
@@ -162,7 +191,30 @@ export async function failPortrait(id: string, message: string): Promise<boolean
   const row = data?.[0]
   if (!row) return false
   if (row.credits_charged > 0) await changeCredits(row.user_id, row.credits_charged)
+  const touchUp = (row.finish_options as PortraitFinishOptions | null)?.touchUp
+  if (touchUp?.id) await giveTouchUpBack(touchUp.id)
   return true
+}
+
+/** A touch-up that failed on our side doesn't count. */
+export async function giveTouchUpBack(attemptId: string) {
+  const { error } = await supabaseAdmin.from("portrait_touch_ups").update({ used: false }).eq("id", attemptId)
+  if (error) console.error("[touch-up] could not give a touch-up back", attemptId, error.message)
+}
+
+/**
+ * A face touch-up: GPT redrew the whole picture, but only the marked people are kept, pasted onto the portrait they
+ * came from with everyone else's face left as it was (lib/portrait-touch-up/paste-back). An error when the checks say
+ * the result can't be used; the caller then fails the row, which gives the touch-up back.
+ */
+async function pasteTouchUp(redrawn: Buffer, touchUp: TouchUpFinish): Promise<{ png: Buffer; note: string } | { error: string }> {
+  if (!touchUp.baseKey || !touchUp.heads?.length) return { error: "Touch-up is missing its portrait" }
+  const { pasteBack } = await import("@/lib/portrait-touch-up/paste-back")
+  const { body: base } = await getR2ObjectBuffer(touchUp.baseKey)
+  const result = pasteBack(new Uint8Array(base), new Uint8Array(redrawn), touchUp.heads, touchUp.faces ?? null)
+  const checks = result.checks ? ` seam ${result.checks.seam.toFixed(1)}, outside ${result.checks.outside.toFixed(1)}, red ${result.checks.redLeft}` : ""
+  if (!result.ok) return { error: `Touch-up check failed: ${result.reason}.${checks}` }
+  return { png: Buffer.from(result.png), note: `${result.mode};${checks}` }
 }
 
 /**
@@ -218,8 +270,23 @@ export async function finishPortrait(id: string, requestId: string, payload: unk
 
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Failed to download the portrait: ${response.status}`)
-  const contentType = response.headers.get("content-type") || "image/png"
-  const image = await balanceColours(Buffer.from(await response.arrayBuffer()), contentType, row.finish_options)
+  let contentType = response.headers.get("content-type") || "image/png"
+  const downloaded = Buffer.from(await response.arrayBuffer())
+  const touchUp = row.finish_options?.touchUp
+  let image: Buffer
+  if (touchUp?.kind === "face") {
+    const pasted = await pasteTouchUp(downloaded, touchUp)
+    if ("error" in pasted) {
+      console.warn("[touch-up]", id, pasted.error)
+      await failPortrait(id, pasted.error)
+      return
+    }
+    console.log("[touch-up] pasted", id, pasted.note)
+    image = pasted.png
+    contentType = "image/png"
+  } else {
+    image = await balanceColours(downloaded, contentType, row.finish_options)
+  }
 
   const extension = mime.getExtension(contentType) || "png"
   const key = await uploadImageToR2(image, `family-portrait-${id.slice(0, 8)}.${extension}`, row.user_id, contentType)
