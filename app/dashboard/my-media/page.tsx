@@ -51,13 +51,14 @@ export default async function MyMediaPage({
     .not("restored_image_url", "is", null)
     .order("created_at", { ascending: false });
 
-  // Fetch Family Portraits
+  // Family Portraits, with any still being made (they render in the background and show "Still being made" until
+  // they're done; the gallery checks on them through /api/family-portrait/status).
   const { data: familyPortraits } = await supabase
     .from("family_portraits")
     .select("id, composed_image_url, created_at, status")
     .eq("user_id", user.id)
     .is("deleted_by_customer_at", null)
-    .eq("status", "completed")
+    .in("status", ["completed", "processing"])
     .order("created_at", { ascending: false });
 
   // Fetch Add Person generations

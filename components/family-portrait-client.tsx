@@ -11,6 +11,8 @@ import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
 import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
 import { PERSON_ROLES, parseCast, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
 import { closerView, type HeadBox } from "@/lib/family-portrait/close-up"
+import { averageSkinTone, skinTone, type SkinTone } from "@/lib/family-portrait/colour-balance"
+import type { PortraitStatus } from "@/lib/family-portrait-jobs"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
@@ -109,6 +111,29 @@ async function prepareForUpload(file: File): Promise<File> {
  * person already fills much of the photo or the crop fails. Cut before the upload is shrunk, so a big phone photo
  * keeps its detail. Drawn through a canvas like the check's copy, so both see the photo the same way up.
  */
+/**
+ * The skin colour of one photo, measured small in the browser, so the server can bring the portrait's skin back to it
+ * (lib/family-portrait/colour-balance). Null when it can't be read or shows too little skin.
+ */
+async function photoSkinTone(file: File): Promise<SkinTone | null> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement("canvas")
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext("2d")
+    if (!context) return null
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    return skinTone(context.getImageData(0, 0, width, height).data, 4)
+  } catch {
+    return null
+  }
+}
+
 async function cropCloseUp(file: File, head: HeadBox): Promise<File | null> {
   const url = URL.createObjectURL(file)
   try {
@@ -147,6 +172,59 @@ function whenVisible() {
 
 /** A browser "Failed to fetch": the connection dropped, not an answer from our server. */
 const isNetworkError = (err: unknown) => err instanceof TypeError
+
+/** Shown while the server makes the portrait. True once the render is queued: it's saved even if the page closes. */
+const COMPOSING_STATUS = "Composing your family portrait (1-2 minutes). You can leave this page: it will be saved in My Media."
+
+/** A portrait the server is still making (lib/family-portrait-jobs), remembered so a reload can pick it back up. */
+type PendingPortrait = { id: string; startedAt: number }
+const PENDING_PORTRAIT_KEY = "bb-family-portrait-pending"
+/** The server gives up on a render after 30 minutes and gives the credits back; the page waits a little longer. */
+const PORTRAIT_WAIT_MS = 32 * 60_000
+
+function rememberPendingPortrait(pending: PendingPortrait | null) {
+  try {
+    if (pending) localStorage.setItem(PENDING_PORTRAIT_KEY, JSON.stringify(pending))
+    else localStorage.removeItem(PENDING_PORTRAIT_KEY)
+  } catch {
+    // Storage blocked (private browsing): the portrait is still saved in My Media.
+  }
+}
+
+function pendingPortrait(): PendingPortrait | null {
+  try {
+    const raw = localStorage.getItem(PENDING_PORTRAIT_KEY)
+    const pending = raw ? (JSON.parse(raw) as PendingPortrait) : null
+    if (pending?.id && Date.now() - pending.startedAt < PORTRAIT_WAIT_MS) return pending
+  } catch {
+    // Unreadable: forget it below.
+  }
+  rememberPendingPortrait(null)
+  return null
+}
+
+/**
+ * Asks every few seconds until a background portrait is done or failed. A dropped connection only means asking again:
+ * the portrait keeps rendering on the server either way. "gone" when it isn't this account's (or was deleted); null
+ * when it's still running as the page stops waiting.
+ */
+async function waitForPortrait(pending: PendingPortrait, stopped: () => boolean): Promise<PortraitStatus | "gone" | null> {
+  while (Date.now() - pending.startedAt < PORTRAIT_WAIT_MS) {
+    await new Promise((resolve) => setTimeout(resolve, 4000))
+    await whenVisible()
+    if (stopped()) return null
+    try {
+      const res = await fetch(`/api/family-portrait/status?id=${pending.id}`, { cache: "no-store" })
+      if (res.status === 404 || res.status === 401) return "gone"
+      if (!res.ok) continue
+      const { portrait } = (await res.json()) as { portrait?: PortraitStatus }
+      if (portrait && portrait.status !== "processing") return portrait
+    } catch {
+      // Offline for a moment: ask again.
+    }
+  }
+  return null
+}
 
 /** Gets a signed upload link and sends one photo to storage, retrying a dropped connection. Returns the storage key. */
 async function uploadPhoto(file: File): Promise<string> {
@@ -366,6 +444,53 @@ export default function FamilyPortraitClient({
 
   const { toast } = useToast()
 
+  // Set when the customer leaves the page, so a wait in progress stops asking.
+  const leftPage = useRef(false)
+  useEffect(() => {
+    leftPage.current = false
+    return () => {
+      leftPage.current = true
+    }
+  }, [])
+
+  /** Shows how a background portrait ended: the portrait, why it failed (credits are back by then), or where it'll be. */
+  const showFinishedPortrait = (portrait: PortraitStatus | "gone" | null) => {
+    rememberPendingPortrait(null)
+    if (portrait === "gone") return
+    if (portrait?.status === "completed" && portrait.imageUrl) {
+      setResultUrl(portrait.imageUrl)
+      setFamilyPortraitId(portrait.id)
+      trackEvent("portrait_generation_completed", { theme_id: themeId, portrait_id: portrait.id })
+      toast.success("Family portrait generated!")
+      return
+    }
+    const message =
+      portrait?.status === "failed"
+        ? portrait.error || "Your portrait couldn't be made this time. Your credits are back."
+        : "Your portrait is taking longer than usual. It will be in My Media when it's ready."
+    setError(message)
+    toast.error(message)
+  }
+
+  // A portrait started before a reload (or with the tab closed) is still being made on the server: wait for it again.
+  useEffect(() => {
+    const pending = pendingPortrait()
+    if (!pending) return
+    let stopped = false
+    setIsLoading(true)
+    setUploadStatus(COMPOSING_STATUS)
+    waitForPortrait(pending, () => stopped).then((portrait) => {
+      if (stopped) return
+      showFinishedPortrait(portrait)
+      setIsLoading(false)
+      setUploadStatus(null)
+    })
+    return () => {
+      stopped = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleThemeChange = useCallback((newThemeId: string) => {
     setThemeId(newThemeId)
     setClothingMode(getThemeById(newThemeId).defaultClothingMode)
@@ -558,6 +683,8 @@ export default function FamilyPortraitClient({
         cast.map((photo, i) => (photo.people[0]?.head ? cropCloseUp(photoFiles[i], photo.people[0].head) : null))
       )
       const files = await Promise.all(photoFiles.map((file, i) => closeUpFiles[i] ?? prepareForUpload(file)))
+      // People's photos only: a pet's fur can fall in the skin range.
+      const photosSkin = averageSkinTone(await Promise.all(files.map((file, i) => (cast[i].people.length ? photoSkinTone(file) : null))))
       // The head box was measured on the full photo, so it doesn't fit the crop; a head-to-waist view needs none.
       closeUpFiles.forEach((f, i) => {
         if (f && cast[i].people[0]) delete cast[i].people[0].head
@@ -576,7 +703,7 @@ export default function FamilyPortraitClient({
       }
       const uploadedKeys = keys
 
-      setUploadStatus("Composing your family portrait (this may take 1-2 minutes)...")
+      setUploadStatus("Starting your portrait...")
       generating = true
       trackEvent("portrait_generation_started", { theme_id: themeId, person_count: personCount, pet_count: petCount, aspect_ratio: aspectRatio })
 
@@ -584,7 +711,7 @@ export default function FamilyPortraitClient({
       const res = await fetch("/api/family-portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast }),
+        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast, skinTone: photosSkin }),
       })
 
       const contentType = res.headers.get("content-type") || ""
@@ -605,14 +732,18 @@ export default function FamilyPortraitClient({
         throw new Error(message)
       }
 
-      setResultUrl(payload.imageUrl)
-      setFamilyPortraitId(payload.familyPortraitId || null)
-      trackEvent("portrait_generation_completed", { theme_id: themeId, portrait_id: payload.familyPortraitId || "" })
-      toast.success("Family portrait generated!")
+      // The server makes the portrait in the background: wait for it here, and remember it so a reload picks it back up.
+      const started = payload?.portrait as PortraitStatus | undefined
+      if (!started?.id) throw new Error("Could not start your portrait. Please try again.")
+      const pending = { id: started.id, startedAt: Date.now() }
+      rememberPendingPortrait(pending)
+      setUploadStatus(COMPOSING_STATUS)
+      const finished = await waitForPortrait(pending, () => leftPage.current)
+      if (!leftPage.current) showFinishedPortrait(finished)
     } catch (err: any) {
       const msg = isNetworkError(err)
         ? generating
-          ? "The connection dropped while your portrait was being made. It usually still finishes: check My Media in a minute. Credits are only used for a finished portrait."
+          ? "The connection dropped while your portrait was starting. If it started, it will be in My Media in a couple of minutes; if it isn't there, no credits were used."
           : "The upload didn't finish because the connection dropped. Keep this tab open and try again."
         : err?.message || "Unexpected error during generation"
       setError(msg)

@@ -3,7 +3,7 @@ import { fal } from '@fal-ai/client'
 import mime from 'mime'
 import { createClient } from '@/utils/supabase/server'
 import { supabaseAdmin } from '@/utils/supabase/admin'
-import { getR2SignedUrl, deleteR2Object, uploadImageToR2 } from '@/lib/r2'
+import { getR2SignedUrl, deleteR2Object } from '@/lib/r2'
 import { keepUpload } from '@/lib/media-retention'
 import { buildAdvancedFamilyPortraitPrompt } from '@/lib/family-portrait/prompt-builder'
 import type { ClothingMode } from '@/lib/family-portrait/themes'
@@ -11,7 +11,8 @@ import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/theme
 import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, describePortraitPhotos, fetchAndCompressImage, tooManyPeopleMessage } from '@/lib/photo-people-check'
 import { castTotals, parseCast } from '@/lib/family-portrait/cast'
 import { isPortraitAspectRatio, renderSettings } from '@/lib/family-portrait/render'
-import { changeCredits, recordFailedGeneration } from '@/lib/credits'
+import { parseSkinTone } from '@/lib/family-portrait/colour-balance'
+import { PORTRAIT_COST, beginPortrait } from '@/lib/family-portrait-jobs'
 
 // Configure Fal AI client
 fal.config({
@@ -28,8 +29,6 @@ const legacyBackgroundToThemeMap: Record<string, string> = {
   bokeh: 'studio-bokeh',
 }
 
-const FAMILY_PORTRAIT_MODEL = 'openai/gpt-image-2.6/sunburst/edit' as const
-
 export async function POST(req: NextRequest) {
   try {
     const supabase = await createClient()
@@ -38,7 +37,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
     }
 
-    // Check user credits (requires 2 credits)
+    // Check user credits (charged when the render starts, in beginPortrait)
     const { data: userProfile, error: profileError } = await supabase
       .from('user_profiles')
       .select('credits')
@@ -49,7 +48,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to check credits' }, { status: 500 })
     }
 
-    if (!userProfile || (userProfile.credits ?? 0) < 2) {
+    if (!userProfile || (userProfile.credits ?? 0) < PORTRAIT_COST) {
       return NextResponse.json({
         error: 'Insufficient credits',
         code: 'INSUFFICIENT_CREDITS',
@@ -66,11 +65,13 @@ export async function POST(req: NextRequest) {
     let petCount: number = 0
     let clothingMode: ClothingMode = 'preserve'
     let rawCast: unknown = null
+    let rawSkinTone: unknown = null
 
     if (contentType.includes('application/json')) {
       const body = await req.json()
       images = Array.isArray(body?.images) ? body.images.slice(0, 8) : []
       rawCast = body?.cast ?? null
+      rawSkinTone = body?.skinTone ?? null
       requestedAspectRatio = body?.aspectRatio || requestedAspectRatio
       themeId = body?.themeId || (body?.backgroundStyle ? legacyBackgroundToThemeMap[body.backgroundStyle] : themeId)
       personCount = typeof body?.personCount === 'number' && body.personCount > 0 ? body.personCount : images.length
@@ -228,93 +229,34 @@ export async function POST(req: NextRequest) {
     })
     const render = renderSettings(personCount + petCount, aspectRatio)
 
-    const recordFailure = (reason: string) =>
-      recordFailedGeneration('family_portraits', user.id, reason, { aspect_ratio: aspectRatio, input_image_count: images.length, input_keys: inputKeys })
-
-    // Compose the uploaded identity references with GPT Image 2.6 Sunburst.
-    let falOutput: any
-    try {
-      const result = await fal.subscribe(FAMILY_PORTRAIT_MODEL, {
-        input: {
-          prompt,
-          image_urls: uploadedUrls,
-          num_images: 1,
-          output_format: 'png',
-          // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.
-          quality: render.quality,
-          // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
-          reasoning_effort: 'high',
-          image_size: render.image_size,
-        },
-        logs: true,
-        onQueueUpdate: () => {},
-      })
-      falOutput = result.data
-    } catch (falError: any) {
-      const msg = falError?.message || 'Fal generation failed'
-      await recordFailure(msg)
-      if (msg.includes('authentication') || msg.includes('401')) {
-        return NextResponse.json({ error: 'Authentication failed with generation service.' }, { status: 401 })
-      }
-      if (msg.includes('rate limit') || msg.includes('429')) {
-        return NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
-      }
-      if (msg.includes('timeout') || msg.includes('408')) {
-        return NextResponse.json({ error: 'Request timeout. Please try again.' }, { status: 408 })
-      }
-      if (msg.includes('model not found') || msg.includes('404')) {
-        return NextResponse.json({ error: 'Generation model not available.' }, { status: 503 })
-      }
-      return NextResponse.json({ error: 'Generation service temporarily unavailable. Please try again.' }, { status: 503 })
+    // Rendered in the background (lib/family-portrait-jobs): this answers as soon as the render is queued, and fal's
+    // webhook saves the portrait even if the customer's connection drops. The page then waits on
+    // /api/family-portrait/status, and so does My Media.
+    const started = await beginPortrait({
+      userId: user.id,
+      aspectRatio,
+      inputImageCount: images.length,
+      inputKeys,
+      finishOptions: { themeId, skinTone: parseSkinTone(rawSkinTone) },
+      input: {
+        prompt,
+        image_urls: uploadedUrls,
+        num_images: 1,
+        output_format: 'png',
+        // Groups of 5 or more: about 2.4 MP at high quality, so every face keeps enough pixels for a likeness.
+        quality: render.quality,
+        // Plans the group layout before rendering; helps place up to 8 people without dropping or merging anyone.
+        reasoning_effort: 'high',
+        image_size: render.image_size,
+      },
+    })
+    if (!started.ok) {
+      return NextResponse.json({ error: started.error, creditsRemaining: started.creditsRemaining }, { status: started.status })
     }
-
-    if (!falOutput || !falOutput.images || !Array.isArray(falOutput.images) || falOutput.images.length === 0) {
-      await recordFailure('No image returned from generation service')
-      return NextResponse.json({ error: 'No image returned from generation service' }, { status: 502 })
-    }
-
-    const generatedImageUrl: string = falOutput.images[0].url
-    if (!generatedImageUrl || typeof generatedImageUrl !== 'string') {
-      await recordFailure('Invalid generation response')
-      return NextResponse.json({ error: 'Invalid generation response' }, { status: 502 })
-    }
-
-    let finalImageUrl: string
-    let responseImageUrl: string
-    try {
-      const imageResp = await fetch(generatedImageUrl)
-      if (!imageResp.ok) {
-        throw new Error(`Failed to download image: ${imageResp.status}`)
-      }
-      const buf = Buffer.from(await imageResp.arrayBuffer())
-      const contentType = imageResp.headers.get('content-type') || 'image/png'
-      const randomId = Math.random().toString(36).substring(2, 10)
-      const fileExtension = mime.getExtension(contentType) || 'png'
-      const fileName = `family-portrait-${randomId}.${fileExtension}`
-
-      finalImageUrl = await uploadImageToR2(buf, fileName, user.id, contentType)
-      responseImageUrl = `/api/image-proxy?key=${encodeURIComponent(finalImageUrl)}`
-    } catch (storageError) {
-      finalImageUrl = generatedImageUrl
-      responseImageUrl = generatedImageUrl
-    }
-
-    const { data: fpRows, error: insertError } = await supabase
-      .from('family_portraits')
-      .insert({
-        user_id: user.id,
-        composed_image_url: finalImageUrl,
-        aspect_ratio: aspectRatio,
-        input_image_count: images.length,
-        input_keys: inputKeys,
-        status: 'completed',
-      })
-      .select('id')
-    const familyPortraitId = fpRows?.[0]?.id
-
-    const remaining = (await changeCredits(user.id, -2)) ?? (userProfile.credits ?? 0) - 2
-
-    return NextResponse.json({ imageUrl: responseImageUrl, familyPortraitId, creditsRemaining: remaining, success: true, creditsDeducted: 2 })
+    return NextResponse.json(
+      { portrait: started.portrait, creditsRemaining: started.creditsRemaining, creditsDeducted: PORTRAIT_COST },
+      { status: 202 }
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error'
     return NextResponse.json({ error: message }, { status: 500 })

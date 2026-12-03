@@ -309,6 +309,51 @@ export default function MyMediaClient({ user, initialCredits, videos, images = [
     }
   }, [user.id])
 
+  // Portraits render in the background and aren't sent live, so ask after any still being made until each one
+  // finishes (it gets its image) or fails (it leaves, and the customer is told their credits are back).
+  const portraitsBeingMade = useMemo(
+    () => (mediaImages ?? []).filter((i) => i.type === "family-portrait" && i.status === "processing").map((i) => i.id),
+    [mediaImages],
+  )
+  const portraitsKey = portraitsBeingMade.join(",")
+  useEffect(() => {
+    if (!portraitsKey) return
+    const ids = portraitsKey.split(",")
+    let stopped = false
+    const check = async () => {
+      for (const id of ids) {
+        try {
+          const res = await fetch(`/api/family-portrait/status?id=${id}`, { cache: "no-store" })
+          if (stopped) return
+          if (res.status === 404) {
+            setMediaImages((current) => current.filter((item) => item.id !== id))
+            continue
+          }
+          if (!res.ok) continue
+          const { portrait, credits: balance } = await res.json()
+          if (stopped || !portrait || portrait.status === "processing") continue
+          if (typeof balance === "number") setCredits(balance)
+          if (portrait.status === "failed") {
+            setMediaImages((current) => current.filter((item) => item.id !== id))
+            toast.error(portrait.error || "A portrait couldn't be made. Your credits are back.")
+          } else {
+            setMediaImages((current) =>
+              current.map((item) => (item.id === id && item.type === "family-portrait" ? { ...item, url: portrait.imageUrl, status: "completed" } : item)),
+            )
+          }
+        } catch {
+          // A dropped connection: the next round asks again.
+        }
+      }
+    }
+    check()
+    const timer = setInterval(check, 8000)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [portraitsKey])
 
   const handleDeleteAllMedia = async () => {
     setIsDeletingAllMedia(true)
