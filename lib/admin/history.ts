@@ -40,15 +40,18 @@ export function buildHistory(d: UserDetail): HistoryEvent[] {
     })
   }
 
+  const touchUps = new Set(d.touchUpIds)
   for (const g of d.generations) {
-    const tool = TOOL_LABELS[g.tool] ?? g.tool
+    const touchUp = g.tool === "family_portrait" && touchUps.has(g.id)
+    const tool = `${TOOL_LABELS[g.tool] ?? g.tool}${touchUp ? " touch-up" : ""}`
     const failed = g.state === "failed"
     events.push({
       key: `job${g.tool}${g.id}`,
       at: g.created_at,
       title: failed ? `${tool} failed` : g.state === "stuck" ? `${tool} stuck` : g.state === "in_progress" ? `${tool} running` : tool,
       detail: [g.error_message, deletedLabel(g)].filter(Boolean).join(" · ") || undefined,
-      credits: g.state === "completed" ? -jobCost(g.tool) : undefined,
+      // A touch-up costs no credits, so it shows no amount.
+      credits: g.state === "completed" && !touchUp ? -jobCost(g.tool) : undefined,
       tone: failed ? "bad" : g.state === "stuck" ? "warn" : "idle",
       ref: `job:${g.tool}:${g.id}`,
     })

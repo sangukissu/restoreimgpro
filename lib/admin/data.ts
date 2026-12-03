@@ -167,7 +167,7 @@ export type UserProfileDates = {
 }
 
 export async function getUserDetail(userId: string) {
-  const [summary, auth, profile, payments, checkouts, generations, emails, audit, feedback, notifications, replies] = await Promise.all([
+  const [summary, auth, profile, payments, checkouts, generations, emails, audit, feedback, notifications, replies, touchUps] = await Promise.all([
     supabaseAdmin.from("admin_user_summary").select("*").eq("id", userId).maybeSingle(),
     supabaseAdmin.auth.admin.getUserById(userId),
     supabaseAdmin
@@ -195,6 +195,8 @@ export async function getUserDetail(userId: string) {
       .eq("author", "customer")
       .order("created_at", { ascending: false })
       .limit(100),
+    // Touch-ups (lib/portrait-touch-up) are family portraits paid for with a free touch-up, not credits.
+    supabaseAdmin.from("family_portraits").select("id").eq("user_id", userId).not("fixed_from_id", "is", null).limit(200),
   ])
   if (summary.error) fail("admin_user_summary", summary.error)
   if (!summary.data) return null
@@ -211,6 +213,7 @@ export async function getUserDetail(userId: string) {
     feedback: (feedback.data ?? []) as FeedbackRow[],
     notifications: (notifications.data ?? []) as NotificationLogRow[],
     customerReplies: (replies.data ?? []) as { id: string; notification_id: string; body: string; created_at: string }[],
+    touchUpIds: ((touchUps.data ?? []) as { id: string }[]).map((r) => r.id),
   }
 }
 
