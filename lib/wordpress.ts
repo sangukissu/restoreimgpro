@@ -163,7 +163,10 @@ async function fetchGraphQL(query: string, variables: Record<string, any> = {}, 
     clearTimeout(timeoutId)
 
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
+      // WordPress answers 500 when the build asks for many pages at once (3 Dec 2026): worth asking again.
+      const error = new Error(`HTTP error! status: ${response.status}`) as Error & { retryable?: boolean }
+      error.retryable = response.status >= 500 || response.status === 429
+      throw error
     }
 
     const json = await response.json()
@@ -176,9 +179,11 @@ async function fetchGraphQL(query: string, variables: Record<string, any> = {}, 
   } catch (error) {
     clearTimeout(timeoutId)
     
-    // Retry logic for network errors
-    if (retries > 0 && (error instanceof TypeError || (error as Error).name === 'AbortError')) {
-      await new Promise(resolve => setTimeout(resolve, 1000)) // Wait 1 second before retry
+    // Retry network errors and an overloaded WordPress, waiting a little longer each time (1, 2, then 3 seconds).
+    const retryable =
+      error instanceof TypeError || (error as Error).name === 'AbortError' || (error as { retryable?: boolean }).retryable === true
+    if (retries > 0 && retryable) {
+      await new Promise(resolve => setTimeout(resolve, 1000 * (4 - retries)))
       return fetchGraphQL(query, variables, retries - 1)
     }
     
