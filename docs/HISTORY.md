@@ -13,6 +13,7 @@ The full text of every deleted plan is still in git. Read one with `git show 54a
 
 ## 2026
 
+- **6 Dec: 5 comparison pages added.** Added `/compare/topaz-photo-ai`, `/compare/letsenhance`, `/compare/fotor`, `/compare/hotpot-ai` (`restoration`), and `/compare/lovedonephoto` (`merging`) to `lib/comparedata.ts` (expanding `/compare` to 22 comparisons), wired comparison links from `/old-photo-restoration` and `/add-person-to-photo`, updated `SEO_URL_REGISTRY.md`, and regenerated `config/sitemap-lastmod.json` without changing any existing titles, H1s, URLs, or redirects.
 - **3 Dec: portrait touch-ups.**
   - **What it is:** a guided chat at `/dashboard/touch-up`. A customer marks who doesn't look like themselves in a family portrait, picks that person's own photo, and GPT Image 2.6 edit redraws only that face; the server pastes the redrawn head back onto the original (`lib/portrait-touch-up`).
   - **How it was tested:** on a flagged 6-person portrait, red ellipse + arrow + "Image N" marks drawn on the picture were all removed by GPT, and the 4 unmarked people stayed at 0 px shift. The redrawn heads moved 15–32 px, so paste-back takes the whole head and hair with a wide margin and a soft 40 px edge. It checks that no red is left and that there's no seam.

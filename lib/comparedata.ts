@@ -3813,6 +3813,1121 @@ export const compareData: Record<string, ComparePageData> = {
       { q: "Can I use BringBack animations on digital picture frames?", a: "Yes, on frames that play video. The five-second MP4 works on video-capable frames such as Aura, Skylight, and Frameo models; check that your model and plan support video first." },
       { q: "What happens to my family photos after I upload them?", a: COMPARE_CLAIM.privacyFaq }
     ]
+  },
+  "topaz-photo-ai": {
+    slug: "topaz-photo-ai",
+    competitor: "Topaz Photo AI",
+    niche: "restoration",
+    lastUpdated: "2026-12-06",
+    readingMinutes: 13,
+    ctaLink: "https://bringback.pro/old-photo-restoration",
+    ctaLink2: "https://bringback.pro/login",
+    meta: {
+      title: "Topaz Photo AI Alternative for Old Family Photos (No Sub) | BringBack",
+      description: "Compare Topaz Photo AI (Topaz Photo & Topaz for Web) subscriptions and local GPU requirements with BringBack’s pay-once family photo restoration, portraits, and animation.",
+      keywords: [
+        "topaz photo ai alternative",
+        "topaz photo ai vs bringback",
+        "topaz photo alternative for old photos",
+        "old photo restoration without topaz subscription",
+        "browser alternative to topaz photo ai",
+        "restore old family photos online without gpu"
+      ]
+    },
+    hero: {
+      h1: "A pay-once Topaz Photo AI alternative for old family photos",
+      subheadline: "Topaz Photo AI (now sold through Topaz Photo desktop, Topaz Studio, and Topaz for Web subscriptions) is a pro-grade photography suite with RAW tools, Dust & Scratch repair, and a colorizer—all billed on recurring plans. BringBack is built for finite family archives: one-time credit packs from $4.99 that never expire, zero desktop install, and connected family-portrait and animation tools.",
+      visuals: {
+        beforeImage: "/blurred-lady.webp",
+        afterImage: "/unblurred-lady.webp"
+      }
+    },
+    verdict: {
+      text: "Choose Topaz Photo AI (or Topaz for Web) if you are a photographer or high-volume archivist who works with RAW files, wants Lightroom or Photoshop plugins, fine manual sliders, Dust & Scratch + Colorizer workflows, and unlimited local rendering under an active subscription. Choose BringBack if you are restoring a finite box of scanned family prints on any laptop or phone, want one-time credits that never expire (from $4.99), and may also want photoreal family portrait merging, memorial add-person edits, or subtle portrait animation.",
+      ourPickTitle: "Choose BringBack AI",
+      ourPickDesc: "for finite family albums, pay-once credits that never expire (from $4.99), zero hardware requirements, and restore → reunite → animate.",
+      altPickTitle: "Choose Topaz Photo AI",
+      altPickDesc: "for desktop RAW processing, Lightroom/Photoshop plugins, fine manual sliders, and high-volume photography subscriptions."
+    },
+    testimonials: [],
+    contextEssays: [
+      {
+        id: "desktop-pro-vs-browser-heirloom",
+        title: "Pro photography suite vs. pay-once family archive studio",
+        paragraphs: [
+          "Topaz Labs built its reputation with working photographers—wildlife shooters rescuing high-ISO RAW files, wedding editors sharpening missed focus, and print labs upscaling modern digital captures. Modern Topaz Photo versions also include dedicated Dust & Scratch models (for film scans and damaged archival prints), Face Recovery, and AI colorization across desktop and Topaz for Web workflows.",
+          "Most families opening a box of 1950s prints have a different job. They do not edit RAW in Lightroom and do not need a monthly or annual photography subscription just to repair thirty faded portraits. BringBack keeps the workflow simple in any browser: upload a scan to [old photo restoration](/old-photo-restoration), choose restore-only or colorize, inspect facial likeness side by side, and download.",
+          "Both tools still require visual review. Over-aggressive sharpening or face recovery can smooth away wrinkles or shift eye shape so a vintage portrait stops looking like your relative—read [why AI changes faces](/guides/why-ai-changes-faces) and check our [restoration benchmark](/restoration-benchmark) criteria before printing."
+        ],
+        subsections: [
+          {
+            heading: "Local GPU hardware limits vs. cloud rendering",
+            text: "Running Topaz’s Dust & Scratch model locally carries steep hardware floors documented on Topaz Labs’ support pages: a Windows GPU with at least 8 GB of VRAM, or an Apple Silicon Mac (M-series, macOS 14+) with at least 16 GB of RAM (Intel Macs are not supported locally for that model). Older laptops must rely on Topaz cloud rendering or a Topaz for Web subscription. BringBack runs in the browser on any machine—including older Windows laptops, Intel Macs, Chromebooks, and phones—with no local install."
+          }
+        ]
+      },
+      {
+        id: "subscription-shift-math",
+        title: "Subscription math after Topaz’s move away from perpetual licenses",
+        paragraphs: [
+          "Topaz Labs phased out perpetual one-time licenses for new buyers in late 2025 in favor of active subscriptions (legacy pre-switch buyers keep the versions they already bought without new upgrades). Public listings as of December 2026 show standalone desktop Topaz Photo plans commonly priced around ~$199/year (with monthly commitments costing more), Topaz for Web Image plans around ~$19/month (32 MP cloud export limit, with optional credit top-ups), and all-app Topaz Studio bundles around ~$399/year for personal use—always verify live offers and regional promos on Topaz Labs’ pricing page.",
+          "For an active photographer enhancing hundreds or thousands of frames a year, unlimited local or cloud rendering under a subscription is easy to justify. For a family restoring 15 to 60 heirloom prints over a weekend or two, an annual photography plan—or remembering to cancel a $19/month web plan—adds unnecessary cost.",
+          "BringBack sells strictly one-time credit packs with no renewal: Starter is $4.99 for 4 credits (~$1.25/restore), Value Pack is $9.99 for 20 credits (~$0.50/restore), and Family Pack is $24.99 for 60 credits (~$0.42/restore). Unused credits never expire."
+        ]
+      },
+      {
+        id: "colorize-merge-animate",
+        title: "Where photo enhancement ends—and family keepsakes begin",
+        paragraphs: [
+          "Topaz’s restoration path now covers denoising, sharpening, upscaling, Dust & Scratch cleanup, and colorization—strong technical tools for single-frame image quality. It is not a family-portrait composer or a memorial portrait animator (Topaz Video focuses on video upscaling, denoising, and frame interpolation, not turning still family photos into living portraits).",
+          "Family projects often continue once the first print comes back clean. You might keep a grandparent’s wedding print in crisp monochrome, [colorize a copy](/guides/restore-only-vs-colorize) for a sibling, [add a late relative to a family photo](/add-person-to-photo) (2 credits), combine up to 8 relatives into an [AI family portrait](/ai-family-portrait) (2 credits), or run subtle five-second [AI photo animation](/ai-photo-animation) (10 credits) for a digital picture frame. BringBack keeps all of those steps under one permanent credit balance."
+        ]
+      }
+    ],
+    scenario: {
+      id: "family-album-on-everyday-laptop",
+      title: "Restoring 35 grandparents’ prints on an everyday laptop",
+      paragraphs: [
+        "Imagine sorting through 35 faded, scratched prints on a five-year-old laptop before a family reunion. You want clean, recognizable prints—including three black-and-white portraits colorized for framed gifts—without installing desktop model weights or managing a recurring software plan.",
+        "BringBack path: scan the prints following [scan family photos safely](/guides/scan-family-photos-safely), pick the $24.99 Family Pack (60 credits), restore all 35 photos (35 credits), compare every face against the scan, and keep the remaining 25 credits indefinitely for future prints, a 2-credit [family portrait](/ai-family-portrait), or two 10-credit animations. If you instead scan 500 RAW negatives on a workstation with an 8 GB+ GPU or Apple Silicon Mac and want offline Lightroom batching, Topaz Photo AI is built for that workload."
+      ]
+    },
+    matrix: {
+      description: "Product shape and publicly listed pricing reviewed December 6, 2026. Verify live Topaz Labs subscription plans, Topaz for Web tiers, and system requirements before purchasing.",
+      rows: [
+        { feature: "Built for", competitor: "Pro photographers, RAW editing, desktop & web enhancement", bringBack: "Old family prints, heirloom restoration, portraits & animation", winner: "tie" },
+        { feature: "Pricing model", competitor: "Subscription-only for new buyers (Topaz Photo, Studio & Web)", bringBack: "One-time credit packs only (no subscription)", winner: "bringBack" },
+        { feature: "Starting paid entry", competitor: "Topaz for Web ~$19/mo or desktop Topaz Photo ~$199/yr (verify live)", bringBack: "$4.99 one-time for 4 credits (Starter)", winner: "bringBack" },
+        { feature: "Hardware / GPU requirement", competitor: "Dust & Scratch local needs 8 GB VRAM or Apple Silicon + 16 GB RAM (cloud/Web optional)", bringBack: "Any modern browser (desktop or mobile, no GPU needed)", winner: "bringBack" },
+        { feature: "Offline local processing & RAW", competitor: "Yes — local desktop rendering, RAW/DNG, Lightroom/Photoshop plugins", bringBack: "Cloud browser workflow (JPG, PNG, WebP)", winner: "competitor" },
+        { feature: "Per-photo cost on small album", competitor: "Unlimited image renders while subscribed (recurring fee)", bringBack: "~$0.42–$1.25 per restore; credits never expire", winner: "bringBack" },
+        { feature: "B&W colorization", competitor: "AI Colorizer available (Topaz for Web & desktop workflows)", bringBack: "Optional restore-only or restore + colorize (1 credit)", winner: "tie" },
+        { feature: "Manual slider control & batching", competitor: "Granular per-model sliders, masking, healing brush & large batches", bringBack: "Simple guided restore + side-by-side comparison", winner: "competitor" },
+        { feature: "Memorial merge & portrait animation", competitor: "Not offered (Topaz Video is video enhancement, not still-photo animation)", bringBack: "Add person (2 cr), family portraits (2 cr), photo animation (10 cr)", winner: "bringBack" },
+        { feature: "Privacy & storage", competitor: "Local processing keeps files on your drive; cloud/Web uses Topaz servers", bringBack: "Uploads deleted after 30 days; My Media while active; no general model training", winner: "tie" }
+      ]
+    },
+    aboutCompetitor: {
+      title: "About Topaz Photo AI",
+      content: [
+        "Topaz Photo AI—now part of Topaz Labs’ Topaz Photo, Topaz Studio, and Topaz for Web lineup—is one of the most capable AI image enhancement suites for photographers. It combines denoising, sharpening, upscaling, face recovery, lighting adjustment, Dust & Scratch removal for film/print scans, and AI colorization across native macOS/Windows software, Lightroom/Photoshop plugins, and browser-based cloud workflows.",
+        "For years Topaz sold a perpetual license with paid update renewals before shifting new purchases to active subscriptions in late 2025. That makes Topaz a strong choice for active photographers and scanning studios, while making it heavier and pricier than necessary for casual families restoring a single box of prints."
+      ],
+      pros: [
+        "Local desktop processing keeps archives offline on qualifying hardware",
+        "Native RAW/DNG support plus Lightroom Classic and Photoshop plugin integration",
+        "Granular sliders, Dust & Scratch removal, AI Colorizer, and unlimited local batches while subscribed",
+        "Cloud rendering and Topaz for Web options for machines without high-VRAM GPUs"
+      ],
+      cons: [
+        "Perpetual licenses phased out for new buyers; ongoing subscription required",
+        "Steep local hardware floors for Dust & Scratch (8 GB VRAM or Apple Silicon + 16 GB RAM)",
+        "Higher upfront or recurring cost for a one-weekend 20-photo family project",
+        "No photoreal family-portrait merging, add-person memorial edits, or still-photo portrait animation"
+      ]
+    },
+    whySwitch: {
+      title: "Why families choose BringBack over Topaz Photo AI",
+      intro: [
+        "Most people comparing BringBack and Topaz Photo AI are deciding between a subscription photography suite and a pay-once web studio built specifically around family albums.",
+        "If you shoot RAW and edit every week, Topaz earns its subscription. If you want to fix a finite box of family prints today without committing to a recurring plan, BringBack matches the job directly."
+      ],
+      points: [
+        {
+          title: "Pay once for a finite album",
+          description: "Start at $4.99 for 4 restorations or $24.99 for 60 (~$0.42 each). No annual commitment, no monthly renewal, and leftover credits never expire."
+        },
+        {
+          title: "Zero desktop install or GPU check",
+          description: "Runs in Safari, Chrome, or Edge on any computer or phone—no multi-gigabyte model downloads and no 8 GB VRAM requirement."
+        },
+        {
+          title: "Restore-only or colorize in one pass",
+          description: "Repair tears, stains, fading, and blur while keeping original monochrome character, or optionally colorize—always compared side by side before downloading."
+        },
+        {
+          title: "Connected family keepsake tools",
+          description: "Move straight from a repaired print into [AI family portraits](/ai-family-portrait) (2 credits), [adding a missing relative](/add-person-to-photo) (2 credits), or subtle [photo animation](/ai-photo-animation) (10 credits)."
+        }
+      ]
+    },
+    whichToChoose: {
+      bringBackTitle: "Pick BringBack AI if",
+      bringBackPoints: [
+        "You are restoring a finite box of family prints or scans",
+        "You want one-time credit packs ($4.99–$24.99) with zero subscription",
+        "You want a simple browser workflow without a heavy photography app",
+        "You want side-by-side face review without managing pro slider panels",
+        "You may later combine relatives into one portrait or animate a still face"
+      ],
+      competitorTitle: "Pick Topaz Photo AI if",
+      competitorPoints: [
+        "You process RAW files inside Adobe Lightroom Classic or Photoshop",
+        "You require strictly offline local processing on your own workstation",
+        "You want granular manual sliders, masking, and Dust & Scratch fine-tuning",
+        "You batch-process hundreds or thousands of photos every month",
+        "You already subscribe to Topaz Photo, Topaz Studio, or Topaz for Web"
+      ]
+    },
+    finalThoughts: {
+      title: "Final thoughts",
+      content: [
+        "Topaz Photo AI—alongside Topaz for Web and Topaz Studio—is an impressive photography toolkit, and its Dust & Scratch and Colorizer models handle vintage scans capably. It is simply packaged and priced for active photographers running ongoing workflows, not families rescuing thirty prints from an attic shoebox.",
+        "If you need offline RAW processing, plugin control, and heavy monthly batching, Topaz is worth the subscription. If you want a calm, pay-once restoration workflow with permanent credits and connected family portrait and animation tools, try [old photo restoration](/old-photo-restoration) on your hardest scan and judge facial likeness for yourself."
+      ]
+    },
+    howToSwitch: {
+      title: "How to restore old prints on BringBack in three steps",
+      description: "No multi-gigabyte desktop downloads, GPU checks, or recurring software renewals—just your browser and a clean scan.",
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Upload your scan or flat photo",
+          description: "Upload a JPG, PNG, or WebP from your computer or phone. See [scan family photos safely](/guides/scan-family-photos-safely) for glare-free capture tips."
+        },
+        {
+          stepNumber: 2,
+          title: "Restore and inspect side by side",
+          description: "Spend 1 credit to repair scratches, creases, blur, and fading. Choose restore-only or colorize and drag the comparison line to verify every face."
+        },
+        {
+          stepNumber: 3,
+          title: "Download—or create a keepsake",
+          description: "Download your watermark-free file, or spend remaining permanent credits on a family portrait (2 cr) or animation (10 cr) whenever you are ready."
+        }
+      ]
+    },
+    semanticCapabilities: {
+      title: "Built for vintage prints, not just camera pipelines",
+      description: "Instead of a pro editing workstation on an annual plan, BringBack focuses on what family albums actually need:",
+      capabilities: [
+        "Scratch, crease, tear, stain, and fading repair on scanned family photos (1 credit)",
+        "Explicit choice between monochrome/sepia restoration and optional colorization",
+        "Built-in before/after slider to catch facial identity drift before printing",
+        "Works in any browser with zero desktop install or GPU requirements",
+        "Same non-expiring credits cover add-person edits, family portraits, and animation"
+      ]
+    },
+    uniqueAdvantage: {
+      title: "One family workspace instead of a pro photography subscription",
+      description: "Topaz excels at single-frame technical polish; BringBack carries a family print from repair to framed reunion portrait or tribute.",
+      features: [
+        {
+          heading: "Low-commitment entry for small albums",
+          text: "Test on 4 important prints for $4.99 before moving up to Value ($9.99 / 20 cr) or Family ($24.99 / 60 cr)—no annual or monthly lock-in."
+        },
+        {
+          heading: "Restore → reunite → animate",
+          text: "Repair a damaged heirloom print first (1 credit), then include that relative in a [family portrait](/ai-family-portrait) (2 credits) or [animate it gently](/ai-photo-animation) (10 credits)."
+        }
+      ]
+    },
+    trustAndMethodology: {
+      title: "How we compared BringBack to Topaz Photo AI",
+      content: "We reviewed Topaz Labs’ public [pricing](https://www.topazlabs.com/pricing), Topaz for Web plan documentation, Colorizer overview, and Dust & Scratch local system requirements on December 6, 2026. Subscription rates, cloud export limits, and promotional offers change periodically—verify live terms on Topaz Labs before purchasing. BringBack prices match our live [pricing](/pricing) page. See our [methodology](/methodology) and [restoration benchmark](/restoration-benchmark)."
+    },
+    faqs: [
+      { q: "Can you still buy Topaz Photo AI as a one-time purchase in 2026?", a: "Topaz Labs transitioned new purchases to subscription plans (Topaz Photo, Topaz Studio, and Topaz for Web) in late 2025. Legacy owners keep older perpetual versions, but new buyers need an active subscription—verify live terms on Topaz Labs. BringBack sells one-time credit packs only ($4.99, $9.99, $24.99) with credits that never expire." },
+      { q: "Does BringBack need a powerful graphics card like Topaz Photo AI?", a: "No. BringBack runs entirely in your web browser on any laptop, desktop, tablet, or phone. Topaz’s local Dust & Scratch restoration model requires at least 8 GB VRAM on Windows or an Apple Silicon Mac with 16 GB RAM (otherwise relying on Topaz cloud rendering or Topaz for Web)." },
+      { q: "Which is better for RAW photography and Lightroom workflows?", a: "Topaz Photo AI. It supports native RAW/DNG files, integrates directly with Adobe Lightroom Classic and Photoshop, and runs offline batch queues. BringBack is a consumer web studio for scanned family prints (JPG, PNG, WebP)." },
+      { q: "How much does it cost to restore 50 old family photos on BringBack?", a: "A single Family Pack is $24.99 one-time for 60 credits (~$0.42 per restore), covering all 50 photos with 10 credits left over that never expire." },
+      { q: "Can both Topaz and BringBack colorize black-and-white photos?", a: "Yes. Topaz offers an AI Colorizer inside its subscription ecosystem (including Topaz for Web), and BringBack lets you choose restore-only (preserving monochrome/sepia) or restore and colorize for 1 credit. Treat any AI colorization as an interpretation rather than historical dye proof." },
+      { q: "Will BringBack alter my relatives’ faces?", a: "Any AI restoration model can reconstruct detail inaccurately when a face is tiny or heavily obscured. Always use the side-by-side comparison slider to inspect eyes, mouth, and expression before downloading—see [why AI changes faces](/guides/why-ai-changes-faces)." },
+      { q: "Does BringBack work offline like Topaz desktop?", a: "No. BringBack processes photos securely in the cloud through your browser. If strict offline local processing is a hard requirement, Topaz Photo desktop on qualifying hardware is the better fit." },
+      { q: "What happens to my uploaded photos on BringBack?", a: COMPARE_CLAIM.privacyFaq }
+    ]
+  },
+  "letsenhance": {
+    slug: "letsenhance",
+    competitor: "Let's Enhance",
+    niche: "restoration",
+    lastUpdated: "2026-12-06",
+    readingMinutes: 12,
+    ctaLink: "https://bringback.pro/old-photo-restoration",
+    ctaLink2: "https://bringback.pro/login",
+    meta: {
+      title: "Let's Enhance Alternative for Old Family Photos | BringBack",
+      description: "Compare Let's Enhance subscriptions, non-expiring PAYG bundles, and Old Photo upscaling with BringBack’s $4.99 entry, side-by-side vintage restoration, family portraits, and animation.",
+      keywords: [
+        "letsenhance alternative",
+        "let's enhance alternative",
+        "lets enhance vs bringback",
+        "letsenhance old photo restoration alternative",
+        "ai photo restoration without subscription",
+        "restore old family photos online"
+      ]
+    },
+    hero: {
+      h1: "A focused Let's Enhance alternative for old family photo restoration",
+      subheadline: "Let's Enhance is a high-resolution AI image upscaler built for print enlargement, e-commerce catalogs, and real estate—with an Old Photo mode and subscriptions or pay-as-you-go bundles. BringBack is a dedicated family-photo workspace with a $4.99 starting pack, non-expiring credits, restore-only vs. colorize control, and connected reunion and animation tools.",
+      visuals: {
+        beforeImage: "/blury-photo.webp",
+        afterImage: "/unblurred-photo.webp"
+      }
+    },
+    verdict: {
+      text: "Choose Let's Enhance if your main goal is ultra-high-megapixel print upscaling (up to 256–512 MP), bulk e-commerce or real-estate image prep, trying 10 watermarked free credits first, or connecting to its sister developer API (Claid.ai). Choose BringBack if you are working on old family photographs: start for $4.99 (4 credits) with zero subscription, inspect damage repair and facial likeness side by side, and continue into studio family portraits, memorial add-person edits, or subtle portrait animation in one place.",
+      ourPickTitle: "Choose BringBack AI",
+      ourPickDesc: "for family-album restoration, $4.99 low-commitment entry, and restore → reunite → animate in one non-expiring balance.",
+      altPickTitle: "Choose Let's Enhance",
+      altPickDesc: "for extreme-megapixel poster upscaling, bulk business/e-commerce imagery, 10 watermarked trial credits, and Claid API automation."
+    },
+    testimonials: [],
+    contextEssays: [
+      {
+        id: "upscaler-vs-restoration-studio",
+        title: "Print upscaler vs. family-archive restoration studio",
+        paragraphs: [
+          "Let's Enhance grew up solving resolution problems: taking a small product shot, real-estate listing, or AI illustration and enlarging it cleanly up to 16× (reaching 256–512 megapixels on paid plans). It also includes a dedicated Old Photo processing mode designed to clean scratches, fix fading, correct color, and upscale vintage scans at 1 credit per image.",
+          "When you restore an heirloom family photograph, pixel count is only half the story. The harder decision is balancing physical repair (tears, stains, water spots, yellowing, blur) against keeping the exact person recognizable—and deciding whether to preserve original black-and-white tone or add color. BringBack separates [old photo restoration](/old-photo-restoration), [colorization](/colorize-photos), and [denoising](/denoise-photos) clearly, with a side-by-side slider built for checking faces before you print.",
+          "Whichever tool you run, avoid judging quality by zoom sharpness alone. Compare the restored eyes, jawline, and age lines beside your original scan—see [why AI changes faces](/guides/why-ai-changes-faces) and our [restoration benchmark](/restoration-benchmark)."
+        ],
+        subsections: [
+          {
+            heading: "When extreme megapixel upscaling actually wins",
+            text: "If you are printing a billboard-sized poster, enlarging digital art, or running bulk product photography pipelines, Let's Enhance’s 256–512 MP tiers and Claid.ai API are purpose-built for that output scale. Most 5×7, 8×10, or 11×14 family frame prints do not need 256 megapixels—they need clean repair and faithful likeness."
+          }
+        ]
+      },
+      {
+        id: "credit-rules-and-entry-cost",
+        title: "Subscriptions, rollover caps, and pay-as-you-go bundles compared",
+        paragraphs: [
+          "Let's Enhance operates on a clean 1 image = 1 credit rule for standard enhancement and Old Photo runs. New accounts receive 10 free credits with watermarked downloads—and notably, Let's Enhance’s documentation states that once you upgrade to a paid plan or Pay-As-You-Go bundle, you can re-download those previously processed free-tier images without watermarks. Personal subscriptions are commonly listed around $9/month billed annually ($12/month monthly) for 100 credits, scaling up to 300- and 500-credit monthly plans. Unused subscription credits roll over up to 6× your monthly limit while active, then expire at the end of the billing cycle if you cancel.",
+          "To Let's Enhance’s credit, it also sells one-time Pay-As-You-Go bundles whose credits never expire and stay separate from subscription rollover caps—verify current PAYG bundle sizes and live dollar rates directly on letsenhance.io/pricing before buying.",
+          "BringBack skips subscriptions entirely and publishes flat one-time packs upfront: Starter is $4.99 for 4 credits, Value Pack is $9.99 for 20 credits (~$0.50 each), and Family Pack is $24.99 for 60 credits (~$0.42 each). Every credit is permanent, and the main choice between BringBack and Let's Enhance PAYG comes down to entry size and whether you need family portrait merging and animation alongside restoration."
+        ]
+      },
+      {
+        id: "beyond-static-upscaling",
+        title: "What happens after the photo is clean",
+        paragraphs: [
+          "Let's Enhance stops at static enhanced images. For e-commerce stores and print shops, that is everything they need.",
+          "Families restoring old photos often have a second goal once the print is repaired: bringing a late grandparent into a modern [family portrait](/ai-family-portrait) (2 credits), [adding a missing relative](/add-person-to-photo) to a wedding photo (2 credits), or creating a quiet five-second [portrait animation](/ai-photo-animation) (10 credits) for a parent’s digital frame. BringBack lets one permanent credit balance span all of those steps."
+        ]
+      }
+    ],
+    scenario: {
+      id: "five-portraits-and-a-memorial-gift",
+      title: "Five faded family scans—and one framed reunion portrait",
+      paragraphs: [
+        "You have five blurry prints from the 1960s and want to restore them, keep two in black and white, colorize three, and merge one restored portrait of a late grandfather into a new family picture with the grandkids.",
+        "BringBack path: start with the $9.99 Value Pack (20 credits). Spend 5 credits restoring the scans (choosing restore-only or colorize per print), inspect every face side by side, spend 2 credits generating a studio family portrait, and keep the remaining 13 credits indefinitely for retries or a future 10-credit animation. With Let's Enhance, you would still need a separate tool for the family portrait merge and animation."
+      ]
+    },
+    matrix: {
+      description: "Publicly listed features and policies reviewed December 6, 2026. Verify live Let's Enhance subscription and Pay-As-You-Go bundle prices directly on letsenhance.io/pricing before purchase.",
+      rows: [
+        { feature: "Primary focus", competitor: "AI image upscaling, print enlargement & e-commerce enhancement", bringBack: "Old family photo restoration, reunions & portrait animation", winner: "tie" },
+        { feature: "Pricing options", competitor: "Monthly/annual subscriptions + one-time PAYG bundles", bringBack: "One-time credit packs only (no subscription)", winner: "bringBack" },
+        { feature: "Free trial credits", competitor: "10 free credits (watermarked until you purchase a plan/bundle)", bringBack: "Paid packs from $4.99 (4 credits, no watermarks)", winner: "competitor" },
+        { feature: "Lowest paid entry", competitor: "Verify live PAYG bundles or Starter (~$12/mo monthly / $9/mo annual)", bringBack: "$4.99 one-time for 4 credits (Starter)", winner: "bringBack" },
+        { feature: "Credit expiry", competitor: "Sub credits expire when canceled; PAYG bundles never expire", bringBack: "Never expire (all packs)", winner: "tie" },
+        { feature: "Ultra-high megapixel upscaling", competitor: "Strength — up to 16× / 256–512 MP on paid plans", bringBack: "Frame-ready family restoration, not extreme-MP poster scaling", winner: "competitor" },
+        { feature: "Old photo restoration & colorize", competitor: "Old Photo preset + upscaling (1 credit/image)", bringBack: "Dedicated restore-only or restore + colorize + side-by-side review (1 cr)", winner: "bringBack" },
+        { feature: "Family portraits & add person", competitor: "Not offered", bringBack: "Studio family portraits (2 cr) & add/remove person (2 cr)", winner: "bringBack" },
+        { feature: "Portrait animation", competitor: "Not offered", bringBack: "Restrained 5-second AI photo animation (10 cr)", winner: "bringBack" },
+        { feature: "Developer API & business bulk", competitor: "Yes (business tiers & Claid.ai API)", bringBack: "Consumer web studio (no public API)", winner: "competitor" }
+      ]
+    },
+    aboutCompetitor: {
+      title: "About Let's Enhance",
+      content: [
+        "Let's Enhance (letsenhance.io) is an established browser-based AI image upscaler and enhancer widely used by print-on-demand sellers, marketers, real-estate agents, and AI artists. Alongside Prime and Gentle upscaling modes (up to 16× and 256–512 MP on top plans), it offers an Old Photo restoration mode to repair scratches, fading, and low resolution in one pass.",
+        "Its commercial flexibility is genuinely strong compared to subscription-only competitors because it offers 10 watermarked trial credits (unlockable without watermarks after upgrading), monthly subscriptions with 6× rollover while active, non-expiring Pay-As-You-Go bundles, and enterprise automation through Claid.ai. The distinction is product center of gravity: general image upscaling vs. a dedicated family-memory studio."
+      ],
+      pros: [
+        "Clean 1 image = 1 credit rule with both subscriptions and non-expiring PAYG bundles",
+        "10 free signup credits to preview results (watermarks lift if you upgrade)",
+        "Very high output resolution limits (up to 256–512 MP) for large prints and posters",
+        "Dedicated Old Photo mode plus batch processing and enterprise API (Claid.ai)"
+      ],
+      cons: [
+        "Subscription credits expire at billing cycle end if you cancel",
+        "Free tier downloads carry watermarks until you buy a paid plan or bundle",
+        "No family portrait merging, add-person memorial tools, or portrait animation",
+        "Built primarily around upscaling rather than guided multi-step heirloom preservation"
+      ]
+    },
+    whySwitch: {
+      title: "Why families choose BringBack over Let's Enhance",
+      intro: [
+        "Families usually pick BringBack when they want a $4.99 starting pack and a workspace designed specifically around heirloom portraits rather than e-commerce upscaling.",
+        "If you only need bulk high-megapixel upscaling, Let's Enhance’s PAYG bundles are a fair option. If your project involves damaged family scans plus portraits or animation, BringBack keeps everything under one roof."
+      ],
+      points: [
+        {
+          title: "Start for $4.99 without a subscription",
+          description: "Try BringBack on 4 family photos for $4.99—no watermark on paid downloads and no monthly billing cycle to remember to cancel."
+        },
+        {
+          title: "Restore-only or colorize by choice",
+          description: "Preserve authentic monochrome/sepia character or add optional colorization, always verified with a side-by-side comparison slider."
+        },
+        {
+          title: "Reunite family photos after restoring",
+          description: "Use the same credits to combine up to 8 separate photos into one [studio family portrait](/ai-family-portrait) (2 credits) or [add a missing person](/add-person-to-photo) (2 credits)."
+        },
+        {
+          title: "Optional memorial & gift animation",
+          description: "Turn a cleanly restored portrait into a restrained five-second silent MP4 (10 credits) without signing up for another service."
+        }
+      ]
+    },
+    whichToChoose: {
+      bringBackTitle: "Pick BringBack AI if",
+      bringBackPoints: [
+        "You are restoring old family prints and want a published $4.99 starter pack",
+        "You want zero subscription billing and credits that never expire",
+        "You want explicit restore-only vs. colorize choices with side-by-side face review",
+        "You also want to merge separate relatives or add a deceased loved one to a photo",
+        "You may animate a restored portrait for a digital frame or tribute"
+      ],
+      competitorTitle: "Pick Let's Enhance if",
+      competitorPoints: [
+        "You need extreme-megapixel upscaling (up to 256–512 MP) for large posters",
+        "You want 10 watermarked trial credits to test upscaling before paying",
+        "You batch-process product photos, real-estate listings, or AI artwork",
+        "You need programmatic developer automation via Claid.ai"
+      ]
+    },
+    finalThoughts: {
+      title: "Final thoughts",
+      content: [
+        "Let's Enhance is one of the stronger browser upscalers on the market, and its non-expiring Pay-As-You-Go bundles make it far fairer than weekly subscription apps. For large-format printing, e-commerce catalogs, and bulk upscaling, it is an easy recommendation.",
+        "For family photo preservation—where repairing scratches and fading often leads into monochrome vs. color review, memorial family portraits, or subtle animation—BringBack gives you a $4.99 entry and one focused workspace from scan to keepsake."
+      ]
+    },
+    howToSwitch: {
+      title: "How to restore family photos on BringBack",
+      description: "Skip complex upscaling presets—upload, restore, inspect likeness, and download.",
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Upload a scan or clear phone capture",
+          description: "Start with a flat, evenly lit scan (see [scan family photos safely](/guides/scan-family-photos-safely))."
+        },
+        {
+          stepNumber: 2,
+          title: "Choose restore-only or colorize",
+          description: "Run restoration (1 credit) and drag the comparison line to check facial likeness, hair, and texture against the original."
+        },
+        {
+          stepNumber: 3,
+          title: "Download or continue in one account",
+          description: "Download watermark-free stills, or spend leftover permanent credits on family portraits (2 cr) or animation (10 cr)."
+        }
+      ]
+    },
+    semanticCapabilities: {
+      title: "What BringBack focuses on for family archives",
+      description: "Purpose-built around real heirloom photos rather than generic print enlargement:",
+      capabilities: [
+        "Scratch, tear, crease, stain, and blur restoration (1 credit per photo)",
+        "Explicit restore-only (keep B&W/sepia) or optional colorization mode",
+        "Side-by-side original vs. restored face check before downloading",
+        "Connected add-person, remove-person, and studio family portrait tools (2 credits)",
+        "Restrained five-second portrait animation for tributes and digital frames (10 credits)"
+      ]
+    },
+    uniqueAdvantage: {
+      title: "More than an upscaler for sentimental photos",
+      description: "One permanent credit balance handles the full arc of a family-history project.",
+      features: [
+        {
+          heading: "Start small with $4.99 Starter",
+          text: "Try 4 restorations for $4.99 before upgrading to Value ($9.99 / 20 cr) or Family ($24.99 / 60 cr). No subscription ever."
+        },
+        {
+          heading: "Restore before merging or animating",
+          text: "Cleaning a damaged vintage print first prevents creases and blur from distorting [family portraits](/ai-family-portrait) or [animations](/ai-photo-animation)."
+        }
+      ]
+    },
+    trustAndMethodology: {
+      title: "How we compared BringBack to Let's Enhance",
+      content: "We reviewed Let's Enhance’s public [pricing](https://letsenhance.io/pricing), credit rollover/expiry help articles, and Old Photo mode documentation on December 6, 2026. Subscription rates, PAYG bundle tiers, and megapixel caps can change—verify live prices on letsenhance.io before buying. BringBack prices match our live [pricing](/pricing) page. See our [methodology](/methodology) and [restoration benchmark](/restoration-benchmark)."
+    },
+    faqs: [
+      { q: "Do Let's Enhance credits expire compared to BringBack?", a: "According to Let's Enhance’s help documentation, personal subscription credits roll over up to 6× your monthly allowance while subscribed, then expire at the end of the billing cycle if you cancel; its separate Pay-As-You-Go bundles never expire. On BringBack, every pack is one-time and credits never expire." },
+      { q: "Is Let's Enhance or BringBack cheaper for restoring old photos?", a: "For 1 to 4 photos, BringBack’s $4.99 Starter pack is a low one-time outlay with no subscription. For larger albums, BringBack’s Family Pack works out to ~$0.42 per restore ($24.99 / 60 credits); compare against Let's Enhance’s live Pay-As-You-Go bundles or monthly plans (~$9–$12/mo for 100 credits) based on your photo count and timeline." },
+      { q: "Can BringBack upscale to 256 or 512 megapixels like Let's Enhance?", a: "No. If you need extreme-megapixel poster or billboard enlargement, Let's Enhance is built specifically for that job. BringBack targets clean, frame-ready family photo restorations." },
+      { q: "Does BringBack add watermarks?", a: "No watermarks on paid credit downloads. On Let's Enhance, free trial downloads carry watermarks that lift once you purchase a paid plan or PAYG bundle." },
+      { q: "Can Let's Enhance combine separate family photos or animate portraits?", a: "Let's Enhance focuses on static image upscaling and restoration. BringBack includes [AI family portraits](/ai-family-portrait) (2 credits), [add person to photo](/add-person-to-photo) (2 credits), and [AI photo animation](/ai-photo-animation) (10 credits) using the same credit balance." },
+      { q: "Should I colorize or keep my old photo black and white?", a: "Keep it monochrome/sepia if authenticity matters most, and colorize only when you want an AI interpretation—see [restore-only vs. colorize](/guides/restore-only-vs-colorize)." },
+      { q: "Does BringBack have a subscription?", a: "No. One-time credit packs only ($4.99, $9.99, $24.99)." },
+      { q: "What happens to my photos on BringBack?", a: COMPARE_CLAIM.privacyFaq }
+    ]
+  },
+  "fotor": {
+    slug: "fotor",
+    competitor: "Fotor",
+    niche: "restoration",
+    lastUpdated: "2026-12-06",
+    readingMinutes: 12,
+    ctaLink: "https://bringback.pro/old-photo-restoration",
+    ctaLink2: "https://bringback.pro/login",
+    meta: {
+      title: "Fotor Alternative for Old Photo Restoration (Pay Once) | BringBack",
+      description: "Compare Fotor’s all-in-one photo editor, Pro/Pro+ subscriptions, and credit expiration rules with BringBack’s focused old-photo restoration, non-expiring credits, and memorial tools.",
+      keywords: [
+        "fotor alternative",
+        "fotor photo restoration alternative",
+        "fotor vs bringback",
+        "old photo restoration without fotor subscription",
+        "ai photo restorer no monthly plan",
+        "restore old family photos online"
+      ]
+    },
+    hero: {
+      h1: "A pay-once Fotor alternative for restoring old family photos",
+      subheadline: "Fotor is a broad online photo editor and graphic-design platform offering templates, collages, AI art, and photo restoration under recurring Pro and Pro+ subscriptions with monthly credits (or time-limited credit packs). BringBack is a focused, ad-free web studio for family archives—pay-once credit packs from $4.99, credits that never expire, and connected portrait and animation tools.",
+      visuals: {
+        beforeImage: "/historical-wedding-photo.webp",
+        afterImage: "/historical-wedding-photo-colorized.webp"
+      }
+    },
+    verdict: {
+      text: "Choose Fotor if you want an all-in-one online photo editor and Canva-style design suite—manual exposure and crop controls, 100,000+ social/poster templates, collages, brand kits, and mobile/desktop apps alongside AI tools. Choose BringBack if you only want to restore, colorize, reunite, or gently animate old family photographs without signing up for a monthly design subscription, navigating ads or upsells, or watching unused credits expire.",
+      ourPickTitle: "Choose BringBack AI",
+      ourPickDesc: "for focused old-photo restoration, zero subscriptions, credits that never expire, and family reunion/animation tools.",
+      altPickTitle: "Choose Fotor",
+      altPickDesc: "for an all-in-one graphic design suite, manual photo adjustments, collages, and social media templates."
+    },
+    testimonials: [],
+    contextEssays: [
+      {
+        id: "design-suite-vs-archive-studio",
+        title: "All-in-one graphic design suite vs. dedicated family-photo workspace",
+        paragraphs: [
+          "Fotor has grown over a decade into a sprawling creative platform: manual photo editing, collages, social-media templates, AI image generation, headshot filters, background removal, AI video tools, and an AI Photo Restorer across web, desktop, and mobile apps.",
+          "If you design flyers, edit YouTube thumbnails, and retouch portraits every week, having everything inside one dashboard is genuinely convenient. If you simply inherited a folder of scratched wedding prints from 1958, a multi-purpose design editor adds friction: free-tier watermarks and ads, Pro/Pro+ feature gates, and overlapping enhancement tools that make it unclear which pipeline respects vintage facial features.",
+          "BringBack keeps the workspace quiet and single-purpose: [old photo restoration](/old-photo-restoration) (1 credit), explicit restore-only vs. [colorize](/colorize-photos) choices, a side-by-side likeness check, and optional family-keepsake tools when you need them. See our [restoration benchmark](/restoration-benchmark) for the dimensions we check on vintage prints."
+        ],
+        subsections: [
+          {
+            heading: "Avoiding over-processed ‘filter’ faces on vintage prints",
+            text: "General photo editors are tuned to make modern portraits look vibrant and social-ready. On an 80-year-old silver gelatin print, heavy smoothing or beauty retouching can erase wrinkles, eye shape, and age—turning a relative into a stranger. Always compare the restored output side by side with the original scan; read [why AI changes faces](/guides/why-ai-changes-faces) before printing."
+          }
+        ]
+      },
+      {
+        id: "fotor-subscription-and-credit-drip",
+        title: "How Fotor’s subscription credits and expiry rules compare to pay-once packs",
+        paragraphs: [
+          "Fotor’s free Basic tier covers simple edits, while ad-free HD exports and AI tools such as restoration generally require Fotor Pro (commonly listed around ~$8.99–$10.99/month billed monthly, or discounted on annual billing, with 100 monthly credits) or Fotor Pro+ (~$19.99–$23.99/month monthly, 300 monthly credits, larger cloud storage, and commercial stock assets), plus higher Fotor Max credit plans—confirm current regional offers directly on fotor.com/pricing.",
+          "Fotor’s own credit documentation notes two rules that matter for occasional family projects: subscription credits are issued monthly even on annual plans, roll over for up to 5 months while your subscription stays active, and expire when you cancel; standalone one-time credit packs purchased outside a subscription remain valid for up to 2 years.",
+          "BringBack avoids subscription billing and expiration timers completely. Buy Starter ($4.99 / 4 credits), Value Pack ($9.99 / 20 credits), or Family Pack ($24.99 / 60 credits) once. Every credit is available immediately, never drips out on a calendar, and never expires."
+        ]
+      },
+      {
+        id: "memorial-portraits-and-animation",
+        title: "Beyond restoration: family reunions and restrained motion",
+        paragraphs: [
+          "Fotor offers collages, graphic templates, and general AI image/video effects, but it is not built around photoreal multi-era family reunions or restrained memorial animation tailored to single portraits and group photos.",
+          "When a family restores a faded portrait of a grandparent, the next request is often [adding a deceased loved one to a family photo](/features/add-deceased-loved-one-to-photo) (2 credits), building a unified [AI family portrait](/ai-family-portrait) from up to 8 separate photos (2 credits), or generating a quiet five-second [photo animation](/ai-photo-animation) (10 credits) without singing or novelty effects. BringBack handles all of those with the same permanent credit balance."
+        ]
+      }
+    ],
+    scenario: {
+      id: "anniversary-album-without-renewal",
+      title: "Restoring 18 anniversary photos in one afternoon",
+      paragraphs: [
+        "Your parents’ 50th anniversary is next week and you need to clean up 18 faded, creased prints from the 1970s for a slideshow and framed table display—then probably won’t edit old photos again until next year.",
+        "BringBack path: buy one $9.99 Value Pack (20 credits), restore all 18 photos (18 credits), compare every face beside the original scan, download watermark-free prints, and leave the remaining 2 credits waiting indefinitely with zero cancellation step. On a recurring Pro subscription, you either pay month-to-month and remember to cancel, or commit to an annual design plan whose AI credits still drip out monthly."
+      ]
+    },
+    matrix: {
+      description: "Publicly listed features and credit rules reviewed December 6, 2026. Verify live Fotor Pro, Pro+, and standalone credit pack pricing on fotor.com before subscribing.",
+      rows: [
+        { feature: "Primary focus", competitor: "All-in-one online photo editor, graphic templates & AI suite", bringBack: "Dedicated family photo restoration, reunions & animation", winner: "tie" },
+        { feature: "Pricing model", competitor: "Freemium + Pro / Pro+ / Max subscriptions + standalone credit packs", bringBack: "One-time credit packs only (no subscription)", winner: "bringBack" },
+        { feature: "Starting paid entry", competitor: "Pro ~$8.99–$10.99/mo monthly (or discounted annual; verify live)", bringBack: "$4.99 one-time for 4 credits (Starter)", winner: "bringBack" },
+        { feature: "Credit expiry & drip", competitor: "Sub credits drip monthly (5-mo active rollover, expire on cancel); one-time packs valid 2 yrs", bringBack: "All credits available immediately; never expire", winner: "bringBack" },
+        { feature: "Manual editing & design templates", competitor: "Strength — 100,000+ templates, collages, adjustments, text, brand kits", bringBack: "Focused restoration & portrait tools (not a graphic editor)", winner: "competitor" },
+        { feature: "Old photo restoration workflow", competitor: "AI Photo Restorer inside broad editor; credit usage varies by tool", bringBack: "1 credit restore or colorize + built-in side-by-side likeness slider", winner: "bringBack" },
+        { feature: "Ads & watermark-free paid output", competitor: "Free tier has ads/watermarks; Pro removes both", bringBack: "Ad-free workspace; no watermarks on paid credit downloads", winner: "bringBack" },
+        { feature: "Combine separate relatives into one portrait", competitor: "Collage grids & general AI editors", bringBack: "Photoreal AI family portrait (2 cr) & add person (2 cr)", winner: "bringBack" },
+        { feature: "Restrained portrait animation", competitor: "General credit-based AI video & creative effects", bringBack: "Restrained 5-second family presets tailored for 1, 2, or 3+ people (10 cr)", winner: "bringBack" },
+        { feature: "Privacy & training", competitor: "Review Fotor privacy policy & terms before uploading", bringBack: "Uploads deleted after 30 days; My Media while active; no general model training", winner: "tie" }
+      ]
+    },
+    aboutCompetitor: {
+      title: "About Fotor",
+      content: [
+        "Fotor (fotor.com) is a widely used online photo editing and graphic design suite available on web, Windows, macOS, iOS, and Android. It combines classic adjustments (crop, lighting, retouching, collages, 100,000+ graphic templates) with an expanding catalog of credit-based generative AI tools including an AI Photo Restorer, background remover, object remover, AI image generator, and video tools.",
+        "That breadth makes Fotor a practical Canva-adjacent companion for freelancers, marketers, and casual designers. For families strictly trying to preserve old albums, the trade-off is subscription overhead, monthly credit cycles, and navigating a general-purpose design editor."
+      ],
+      pros: [
+        "Full manual photo editing tools (exposure, crop, retouch, text) plus 100,000+ templates",
+        "Available across web, desktop apps, and mobile apps",
+        "Lower effective monthly rate on annual Pro plans if you edit year-round",
+        "Batch editing, collages, commercial stock photos, and brand kits on Pro/Pro+ tiers"
+      ],
+      cons: [
+        "Subscription-centric model; unused subscription credits expire upon cancellation",
+        "Annual plans drip AI credits monthly rather than unlocking all credits upfront; standalone credit packs expire after 2 years",
+        "Free tier includes ads, watermarks, and feature restrictions",
+        "Not specialized around restore → photoreal family portrait → restrained memorial animation"
+      ]
+    },
+    whySwitch: {
+      title: "Why people choose BringBack over Fotor for old photos",
+      intro: [
+        "People searching for a Fotor alternative for old photos usually want two things: one-time pricing with no recurring plan or expiration clock, and a calm workflow built around real family prints instead of graphic templates.",
+        "BringBack trades Fotor’s design templates and manual photo editor for direct restoration, transparent credit math, and connected family-keepsake tools."
+      ],
+      points: [
+        {
+          title: "No subscription, no monthly drip, no 2-year expiry",
+          description: "Buy 4, 20, or 60 credits once ($4.99–$24.99), use them all in one weekend or over five years—credits never expire."
+        },
+        {
+          title: "Built for heirloom likeness, not template design",
+          description: "Zero ad clutter, explicit restore-only vs. colorize options, and side-by-side comparison so you verify every face before downloading."
+        },
+        {
+          title: "Photoreal family merging instead of collage grids",
+          description: "Need relatives from separate photos in one natural picture? Use [AI family portrait](/ai-family-portrait) or [add person to photo](/add-person-to-photo) (2 credits) rather than pasting cutouts onto a template."
+        },
+        {
+          title: "Subtle motion after a clean still",
+          description: "Pair 1-credit restoration with 10-credit restrained [AI photo animation](/ai-photo-animation) inside the same account."
+        }
+      ]
+    },
+    whichToChoose: {
+      bringBackTitle: "Pick BringBack AI if",
+      bringBackPoints: [
+        "You want to restore old family prints without a monthly or annual subscription",
+        "You want all your credits immediately with zero expiration date",
+        "You prefer an ad-free studio dedicated to family photo preservation",
+        "You want photoreal family portrait merging or memorial add-person edits",
+        "You may animate a restored portrait with subtle, dignified motion"
+      ],
+      competitorTitle: "Pick Fotor if",
+      competitorPoints: [
+        "You need manual photo editing controls (curves, text, borders, retouching)",
+        "You design social posts, flyers, posters, or photo collages regularly",
+        "You want desktop and mobile editing apps under one annual Pro plan",
+        "You use AI art generation and background removal every month"
+      ]
+    },
+    finalThoughts: {
+      title: "Final thoughts",
+      content: [
+        "Fotor is a solid all-in-one online photo editor and design studio. If you need templates, collages, and manual photo adjustments every week, its annual Pro subscription offers broad utility.",
+        "If your job is rescuing old family photographs—without ads, without a recurring subscription, and with the option to merge relatives or gently animate a restored portrait—start with a $4.99 pack on [old photo restoration](/old-photo-restoration) and compare the result directly against your scan."
+      ]
+    },
+    howToSwitch: {
+      title: "Restore old photos on BringBack in three steps",
+      description: "No templates, no ad banners, no subscription cancellation reminders.",
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Upload your scanned print",
+          description: "Upload a JPG, PNG, or WebP from desktop or mobile. Follow [scan family photos safely](/guides/scan-family-photos-safely) for best input detail."
+        },
+        {
+          stepNumber: 2,
+          title: "Restore and verify every face",
+          description: "Run restoration (1 credit)—keep original monochrome or add optional color—and inspect the before/after slider closely."
+        },
+        {
+          stepNumber: 3,
+          title: "Download watermark-free",
+          description: "Save your clean file immediately. Unused credits remain in your account indefinitely for future restorations, portraits, or animations."
+        }
+      ]
+    },
+    semanticCapabilities: {
+      title: "Focused family-archive tools without editor bloat",
+      description: "Every feature in BringBack serves preserving and sharing real family photos:",
+      capabilities: [
+        "Scratch, tear, crease, stain, and fade restoration (1 credit per photo)",
+        "Restore-only (keep B&W/sepia) or optional historical colorization",
+        "Interactive side-by-side slider to check identity before downloading",
+        "Photoreal studio family portraits and add/remove person edits (2 credits)",
+        "Restrained five-second portrait animation tailored to 1, 2, or 3+ people (10 credits)"
+      ]
+    },
+    uniqueAdvantage: {
+      title: "Calm pricing and workflow for occasional family projects",
+      description: "Designed for the way families actually digitize albums—in bursts, not monthly design sprints.",
+      features: [
+        {
+          heading: "All credits upfront, zero expiry",
+          text: "Unlike annual plans that drip monthly credits (or standalone packs with a 2-year clock), BringBack gives you every credit upfront and never expires it."
+        },
+        {
+          heading: "Honest review before you print",
+          text: "We treat colorization as interpretation and encourage rejecting results that drift—see [restore-only vs. colorize](/guides/restore-only-vs-colorize) and [why AI changes faces](/guides/why-ai-changes-faces)."
+        }
+      ]
+    },
+    trustAndMethodology: {
+      title: "How we compared BringBack to Fotor",
+      content: "We reviewed Fotor’s public [pricing page](https://www.fotor.com/pricing/), credits FAQ (monthly issuance, 5-month active subscription rollover, and 2-year standalone pack validity), and AI Photo Restorer overview on December 6, 2026. Promotional rates and credit rules vary by region and date—verify live terms on Fotor before purchasing. BringBack prices match our live [pricing](/pricing) page. See our [methodology](/methodology) and [restoration benchmark](/restoration-benchmark)."
+    },
+    faqs: [
+      { q: "Is BringBack a free Fotor alternative?", a: "BringBack is pay-as-you-go rather than an ad-supported free editor. One-time packs start at $4.99 for 4 credits (1 credit per restoration), with zero watermarks on paid downloads and no recurring subscription." },
+      { q: "Do BringBack credits expire like Fotor credits?", a: "No. BringBack credits never expire. Fotor’s credits FAQ states subscription credits roll over up to 5 months while active and expire on cancellation, while standalone one-time credit packs remain valid for up to 2 years—confirm live terms on Fotor." },
+      { q: "Can BringBack crop, add text, or make graphic collages like Fotor?", a: "No. If you need a general photo editor, text overlays, or graphic-design templates, Fotor is built for that. BringBack focuses specifically on restoration, colorization, denoising, family portraits, add/remove person edits, and portrait animation." },
+      { q: "How much does one photo restoration cost on BringBack?", a: "1 credit per photo. That works out to ~$1.25 on Starter ($4.99 / 4 cr), ~$0.50 on Value Pack ($9.99 / 20 cr), and ~$0.42 on Family Pack ($24.99 / 60 cr)." },
+      { q: "Does BringBack force color onto black-and-white photos?", a: "No. You explicitly choose restore-only (preserving black-and-white or sepia tones) or restore and colorize." },
+      { q: "Can BringBack add a missing relative into a family photo?", a: "Yes. Both [add person to photo](/add-person-to-photo) and [AI family portrait](/ai-family-portrait) cost 2 credits using the same credit balance." },
+      { q: "Do I need to install an app?", a: "No. BringBack runs in any modern desktop or mobile web browser." },
+      { q: "What happens to my family photos after upload?", a: COMPARE_CLAIM.privacyFaq }
+    ]
+  },
+  "hotpot-ai": {
+    slug: "hotpot-ai",
+    competitor: "Hotpot.ai",
+    niche: "restoration",
+    lastUpdated: "2026-12-06",
+    readingMinutes: 12,
+    ctaLink: "https://bringback.pro/old-photo-restoration",
+    ctaLink2: "https://bringback.pro/login",
+    meta: {
+      title: "Hotpot.ai Alternative for Old Family Photo Restoration | BringBack",
+      description: "Compare Hotpot.ai Picture Restorer, low-res free web caps, and credit packs with BringBack’s flat 1-credit family restoration, $4.99 starter pack, and memorial tools.",
+      keywords: [
+        "hotpot ai alternative",
+        "hotpot.ai picture restorer alternative",
+        "hotpot ai vs bringback",
+        "hotpot ai photo restoration alternative",
+        "old photo restoration high resolution",
+        "restore old family photos online"
+      ]
+    },
+    hero: {
+      h1: "A family-archive Hotpot.ai alternative for restoring old photos",
+      subheadline: "Hotpot.ai is a broad AI utility platform covering game and app graphics, headshots, art generation, a paid API, and its Picture Restorer—with low-resolution free browser previews and variable per-tool credit costs across packs and subscriptions. BringBack is a focused family-photo studio with flat 1-credit restorations, a $4.99 starting pack, and connected portrait and animation workflows.",
+      visuals: {
+        beforeImage: "/old-school-photo.webp",
+        afterImage: "/colorized-school-photo.webp"
+      }
+    },
+    verdict: {
+      text: "Choose Hotpot.ai if you want a versatile creator and developer utility platform—app/game graphics, AI art, commercial rights across many tools, or programmatic restoration via its paid `/restore-picture` API. Choose BringBack if you are restoring old family photographs for framing or sharing: get flat, predictable credit costs (1 credit per restore), a $4.99 starting pack, side-by-side identity review, and direct paths into photoreal family portraits, memorial add-person edits, and subtle portrait animation.",
+      ourPickTitle: "Choose BringBack AI",
+      ourPickDesc: "for flat 1-credit family restoration, $4.99 entry, side-by-side likeness checks, and memorial portrait/animation tools.",
+      altPickTitle: "Choose Hotpot.ai",
+      altPickDesc: "for general AI graphics utilities, commercial asset generation, and programmatic picture restoration via API."
+    },
+    testimonials: [],
+    contextEssays: [
+      {
+        id: "utility-toolkit-vs-family-studio",
+        title: "General AI utility site vs. dedicated family-photo workspace",
+        paragraphs: [
+          "Hotpot.ai’s Picture Restorer was one of the earliest browser tools people discovered for fixing scratched black-and-white prints. Today, Hotpot operates as a wide utility catalog: AI Art Generator, AI Headshots, App Store screenshot builders, game asset tools, background removal, Photo Colorizer, Face Enhancer, and Picture Restorer—plus a paid developer API.",
+          "For families working through an heirloom album, splitting restoration, face enhancement, and colorization across separate utility pages—each with different settings and credit deductions—turns a straightforward album cleanup into trial and error. BringBack brings damage repair, optional colorization, and side-by-side comparison into one [old photo restoration](/old-photo-restoration) flow designed around recognizable faces.",
+          "Neither product can invent facial detail that no longer exists in a tiny or destroyed print. Always compare the result directly beside your scan—see [why AI changes faces](/guides/why-ai-changes-faces) and our [restoration benchmark](/restoration-benchmark) for what to inspect before printing."
+        ],
+        subsections: [
+          {
+            heading: "Free preview resolution vs. print-ready files",
+            text: "Hotpot.ai’s Picture Restorer and Colorizer allow limited free daily browser previews for non-commercial testing, but free outputs are restricted to small dimensions (such as 256 pixels on the longest side, too small for framing or close facial inspection). Full-resolution outputs and commercial rights require paid credits. BringBack does not offer unlimited free prints either—paid packs start at $4.99 for 4 full watermark-free restorations so you can judge print-usable quality at low cost."
+          }
+        ]
+      },
+      {
+        id: "credit-predictability-and-entry",
+        title: "Credit predictability, entry cost, and terms",
+        paragraphs: [
+          "Hotpot.ai sells both recurring subscriptions and one-time credit packs (commonly listed from around ~$12 one-time or ~$10/month for 1,000 credits, scaling up to 2,500, 5,000, and 10,000+ credits; verify live prices and expiration rules directly on hotpot.ai/pricing). Hotpot also notes that credit deductions vary by tool, resolution, and settings, and its terms state that AI services and credit purchases are non-refundable.",
+          "BringBack keeps the math flat across every family-photo feature: 1 credit for restoration, colorization, or denoising; 2 credits for a studio family portrait or add/remove person edit; 10 credits for photo animation. Packs are strictly one-time ($4.99 for 4 credits, $9.99 for 20, $24.99 for 60), and credits never expire.",
+          "If you only want to restore 3 or 4 important family photos before deciding on a bigger box, BringBack’s $4.99 Starter pack is a smaller upfront outlay with zero ambiguity about how many photos your pack covers."
+        ]
+      },
+      {
+        id: "restore-to-keepsake-path",
+        title: "From restored print to family portrait or animation",
+        paragraphs: [
+          "Hotpot.ai excels at standalone utility outputs—handy if you need a quick graphic asset, a headshot set, or a paid REST endpoint (`/restore-picture`) integrated into an app.",
+          "BringBack is built for what families do next with a restored photograph: keep a clean monochrome archival copy, optionally colorize a gift copy, combine up to 8 separate relatives into one [AI family portrait](/ai-family-portrait) (2 credits), [add a late loved one](/add-person-to-photo) into a wedding or holiday shot (2 credits), or animate a portrait gently with [AI photo animation](/ai-photo-animation) (10 credits)."
+        ]
+      }
+    ],
+    scenario: {
+      id: "framing-three-damaged-prints",
+      title: "Fixing four scratched family photos for a framed wall display",
+      paragraphs: [
+        "You pulled four creased, faded prints out of an old album to frame for a parent’s birthday. Free 256-pixel web previews are unusable for an 8×10 frame, and you do not need 1,000 general AI graphics credits or an API key.",
+        "BringBack path: start with the $4.99 Restoration Starter pack (4 credits), restore all four prints at full quality (choosing restore-only or colorize for each), inspect facial likeness side by side, and download watermark-free files ready for printing. If you later find another box of 40 photos, upgrade once to the $24.99 Family Pack (60 credits, ~$0.42/restore) with permanent balance."
+      ]
+    },
+    matrix: {
+      description: "Publicly listed features and policies reviewed December 6, 2026. Verify live Hotpot.ai credit packs, per-tool credit rates, expiration terms, and API pricing on hotpot.ai before purchase.",
+      rows: [
+        { feature: "Primary focus", competitor: "Multi-tool AI graphics, art, headshots, Picture Restorer & API", bringBack: "Old family photo restoration, reunions & portrait animation", winner: "tie" },
+        { feature: "Pricing model", competitor: "One-time credit packs + monthly/yearly subscriptions", bringBack: "One-time credit packs only (no subscription)", winner: "bringBack" },
+        { feature: "Lowest one-time entry", competitor: "Commonly listed around ~$12 for 1,000 credits (verify live)", bringBack: "$4.99 for 4 credits (Starter)", winner: "bringBack" },
+        { feature: "Credit expiry", competitor: "Confirm live pack vs. subscription expiry terms on hotpot.ai", bringBack: "Never expire (all packs)", winner: "bringBack" },
+        { feature: "Per-photo credit transparency", competitor: "Varies by tool, resolution, and settings", bringBack: "Flat 1 credit per restore / colorize / denoise", winner: "bringBack" },
+        { feature: "Free web tier limits", competitor: "Limited daily free previews capped at low res (~256 px), non-commercial", bringBack: "Paid packs from $4.99 for full watermark-free outputs", winner: "tie" },
+        { feature: "Unified restore + colorize + review", competitor: "Separate Picture Restorer, Colorizer & Face Enhancer tools", bringBack: "One restore-only or colorize flow with side-by-side comparison", winner: "bringBack" },
+        { feature: "Family portraits & memorial merges", competitor: "Not a dedicated photoreal family-reunion workflow", bringBack: "AI family portrait (2 cr) & add person to photo (2 cr)", winner: "bringBack" },
+        { feature: "Subtle portrait animation", competitor: "Not a dedicated family portrait animator", bringBack: "Restrained 5-second presets tailored by subject count (10 cr)", winner: "bringBack" },
+        { feature: "Developer API & graphic utilities", competitor: "Yes — paid `/restore-picture` API, game/app graphics, commercial assets", bringBack: "Consumer web studio (no public API)", winner: "competitor" }
+      ]
+    },
+    aboutCompetitor: {
+      title: "About Hotpot.ai",
+      content: [
+        "Hotpot.ai is a long-running browser AI platform offering dozens of creative and image-processing utilities—from its Picture Restorer, Photo Colorizer, and Face Enhancer to AI Art generation, AI Headshots, marketing mockups, and game-asset tools. It also runs a paid SaaS API for developers who want programmatic image restoration.",
+        "Unlike mobile apps that rely exclusively on weekly subscriptions, Hotpot sells both one-time credit bundles and subscriptions. The trade-off for families is product focus: Hotpot’s credit deductions vary across tools and settings, its free web previews are restricted to tiny dimensions, credit purchases are listed as non-refundable, and it is designed as a broad utility belt rather than a family-archive studio."
+      ],
+      pros: [
+        "Offers both one-time credit bundles and subscriptions",
+        "Paid SaaS API (`/restore-picture`) for developer and automated workflows",
+        "Wide utility catalog (art, headshots, graphics, colorizer, restorer) with commercial rights on paid outputs",
+        "Daily low-resolution browser previews let you test concepts before buying credits"
+      ],
+      cons: [
+        "Free browser restoration previews cap resolution far below print size (~256 px on the longest side)",
+        "Higher starting one-time bundle and variable credit costs per tool/setting",
+        "Restoration, colorization, and face enhancement are split across separate utility pages",
+        "No connected photoreal family-portrait merging or restrained memorial animation"
+      ]
+    },
+    whySwitch: {
+      title: "Why families choose BringBack over Hotpot.ai",
+      intro: [
+        "Families looking for a Hotpot.ai alternative usually hit the low-resolution preview wall or want a simpler, lower-cost way to restore a handful of prints without decoding multi-tool credit tables.",
+        "BringBack keeps both the interface and credit math focused squarely on family photographs."
+      ],
+      points: [
+        {
+          title: "Flat 1-credit restoration math",
+          description: "Every restoration, colorization, or denoise pass costs 1 credit—no guessing how settings or resolution tiers change the credit deduction."
+        },
+        {
+          title: "Lower $4.99 starting pack",
+          description: "Spend $4.99 for 4 full watermark-free restorations instead of buying a larger general-utility credit bundle upfront. Credits never expire."
+        },
+        {
+          title: "One side-by-side workflow for vintage prints",
+          description: "Repair scratches, tears, stains, and blur—keeping authentic black-and-white or adding optional color—then inspect faces beside the original scan."
+        },
+        {
+          title: "Built for memorial portraits and subtle motion",
+          description: "Continue from a repaired print straight into [add person to photo](/add-person-to-photo) (2 cr), [AI family portrait](/ai-family-portrait) (2 cr), or [AI photo animation](/ai-photo-animation) (10 cr)."
+        }
+      ]
+    },
+    whichToChoose: {
+      bringBackTitle: "Pick BringBack AI if",
+      bringBackPoints: [
+        "You want print-usable family restorations starting at $4.99 one-time",
+        "You prefer flat 1-credit pricing instead of variable per-tool credit deductions",
+        "You want restore-only vs. colorize and side-by-side likeness inspection in one step",
+        "You also want to merge relatives into a portrait or gently animate an old face",
+        "You want non-expiring credits with zero subscription"
+      ],
+      competitorTitle: "Pick Hotpot.ai if",
+      competitorPoints: [
+        "You need a paid developer API (`/restore-picture`) for automated pipelines",
+        "You use AI headshots, game assets, app graphics, and art generators too",
+        "You want one general utility balance with explicit commercial asset rights",
+        "You want bulk utility credits across many non-family design tools"
+      ]
+    },
+    finalThoughts: {
+      title: "Final thoughts",
+      content: [
+        "Hotpot.ai is a versatile AI utility site with a developer-friendly API and both subscription and one-time credit options. If you build graphics, games, or automated apps alongside occasional photo cleanup, it is a practical toolkit.",
+        "If your real project is preserving family history—fixing damaged heirloom prints at predictable 1-credit pricing, reviewing likeness carefully, and optionally turning restored portraits into family reunions or subtle animations—try [old photo restoration](/old-photo-restoration) on BringBack."
+      ]
+    },
+    howToSwitch: {
+      title: "Restore old family prints on BringBack in three steps",
+      description: "One dedicated workflow, flat 1-credit pricing, and full watermark-free outputs.",
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Upload your scan or photo",
+          description: "Upload a clear flatbed scan or glare-free phone photo (see [scan family photos safely](/guides/scan-family-photos-safely))."
+        },
+        {
+          stepNumber: 2,
+          title: "Choose restore-only or colorize",
+          description: "Spend 1 credit to repair scratches, creases, stains, and fading, then compare faces side by side against the original."
+        },
+        {
+          stepNumber: 3,
+          title: "Download or keep going",
+          description: "Download watermark-free results. Keep leftover permanent credits for more prints, family portraits (2 cr), or animations (10 cr)."
+        }
+      ]
+    },
+    semanticCapabilities: {
+      title: "Purpose-built for real family photographs",
+      description: "Focused heirloom preservation instead of general graphic utilities:",
+      capabilities: [
+        "Flat 1-credit repair for scratches, creases, tears, stains, and blur",
+        "Explicit choice to keep authentic B&W/sepia or add optional color",
+        "Side-by-side comparison slider to inspect likeness before printing",
+        "Photoreal family portrait merging and add-person memorial edits (2 credits)",
+        "Restrained five-second portrait animation for tributes and digital frames (10 credits)"
+      ]
+    },
+    uniqueAdvantage: {
+      title: "Clarity from first upload to finished keepsake",
+      description: "Predictable credit costs and honest guidance at every step.",
+      features: [
+        {
+          heading: "Low-risk $4.99 start",
+          text: "Test 4 full restorations for $4.99—no tiny 256-pixel preview dead end and no subscription renewal."
+        },
+        {
+          heading: "Everything stays connected",
+          text: "Your restored photo stays in My Media while you use your account, ready to feed directly into [family portraits](/ai-family-portrait) or [photo animation](/ai-photo-animation)."
+        }
+      ]
+    },
+    trustAndMethodology: {
+      title: "How we compared BringBack to Hotpot.ai",
+      content: "We reviewed Hotpot.ai’s public [pricing](https://hotpot.ai/pricing), [Picture Restorer](https://hotpot.ai/restore-picture), terms, and API documentation on December 6, 2026. Credit pack pricing, expiration rules, per-tool deductions, and free-tier resolution caps can change—verify live terms on hotpot.ai before buying. BringBack prices match our live [pricing](/pricing) page. See our [methodology](/methodology) and [restoration benchmark](/restoration-benchmark)."
+    },
+    faqs: [
+      { q: "Why are Hotpot.ai’s free restored photos so small?", a: "Hotpot.ai restricts free browser restoration previews to low-resolution dimensions (such as 256 px on the longest side) for non-commercial testing; full-resolution downloads require paid credits. BringBack starts at $4.99 for 4 full watermark-free restorations." },
+      { q: "Do credits expire on BringBack?", a: "No. BringBack sells one-time credit packs only ($4.99, $9.99, $24.99) and credits never expire. On Hotpot.ai, verify current expiration rules for one-time bundles vs. subscriptions directly on hotpot.ai/pricing." },
+      { q: "How much does BringBack cost compared to Hotpot.ai?", a: "BringBack starts at $4.99 for 4 credits (1 credit = 1 restore), with Value Pack at $9.99 / 20 credits and Family Pack at $24.99 / 60 credits (~$0.42/restore). Hotpot.ai offers subscriptions and one-time bundles (commonly listed around ~$10–$12 for 1,000 credits), with per-image credit deductions varying by tool and settings." },
+      { q: "Does BringBack have a restoration API like Hotpot.ai?", a: "No. If you need programmatic API access (`/restore-picture`), Hotpot.ai is the right pick. BringBack is a consumer web workspace built for individuals and families." },
+      { q: "Can BringBack colorize and restore in the same workflow?", a: "Yes. You can run restore-only to preserve monochrome/sepia character, or restore and colorize (1 credit), then review side by side." },
+      { q: "Can I add a missing family member or animate a restored photo on BringBack?", a: "Yes. Use the same permanent credits for [add person to photo](/add-person-to-photo) (2 credits), [AI family portrait](/ai-family-portrait) (2 credits), and [AI photo animation](/ai-photo-animation) (10 credits)." },
+      { q: "Are there watermarks on BringBack downloads?", a: "No watermarks on paid credit downloads." },
+      { q: "What happens to my photos after I upload them to BringBack?", a: COMPARE_CLAIM.privacyFaq }
+    ]
+  },
+  "lovedonephoto": {
+    slug: "lovedonephoto",
+    competitor: "LovedOnePhoto",
+    niche: "merging",
+    lastUpdated: "2026-12-06",
+    readingMinutes: 12,
+    ctaLink: "https://bringback.pro/add-person-to-photo",
+    ctaLink2: "https://bringback.pro/login",
+    meta: {
+      title: "LovedOnePhoto Alternative for Memorial & Family Portraits | BringBack",
+      description: "Compare LovedOnePhoto’s memorial photo merging and hand-retouching options with BringBack’s published $4.99 packs, restore-first workflow, photoreal portraits, and animation.",
+      keywords: [
+        "lovedonephoto alternative",
+        "loved one photo alternative",
+        "lovedonephoto vs bringback",
+        "add deceased loved one to photo ai",
+        "memorial family portrait alternative",
+        "merge family photos with deceased loved one"
+      ]
+    },
+    hero: {
+      h1: "A LovedOnePhoto alternative for memorial portraits and old photos",
+      subheadline: "LovedOnePhoto focuses specifically on memorial photography—adding deceased or absent loved ones into family and wedding photos, with AI blending plus hand-retouched finish options on select tiers. BringBack is a transparent, pay-once family-archive studio starting at $4.99: repair damaged vintage prints first (1 credit), add a person or build a photoreal family portrait (2 credits), and optionally animate a portrait (10 credits).",
+      visuals: {
+        inputImages: [
+          "/memorial-family-portrait-grandfather.jpg",
+          "/memorial-family-portrait-father.jpg",
+          "/memorial-family-portrait-daughter.jpg",
+          "/memorial-family-portrait-son.jpg"
+        ],
+        outputImage: "/memorial-family-portrait-combined.jpg"
+      }
+    },
+    verdict: {
+      text: "Choose LovedOnePhoto if you want a memorial-only platform centered on adding late relatives to family or wedding photos—including pet memorials, custom memorial art, and optional human hand-retouching finishes. Choose BringBack if you want published, low-entry one-time credit packs ($4.99 for 4 credits, $9.99 for 20, $24.99 for 60), a dedicated restore-before-merge workflow for damaged vintage prints, both add-person and multi-photo studio portraits at 2 credits each, and built-in restrained photo animation under one non-expiring balance.",
+      ourPickTitle: "Choose BringBack AI",
+      ourPickDesc: "for published pay-once packs from $4.99, restore-first vintage prep, photoreal memorial merges (2 cr), and subtle animation (10 cr).",
+      altPickTitle: "Choose LovedOnePhoto",
+      altPickDesc: "for a dedicated memorial-only platform offering AI blending alongside optional human hand-retouched finishes."
+    },
+    testimonials: [],
+    contextEssays: [
+      {
+        id: "memorial-platform-vs-archive-studio",
+        title: "Memorial-focused editor vs. full family-archive studio",
+        paragraphs: [
+          "LovedOnePhoto (lovedonephoto.com) is positioned directly around memorial keepsakes: adding deceased or absent loved ones into wedding, holiday, graduation, or family photos, merging separate pictures, restoring and colorizing older photos, and creating pet memorials or custom memorial art—combining fast AI previews with optional human hand-retouching finishes on paid tiers.",
+          "BringBack approaches memorial keepsakes from a broader family-archive workflow. Some families want to insert one late relative into an existing wedding or holiday shot ([add person to photo](/add-person-to-photo), 2 credits, or our dedicated [add deceased loved one](/features/add-deceased-loved-one-to-photo) path). Others want to bring up to 8 separate photos across generations into one unified [AI family portrait](/ai-family-portrait) (2 credits) with consistent lighting, proportions, and natural skin tones.",
+          "Both platforms operate in an emotionally sensitive category where facial likeness matters more than anything else. Whichever tool you test, inspect eyes, age, proportions, lighting direction, and contact shadows carefully—never settle for a portrait just because the background looks polished. Read [choose source photos for likeness](/guides/choose-source-photos-for-likeness) before spending credits."
+        ],
+        subsections: [
+          {
+            heading: "Automated AI speed vs. human hand-retouching",
+            text: "When a composite requires exacting custom edits—such as moving specific hands, matching unusual clothing fabrics, or working around very difficult camera angles—a human retoucher can make targeted adjustments that automated generation may take multiple retries to get right. When you want immediate self-serve control to iterate across different reference photos at low cost per run, automated 2-credit generation lets you test and inspect results in about a minute."
+          }
+        ]
+      },
+      {
+        id: "restore-first-multi-era",
+        title: "Why multi-era memorials work better when you restore the old print first",
+        paragraphs: [
+          "The hardest memorial merge combines a faded, scratched 1960s or 1970s print of a grandparent with sharp iPhone photos of grandchildren taken this year. If creases, yellowing, or heavy blur remain on the older photo when you composite, any AI model has to guess facial features while simultaneously relighting and posing the person.",
+          "On BringBack, [old photo restoration](/old-photo-restoration) (1 credit) is a dedicated step before merging. Repair scratches and fading first, compare the restored face side by side against the original print to make sure it still looks like your relative, and only then bring that clean reference into [add person to photo](/add-person-to-photo) or [AI family portrait](/ai-family-portrait) (2 credits).",
+          "If a face in a restored or merged image drifts away from the person you remember, do not force it—switch to a clearer front-facing reference photo or keep the restored solo portrait instead. See [why AI changes faces](/guides/why-ai-changes-faces)."
+        ]
+      },
+      {
+        id: "transparent-pricing-and-iteration",
+        title: "Published one-time packs, budgeting for retries, and privacy",
+        paragraphs: [
+          "Memorial projects almost always benefit from budgeting for two or three tries—testing different source photos, placements, or clothing coordination until the family agrees the likeness feels true. Because we could not verify a single fixed public price table across all of LovedOnePhoto’s AI and human-retouched tiers without going through its live checkout flow, confirm exact current pricing, turnaround times, and credit/retention terms directly on lovedonephoto.com before ordering.",
+          "BringBack publishes flat one-time credit packs upfront with zero subscription: Starter ($4.99 / 4 credits = 2 portrait or add-person runs, or 1 restore + 1 portrait with 1 credit left), Value Pack ($9.99 / 20 credits = up to 10 portrait/add-person runs), and Family Pack ($24.99 / 60 credits = up to 30 portrait/add-person runs, about $0.83 per portrait). Unused credits never expire.",
+          "On BringBack, your source uploads are deleted after 30 days, while finished portraits stay in My Media while you use your account so you can re-download anytime (or delete anything yourself immediately; after 3 months without a visit we email you, then delete a week later). We do not use family photos to train general-purpose AI models. Check LovedOnePhoto’s current privacy policy directly for its exact retention schedule."
+        ]
+      }
+    ],
+    scenario: {
+      id: "grandfather-wedding-and-frame-keepsake",
+      title: "Including a late grandfather in a family portrait—plus a subtle tribute clip",
+      paragraphs: [
+        "A daughter wants to gift her mother a framed portrait that includes her late father (from a slightly faded 1980s print) alongside her husband and two kids, plus a quiet moving clip of her father’s restored portrait for a digital picture frame.",
+        "BringBack path: start with the $9.99 Value Pack (20 credits). Spend 1 credit restoring the 1980s print and verify likeness side by side; spend 2 credits creating the family portrait (or adding him into an existing family shot) with plenty of credits left for retries if needed; and use 10 credits on restrained [AI photo animation](/ai-photo-animation) (like Peaceful Presence or Gentle Smile) for the digital frame. All outputs stay ready in My Media without a subscription."
+      ]
+    },
+    matrix: {
+      description: "Publicly available product details reviewed December 6, 2026. Verify live LovedOnePhoto pricing, turnaround times, and privacy/retention terms directly on lovedonephoto.com before purchasing.",
+      rows: [
+        { feature: "Primary focus", competitor: "Memorial photo merging, old-photo cleanup & custom memorial art", bringBack: "Family archive studio: restore, add person, family portraits & animation", winner: "tie" },
+        { feature: "Add deceased loved one to existing photo", competitor: "Core workflow (wedding, family, holiday memorials)", bringBack: "Dedicated add-person workflow (2 credits) + restore-first prep", winner: "tie" },
+        { feature: "New group portrait from separate photos", competitor: "Multi-photo memorial merging", bringBack: "Studio AI family portrait from up to 8 separate photos (2 credits)", winner: "bringBack" },
+        { feature: "Published starting pack", competitor: "Check live packages & service tiers on lovedonephoto.com", bringBack: "$4.99 one-time for 4 credits; $9.99 / 20 cr; $24.99 / 60 cr", winner: "bringBack" },
+        { feature: "Vintage damage restoration", competitor: "Included restoration & colorization options", bringBack: "Dedicated 1-credit restore-only or colorize + side-by-side comparison", winner: "bringBack" },
+        { feature: "Optional human hand-retouching", competitor: "Offers optional human-retouched finish options alongside AI previews", bringBack: "Self-serve AI workflow (no manual artist service)", winner: "competitor" },
+        { feature: "Subtle memorial photo animation", competitor: "Not the core workflow", bringBack: "Restrained 5-second presets for portraits & memorials (10 credits)", winner: "bringBack" },
+        { feature: "Credits expire", competitor: "Verify current package terms on lovedonephoto.com", bringBack: "Never expire; no subscription", winner: "bringBack" },
+        { feature: "Media retention & privacy", competitor: "Emphasizes encrypted, confidential handling (verify exact retention policy)", bringBack: "Uploads deleted after 30 days; My Media while active; delete anytime; no general model training", winner: "tie" }
+      ]
+    },
+    aboutCompetitor: {
+      title: "About LovedOnePhoto",
+      content: [
+        "LovedOnePhoto (lovedonephoto.com) is a dedicated memorial-portrait platform built for families who want to include deceased or absent loved ones in weddings, graduations, holidays, and everyday family photos. Its site highlights AI photo merging with lighting and shadow matching, old-photo restoration and colorization, pet memorials, custom memorial art, and optional human hand-retouching finishes alongside quick AI previews.",
+        "That specialization makes LovedOnePhoto a direct peer in the memorial space rather than a generic image editor. Choosing between LovedOnePhoto and BringBack comes down to whether you want optional human hand-retouching inside a memorial-only storefront, or BringBack’s published low-entry credit packs ($4.99 start), dedicated restore-first workflow, multi-photo studio portraits, and built-in subtle portrait animation."
+      ],
+      pros: [
+        "Dedicated focus on sensitive memorial scenarios (weddings, holidays, absent parents/grandparents)",
+        "Combines fast AI previews with optional human hand-retouched finish tiers",
+        "Includes old-photo restoration, colorization, and pet memorial options",
+        "Emphasizes encrypted, confidential handling of family photographs"
+      ],
+      cons: [
+        "Exact live pricing across AI packages and retouching tiers must be verified at checkout",
+        "Not built around restrained five-second memorial photo animation in the same balance",
+        "Less oriented around restoring an entire multi-decade family box outside memorial projects",
+        "Self-serve iteration cost per retry is less transparent upfront than a flat 2-credit table"
+      ]
+    },
+    whySwitch: {
+      title: "Why families choose BringBack over LovedOnePhoto",
+      intro: [
+        "Families comparing BringBack and LovedOnePhoto usually want published low-cost packs for testing a few reference photos, a dedicated restore-before-merge step for older prints, and connected animation tools.",
+        "LovedOnePhoto remains appealing if you specifically want optional human artist hand-retouching on a complex memorial composite."
+      ],
+      points: [
+        {
+          title: "Published $4.99 entry with room to iterate",
+          description: "Know the exact math upfront: $4.99 buys 4 credits (2 portraits or add-person edits), $9.99 buys 20 credits (10 runs), and $24.99 buys 60 credits (30 runs). No subscription, and leftover credits never expire."
+        },
+        {
+          title: "Dedicated restore-before-merge for faded prints",
+          description: "Spend 1 credit to repair scratches, creases, and blur on an older portrait and inspect facial identity side by side before merging it with modern family photos."
+        },
+        {
+          title: "Both add-person and full studio portraits",
+          description: "Insert a loved one into an existing photo with [add person to photo](/add-person-to-photo) (2 credits), or compose up to 8 separate family photos into one new scene with [AI family portrait](/ai-family-portrait) (2 credits)."
+        },
+        {
+          title: "Restrained memorial animation in the same account",
+          description: "Turn a restored portrait into a quiet five-second silent MP4 with [memorial photo animation](/features/animate-deceased-loved-one-photo) (10 credits)—no singing or novelty effects."
+        }
+      ]
+    },
+    whichToChoose: {
+      bringBackTitle: "Pick BringBack AI if",
+      bringBackPoints: [
+        "You want published one-time credit packs starting at $4.99 with permanent credits",
+        "You want fast self-serve photoreal portraits you can print at any lab or frame shop",
+        "You need to repair a damaged vintage print first and check likeness side by side",
+        "You want both add-person edits and multi-photo studio portraits (2 credits each)",
+        "You may also want restrained five-second animation for a tribute or digital frame"
+      ],
+      competitorTitle: "Pick LovedOnePhoto if",
+      competitorPoints: [
+        "You want the option of human hand-retouching alongside AI previews",
+        "You are specifically looking for custom memorial art or pet memorial formats",
+        "You already tested their workflow on your family’s photos and prefer their result"
+      ]
+    },
+    finalThoughts: {
+      title: "Final thoughts",
+      content: [
+        "LovedOnePhoto and BringBack serve families who care deeply about honoring people who could not be in the room when the camera clicked. Neither AI service can guarantee an effortless match from a blurry or side-profile snapshot—clear source photos and careful face review matter most.",
+        "Pick LovedOnePhoto if you want a memorial-only platform with optional human hand-retouching. Pick BringBack if you want transparent $4.99–$24.99 pay-once credit packs, a restore-first workflow for old prints, photoreal [add-person](/add-person-to-photo) and [family portrait](/ai-family-portrait) tools, and optional subtle animation under one roof."
+      ]
+    },
+    howToSwitch: {
+      title: "Create a memorial family photo on BringBack in three steps",
+      description: "Good source photos decide most of the likeness—prepare them carefully before generating.",
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Choose clear photos (restore old prints first)",
+          description: "Pick front-facing, well-lit photos of each person. If your loved one’s photo is scratched or faded, restore it first (1 credit) and inspect likeness."
+        },
+        {
+          stepNumber: 2,
+          title: "Add a person or create a family portrait",
+          description: "Use [add person to photo](/add-person-to-photo) to place them into an existing shot, or [AI family portrait](/ai-family-portrait) to bring up to 8 separate photos into one scene (2 credits)."
+        },
+        {
+          stepNumber: 3,
+          title: "Inspect every face and download",
+          description: "Zoom in on eyes, scale, lighting, and shadows before downloading your watermark-free file for framing—or animate a solo restored portrait later (10 credits)."
+        }
+      ]
+    },
+    semanticCapabilities: {
+      title: "What BringBack brings to memorial family projects",
+      description: "Built to keep relatives recognizable across decades and lighting conditions:",
+      capabilities: [
+        "Dedicated 1-credit old-photo restoration and optional colorization before merging",
+        "Add a deceased or absent loved one into an existing photo (2 credits)",
+        "Combine up to 8 separate photos into one natural studio family portrait (2 credits)",
+        "Restrained five-second memorial portrait animation presets (10 credits)",
+        "Published one-time credit packs from $4.99 that never expire — no subscription"
+      ]
+    },
+    uniqueAdvantage: {
+      title: "One non-expiring balance across restoration, merging, and motion",
+      description: "BringBack keeps your whole family project in one calm workspace instead of splitting tools.",
+      features: [
+        {
+          heading: "Compare against Kinpict and PixReunion too",
+          text: "Evaluating several memorial and merging tools? See our comparisons with [PixReunion](/compare/pixreunion-alternative) and [Kinpict](/compare/kinpict-alternative), plus our [source-photo likeness checklist](/guides/choose-source-photos-for-likeness)."
+        },
+        {
+          heading: "My Media keeps finished keepsakes ready",
+          text: "Source uploads are deleted after 30 days, while finished portraits stay in My Media while you use your account so you can re-download anytime—or delete them yourself immediately."
+        }
+      ]
+    },
+    trustAndMethodology: {
+      title: "How we compared BringBack to LovedOnePhoto",
+      content: "We reviewed LovedOnePhoto’s public pages on [lovedonephoto.com](https://lovedonephoto.com) on December 6, 2026. Because we could not verify a single fixed public price table across all of its AI packages and human-retouched tiers without completing checkout, we did not quote unverified dollar amounts—confirm current pricing, turnaround, and retention timelines directly on lovedonephoto.com before ordering. BringBack prices match our live [pricing](/pricing) page. See our [methodology](/methodology) and [restoration benchmark](/restoration-benchmark)."
+    },
+    faqs: [
+      { q: "How does BringBack compare to LovedOnePhoto for adding a deceased loved one to a photo?", a: "Both platforms let you add a late relative into a family, wedding, or holiday photo. LovedOnePhoto combines AI blending with optional human hand-retouching finishes, while BringBack focuses on self-serve photoreal photographs with published one-time packs starting at $4.99 (2 credits per add-person or family portrait), restore-first vintage prep (1 credit), and optional five-second portrait animation (10 credits)." },
+      { q: "How much does a memorial family portrait cost on BringBack?", a: "Both [add person to photo](/add-person-to-photo) and [AI family portrait](/ai-family-portrait) cost 2 credits. Starter is $4.99 for 4 credits (2 portraits), Value Pack is $9.99 for 20 credits (10 portraits), and Family Pack is $24.99 for 60 credits (30 portraits, ~$0.83 each). Credits never expire." },
+      { q: "Should I restore an old photo of my loved one before merging it?", a: "Yes. If the reference photo is scratched, faded, or soft, restoring it first (1 credit) gives the portrait model cleaner facial detail and reduces identity drift." },
+      { q: "Can BringBack combine a black-and-white photo with modern color photos?", a: "Yes. You can restore and optionally colorize the older print first, or upload it alongside modern photos so the scene’s lighting and color tone harmonize naturally. Always check skin tone and likeness before printing." },
+      { q: "Does BringBack offer human artist hand-retouching like LovedOnePhoto?", a: "No. BringBack is a self-serve AI studio that delivers watermark-free digital files in about a minute so you can iterate affordably and print at any frame shop or lab you prefer." },
+      { q: "Can I also animate a memorial portrait of a deceased loved one on BringBack?", a: "Yes. After restoring the portrait, [AI photo animation](/ai-photo-animation) (10 credits) offers restrained five-second silent presets such as Peaceful Presence, Subtle Blink + Head Tilt, and Gentle Smile—see our [memorial photo animation page](/features/animate-deceased-loved-one-photo)." },
+      { q: "Is BringBack a subscription?", a: "No. Every pack is a one-time payment and credits never expire." },
+      { q: "What happens to sensitive memorial photos uploaded to BringBack?", a: COMPARE_CLAIM.privacyFaq }
+    ]
   }
 };
 import {

@@ -2,7 +2,7 @@
 
 **Purpose:** one place that answers "is this URL live or redirected, and who decided that?"
 **Machine-readable source:** [`config/url-policy.json`](config/url-policy.json) — edit that, never `next.config.js`.
-**Last updated:** 2026-08-09 (revision 5)
+**Last updated:** 2026-12-06 (revision 6)
 
 ---
 
@@ -52,6 +52,16 @@ For the "low volume but distinct query" case, ask: *does an existing page alread
 ---
 
 ## Decision log
+
+### 2026-12-06 · Plugged 5 missing high-volume comparison nodes under `/compare`
+
+**Why these 5 new URLs (distinct competitor-intent clusters, zero cannibalization):**
+- `/compare/topaz-photo-ai` (niche: `restoration`) — compares Topaz Labs’ subscription desktop RAW/Dust & Scratch software (and local GPU requirements) against BringBack’s browser-based, pay-once family restoration studio.
+- `/compare/letsenhance` (niche: `restoration`) — compares Let’s Enhance subscriptions, PAYG bundles, and ultra-high-MP upscaling against BringBack’s $4.99 entry and restore → portrait → animation workflow.
+- `/compare/fotor` (niche: `restoration`) — compares Fotor’s all-in-one online design suite and Pro/Pro+ monthly credit model against BringBack’s focused, ad-free, non-expiring credit packs.
+- `/compare/hotpot-ai` (niche: `restoration`) — compares Hotpot.ai’s Picture Restorer (low-res free web cap, variable credit costs, paid API) against BringBack’s flat 1-credit restorations and $4.99 starting pack.
+- `/compare/lovedonephoto` (niche: `merging`) — expands the memorial/merging niche from 2 to 3 tools alongside `pixreunion-alternative` and `kinpict-alternative`, comparing LovedOnePhoto’s memorial blending and optional human hand-retouching against BringBack’s published packs, restore-first prep, photoreal composites, and animation.
+- Every new page uses unique hero visuals from `public/`, dated `2026-12-06` methodology disclosures, zero invented testimonials/ratings, and internal links from `/compare`, all sibling compare pages, `/old-photo-restoration`, and `/add-person-to-photo`. No existing titles, H1s, URLs, or redirects were changed (honoring the Dec 1 – Jan 1 SEO freeze).
 
 ### 2026-11-21 · Animation SEO recovery — 4 strategic pages added + linking & schema fixes
 
@@ -230,7 +240,7 @@ Current mapping in `proxy.ts` (`RESTORE_SLUG_REDIRECTS`):
 | Seasonal landing pages | 3 | `/ai-christmas-family-photo` (added 2026-10-06), `/christmas-memorial-family-photo` and `/restore-old-photo-christmas-gift` (added 2026-11-08), all permanent URLs |
 | Pricing / examples / compare hub / features hub / guides hub | 5 | |
 | Guides | 6 | |
-| Compare — alternative pages | 14 | incl. `pixreunion-alternative`, `kinpict-alternative` |
+| Compare — alternative & head-to-head pages | 22 | 15 restoration, 4 animation, 3 merging (added 5 on 2026-12-06) |
 | Trust & legal | 6 | about, methodology, editorial policy, privacy, terms, refunds |
 | Benchmark | 1 | |
 | **Feature/app keyword pages** | **3** | restored 2026-08-09, narrowed to those with their own query cluster |

@@ -12,6 +12,15 @@ const FEATURES = [
   { label: "Ease of Use", icon: <MousePointer2 size={18} />, bringback: "Choose mode and review", manual: "Brief and revisions", free: "Manual controls vary" },
 ];
 
+const COMPARE_LINKS = [
+  { href: "/compare/topaz-photo-ai", label: "vs. Topaz Photo AI" },
+  { href: "/compare/letsenhance", label: "vs. Let's Enhance" },
+  { href: "/compare/fotor", label: "vs. Fotor" },
+  { href: "/compare/hotpot-ai", label: "vs. Hotpot.ai" },
+  { href: "/compare/remini-alternative", label: "vs. Remini" },
+  { href: "/compare", label: "All comparisons" },
+] as const
+
 export const Comparison: React.FC = () => (
-  <ComparisonTable eyebrow="Compare approaches" title={["Choose the restoration", "approach that fits."]} lead="AI, manual restoration, and basic editors solve different problems. Use the level of control your photograph actually needs." features={FEATURES} manualLabel="Manual Pros" freeLabel="Free Tools" verdicts={["Fast, reviewable workflow", "Best for exact control", "Best for simple edits"]} />
+  <ComparisonTable eyebrow="Compare approaches" title={["Choose the restoration", "approach that fits."]} lead="AI, manual restoration, and basic editors solve different problems. Use the level of control your photograph actually needs." features={FEATURES} manualLabel="Manual Pros" freeLabel="Free Tools" verdicts={["Fast, reviewable workflow", "Best for exact control", "Best for simple edits"]} compareLinks={COMPARE_LINKS} />
 );

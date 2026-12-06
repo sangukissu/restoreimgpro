@@ -1,8 +1,10 @@
 "use client"
 
 import React, { useState } from "react"
+import Link from "next/link"
 import { Check, Sparkles } from "lucide-react"
 import { BODY_GAP, COLUMN, SECTION, SectionHead } from "@/components/landing/section-head"
+import { INLINE_LINK } from "@/components/site/plates"
 
 export type ComparisonFeature = {
   label: string
@@ -25,6 +27,7 @@ type ComparisonTableProps = {
   freeSubtitle?: string
   bringbackSubtitle?: string
   footnote?: string
+  compareLinks?: readonly { href: string; label: string }[]
 }
 
 export function ComparisonTable({
@@ -40,6 +43,7 @@ export function ComparisonTable({
   freeSubtitle = "Basic automated filters",
   bringbackSubtitle = "Automated AI archival restoration",
   footnote,
+  compareLinks,
 }: ComparisonTableProps) {
   const [mobileTab, setMobileTab] = useState<"bringback" | "manual" | "free">("bringback")
 
@@ -337,6 +341,17 @@ export function ComparisonTable({
             </span>
           </div>
         </div>
+
+        {compareLinks && compareLinks.length > 0 && (
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-[14px] text-ink-5">
+            <span>Detailed side-by-side reviews:</span>
+            {compareLinks.map((item) => (
+              <Link key={item.href} href={item.href} className={INLINE_LINK}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )
