@@ -12,13 +12,13 @@ import { applyGains, balanceGains, skinTone } from "@/lib/family-portrait/colour
  * they were; only clothes or hair of theirs that overlap the marked person can change a little (owner, 3 Dec 2026).
  * When the other faces aren't known (the customer marked by hand because none were found), only the marked heads are
  * pasted, with a wide margin, since nothing would keep a neighbour's face out of a whole-person region.
- * Every edge fades over about 40 px, where the two pictures already agree, so it leaves no seam.
+ * Every edge fades over about 40 px, where the two pictures already agree, so it leaves no seam. If the fade band differs
+ * from the original more than the rest of the picture does (GPT moved a head out of its region), GPT's whole picture
+ * is used instead, so the moved head doesn't leave a seam.
  *
- * Checks before anything is kept:
- *   - marks: the red marks the page drew must be gone inside the pasted regions;
- *   - seam: the fade band may differ from the original no more than the rest of the picture does. If it does (GPT
- *     moved a head out of its region), the whole redrawn picture is used instead, but only when GPT kept everything
- *     else in place; otherwise the touch-up fails and is given back.
+ * Nothing here fails a touch-up: GPT's picture is always delivered, pasted or whole (owner, 10 Dec 2026). A check for
+ * left-over red marks counted a red top as marks and threw away 11 good touch-ups for one customer, each one a paid
+ * render given back for another try. If the picture can't be read or isn't the portrait's size, it is used as it came.
  * Pure JavaScript (fast-png), so it runs in the Worker. 8-bit RGB or RGBA only.
  */
 
@@ -27,13 +27,12 @@ export type PasteChecks = {
   seam: number
   /** The same outside every region: how much GPT changed the parts it was told to leave alone. */
   outside: number
-  /** Strong-red pixels in GPT's picture beyond what the original already had there (left-over marks). */
-  redLeft: number
 }
 
+/** The picture to keep. png is null when GPT's own file should be used as it came ("as_is"). */
 export type PasteResult =
-  | { ok: true; png: Uint8Array; mode: "pasted" | "full"; checks: PasteChecks }
-  | { ok: false; reason: "unreadable" | "size" | "marks_left" | "moved"; checks?: PasteChecks }
+  | { png: Uint8Array; mode: "pasted" | "full"; checks: PasteChecks }
+  | { png: null; mode: "as_is"; reason: "unreadable" | "size" }
 
 type Picture = { width: number; height: number; channels: number; data: Uint8Array }
 
@@ -109,18 +108,16 @@ function inside(region: Region, x: number, y: number, feather: number): number {
   return t * t * (3 - 2 * t)
 }
 
-const isStrongRed = (r: number, g: number, b: number) => r > 170 && g < 95 && b < 95 && r - g > 105 && r - b > 105
-
 /**
  * The original portrait PNG, GPT's redrawn PNG (same size), the heads that were marked, and every face found in the
- * portrait (0-1000 boxes; the marked ones among them are skipped), or null when the faces aren't known. Returns the new
- * PNG, or why it can't be used.
+ * portrait (0-1000 boxes; the marked ones among them are skipped), or null when the faces aren't known. Returns the
+ * picture to keep, never a failure.
  */
 export function pasteBack(originalPng: Uint8Array, redrawnPng: Uint8Array, heads: HeadBox[], faces: HeadBox[] | null = null): PasteResult {
   const original = read(originalPng)
   const redrawn = read(redrawnPng)
-  if (!original || !redrawn) return { ok: false, reason: "unreadable" }
-  if (original.width !== redrawn.width || original.height !== redrawn.height) return { ok: false, reason: "size" }
+  if (!original || !redrawn) return { png: null, mode: "as_is", reason: "unreadable" }
+  if (original.width !== redrawn.width || original.height !== redrawn.height) return { png: null, mode: "as_is", reason: "size" }
   const { width, height } = original
   const oc = original.channels
   const rc = redrawn.channels
@@ -158,8 +155,6 @@ export function pasteBack(originalPng: Uint8Array, redrawnPng: Uint8Array, heads
   const out = new Uint8Array(original.data)
   let seamSum = 0
   let seamCount = 0
-  let redNew = 0
-  let redOld = 0
   const touched = new Uint8Array(width * height)
   for (const region of regions) {
     for (let y = region.y0; y < region.y1; y++) {
@@ -174,8 +169,6 @@ export function pasteBack(originalPng: Uint8Array, redrawnPng: Uint8Array, heads
         const R = redrawn.data[r]
         const G = redrawn.data[r + 1]
         const B = redrawn.data[r + 2]
-        if (isStrongRed(R, G, B)) redNew++
-        if (isStrongRed(original.data[o], original.data[o + 1], original.data[o + 2])) redOld++
         if (a < 0.95) {
           seamSum += (Math.abs(R - original.data[o]) + Math.abs(G - original.data[o + 1]) + Math.abs(B - original.data[o + 2])) / 3
           seamCount++
@@ -190,37 +183,23 @@ export function pasteBack(originalPng: Uint8Array, redrawnPng: Uint8Array, heads
   // How much GPT changed everything outside the heads, from every 5th pixel.
   let outsideSum = 0
   let outsideCount = 0
-  let redOutsideNew = 0
-  let redOutsideOld = 0
   for (let p = 0; p < width * height; p += 5) {
     if (touched[p]) continue
     const o = p * oc
     const r = p * rc
     outsideSum += (Math.abs(redrawn.data[r] - original.data[o]) + Math.abs(redrawn.data[r + 1] - original.data[o + 1]) + Math.abs(redrawn.data[r + 2] - original.data[o + 2])) / 3
     outsideCount++
-    if (isStrongRed(redrawn.data[r], redrawn.data[r + 1], redrawn.data[r + 2])) redOutsideNew++
-    if (isStrongRed(original.data[o], original.data[o + 1], original.data[o + 2])) redOutsideOld++
   }
 
   const checks: PasteChecks = {
     seam: seamCount ? seamSum / seamCount : 0,
     outside: outsideCount ? outsideSum / outsideCount : 0,
-    redLeft: Math.max(0, redNew - redOld),
   }
-  // A mark is a line about 1% of the picture wide around a head: a few hundred red pixels means some of it is left.
-  if (checks.redLeft > 300) return { ok: false, reason: "marks_left", checks }
-
-  const seamOk = checks.seam <= Math.max(16, checks.outside * 1.6)
-  if (seamOk) {
-    return { ok: true, mode: "pasted", png: encode({ width, height, data: out, depth: 8, channels: oc }), checks }
+  if (checks.seam <= Math.max(16, checks.outside * 1.6)) {
+    return { mode: "pasted", png: encode({ width, height, data: out, depth: 8, channels: oc }), checks }
   }
-  // GPT moved a head further than the region allows. Its whole picture is fine to use if it left everything else
-  // where it was and no marks remain outside the heads either (5x: only every 5th pixel was counted).
-  const redOutsideLeft = Math.max(0, redOutsideNew - redOutsideOld) * 5
-  if (checks.outside <= 12 && redOutsideLeft <= 300) {
-    return { ok: true, mode: "full", png: encode({ width, height, data: redrawn.data, depth: 8, channels: rc }), checks }
-  }
-  return { ok: false, reason: "moved", checks }
+  // GPT moved a head further than the region allows: its whole picture, so the moved head leaves no seam.
+  return { mode: "full", png: encode({ width, height, data: redrawn.data, depth: 8, channels: rc }), checks }
 }
 
 /** Width and height from a PNG's header, without decoding it. Null if it isn't a PNG. */

@@ -204,17 +204,20 @@ export async function giveTouchUpBack(attemptId: string) {
 
 /**
  * A face touch-up: GPT redrew the whole picture, but only the marked people are kept, pasted onto the portrait they
- * came from with everyone else's face left as it was (lib/portrait-touch-up/paste-back). An error when the checks say
- * the result can't be used; the caller then fails the row, which gives the touch-up back.
+ * came from with everyone else's face left as it was (lib/portrait-touch-up/paste-back). Never fails once fal has
+ * made the picture: anything that stops the paste keeps GPT's picture as it came (owner, 10 Dec 2026).
  */
-async function pasteTouchUp(redrawn: Buffer, touchUp: TouchUpFinish): Promise<{ png: Buffer; note: string } | { error: string }> {
-  if (!touchUp.baseKey || !touchUp.heads?.length) return { error: "Touch-up is missing its portrait" }
-  const { pasteBack } = await import("@/lib/portrait-touch-up/paste-back")
-  const { body: base } = await getR2ObjectBuffer(touchUp.baseKey)
-  const result = pasteBack(new Uint8Array(base), new Uint8Array(redrawn), touchUp.heads, touchUp.faces ?? null)
-  const checks = result.checks ? ` seam ${result.checks.seam.toFixed(1)}, outside ${result.checks.outside.toFixed(1)}, red ${result.checks.redLeft}` : ""
-  if (!result.ok) return { error: `Touch-up check failed: ${result.reason}.${checks}` }
-  return { png: Buffer.from(result.png), note: `${result.mode};${checks}` }
+async function pasteTouchUp(redrawn: Buffer, touchUp: TouchUpFinish): Promise<{ png: Buffer; note: string }> {
+  if (!touchUp.baseKey || !touchUp.heads?.length) return { png: redrawn, note: "as_is; no portrait to paste onto" }
+  try {
+    const { pasteBack } = await import("@/lib/portrait-touch-up/paste-back")
+    const { body: base } = await getR2ObjectBuffer(touchUp.baseKey)
+    const result = pasteBack(new Uint8Array(base), new Uint8Array(redrawn), touchUp.heads, touchUp.faces ?? null)
+    if (!result.png) return { png: redrawn, note: `as_is; ${result.reason}` }
+    return { png: Buffer.from(result.png), note: `${result.mode}; seam ${result.checks.seam.toFixed(1)}, outside ${result.checks.outside.toFixed(1)}` }
+  } catch (err) {
+    return { png: redrawn, note: `as_is; paste failed: ${err instanceof Error ? err.message : String(err)}` }
+  }
 }
 
 /**
@@ -276,14 +279,10 @@ export async function finishPortrait(id: string, requestId: string, payload: unk
   let image: Buffer
   if (touchUp?.kind === "face") {
     const pasted = await pasteTouchUp(downloaded, touchUp)
-    if ("error" in pasted) {
-      console.warn("[touch-up]", id, pasted.error)
-      await failPortrait(id, pasted.error)
-      return
-    }
-    console.log("[touch-up] pasted", id, pasted.note)
+    console.log("[touch-up] finished", id, pasted.note)
     image = pasted.png
-    contentType = "image/png"
+    // Pasted pictures are PNGs; GPT's own picture keeps its type.
+    if (!pasted.note.startsWith("as_is")) contentType = "image/png"
   } else {
     image = await balanceColours(downloaded, contentType, row.finish_options)
   }
