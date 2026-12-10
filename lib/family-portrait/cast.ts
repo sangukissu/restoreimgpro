@@ -60,6 +60,11 @@ export interface CastPerson {
    * doesn't decide it: customers give it to toddlers too.
    */
   infant?: boolean
+  /**
+   * Which side of their photo their face is turned or their head tilted toward, as you look at it; missing if they
+   * face the camera. The prompt places them on the other side of the group, so the angle GPT keeps turns inward.
+   */
+  facing?: "left" | "right"
 }
 
 export interface CastPhoto {
@@ -163,6 +168,7 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
           : []
         if (alike.length) person.looksLike = alike
         if (p?.infant === true) person.infant = true
+        if (p?.facing === "left" || p?.facing === "right") person.facing = p.facing
         return person
       })
       // A person needs an id and something to call them by: the check's label, a role, or "added by hand".

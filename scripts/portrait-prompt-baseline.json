@@ -1,0 +1,42 @@
+{
+  "words": {
+    "5 adult siblings, studio, own clothes": 647,
+    "7 adults, living room, restyle, a stranger in one photo": 671,
+    "parents and a sleeping newborn, living room, restyle": 773,
+    "2 kids and a dog, beach, restyle": 869,
+    "3 generations, grandparents and grandchildren, studio, own clothes": 764,
+    "5 adults, one in a wheelchair, park, restyle": 659,
+    "an old print with 3 phone photos, Christmas, restyle": 605,
+    "8 with kids and a dog, formal studio, 16:9, restyle": 872,
+    "photo check failed, 4 people, living room": 652,
+    "photo check failed, roles only, studio, own clothes": 610
+  },
+  "warmLight": {
+    "studio-matte-black": false,
+    "studio-neutral-gray": false,
+    "studio-warm-beige": false,
+    "studio-gradient": false,
+    "studio-dark-brown": false,
+    "studio-bokeh": false,
+    "formal-classic": false,
+    "royal-palace": true,
+    "cozy-fireplace": true,
+    "kitchen-baking": false,
+    "bed-jump": false,
+    "autumn-park": true,
+    "beach-sunset": true,
+    "wildflower-meadow": true,
+    "boho-meadow": true,
+    "poolside-summer": false,
+    "urban-street": false,
+    "scenic-road-trip": false,
+    "rooftop-evening": true,
+    "christmas-pajamas": false,
+    "christmas-magic": true,
+    "christmas-studio-card": false,
+    "christmas-tree-farm": true,
+    "winter-snow-day": false,
+    "black-white-fineart": false,
+    "vintage-oil-painting": true
+  }
+}
