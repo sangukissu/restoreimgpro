@@ -164,21 +164,6 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     look: "pro",
   },
   {
-    id: "royal-palace",
-    name: "European Royal",
-    category: "Royal",
-    description: "Opulent mahogany palace hall with velvet gowns, golden chandeliers, and oil-painting warmth.",
-    badge: "Premium",
-    previewColor: "from-amber-950 via-amber-900 to-yellow-950",
-    defaultClothingMode: "restyle",
-    environment: "in the old drawing room of a historic country house, with wood panelling, gilt-framed landscape paintings and heavy curtains",
-    outfit: "Formal velvet jackets and waistcoats for men and boys, long velvet or silk gowns for women and girls, in deep blue, green and burgundy.",
-    lighting: "daylight from a tall window on one side, plus a warm chandelier.",
-    compositionHint: "Older family members sit in two armchairs and everyone else stands close behind them",
-    seatedOn: "two armchairs",
-    look: "pro",
-  },
-  {
     id: "cozy-fireplace",
     name: "Cozy Living Room",
     category: "Cozy",
@@ -444,6 +429,22 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
  * old saved settings and links still resolve.
  */
 const RETIRED_THEMES: FamilyPortraitTheme[] = [
+  // Retired 2026-12-10 for the same reason: customers said velvet gowns in a palace looked fake.
+  {
+    id: "royal-palace",
+    name: "European Royal",
+    category: "Royal",
+    description: "Opulent mahogany palace hall with velvet gowns, golden chandeliers, and oil-painting warmth.",
+    badge: "Premium",
+    previewColor: "from-amber-950 via-amber-900 to-yellow-950",
+    defaultClothingMode: "restyle",
+    environment: "in the old drawing room of a historic country house, with wood panelling, gilt-framed landscape paintings and heavy curtains",
+    outfit: "Formal velvet jackets and waistcoats for men and boys, long velvet or silk gowns for women and girls, in deep blue, green and burgundy.",
+    lighting: "daylight from a tall window on one side, plus a warm chandelier.",
+    compositionHint: "Older family members sit in two armchairs and everyone else stands close behind them",
+    seatedOn: "two armchairs",
+    look: "pro",
+  },
   {
     id: "christmas-retro-morning",
     name: "Retro Christmas Morning",

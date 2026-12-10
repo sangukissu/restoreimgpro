@@ -221,7 +221,7 @@ export const FAMILY_PORTRAIT_FAQS: FAQItem[] = [
   {
     question: "Can I choose the background or aspect ratio?",
     answer:
-      "Yes. BringBack supports 1:1, 3:4, 4:3, and 16:9 canvases plus 24 curated themes across studio, formal, cozy, outdoor, lifestyle, retro, holiday, royal, and fine-art categories. You can also preserve the clothing in the references or let the chosen theme coordinate it.",
+      "Yes. BringBack supports 1:1, 3:4, 4:3, and 16:9 canvases plus 25 curated themes across studio, formal, cozy, outdoor, lifestyle, holiday, and fine-art categories. You can also preserve the clothing in the references or let the chosen theme coordinate it.",
   },
   {
     question: "Does this replace Old Photo Restoration?",

@@ -9,7 +9,7 @@ const PORTRAIT_CREDITS = FEATURE_CREDIT_COSTS.familyPortrait.credits
 const STARTER_PORTRAITS = Math.floor(STARTER_PLAN.credits / PORTRAIT_CREDITS)
 const REASONS = [
   { icon: ScanFace, badge: "Likeness-first", title: "One composed scene—not a pasted collage", description: "BringBack builds true AI family photos from your references—one shared scene with unified lighting, color, and perspective. Faces stay recognizable, and the result feels like a real family sitting together, not cutouts on a background." },
-  { icon: Frame, badge: "Real controls", title: `${THEME_COUNT} styles & flexible canvas ratios`, description: "Pick a tested studio, outdoor, lifestyle, seasonal, formal, retro, royal, or fine-art direction. Preserve clothing or match it to the theme, set people and pet counts, and choose 1:1, 3:4, 4:3, or 16:9 for the group." },
+  { icon: Frame, badge: "Real controls", title: `${THEME_COUNT} styles & flexible canvas ratios`, description: "Pick a tested studio, outdoor, lifestyle, seasonal, formal, or fine-art direction. Preserve clothing or match it to the theme, set people and pet counts, and choose 1:1, 3:4, 4:3, or 16:9 for the group." },
   { icon: Wallet, badge: "Fair pricing", title: "Studio-session quality without the session cost", description: `A multi-subject photoshoot can run hundreds of dollars. Family portrait costs ${PORTRAIT_CREDITS} credits—the ${STARTER_PLAN.priceDisplay} ${STARTER_PLAN.name} includes ${STARTER_PLAN.credits} credits (up to ${STARTER_PORTRAITS} portraits). Pay once; credits never expire.` },
   { icon: Lock, badge: "Your media", title: "Private family photos, under your control", description: PRIVACY_COPY.short },
 ]

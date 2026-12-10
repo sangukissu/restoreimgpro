@@ -46,7 +46,7 @@ export const FamilyPortrait: React.FC = () => {
         <PlateCard
           className={BODY_GAP}
           title="The photo they never got to take"
-          body="A late grandfather's old black-and-white print, joined with recent photos of his son and grandchildren. You pick the setting from 24 scenes. The result is a new commemorative portrait made from your photos, not a historical photograph."
+          body="A late grandfather's old black-and-white print, joined with recent photos of his son and grandchildren. You pick the setting from 25 scenes. The result is a new commemorative portrait made from your photos, not a historical photograph."
           visual={
             <div className="grid gap-2 sm:gap-2.5 lg:h-[520px] lg:grid-cols-12">
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:col-span-5 lg:grid-rows-[1.45fr_1fr]">

@@ -19,9 +19,7 @@ const CATEGORIES: ThemeCategory[] = [
   "Cozy",
   "Outdoor",
   "Lifestyle",
-  "Retro",
   "Christmas",
-  "Royal",
   "Fine Art",
 ]
 
