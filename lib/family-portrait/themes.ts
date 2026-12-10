@@ -49,6 +49,11 @@ export interface FamilyPortraitTheme {
    */
   seatedOn?: string
   look: PortraitLook
+  /**
+   * Taken outside. A phone's deep focus keeps a room behind the family sharp, which reads as real; outdoors the same
+   * words gave a beach whose sea was sharper than the faces (10 Dec 2026), so distance is softened instead.
+   */
+  outdoors?: boolean
 }
 
 const STUDIO_LIGHT = "soft studio light from the front-left, with gentle fill."
@@ -166,7 +171,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Premium",
     previewColor: "from-amber-950 via-amber-900 to-yellow-950",
     defaultClothingMode: "restyle",
-    environment: "in the old drawing room of a historic country house, with wood panelling, gilt-framed paintings and heavy curtains",
+    environment: "in the old drawing room of a historic country house, with wood panelling, gilt-framed landscape paintings and heavy curtains",
     outfit: "Formal velvet jackets and waistcoats for men and boys, long velvet or silk gowns for women and girls, in deep blue, green and burgundy.",
     lighting: "daylight from a tall window on one side, plus a warm chandelier.",
     compositionHint: "Older family members sit in two armchairs and everyone else stands close behind them",
@@ -181,8 +186,8 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Trending",
     previewColor: "from-orange-950 via-amber-900 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "in their living room, with a lit brick fireplace and a beige sofa",
-    outfit: "Cosy knitwear in cream, oatmeal and rust, with jeans.",
+    environment: "in their lived-in living room, with a worn sofa and a lit fireplace to one side, only a clock and two candles on the mantel",
+    outfit: "Cosy knitwear and jeans in everyday colours that don't match each other.",
     lighting: "warm lamp light and the glow of the fire.",
     compositionHint: "They sit close together on and around the sofa",
     seatedOn: "the sofa",
@@ -224,10 +229,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-amber-900 via-orange-950 to-stone-900",
     defaultClothingMode: "restyle",
     environment: "on a park path in autumn, with orange and yellow trees and fallen leaves",
-    outfit: "Autumn coats, jumpers and scarves in mustard, green and camel, with boots.",
+    outfit: "Autumn coats, jumpers and scarves in everyday colours that don't match each other, with boots.",
     lighting: "late-afternoon sun low behind the trees.",
     compositionHint: "They gather close together on the path",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "beach-sunset",
@@ -237,10 +243,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-rose-950 via-orange-900 to-amber-950",
     defaultClothingMode: "restyle",
     environment: "on a sandy beach at sunset, with small waves behind them",
-    outfit: "Light white and beige linen clothes, barefoot.",
-    lighting: "the low sun behind them: warm light along their hair and shoulders, their faces in soft, even shade, and the bright sky a little washed out, the way a phone exposes for faces at sunset.",
-    compositionHint: "They gather close together on the sand, arms around each other",
+    outfit: "Light linen and cotton summer clothes in everyday colours that don't match each other, barefoot.",
+    lighting: "the low sunset sun off to one side: warm light on one side of their faces and hair, soft shadow on the other, and the sky a little washed out, the way a phone exposes for faces.",
+    compositionHint: "They gather close together on the sand in a moment between poses, not a line-up",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "wildflower-meadow",
@@ -250,11 +257,12 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-amber-700 via-rose-700 to-emerald-900",
     defaultClothingMode: "restyle",
     environment: "in an open meadow with wildflowers and trees in the distance",
-    outfit: "Simple casual clothes in cream, tan and soft blue.",
+    outfit: "Simple casual clothes in everyday colours that don't match each other.",
     lighting: "warm late-afternoon sun.",
     compositionHint: "They stand and sit close together in the grass",
     seatedOn: "a blanket in the grass",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "boho-meadow",
@@ -268,6 +276,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "soft golden daylight.",
     compositionHint: "They gather close together in the grass",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "poolside-summer",
@@ -277,11 +286,12 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-cyan-500 via-sky-700 to-teal-900",
     defaultClothingMode: "restyle",
     environment: "beside a backyard swimming pool with a stone edge and a green garden behind",
-    outfit: "Swimwear with light cover-ups in navy, white and aqua.",
+    outfit: "Swimwear with light cover-ups in everyday colours that don't match each other.",
     lighting: "bright midday daylight.",
     compositionHint: "They sit close together on the pool edge",
     seatedOn: "the pool edge",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "urban-street",
@@ -295,6 +305,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "soft daylight on an overcast day.",
     compositionHint: "They gather close together on the sidewalk",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "scenic-road-trip",
@@ -304,10 +315,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-sky-700 via-orange-700 to-stone-900",
     defaultClothingMode: "restyle",
     environment: "at a roadside viewpoint, with desert mountains and a parked vintage convertible behind them",
-    outfit: "Casual travel clothes in earth tones.",
+    outfit: "Casual travel clothes in everyday colours that don't match each other.",
     lighting: "clear late-morning daylight.",
     compositionHint: "They gather close together in front of the parked car",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "rooftop-evening",
@@ -317,11 +329,12 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-violet-950 via-orange-900 to-slate-950",
     defaultClothingMode: "restyle",
     environment: "on a rooftop terrace at dusk, with string lights overhead and a city skyline in the distance",
-    outfit: "Evening smart-casual clothes in navy, burgundy, charcoal and cream.",
+    outfit: "Evening smart-casual clothes in everyday colours that don't match each other.",
     lighting: "warm string lights and the last of the daylight.",
     compositionHint: "They stand and sit together around a small table",
     seatedOn: "the chairs around the small table",
     look: "phone",
+    outdoors: true,
   },
   // ── Christmas (listed first from 1 Nov to 31 Dec, see getOrderedThemes) ──
   {
@@ -346,7 +359,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     badge: "Seasonal",
     previewColor: "from-emerald-950 via-red-950 to-stone-900",
     defaultClothingMode: "restyle",
-    environment: "in their living room at Christmas, with a tall decorated tree and wrapped presents",
+    environment: "in their own lived-in living room at Christmas, with a decorated tree off to one side, a few wrapped presents and a worn sofa",
     outfit: "Red and dark-green Christmas jumpers or tartan shirts.",
     lighting: "warm lamp light and the tree lights.",
     compositionHint: "They sit and stand together beside the tree",
@@ -375,10 +388,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-emerald-900 via-green-950 to-stone-900",
     defaultClothingMode: "restyle",
     environment: "at a Christmas tree farm on a cold afternoon, with rows of fir trees, frost on the ground and a freshly cut tree beside them",
-    outfit: "Flannel shirts, quilted vests, wool coats, jeans and boots.",
+    outfit: "Flannel shirts, quilted vests, wool coats, jeans and boots, in everyday colours that don't match each other.",
     lighting: "low winter sun behind the trees.",
     compositionHint: "They gather close together between the rows of trees",
     look: "phone",
+    outdoors: true,
   },
   {
     id: "winter-snow-day",
@@ -388,10 +402,11 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     previewColor: "from-slate-300 via-blue-600 to-indigo-950",
     defaultClothingMode: "restyle",
     environment: "in a snowy park, with a snowman beside them and evergreen trees in the distance",
-    outfit: "Winter coats in navy, burgundy and neutrals, with scarves and hats kept off the face.",
+    outfit: "Winter coats in everyday colours that don't match each other, with scarves and hats kept off the face.",
     lighting: "soft overcast winter daylight.",
     compositionHint: "They gather close together next to the snowman",
     look: "phone",
+    outdoors: true,
   },
   // ── End of Christmas ──
   {

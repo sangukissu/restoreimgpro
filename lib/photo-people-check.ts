@@ -81,7 +81,7 @@ For each photo give:
 - "photo": the photo's number, exactly as labelled.
 - "faces": the number of distinct human faces, including small faces in the background. Ignore statues, reflections, posters, and photos or screens inside the photo.
 - "people": every person whose face is in the photo, left to right, except background strangers. For each:
-  - "who": a short label that tells them apart from everyone else in these photos: "a person", "a child" or "a baby" (never man, woman, boy or girl, since you can't know how someone identifies), plus only details anyone can plainly see: hair colour, length and texture (straight, wavy or curly), a side or middle parting or a fringe, glasses, beard or moustache, a hat, and the colour of their top. These are relatives and siblings often look alike: when two people would get similar labels, add the hair and glasses details that differ, so no two labels are alike. Never an age or a number, and nothing about ethnicity, weight or looks. At most 16 words.
+  - "who": a short label that tells them apart from everyone else in these photos: "a person", "a child" or "a baby" (never man, woman, boy or girl, since you can't know how someone identifies), plus only details anyone can plainly see: hair colour, length and texture (straight, wavy or curly), a side or middle parting or a fringe, glasses, beard or moustache, and a hat. These are relatives and siblings often look alike: when two people would get similar labels, add the hair and glasses details that differ, so no two labels are alike. Never an age or a number, and nothing about ethnicity, weight or looks. At most 16 words.
   - "cut_off": true if part of their face is cut off by the edge of the photo, false if their whole face is inside it.
   - "sunglasses": true only if sunglasses hide their eyes.
   - "unclear": true if their face is very small, blurry or partly hidden by something.
@@ -89,9 +89,11 @@ For each photo give:
   - "looks_like": the numbers of other photos showing a different person who looks so much like this one that a painter could mix up their faces: a similar face, age, hair and glasses. Relatives often do, siblings or not. At most 2, only strong resemblances; [] if nobody does.
   - "infant": true only for a baby too young to sit up or hold up their own head, the kind carried lying in someone's arms (about six months or younger). false for anyone who can sit, stand or be carried upright.
   - "facing": "left" or "right" if their face is clearly turned or their head clearly tilted toward that side of the photo, as you look at it; "straight" if they face the camera or only slightly turn.
+  - "age": only for a child or a baby, roughly how old they look in whole years. Leave it out for adults.
+- "old_print": true if the photo is an old print or a scan or photo of one: faded or yellowed colours, black and white, film grain or printed dots. false for a modern digital photo.
 - "pets": each pet as species, breed if obvious and colour, at most 8 words, starting with "a" or "an".
 Answer with JSON only:
-{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard, a black cap and a teal top","cut_off":false,"sunglasses":false,"unclear":false,"head":[112,240,388,470],"looks_like":[],"infant":false,"facing":"right"},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"head":[90,880,420,1000],"looks_like":[3],"infant":false,"facing":"straight"}],"pets":[]}]}`
+{"photos":[{"photo":1,"faces":2,"people":[{"who":"a person with a dark beard and a black cap","cut_off":false,"sunglasses":false,"unclear":false,"head":[112,240,388,470],"looks_like":[],"infant":false,"facing":"right"},{"who":"a person with long dark hair","cut_off":true,"sunglasses":false,"unclear":false,"head":[90,880,420,1000],"looks_like":[3],"infant":false,"facing":"straight"}],"pets":[],"old_print":false}]}`
 
 /**
  * Turns the check's raw answer into one entry per photo. People cut off at the photo edge are dropped here in code,
@@ -102,12 +104,13 @@ export function castFromAnswer(ordered: unknown[], count: number): CastPhoto[] |
   const shaped = ordered.map((raw: any, photoIndex) => ({
     faces: raw?.faces,
     pets: raw?.pets,
+    oldPrint: raw?.old_print,
     people: (Array.isArray(raw?.people) ? raw.people : [])
       .filter((p: any) => p?.cut_off !== true)
       .map((p: any, personIndex: number) => {
         const also = Number(p?.also_in)
         const maybeSameAs = Number.isInteger(also) && also >= 1 && also <= count && also !== photoIndex + 1 ? also : undefined
-        return { id: `P${photoIndex + 1}${personIndex + 1}`, who: p?.who, sunglasses: p?.sunglasses, unclear: p?.unclear, maybeSameAs, head: p?.head, looksLike: p?.looks_like, infant: p?.infant, facing: p?.facing }
+        return { id: `P${photoIndex + 1}${personIndex + 1}`, who: p?.who, sunglasses: p?.sunglasses, unclear: p?.unclear, maybeSameAs, head: p?.head, looksLike: p?.looks_like, infant: p?.infant, facing: p?.facing, age: p?.age }
       }),
   }))
   return parseCast(shaped, count)

@@ -3,9 +3,13 @@
  * fails if any prompt got longer than the saved baseline, if a protection line went missing, or if a line shows up
  * for a family that doesn't need it. Dev only: it is not part of the build or deploy.
  *
+ * The baseline is each sample's prompt length on 10 Dec 2026, before the prompt was trimmed: the owner's rule is that
+ * no family's prompt ever gets longer than it was then. It is not updated as prompts shrink, so a later change can
+ * use words a trim freed, but never go past the old length.
+ *
  *   node scripts/check-portrait-prompts.mjs            check
  *   node scripts/check-portrait-prompts.mjs --print    also print every prompt (or --print=<sample name>)
- *   node scripts/check-portrait-prompts.mjs --save     lower the baseline to today's lengths (never raises it)
+ *   node scripts/check-portrait-prompts.mjs --save     record a length for a newly added sample (existing ones are kept)
  */
 import { build } from "esbuild"
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
@@ -44,7 +48,7 @@ const photo = (p, extra = {}) => ({ faces: 1, people: [p], pets: [], ...extra })
 const pet = (what) => ({ faces: 0, people: [], pets: [what] })
 
 /** Lines every prompt must have, or must never have again. */
-const ALWAYS = ["into the lens"]
+const ALWAYS = ["into the lens", "Add no captions, text or watermark of your own"]
 const NEVER = ["not tilted as in a selfie", "head tilt,", "camera angle,"]
 
 const SAMPLES = [
@@ -75,7 +79,7 @@ const SAMPLES = [
       photo(person("a person with a dark bob", "Aunt")),
       photo(person("a person with long red hair", "Sister")),
     ],
-    must: ["Leave out anyone else", "Mom and Dad"],
+    must: ["Leave out anyone else", "Mom and Dad", "only a clock and two candles on the mantel", "don't match each other"],
     never: ["child", "pet", "between their parents"],
   },
   {
@@ -87,7 +91,7 @@ const SAMPLES = [
       photo(person("a person with short dark hair and a beard", "Dad")),
       photo(person("a baby with no hair, asleep", "Baby", { infant: true })),
     ],
-    must: ["cradles them in both arms"],
+    must: ["cradles them in both arms", "keeps what they wear in their own photo"],
     never: ["pet", "on the left side of the group"],
   },
   {
@@ -101,8 +105,8 @@ const SAMPLES = [
       photo(person("a child with long blonde hair in a ponytail", "Daughter", { age: 4 })),
       pet("a golden retriever"),
     ],
-    must: ["with a hand on it", "Nobody floats", "between their parents"],
-    never: [],
+    must: ["with a hand on it", "Nobody floats", "7-year-old", "between their parents", "off to one side", "don't match each other"],
+    never: ["the low sun behind them"],
   },
   {
     name: "3 generations, grandparents and grandchildren, studio, own clothes",
@@ -116,7 +120,7 @@ const SAMPLES = [
       photo(person("a child with short brown hair", "Son", { age: 10 })),
       photo(person("a child with long brown hair", "Daughter", { age: 5 })),
     ],
-    must: ["Grandma and Grandpa", "Nobody floats"],
+    must: ["Grandma and Grandpa", "10-year-old", "Nobody floats", "matte"],
     never: ["between their parents", "pet"],
   },
   {
@@ -130,7 +134,7 @@ const SAMPLES = [
       photo(person("a person with long dark hair", "Daughter", { facing: "left" })),
       photo(person("a person with a shaved head", "Partner")),
     ],
-    must: ["wheelchair"],
+    must: ["wheelchair", "don't match each other"],
     never: ["children", "child's head", "pet"],
   },
   {
@@ -143,7 +147,7 @@ const SAMPLES = [
       photo(person("a person with short dark hair", "Dad")),
       photo(person("a person with a long fringe", "Sister")),
     ],
-    must: [],
+    must: ["Image 1 is an old print", "printed dots", "off to one side"],
     never: ["child", "pet"],
   },
   {
@@ -161,7 +165,7 @@ const SAMPLES = [
       photo(person("a child with curly dark hair", "Son", { age: 6 })),
       pet("a black labrador"),
     ],
-    must: ["with a hand on it", "between their parents"],
+    must: ["with a hand on it", "between their parents", "12-year-old", "matte"],
     never: [],
   },
   {
@@ -251,13 +255,13 @@ for (const sample of SAMPLES) {
 }
 
 if (save) {
-  const grew = Object.entries(now.words).filter(([name, n]) => baseline?.words?.[name] !== undefined && n > baseline.words[name])
-  if (grew.length) {
-    console.error(`\nNot saved: ${grew.length} prompt(s) got longer. The baseline only ever goes down.`)
-    process.exit(1)
+  // Only samples without a length yet are added; existing lengths and warm-light flags are never changed here.
+  const merged = {
+    words: { ...now.words, ...(baseline?.words ?? {}) },
+    warmLight: { ...now.warmLight, ...(baseline?.warmLight ?? {}) },
   }
-  writeFileSync(baselineFile, `${JSON.stringify(now, null, 2)}\n`)
-  console.log(`\nBaseline saved to ${path.relative(root, baselineFile)}.`)
+  writeFileSync(baselineFile, `${JSON.stringify(merged, null, 2)}\n`)
+  console.log(`\nBaseline saved to ${path.relative(root, baselineFile)} (new samples only).`)
 }
 
 if (failures.length) {

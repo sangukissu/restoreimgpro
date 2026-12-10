@@ -1,4 +1,4 @@
-import { getThemeById, type ClothingMode, type PortraitLook } from "./themes"
+import { getThemeById, type ClothingMode, type FamilyPortraitTheme, type PortraitLook } from "./themes"
 import { castTotals, labelledCouples, type CastPerson, type CastPhoto, type PersonRole } from "./cast"
 import { onlyHeadAndShoulders } from "./close-up"
 
@@ -17,15 +17,26 @@ export interface PromptBuilderOptions {
  * How the finished picture should read. Plain words on purpose: "professional", "portrait photographer",
  * "studio quality", "high detail" and "cinematic" push GPT Image toward a glossy editorial look.
  */
-const LOOKS: Record<PortraitLook, string> = {
-  phone:
-    "a real, unedited photo a relative took on a phone: natural light, everyday colours, a little phone-camera noise and softness, framed casually. Honest and unposed, with no retouching, glamour or dramatic colour grading.",
-  pro:
-    "a real photo from a family's session with a local photographer: simple soft light, true colours, skin left natural. No magazine retouching, glamour or dramatic colour grading.",
+const LOOKS: Record<Exclude<PortraitLook, "phone">, string> = {
+  // "Matte" and "never sharper" took the waxy shine off studio skin (Tests E and C, 10 Dec 2026).
+  pro: "a plain photo from a family's session with a local photographer: true colours and matte skin with no shine or glossy highlights, and the same everyday softness and detail as the family's own photos, never sharper.",
   mono: "a real black-and-white photo from a family's session with a local photographer, on fine-grain film: rich tones, real grain, skin left natural.",
   "film-studio": "a real 1980s portrait-studio print on colour film: a soft glow, slightly faded warm colours and visible grain, with every face still clear.",
   "film-snapshot": "a real 1980s family snapshot on 35mm film: direct on-camera flash, slightly faded warm colours and visible grain, with every face still clear.",
   painting: "a hand-painted oil portrait on canvas, with visible brushwork and every face painted as a faithful likeness.",
+}
+
+/**
+ * A phone's main camera: wide, from a few steps back, with the deep focus of a small sensor, so a room stays sharp
+ * and nothing gets the blurred-background portrait look that reads as AI (Tests A, D, F and G, 10 Dec 2026).
+ * Outdoors the same words made a beach's sea sharper than the faces, so distance softens instead.
+ */
+function lookFor(theme: FamilyPortraitTheme): string {
+  if (theme.look !== "phone") return LOOKS[theme.look]
+  const focus = theme.outdoors
+    ? "everything in reasonable focus, the distance softened by the air and the phone's own processing"
+    : "small-sensor deep focus so the room stays mostly sharp, no blurred-background portrait effect"
+  return `an ordinary, unedited photo a relative took on a phone's main camera from a few steps back: a 26mm-equivalent wide lens, ${focus}, and the same everyday softness and detail as the family's own photos, never sharper.`
 }
 
 /**
@@ -62,18 +73,45 @@ const isKid = (person: CastPerson) =>
  * to them: "arms go around each other" gave one person standing behind a bench arms long enough to reach both far
  * shoulders (10 Dec 2026).
  */
-function groundLine(kids: boolean, pets: boolean, staged: boolean, floatRisk: boolean, seatedOn: string | undefined): string {
-  const facts = [
-    kids ? "standing beside a standing adult, a school-age child's head reaches only the adult's chest and a toddler's only the adult's hip" : "",
-    pets ? "a pet on the ground stays near an adult's knees" : "",
-  ].filter(Boolean)
+function groundLine(kids: boolean, kidAges: number[] | null, pets: boolean, staged: boolean, floatRisk: boolean, seatedOn: string | undefined): string {
+  const facts = [kids ? childHeights(kidAges, !!seatedOn) : "", pets ? "a pet on the ground stays near an adult's knees" : ""].filter(Boolean)
+  // Children sit on the bench itself, at the adults' distance from the camera: sat in front of the adults, their heads
+  // came out too big (Tests C and 8, Dec 2026).
+  // With every child's age known and none under 4, there is no toddler to put on a lap or carry.
+  const toddlers = !kidAges || kidAges.some((age) => age <= 3)
+  const older = !kidAges || kidAges.some((age) => age >= 4)
+  const seatedKids = [toddlers ? "with any babies and toddlers sitting on their laps" : "", older ? "older children sit on it beside them or stand close behind, each at their own height, never all in one row" : ""].filter(Boolean).join("; ")
+  const standingKids = [toddlers ? "carrying any babies and toddlers in their arms or on a hip" : "", older ? "older children stand in front of and beside them at their own height, close against them, never lifted to the adults' height" : ""].filter(Boolean).join("; ")
   const set = seatedOn
-    ? `Set the group up the way a family photographer would, on ${seatedOn}: the adults sit on it${kids ? ", with any babies and toddlers sitting on their laps; older children stand beside and behind them or sit in front, each at their own height, never all in one row" : ""}${pets ? "; each pet sits on the floor in front or lies on a lap, with a hand on it" : ""}.`
-    : `Set the group up the way a family photographer would on location: the adults stand at their true height${kids ? ", carrying any babies and toddlers in their arms or on a hip; older children stand in front of and beside them at their own height, close against them, never lifted to the adults' height" : ""}${pets ? "; each pet stands or sits on the ground in front, with a hand on it" : ""}.`
+    ? `Set the group up the way a family photographer would, on ${seatedOn}: the adults sit on it${kids ? `, ${seatedKids}` : ""}${pets ? "; each pet sits on the floor in front or lies on a lap, with a hand on it" : ""}.`
+    : `Set the group up the way a family photographer would on location: the adults stand at their true height${kids ? `, ${standingKids}` : ""}${pets ? "; each pet stands or sits on the ground in front, with a hand on it" : ""}.`
   const heights = facts.length ? ` Bodies keep their real heights: ${facts.join(", and ")}.` : ""
   const level = staged ? ` ${set}${heights} Hands rest on the shoulder or arm of the person right next to them.` : ""
   const ground = floatRisk ? " Nobody floats or is lifted into the picture: everyone rests on the ground, a seat, a lap or someone's arms." : ""
   return `${level}${ground}`
+}
+
+/**
+ * How tall each child is next to an adult, by age, where the check gave every child one: "the 7-year-old's head
+ * reaches about the adult's lower chest" kept two children and a dog at their true heights on a beach, and the same
+ * on a bench (Tests B and C, Dec 2026). Toddlers sit on a lap or are carried, so they need no height. Without ages,
+ * the general rule.
+ */
+function childHeights(ages: number[] | null, seated: boolean): string {
+  if (!ages) return "standing beside a standing adult, a school-age child's head reaches only the adult's chest and a toddler's only the adult's hip"
+  const shown = [...new Set(ages.filter((age) => age >= 4))].sort((a, b) => b - a).slice(0, 4)
+  if (shown.length === 0) return ""
+  const part = (age: number) =>
+    seated
+      ? age <= 6 ? "shoulder" : age <= 11 ? "chin" : "eyes"
+      : age <= 5 ? "hip" : age <= 8 ? "lower chest" : age <= 11 ? "shoulder" : "chin"
+  const each = shown.map((age, k) =>
+    age >= 15
+      ? `the ${age}-year-old is nearly as tall as the adult`
+      : `the ${age}-year-old's ${k === 0 ? "head reaches " : ""}about the adult's ${part(age)}`,
+  )
+  const list = each.length === 1 ? each[0] : `${each.slice(0, -1).join(", ")} and ${each[each.length - 1]}`
+  return `${seated ? "sitting beside a seated adult" : "standing beside a standing adult"}, ${list}`
 }
 
 /**
@@ -101,9 +139,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 /** How the prompt names one person: the customer's role first, then the check's visible details. */
 function personLabel(person: CastPerson): string {
-  if (person.role && person.who) return `${person.role}, ${person.who}`
+  // "a child of about 7", so the heights below can say "the 7-year-old".
+  const who = person.age
+    ? person.who.replace(/^(an? (?:child|baby))\b,?/i, `$1 of about ${person.age},`).replace(/,\s*$/, "")
+    : person.who
+  if (person.role && who) return `${person.role}, ${who}`
   if (person.role) return person.role
-  return person.who || "another family member"
+  return who || "another family member"
 }
 
 /**
@@ -125,14 +167,18 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
   const turned: { image: number; facing: "left" | "right" }[] = []
   // Unknown unless every photo's faces were counted: then only a photo with more faces than people has a stranger.
   let strangers = !(usable && peopleAgree)
+  let repeats = !(usable && peopleAgree)
+  const oldPrints: number[] = []
   for (let i = 0; i < imageCount; i++) {
     const photo = usable?.[i]
     const parts: string[] = []
+    if (photo?.oldPrint && photo.people.length) oldPrints.push(i + 1)
     if (photo && peopleAgree) {
       if (photo.faces > photo.people.length) strangers = true
       for (const person of photo.people) {
         const key = photo.distinct || person.added ? `${i}:${person.id}` : person.id
         const earlier = firstSeen.get(key)
+        if (earlier) repeats = true
         if (earlier) parts.push(person.role ? `${person.role} again, the same person as in Image ${earlier}` : `the same person as in Image ${earlier}`)
         else {
           // A selfie says nothing about height or build: say so, or GPT keeps the selfie's head size and guesses a body.
@@ -157,7 +203,17 @@ function referenceLines(cast: CastPhoto[] | null | undefined, imageCount: number
     else lines.push(`Image ${i + 1}${ordered ? ", left to right" : " shows"}: ${parts.join("; ")}.`)
   }
 
-  return { lines, sunglasses, headOnly, strangers, named: peopleAgree, infants: peopleAgree ? infants : [], turned: peopleAgree ? turned : [] }
+  return { lines, sunglasses, headOnly, strangers, repeats, oldPrints, named: peopleAgree, infants: peopleAgree ? infants : [], turned: peopleAgree ? turned : [] }
+}
+
+/**
+ * An old print next to phone photos. Told only to match the others' sharpness, GPT sharpened a faded print's wrinkles
+ * past what it shows, smoothed another, and read a print's dots as freckles and rosy cheeks (Tests D and G, 10 Dec 2026).
+ */
+function oldPrintLine(images: number[]): string {
+  if (images.length === 0) return ""
+  const one = images.length === 1
+  return ` ${one ? `Image ${images[0]} is an old print` : `Images ${numberList(images)} are old prints`}: show ${one ? "this person" : "each person"} at the age they are in it, in the same colours and light as everyone, no sharper and no smoother than the print shows. Its grain and printed dots are not skin: no freckles, spots or blush.`
 }
 
 /**
@@ -311,13 +367,16 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   const imageCount =
     typeof options.imageCount === "number" && options.imageCount > 0 ? Math.floor(options.imageCount) : personCount + petCount
 
-  const { lines, sunglasses, headOnly, strangers, named, infants, turned } = referenceLines(options.cast, imageCount, personCount, petCount)
+  const { lines, sunglasses, headOnly, strangers, repeats, oldPrints, named, infants, turned } = referenceLines(options.cast, imageCount, personCount, petCount)
   const cradled = cradleLines(infants, options.cast)
   const people = named ? (options.cast ?? []).flatMap((photo) => photo.people) : []
   const children = people.some(isChild)
   // Children who sit or stand on their own. Known only when the cast names everyone; otherwise the lines about
   // children stay, as before. The roles still say who is posed between their parents.
   const kids = people.some((person) => isChild(person) && !person.infant)
+  // Every child's age, or null when the check didn't give one for each: then the general height rule.
+  const kidList = people.filter((person) => isChild(person) && !person.infant)
+  const kidAges = kidList.every((person) => person.age) ? kidList.map((person) => person.age!) : null
   const maybeKids = named ? people.some(isKid) : true
   const kidRoles = named
     ? maybeKids
@@ -338,8 +397,8 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
   // Said firmly: GPT Image 2.6 Flare kept every photo's own clothes when the outfit was only named (29 Nov 2026).
   const clothes =
     clothingMode === "restyle" && theme.outfit
-      ? `Everyone has changed out of the clothes in their photos into new ones: ${theme.outfit} No top, colour or print from a photo stays.`
-      : "Everyone wears the clothes from their own photo."
+      ? `Everyone has changed out of the clothes in their photos into new ones: ${theme.outfit} No top, colour or print from a photo stays${infants.length ? ", except on a young baby, who keeps what they wear in their own photo" : ""}.`
+      : "Everyone wears the clothes from their own photo, prints and logos included."
   // A staged group gets its arrangement from the set; the generic "stand and sit, taller behind" would contradict it.
   const arrangement = theme.compositionHint || (staged ? "" : maybeKids ? DEFAULT_ARRANGEMENT : ADULTS_ARRANGEMENT)
   // Families look alike: with only "long brown hair" to tell four sisters apart, GPT blends their faces.
@@ -353,16 +412,16 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
       ? ` These are relatives and some look alike: each face belongs to one image number.${alike} Never blend two people's features or give anyone another person's face.`
       : ""
 
-  return `Create one new picture of this family together, ${theme.environment}. It should look like ${LOOKS[theme.look]}
+  return `Create one new picture of this family together, ${theme.environment}. It should look like ${lookFor(theme)}
 
 Reference photos, used only to know what each person looks like:
 ${lines.join("\n")}
-${named ? `Include only the ${petCount ? "people and pets" : "people"} named above. ` : ""}${strangers ? "Leave out anyone else who appears in a reference photo, such as strangers in the background or people cut off at the edge. " : ""}Take nothing else from the photos: not their crop, distance, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies; do not paste faces, heads or cut-outs from them.${lookAlike}
+${named ? `Include only the ${petCount ? "people and pets" : "people"} named above. ` : ""}${strangers ? "Leave out anyone else in the photos, such as strangers in the background or people cut off at the edge. " : ""}Take nothing else from the photos: not their crop, distance, lighting, background or pose${infants.length ? ", except how a young baby lies, described below" : ""}. Many are close phone selfies; do not paste faces, heads or cut-outs from them.${lookAlike}
 
-The new picture shows exactly ${who}, each appearing once, even if they are in more than one reference photo. ${arrangement ? `${arrangement}. ` : ""}${familyPosing(options.cast, kidRoles)}${sidesLine(turned, personCount)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build${maybeKids ? " and are clearly taller than children" : ""}, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies${maybeKids ? " and ages: a child's head is smaller than an adult's, a baby's smaller still," : infants.length ? ", a baby's smaller than an adult's," : ","} and no head is drawn at the size it fills in a selfie.${groundLine(kids, petCount > 0, staged, !named || children || petCount > 0, theme.seatedOn)}${cradled} Nobody's body ends where their photo was cut off: it continues naturally into the new pose, as their photo shows it, keeping any wheelchair, prosthetic or limb difference exactly as it is. Pose everyone${infants.length ? " else" : ""} fresh and relaxed, heads toward the camera (a slight tilt can stay), eyes looking into the lens. Each keeps their own expression, just softened: a closed mouth stays closed, a squint, pulled face or wide-open laugh relaxes, and their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
+The new picture shows exactly ${who}, each appearing once${repeats ? ", even if they are in more than one reference photo" : ""}. ${arrangement ? `${arrangement}. ` : ""}${familyPosing(options.cast, kidRoles)}${sidesLine(turned, personCount)} ${framing} Everyone is seen from the same height and distance at their real size: adults keep their real height and build${maybeKids ? " and are clearly taller than children" : ""}, and nobody is shrunk or given short legs. Heads are in natural proportion to bodies${maybeKids ? " and ages: a child's head is smaller than an adult's, a baby's smaller still," : infants.length ? ", a baby's smaller than an adult's," : ","} and no head is drawn at the size it fills in a selfie.${groundLine(kids, kidAges, petCount > 0, staged, !named || children || petCount > 0, theme.seatedOn)}${cradled} Nobody's body ends where their photo was cut off: it continues naturally, keeping any wheelchair, prosthetic or limb difference exactly as it is. Pose everyone${infants.length ? " else" : ""} relaxed, heads toward the camera (a slight tilt can stay) and at different heights, eyes looking into the lens. Each keeps their own expression, just softened: a closed mouth stays closed, a squint, pulled face or wide-open laugh relaxes, and their mouth, teeth and smile shape stay their own.${sunglasses ? " Anyone wearing sunglasses in their photo keeps them on." : ""}
 Light: ${theme.lighting}${oneLight(petCount > 0)}${theme.look === "phone" || theme.look === "pro" ? `\n${TRUE_COLOUR}` : ""}
 Clothes: ${clothes}
 
-Each person's face identity must match their own reference image 100%: the same person, never a look-alike, whatever name the family uses for them. Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. They must look like the same people as in their photos, not similar-looking people. No beautifying, slimming, smoothing or retouching.
-This is one real photograph taken in one moment. Do not make a collage, a cut-and-paste or a photoshopped composite: everyone shares the same lighting, shadows, scale and perspective, with nothing mismatched. No text or watermark.`
+Each person's face identity must match their own reference image 100%: the same person, never a look-alike, whatever name the family uses for them. Keep each person's exact likeness: face shape, eyes, nose, mouth and teeth, skin tone and texture, age, hairstyle, facial hair, glasses and body shape. Height and build come from each person's photo${headOnly ? "; where a photo shows only the head and shoulders, give them the height and build their face, neck and shoulders suggest" : ""}. No beautifying, slimming, smoothing or retouching.${oldPrintLine(oldPrints)}
+This is one real photograph taken in one moment, not a collage, cut-and-paste or composite: everyone shares the same scale and perspective, with nothing mismatched. Add no captions, text or watermark of your own.`
 }

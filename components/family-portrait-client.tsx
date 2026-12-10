@@ -291,9 +291,10 @@ function castFromCards(cards: PersonCard[], checked: CastPhoto[] | null): CastPh
     if (found?.looksLike?.length) person.looksLike = found.looksLike
     if (found?.infant) person.infant = true
     if (found?.facing) person.facing = found.facing
+    if (found?.age) person.age = found.age
     if (isPersonRole(card.role)) person.role = card.role
     if (!person.role && !person.who) person.added = true
-    return { faces: Math.max(1, photo?.faces ?? 1), people: [person], pets: [] }
+    return { faces: Math.max(1, photo?.faces ?? 1), people: [person], pets: [], ...(photo?.oldPrint ? { oldPrint: true } : {}) }
   })
 }
 

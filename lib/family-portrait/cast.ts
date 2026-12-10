@@ -65,6 +65,11 @@ export interface CastPerson {
    * face the camera. The prompt places them on the other side of the group, so the angle GPT keeps turns inward.
    */
   facing?: "left" | "right"
+  /**
+   * Roughly how old a child looks, in years. Only for someone the check labels a child or a baby: the prompt uses it
+   * to say how tall they are next to an adult. Adults never get an age, which makes GPT redraw them older or younger.
+   */
+  age?: number
 }
 
 export interface CastPhoto {
@@ -75,6 +80,8 @@ export interface CastPhoto {
   pets: string[]
   /** The customer said this photo's people are not the same as a look-alike in another photo. */
   distinct?: boolean
+  /** An old print or a scan of one: GPT invented freckles from its printed dots and sharpened or smoothed the face. */
+  oldPrint?: boolean
 }
 
 const keyFor = (photoIndex: number, photo: CastPhoto, person: CastPerson) =>
@@ -169,6 +176,8 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
         if (alike.length) person.looksLike = alike
         if (p?.infant === true) person.infant = true
         if (p?.facing === "left" || p?.facing === "right") person.facing = p.facing
+        const age = Number(p?.age)
+        if (Number.isInteger(age) && age >= 1 && age <= 17 && /^an? (child|baby)\b/i.test(person.who)) person.age = age
         return person
       })
       // A person needs an id and something to call them by: the check's label, a role, or "added by hand".
@@ -176,6 +185,7 @@ export function parseCast(raw: unknown, photoCount: number): CastPhoto[] | null 
     const pets = (Array.isArray(entry?.pets) ? entry.pets : []).slice(0, 5).map((p: unknown) => cleanText(p, 80)).filter(Boolean)
     const photo: CastPhoto = { faces: Math.max(clampInt(entry?.faces, 0, 99), people.length), people, pets }
     if (entry?.distinct === true) photo.distinct = true
+    if (entry?.oldPrint === true) photo.oldPrint = true
     return photo
   })
 }
