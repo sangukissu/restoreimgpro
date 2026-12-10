@@ -6,7 +6,7 @@ import { MARK_RGB } from "@/lib/portrait-touch-up/shared"
 /*
  * The marks GPT reads, drawn in the browser on a full-size copy: a red ellipse around each head, an arrow pointing at
  * it from outside, and an "Image N" label naming the photo of that person (the 3 Dec 2026 test used exactly these).
- * GPT is told to remove them, and paste-back keeps only the heads, so a mark outside a head can never survive.
+ * GPT is told to remove them, and its picture is what the customer gets.
  */
 
 const RED = `rgb(${MARK_RGB.join(",")})`

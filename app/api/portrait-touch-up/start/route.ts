@@ -153,14 +153,7 @@ export async function POST(req: NextRequest) {
       finishOptions = {
         themeId: rootOptions.themeId ?? "",
         skinTone: null,
-        touchUp: {
-          id: attemptId,
-          kind: "face",
-          heads: targets.map((t) => t.head),
-          // Known faces let the marked people be pasted back whole; without them only their heads are.
-          faces: found?.length ? found.map((f) => f.head) : null,
-          baseKey: base.composed_image_url,
-        },
+        touchUp: { id: attemptId, kind: "face", heads: targets.map((t) => t.head) },
       }
     } else {
       const saved = root.render_input as Record<string, unknown> & { inputKeys: string[] }

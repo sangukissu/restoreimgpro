@@ -1,7 +1,7 @@
 import { fal } from "@fal-ai/client"
 import mime from "mime"
 import { supabaseAdmin } from "@/utils/supabase/admin"
-import { deleteR2Object, getR2ObjectBuffer, uploadImageToR2 } from "@/lib/r2"
+import { deleteR2Object, uploadImageToR2 } from "@/lib/r2"
 import { changeCredits } from "@/lib/credits"
 import { getThemeById } from "@/lib/family-portrait/themes"
 import { isWarmLight, parseSkinTone, type SkinTone } from "@/lib/family-portrait/colour-balance"
@@ -30,20 +30,13 @@ fal.config({ credentials: process.env.FAL_KEY })
 
 /**
  * A portrait made by a touch-up (lib/portrait-touch-up): which attempt it belongs to, so a failure gives the touch-up
- * back, and for a face touch-up the heads to paste back onto the portrait it was made from.
+ * back. Older rows also carry faces and baseKey from when the redrawn heads were pasted back; nothing reads them now.
  */
 export type TouchUpFinish = {
   id: string
   kind: "face" | "remake"
   /** The marked heads, 0-1000 boxes of the portrait. */
   heads?: HeadBox[]
-  /**
-   * Every face found in the portrait, so each marked person is pasted back whole while the other faces stay as they
-   * were. Null or missing when they aren't known: then only the marked heads are pasted.
-   */
-  faces?: HeadBox[] | null
-  /** The portrait the heads are pasted onto (an R2 key). */
-  baseKey?: string
 }
 
 /** What the finishing step needs that only the starting request knew. */
@@ -203,24 +196,6 @@ export async function giveTouchUpBack(attemptId: string) {
 }
 
 /**
- * A face touch-up: GPT redrew the whole picture, but only the marked people are kept, pasted onto the portrait they
- * came from with everyone else's face left as it was (lib/portrait-touch-up/paste-back). Never fails once fal has
- * made the picture: anything that stops the paste keeps GPT's picture as it came (owner, 10 Dec 2026).
- */
-async function pasteTouchUp(redrawn: Buffer, touchUp: TouchUpFinish): Promise<{ png: Buffer; note: string }> {
-  if (!touchUp.baseKey || !touchUp.heads?.length) return { png: redrawn, note: "as_is; no portrait to paste onto" }
-  try {
-    const { pasteBack } = await import("@/lib/portrait-touch-up/paste-back")
-    const { body: base } = await getR2ObjectBuffer(touchUp.baseKey)
-    const result = pasteBack(new Uint8Array(base), new Uint8Array(redrawn), touchUp.heads, touchUp.faces ?? null)
-    if (!result.png) return { png: redrawn, note: `as_is; ${result.reason}` }
-    return { png: Buffer.from(result.png), note: `${result.mode}; seam ${result.checks.seam.toFixed(1)}, outside ${result.checks.outside.toFixed(1)}` }
-  } catch (err) {
-    return { png: redrawn, note: `as_is; paste failed: ${err instanceof Error ? err.message : String(err)}` }
-  }
-}
-
-/**
  * GPT warms skin toward red: bring it back to the skin colour the page measured in their photos, unless the scene's
  * own light is warm (lib/family-portrait/colour-balance). Any trouble keeps the portrait as it came.
  */
@@ -273,19 +248,11 @@ export async function finishPortrait(id: string, requestId: string, payload: unk
 
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Failed to download the portrait: ${response.status}`)
-  let contentType = response.headers.get("content-type") || "image/png"
+  const contentType = response.headers.get("content-type") || "image/png"
   const downloaded = Buffer.from(await response.arrayBuffer())
-  const touchUp = row.finish_options?.touchUp
-  let image: Buffer
-  if (touchUp?.kind === "face") {
-    const pasted = await pasteTouchUp(downloaded, touchUp)
-    console.log("[touch-up] finished", id, pasted.note)
-    image = pasted.png
-    // Pasted pictures are PNGs; GPT's own picture keeps its type.
-    if (!pasted.note.startsWith("as_is")) contentType = "image/png"
-  } else {
-    image = await balanceColours(downloaded, contentType, row.finish_options)
-  }
+  // A face touch-up is GPT's picture exactly as it came: no pasting, no colour balance, no checks (owner, 10 Dec 2026).
+  const image =
+    row.finish_options?.touchUp?.kind === "face" ? downloaded : await balanceColours(downloaded, contentType, row.finish_options)
 
   const extension = mime.getExtension(contentType) || "png"
   const key = await uploadImageToR2(image, `family-portrait-${id.slice(0, 8)}.${extension}`, row.user_id, contentType)

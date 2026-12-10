@@ -3,7 +3,6 @@ import { getR2ObjectBuffer, getR2ObjectStream } from "@/lib/r2"
 import { parseHeadBox } from "@/lib/family-portrait/close-up"
 import { PORTRAIT_TABLE } from "@/lib/family-portrait-jobs"
 import { findHeads } from "./gemini"
-import { pngSize } from "./paste-back"
 import type { ChatEvent, FoundHead, SourcePhoto, TouchUpAttempt, TouchUpChoice, TouchUpState } from "./shared"
 
 /** Server only: loading portraits, counting touch-ups and keeping the conversation for the touch-up page. */
@@ -53,7 +52,7 @@ export async function findRoot(userId: string, portrait: TouchUpPortrait): Promi
   return current
 }
 
-/** A finished portrait of theirs, still in My Media, saved as a PNG in R2 (what paste-back can read). */
+/** A finished portrait of theirs, still in My Media, saved as a PNG in R2 (its size is read from the PNG header). */
 export function canTouchUp(portrait: TouchUpPortrait | null): portrait is TouchUpPortrait & { composed_image_url: string } {
   const key = portrait?.composed_image_url
   return !!portrait && portrait.status === "completed" && !portrait.deleted_by_customer_at && !!key && key.startsWith("images/") && key.toLowerCase().endsWith(".png")
@@ -91,6 +90,14 @@ export async function headsForPortrait(portrait: TouchUpPortrait & { composed_im
       .eq("id", portrait.id)
   }
   return heads
+}
+
+/** Width and height from a PNG's header, without decoding it. Null if it isn't a PNG. */
+function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+  if (bytes.length < 24 || signature.some((v, i) => bytes[i] !== v)) return null
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  return { width: view.getUint32(16), height: view.getUint32(20) }
 }
 
 /** Width and height of a stored PNG, reading only its first bytes. */

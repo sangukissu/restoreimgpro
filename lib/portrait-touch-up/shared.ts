@@ -2,8 +2,8 @@
  * Portrait touch-ups: the rules the touch-up page and its API share. No server-only imports.
  *
  * A customer whose family portrait has someone who doesn't look like themselves marks that person, picks their own
- * photo, and GPT redraws only that face (lib/portrait-touch-up/prompt.ts). The server then pastes the redrawn head back
- * onto the original (paste-back.ts), so nobody else in the portrait can change.
+ * photo, and GPT redraws only that face (lib/portrait-touch-up/prompt.ts). The customer gets GPT's picture exactly as it
+ * came, with no pasting or checks afterwards (owner, 10 Dec 2026).
  *
  * Customer-facing copy says "touch-up", never "fix", and it is never advertised: on a pricing page it would read as
  * "the tool fails" (owner, 3 Dec 2026). Free touch-ups come with each purchase (see touch_ups_left in
@@ -20,7 +20,7 @@ export const MAX_TOUCH_UP_TEXT = 200
 export const DAILY_TYPED_LIMIT = 30
 /** Send-to-team requests a customer can have open at once. */
 export const MAX_OPEN_TEAM_REQUESTS = 3
-/** The colour of the marks the page draws. GPT is told to remove them; paste-back checks it did. */
+/** The colour of the marks the page draws. GPT is told to remove them. */
 export const MARK_RGB: [number, number, number] = [235, 20, 20]
 
 /** What the customer says is wrong, from a button or sorted out of what they typed. */
