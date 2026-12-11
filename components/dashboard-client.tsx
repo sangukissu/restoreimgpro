@@ -285,6 +285,9 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
         return
       }
 
+      // A poll that finds the job still processing changes nothing: keep the same array so React skips the render.
+      if (!(record.status === "completed" && record.restored_image_url)) return
+
       setItems((current) =>
         current.map((item) => {
           if (item.restorationId !== record.id) return item
@@ -323,8 +326,23 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
     [items, toast, recoverFromSingleItemFailure, resyncCredits],
   )
 
+  // The poller below must start once per set of jobs, not once per render. applyRestorationRecord changes with
+  // every `items` update, and each poll updates `items`: depending on it directly restarted the effect after every
+  // poll, which polled again at once (11 Dec 2026: ~13 Supabase requests a second from one open tab, plus a new
+  // realtime channel each time). So the effect reads the latest callback through a ref and keys on the ids' text.
+  const applyRestorationRecordRef = useRef(applyRestorationRecord)
   useEffect(() => {
-    if (trackedRestorationIds.length === 0) return
+    applyRestorationRecordRef.current = applyRestorationRecord
+  })
+  const trackedIdsKey = trackedRestorationIds.join(",")
+
+  useEffect(() => {
+    if (!trackedIdsKey) return
+    const trackedRestorationIds = trackedIdsKey.split(",")
+    const applyRestorationRecord = (record: Parameters<typeof applyRestorationRecordRef.current>[0]) =>
+      applyRestorationRecordRef.current(record)
+    let cancelled = false
+    let syncing = false
 
     const supabase = createSupabaseClient()
     const channel = supabase.channel(`image-restoration-batch-${batchId || trackedRestorationIds.join("-")}`)
@@ -354,6 +372,17 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
     channel.subscribe()
 
     const syncRestorationStatus = async () => {
+      // A reconcile can take longer than the 4 s interval (it may download and store the picture); never stack polls.
+      if (syncing || cancelled) return
+      syncing = true
+      try {
+        await pollOnce()
+      } finally {
+        syncing = false
+      }
+    }
+
+    const pollOnce = async () => {
       if (Date.now() - lastReconcileAt.current > 15000) {
         lastReconcileAt.current = Date.now()
         try {
@@ -363,7 +392,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
             body: JSON.stringify({ ids: trackedRestorationIds }),
           })
 
-          if (response.ok) {
+          if (response.ok && !cancelled) {
             const payload = await response.json().catch(() => ({}))
             if (Array.isArray(payload.restorations)) {
               for (const restoration of payload.restorations) {
@@ -382,7 +411,7 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
         .in("id", trackedRestorationIds)
         .is("deleted_by_customer_at", null)
 
-      if (Array.isArray(data)) {
+      if (Array.isArray(data) && !cancelled) {
         for (const restoration of data) {
           await applyRestorationRecord(restoration)
         }
@@ -424,10 +453,12 @@ export default function DashboardClient({ user, initialCredits }: DashboardClien
     const intervalId = window.setInterval(syncRestorationStatus, 4000)
 
     return () => {
+      cancelled = true
       window.clearInterval(intervalId)
       supabase.removeChannel(channel)
     }
-  }, [applyRestorationRecord, batchId, trackedRestorationIds, resyncCredits])
+    // toast is sonner's, the same function on every render, so it isn't a dependency.
+  }, [batchId, trackedIdsKey, resyncCredits])
 
   const handleImagesSelect = (files: File[]) => {
     const newItems = files.map((file) => ({

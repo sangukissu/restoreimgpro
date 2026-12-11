@@ -4,6 +4,7 @@ import { uploadImageToR2 } from "@/lib/r2";
 import { VIDEO_JOB_COLUMNS, failVideoJob, saveFinishedVideo, type VideoJob } from "@/lib/video-jobs";
 import { normalizeToPng } from "@/lib/watermark";
 import { logError } from "@/lib/error-handling";
+import { restoreFailureMessage } from "@/lib/restore-helpers";
 
 type FalWebhookStatus = "OK" | "ERROR"
 
@@ -172,9 +173,10 @@ export async function POST(request: NextRequest) {
       }
 
       if (webhook.payloadError) {
+        console.error("[fal/webhook] restoration payload error", restoration.id, webhook.payloadError);
         await supabase.rpc("fail_restoration_and_refund", {
           p_restoration_id: restoration.id,
-          p_error_message: webhook.payloadError,
+          p_error_message: restoreFailureMessage(webhook.payloadError, webhook.payload),
         });
         return NextResponse.json({ success: true, message: "Restoration failed and credits refunded" });
       }
@@ -183,9 +185,10 @@ export async function POST(request: NextRequest) {
         const restoredImageUrl = getRestorationImageUrl(webhook.payload);
 
         if (!restoredImageUrl) {
+          console.error("[fal/webhook] restoration payload had no image", restoration.id, webhook.payload);
           await supabase.rpc("fail_restoration_and_refund", {
             p_restoration_id: restoration.id,
-            p_error_message: "Restoration payload did not contain an image URL",
+            p_error_message: restoreFailureMessage(webhook.payload),
           });
           return NextResponse.json({ success: true, message: "Restoration failed and credits refunded" });
         }
@@ -209,9 +212,11 @@ export async function POST(request: NextRequest) {
           .eq("id", restoration.id)
           .eq("fal_request_id", webhook.requestId);
       } else if (webhook.status === "ERROR") {
+        // A content-policy refusal arrives here as a 422 with the reason in payload.detail.
+        console.error("[fal/webhook] restoration failed at fal", restoration.id, webhook.error, webhook.payload);
         await supabase.rpc("fail_restoration_and_refund", {
-          p_restoration_id: generationId,
-          p_error_message: webhook.error || "Image restoration failed at FAL",
+          p_restoration_id: restoration.id,
+          p_error_message: restoreFailureMessage(webhook.error, webhook.payload),
         });
       }
     } else {

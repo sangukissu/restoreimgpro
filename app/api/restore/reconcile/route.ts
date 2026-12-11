@@ -3,7 +3,7 @@ import { fal } from "@fal-ai/client"
 import { createClient } from "@/utils/supabase/server"
 import { supabaseAdmin } from "@/utils/supabase/admin"
 import { uploadImageToR2 } from "@/lib/r2"
-import { RESTORATION_MODEL } from "@/lib/restore-helpers"
+import { RESTORATION_MODEL, falErrorDetails, restoreFailureMessage } from "@/lib/restore-helpers"
 import { normalizeToPng } from "@/lib/watermark"
 
 fal.config({
@@ -76,6 +76,15 @@ async function getQueueStatusForRestoration(requestId: string) {
   }
 }
 
+async function failRestoration(restoration: RestorationRecord, message: string): Promise<RestorationRecord> {
+  const { error } = await supabaseAdmin.rpc("fail_restoration_and_refund", {
+    p_restoration_id: restoration.id,
+    p_error_message: message,
+  })
+  if (error) throw error
+  return { ...restoration, status: "failed", error_message: message }
+}
+
 async function completeRestorationFromFal(restoration: RestorationRecord) {
   if (!restoration.fal_request_id) return restoration
   if (restoration.status === "completed" || restoration.restored_image_url) return restoration
@@ -86,22 +95,24 @@ async function completeRestorationFromFal(restoration: RestorationRecord) {
     return restoration
   }
 
-  const result = await fal.queue.result(endpoint, {
-    requestId: restoration.fal_request_id,
-  })
+  let result: Awaited<ReturnType<typeof fal.queue.result>>
+  try {
+    result = await fal.queue.result(endpoint, {
+      requestId: restoration.fal_request_id,
+    })
+  } catch (error) {
+    // A finished request whose result is a 4xx (a content-policy refusal is a 422) will never turn into a
+    // picture: fail it and refund now. 5xx and network errors are left for the next poll.
+    const { status, body, message } = falErrorDetails(error)
+    if (status === undefined || status < 400 || status >= 500) throw error
+    console.error("[restore/reconcile] fal refused restoration", restoration.id, status, message, body)
+    return failRestoration(restoration, restoreFailureMessage(message, body))
+  }
   const restoredImageUrl = getRestorationImageUrl(result.data)
 
   if (!restoredImageUrl) {
-    await supabaseAdmin.rpc("fail_restoration_and_refund", {
-      p_restoration_id: restoration.id,
-      p_error_message: "Restoration payload did not contain an image URL",
-    })
-
-    return {
-      ...restoration,
-      status: "failed",
-      error_message: "Restoration payload did not contain an image URL",
-    }
+    console.error("[restore/reconcile] fal result had no image", restoration.id, result.data)
+    return failRestoration(restoration, restoreFailureMessage(result.data))
   }
 
   const imageBuffer = await downloadImageFromUrl(restoredImageUrl)

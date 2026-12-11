@@ -28,8 +28,46 @@ export const RESTORATION_PROMPT = RESTORATION_PROMPT_START + NEW_COLOUR_SENTENCE
 const PRESERVE_ORIGINAL_COLORS_RESTORATION_PROMPT = RESTORATION_PROMPT_START + ORIGINAL_COLOUR_SENTENCE
 
 export function getWebhookBaseUrl(request: Request) {
-  const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim()
+  // A trailing slash would make "//api/fal/webhook", which the site 308-redirects; fal doesn't follow it.
+  const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "")
   return configuredBaseUrl || new URL(request.url).origin
+}
+
+/*
+ * What the customer reads when fal turns a restore down (dashboard toast, from error_message). GPT Image's
+ * content checker refuses some photos, most often babies and young children (11 Dec 2026: a 3-month-old's
+ * portrait spun for 30+ minutes because the refusal never reached the job).
+ */
+export const RESTORE_REFUSED_MESSAGE =
+  "Our AI's safety check turned this photo down. It sometimes does this with photos of babies and young children."
+export const RESTORE_FAILED_MESSAGE = "We couldn't restore this photo."
+
+function errorText(value: unknown): string {
+  if (value === undefined || value === null) return ""
+  if (typeof value === "string") return value
+  try {
+    return JSON.stringify(value)
+  } catch {
+    return String(value)
+  }
+}
+
+export function isContentPolicyRefusal(...parts: unknown[]): boolean {
+  return /content_policy|content checker|flagged|moderation|safety/i.test(parts.map(errorText).join(" "))
+}
+
+export function restoreFailureMessage(...parts: unknown[]): string {
+  return isContentPolicyRefusal(...parts) ? RESTORE_REFUSED_MESSAGE : RESTORE_FAILED_MESSAGE
+}
+
+/** fal's client throws an ApiError carrying the HTTP status and the response body. */
+export function falErrorDetails(error: unknown): { status?: number; body?: unknown; message: string } {
+  const record = typeof error === "object" && error !== null ? (error as Record<string, unknown>) : {}
+  return {
+    status: typeof record.status === "number" ? record.status : undefined,
+    body: record.body,
+    message: error instanceof Error ? error.message : errorText(error),
+  }
 }
 
 export function validateOwnedTempRestoreKey(key: string, userId: string): boolean {
