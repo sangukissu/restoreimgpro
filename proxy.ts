@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server"
 import { updateSession } from "@/utils/supabase/middleware"
 import urlPolicy from "@/config/url-policy.json"
-import { securityMiddleware, validateOrigin, detectSuspiciousActivity } from "@/middleware/security"
+import { securityMiddleware, validateOrigin } from "@/middleware/security"
 
 /**
  * The retired /restore/* pSEO cluster (149 pages, deleted 2026-06-08).
@@ -105,22 +105,24 @@ export async function proxy(request: NextRequest) {
     securityResponse.headers.set('Content-Language', contentLanguage)
   }
 
-  // Check for suspicious activity on sensitive routes
   if (request.nextUrl.pathname.startsWith('/api/')) {
     const isTrustedCallbackRoute =
       request.nextUrl.pathname.includes('/webhook') ||
       request.nextUrl.pathname.startsWith('/api/cron/')
 
-    if (!isTrustedCallbackRoute && detectSuspiciousActivity(request)) {
-      return new Response('Forbidden', { status: 403 })
-    }
+    // No user-agent filter here (removed 2026-12-14): it matched real phones
+    // ("CUBOT" contains "bot") and blocked a paying customer's restore, while a
+    // scraper can send any user agent. The API routes check sign-in themselves.
 
     // Validate origin for state-changing operations
     if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
       // Skip origin check for webhooks
       if (!isTrustedCallbackRoute) {
         if (!validateOrigin(request)) {
-          return new Response('Invalid origin', { status: 403 })
+          return Response.json(
+            { error: "We couldn't verify this request. Please refresh the page and try again." },
+            { status: 403 }
+          )
         }
       }
     }

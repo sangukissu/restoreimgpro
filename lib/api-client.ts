@@ -21,6 +21,11 @@ function normalizeRestoreError(message?: string) {
     return "That image is too large to process. Try a smaller image (under 4.5MB) or compress it."
   }
 
+  // A bare status word from an edge or proxy layer says nothing to a customer.
+  if (/^(forbidden|invalid origin|unauthorized|bad gateway|service unavailable)$/i.test(message.trim())) {
+    return "We couldn't start this restoration. Please refresh the page and try again."
+  }
+
   if (
     message.includes("Unexpected token") ||
     message.includes("<!DOCTYPE") ||
