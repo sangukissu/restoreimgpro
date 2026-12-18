@@ -66,12 +66,15 @@ export async function POST(req: NextRequest) {
     let clothingMode: ClothingMode = 'preserve'
     let rawCast: unknown = null
     let rawSkinTone: unknown = null
+    // The customer ticked that a group past BEST_LIKENESS_MAX comes out less like the photos; kept as a record.
+    let largeGroupAgreed = false
 
     if (contentType.includes('application/json')) {
       const body = await req.json()
       images = Array.isArray(body?.images) ? body.images.slice(0, 8) : []
       rawCast = body?.cast ?? null
       rawSkinTone = body?.skinTone ?? null
+      largeGroupAgreed = body?.largeGroupAgreed === true
       requestedAspectRatio = body?.aspectRatio || requestedAspectRatio
       themeId = body?.themeId || (body?.backgroundStyle ? legacyBackgroundToThemeMap[body.backgroundStyle] : themeId)
       personCount = typeof body?.personCount === 'number' && body.personCount > 0 ? body.personCount : images.length
@@ -251,7 +254,7 @@ export async function POST(req: NextRequest) {
       aspectRatio,
       inputImageCount: images.length,
       inputKeys,
-      finishOptions: { themeId, skinTone: parseSkinTone(rawSkinTone) },
+      finishOptions: { themeId, skinTone: parseSkinTone(rawSkinTone), ...(largeGroupAgreed ? { largeGroupAgreed: true as const } : {}) },
       input: falInput,
       // The exact render, so a touch-up can remake the whole portrait from the same photos (lib/portrait-touch-up).
       columns: {

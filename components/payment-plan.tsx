@@ -15,7 +15,7 @@ import {
   type PlanTier,
   type PublicPlan,
 } from "@/lib/pricing"
-import { MAX_PORTRAIT_SUBJECTS } from "@/lib/family-portrait/themes"
+import { BEST_LIKENESS_MAX, MAX_PORTRAIT_SUBJECTS } from "@/lib/family-portrait/themes"
 
 interface PaymentPlanProps {
   onSuccess: (newCredits: number) => void
@@ -288,7 +288,14 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
           <p className="mb-3 flex items-start gap-2.5 plate-corners-sm bg-primary/[0.07] px-3.5 py-3 !text-[13.5px] !leading-[1.45] !text-ink-4">
             <Users className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.9} />
             <span>
-              <span className="font-medium text-ink">Before you buy:</span> this tool works for up to {MAX_PORTRAIT_SUBJECTS} people in total. In bigger groups AI distorts faces, so a large group photo won&apos;t come out well.
+              <span className="font-medium text-ink">Before you buy:</span>{" "}
+              {pathname === "/dashboard/family-portrait" ? (
+                <>
+                  a portrait takes up to {MAX_PORTRAIT_SUBJECTS} people, but faces look most like the photos with {BEST_LIKENESS_MAX} or fewer. With {BEST_LIKENESS_MAX + 1} or {MAX_PORTRAIT_SUBJECTS}, some faces come out less like them and everyone is posed standing.
+                </>
+              ) : (
+                <>this tool works for up to {MAX_PORTRAIT_SUBJECTS} people in total. In bigger groups AI distorts faces, so a large group photo won&apos;t come out well.</>
+              )}
             </span>
           </p>
         ) : null}

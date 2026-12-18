@@ -1,4 +1,4 @@
-import { getThemeById, type ClothingMode, type FamilyPortraitTheme, type PortraitLook } from "./themes"
+import { BEST_LIKENESS_MAX, getThemeById, type ClothingMode, type FamilyPortraitTheme, type PortraitLook } from "./themes"
 import { castTotals, labelledCouples, type CastPerson, type CastPhoto, type PersonRole } from "./cast"
 import { onlyHeadAndShoulders } from "./close-up"
 
@@ -134,6 +134,17 @@ const TRUE_COLOUR =
 
 const DEFAULT_ARRANGEMENT = "They stand and sit close together in a simple group, taller people behind, children and older people in front"
 const ADULTS_ARRANGEMENT = "They stand and sit close together in a simple group, taller people behind, older people in front"
+const STANDING_ARRANGEMENT = "They all stand close together in two rows, taller people behind, shorter ones in front"
+
+/**
+ * Seven or eight seated people don't fit the frame: GPT put half of them on the floor in front and shrank their legs
+ * to the size of their heads (Christmas Pajamas, Dec 2026). So a group past BEST_LIKENESS_MAX stands, in a setting
+ * with no sofa or bed to stand awkwardly in front of; the standing set, camera and child heights follow from that.
+ */
+function sceneFor(theme: FamilyPortraitTheme, subjects: number): FamilyPortraitTheme {
+  if (subjects <= BEST_LIKENESS_MAX || !theme.seatedOn) return theme
+  return { ...theme, seatedOn: undefined, compositionHint: STANDING_ARRANGEMENT, environment: theme.standingEnvironment ?? theme.environment }
+}
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -354,7 +365,6 @@ function familyPosing(cast: CastPhoto[] | null | undefined, kids: boolean): stri
  */
 export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions): string {
   const { themeId, clothingMode = "preserve" } = options
-  const theme = getThemeById(themeId)
 
   const personCount =
     typeof options.personCount === "number" && Number.isFinite(options.personCount) && options.personCount > 0
@@ -366,6 +376,7 @@ export function buildAdvancedFamilyPortraitPrompt(options: PromptBuilderOptions)
       : 0
   const imageCount =
     typeof options.imageCount === "number" && options.imageCount > 0 ? Math.floor(options.imageCount) : personCount + petCount
+  const theme = sceneFor(getThemeById(themeId), personCount + petCount)
 
   const { lines, sunglasses, headOnly, strangers, repeats, oldPrints, named, infants, turned } = referenceLines(options.cast, imageCount, personCount, petCount)
   const cradled = cradleLines(infants, options.cast)

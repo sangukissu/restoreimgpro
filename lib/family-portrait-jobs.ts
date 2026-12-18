@@ -45,6 +45,8 @@ export type PortraitFinishOptions = {
   /** The skin colour the page measured in the people's photos, for the colour balance; null when it couldn't. */
   skinTone: SkinTone | null
   touchUp?: TouchUpFinish
+  /** The customer ticked that a group of 7 or 8 comes out less like the photos. */
+  largeGroupAgreed?: true
 }
 
 export type PortraitRow = {

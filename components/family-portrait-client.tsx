@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useImageCrop } from "@/hooks/use-image-crop"
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog"
 import { useCheckoutDraft } from "@/hooks/use-checkout-draft"
-import { FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
+import { BEST_LIKENESS_MAX, FAMILY_PORTRAIT_THEMES, MAX_PORTRAIT_SUBJECTS, getOrderedThemes, getThemeById } from "@/lib/family-portrait/themes"
 import { PERSON_ROLES, parseCast, type CastPerson, type CastPhoto, type PersonRole } from "@/lib/family-portrait/cast"
 import { closerView, type HeadBox } from "@/lib/family-portrait/close-up"
 import { averageSkinTone, skinTone, type SkinTone } from "@/lib/family-portrait/colour-balance"
@@ -429,6 +429,8 @@ export default function FamilyPortraitClient({
   const [clothingMode, setClothingMode] = useState<ClothingMode>(() => getThemeById(initialThemeId).defaultClothingMode)
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("4:3")
   const [isLoading, setIsLoading] = useState(false)
+  // Past BEST_LIKENESS_MAX the customer ticks that they were told faces come out less like the photos.
+  const [bigGroupOk, setBigGroupOk] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<string | null>(null)
   const [resultUrl, setResultUrl] = useState<string | null>(null)
   const [familyPortraitId, setFamilyPortraitId] = useState<string | null>(null)
@@ -713,7 +715,7 @@ export default function FamilyPortraitClient({
       const res = await fetch("/api/family-portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast, skinTone: photosSkin }),
+        body: JSON.stringify({ themeId, personCount, petCount, clothingMode, aspectRatio, images: uploadedKeys, cast, skinTone: photosSkin, largeGroupAgreed: bigGroupOk }),
       })
 
       const contentType = res.headers.get("content-type") || ""
@@ -830,6 +832,8 @@ export default function FamilyPortraitClient({
 
   const theme = getThemeById(themeId)
   const wideRequired = totalSubjectCount > 6
+  const bigGroup = totalSubjectCount > BEST_LIKENESS_MAX
+  const bigGroupNote = `With ${BEST_LIKENESS_MAX + 1} or more, some faces come out less like the photos and everyone stands. For the best likeness, keep it to ${BEST_LIKENESS_MAX} or make two portraits.`
   const narrowDisabled = personCount >= 3
   const orderedThemes = getOrderedThemes()
   const categories = ["All", ...Array.from(new Set(orderedThemes.map((t) => t.category)))]
@@ -1142,6 +1146,11 @@ export default function FamilyPortraitClient({
               ? "Tap who should be in the portrait, then add one photo of each. An old print of someone you've lost works too."
               : `${who}. ${allHavePhotos ? "Every photo added." : `${cards.filter((c) => c.file).length} of ${cards.length} photos added.`}`}
           </StepNote>
+          {bigGroup ? (
+            <div role="status" className="mt-2 rounded-[12px] bg-amber-50 px-3 py-2 text-[12.5px] leading-[1.45] text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              {bigGroupNote}
+            </div>
+          ) : null}
           {passed ? (
             <div role="status" className="mt-2 text-[13.5px] font-medium leading-[1.45] text-emerald-700 dark:text-emerald-400">✓ All photos look good</div>
           ) : null}
@@ -1230,7 +1239,15 @@ export default function FamilyPortraitClient({
             {error}
           </div>
         ) : null}
-        <ActionBar label="Create portrait" cost={2} proof="family-portrait" credits={userCredits} onAction={handleGenerate} disabled={!enough || blocked || checking} busy={isLoading} busyLabel="Composing…" />
+        {bigGroup ? (
+          <label className="mx-1 mb-1 flex cursor-pointer items-start gap-2.5 rounded-[14px] bg-amber-50 px-4 py-3 text-[13px] leading-[1.45] text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            <input type="checkbox" checked={bigGroupOk} onChange={(e) => setBigGroupOk(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-amber-700" />
+            <span>
+              I understand: with {totalSubjectCount} in one portrait, some faces may come out less like the photos.
+            </span>
+          </label>
+        ) : null}
+        <ActionBar label="Create portrait" cost={2} proof="family-portrait" credits={userCredits} onAction={handleGenerate} disabled={!enough || blocked || checking || (bigGroup && !bigGroupOk)} busy={isLoading} busyLabel="Composing…" />
       </>
     )
   }

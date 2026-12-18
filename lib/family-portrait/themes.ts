@@ -22,6 +22,13 @@ export type PortraitLook = "phone" | "pro" | "mono" | "film-studio" | "film-snap
 export const MAX_PORTRAIT_SUBJECTS = 8
 
 /**
+ * Up to this many people and pets, faces hold up well. Past it, customers flag about twice as often (30 days to
+ * 18 Dec 2026: 17% for 2-6, 37% for 7-8; 56% when 7-8 sat on a rug). So bigger groups always stand (prompt-builder),
+ * and the page, pricing and payment notes say so before anyone pays.
+ */
+export const BEST_LIKENESS_MAX = 6
+
+/**
  * The prompt fields are pasted into one sentence each, so keep them short and plain. Write them as a real family
  * would describe the photo, never as an advert: words like "breathtaking", "vibrant", "dramatic", "high-end",
  * "professional" or "editorial" are what make results look AI-made.
@@ -48,6 +55,8 @@ export interface FamilyPortraitTheme {
    * adults stand at their true height and carry the little ones. A bench belongs in a studio, never on a beach.
    */
   seatedOn?: string
+  /** The setting without its seat, for groups past BEST_LIKENESS_MAX, who stand. Only where `environment` names one. */
+  standingEnvironment?: string
   look: PortraitLook
   /**
    * Taken outside. A phone's deep focus keeps a room behind the family sharp, which reads as real; outdoors the same
@@ -176,6 +185,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "warm lamp light and the glow of the fire.",
     compositionHint: "They sit close together on and around the sofa",
     seatedOn: "the sofa",
+    standingEnvironment: "in their lived-in living room, with a lit fireplace to one side, only a clock and two candles on the mantel",
     look: "phone",
   },
   {
@@ -203,6 +213,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "morning daylight through thin white curtains.",
     compositionHint: "They sit and kneel together on the bed in the middle of a playful pillow fight",
     seatedOn: "the bed",
+    standingEnvironment: "in a bright bedroom, beside a big bed with a rumpled white duvet and pillows",
     look: "phone",
   },
   {
@@ -349,6 +360,7 @@ export const FAMILY_PORTRAIT_THEMES: FamilyPortraitTheme[] = [
     lighting: "warm lamp light and the tree lights.",
     compositionHint: "They sit and stand together beside the tree",
     seatedOn: "the rug beside the tree",
+    standingEnvironment: "in their own lived-in living room at Christmas, with a decorated tree off to one side and a few wrapped presents",
     look: "phone",
   },
   {
@@ -457,6 +469,7 @@ const RETIRED_THEMES: FamilyPortraitTheme[] = [
     lighting: "direct on-camera flash.",
     compositionHint: "They sit together on the sofa and the floor by the tree",
     seatedOn: "the sofa",
+    standingEnvironment: "in a 1980s living room on Christmas morning, with wood-panelled walls, a tinsel tree with big coloured bulbs and wrapping paper on the carpet",
     look: "film-snapshot",
   },
   {
