@@ -291,7 +291,7 @@ export default function PaymentPlan({ onError, isProcessing, setIsProcessing, on
               <span className="font-medium text-ink">Before you buy:</span>{" "}
               {pathname === "/dashboard/family-portrait" ? (
                 <>
-                  a portrait takes up to {MAX_PORTRAIT_SUBJECTS} people, but faces look most like the photos with {BEST_LIKENESS_MAX} or fewer. With {BEST_LIKENESS_MAX + 1} or {MAX_PORTRAIT_SUBJECTS}, some faces come out less like them and everyone is posed standing.
+                  a portrait takes up to {MAX_PORTRAIT_SUBJECTS} people, but faces look most like the photos with {BEST_LIKENESS_MAX} or fewer. With {BEST_LIKENESS_MAX + 1} or {MAX_PORTRAIT_SUBJECTS}, some faces come out less like them.
                 </>
               ) : (
                 <>this tool works for up to {MAX_PORTRAIT_SUBJECTS} people in total. In bigger groups AI distorts faces, so a large group photo won&apos;t come out well.</>

@@ -10,7 +10,7 @@ import type { ClothingMode } from '@/lib/family-portrait/themes'
 import { MAX_PORTRAIT_SUBJECTS, getThemeById } from '@/lib/family-portrait/themes'
 import { TOO_MANY_PEOPLE_CODE, countPeopleInPhoto, describePortraitPhotos, fetchAndCompressImage, tooManyPeopleMessage } from '@/lib/photo-people-check'
 import { castTotals, parseCast } from '@/lib/family-portrait/cast'
-import { isPortraitAspectRatio, renderSettings } from '@/lib/family-portrait/render'
+import { LARGE_GROUP_FROM, isPortraitAspectRatio, renderSettings, type PortraitAspectRatio } from '@/lib/family-portrait/render'
 import { parseSkinTone } from '@/lib/family-portrait/colour-balance'
 import { PORTRAIT_COST, beginPortrait } from '@/lib/family-portrait-jobs'
 
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
         error: 'Unsupported aspect ratio. Choose 1:1, 3:4, 4:3, or 16:9.',
       }, { status: 400 })
     }
-    const aspectRatio = requestedAspectRatio
+    let aspectRatio: PortraitAspectRatio = requestedAspectRatio
 
     if (!Number.isInteger(personCount) || personCount < 1 || personCount > MAX_PORTRAIT_SUBJECTS) {
       return NextResponse.json({ error: `Person count must be an integer from 1 to ${MAX_PORTRAIT_SUBJECTS}.` }, { status: 400 })
@@ -222,6 +222,9 @@ export async function POST(req: NextRequest) {
         { status: 422 }
       )
     }
+
+    // 5 or more always get the biggest landscape canvas, whatever shape the page sent (an old page could send 4:3).
+    if (Math.max(personCount + petCount, subjectsInPhotos) >= LARGE_GROUP_FROM) aspectRatio = '16:9'
 
     // The prompt names every reference photo by number and says who is in it (Image 1..N).
     const prompt = buildAdvancedFamilyPortraitPrompt({

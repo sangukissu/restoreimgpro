@@ -14,6 +14,7 @@ import { closerView, type HeadBox } from "@/lib/family-portrait/close-up"
 import { averageSkinTone, skinTone, type SkinTone } from "@/lib/family-portrait/colour-balance"
 import type { PortraitStatus } from "@/lib/family-portrait-jobs"
 import { SCENE_PREVIEWS } from "@/lib/family-portrait/scene-previews"
+import { LARGE_GROUP_FROM } from "@/lib/family-portrait/render"
 import type { ClothingMode } from "@/lib/family-portrait/themes"
 import type { AspectRatio } from "@/components/family-portrait/generation-step"
 import { ActionBar, BTN_PRIMARY, BTN_QUIET, BTN_SECONDARY, Choice, FOCUS, MenuSelect, ResultActions, Step, StepNote, ToolHeader, Workspace } from "@/components/workspace/kit"
@@ -439,7 +440,7 @@ export default function FamilyPortraitClient({
   const totalSubjectCount = personCount + petCount
 
   useEffect(() => {
-    if (totalSubjectCount > 6 && aspectRatio !== "16:9") setAspectRatio("16:9")
+    if (totalSubjectCount >= LARGE_GROUP_FROM && aspectRatio !== "16:9") setAspectRatio("16:9")
   }, [aspectRatio, totalSubjectCount])
 
   useEffect(() => {
@@ -831,9 +832,10 @@ export default function FamilyPortraitClient({
   })
 
   const theme = getThemeById(themeId)
-  const wideRequired = totalSubjectCount > 6
+  // 5 or more always get the biggest landscape canvas, 2048x1152 (lib/family-portrait/render).
+  const wideRequired = totalSubjectCount >= LARGE_GROUP_FROM
   const bigGroup = totalSubjectCount > BEST_LIKENESS_MAX
-  const bigGroupNote = `With ${BEST_LIKENESS_MAX + 1} or more, some faces come out less like the photos and everyone stands. For the best likeness, keep it to ${BEST_LIKENESS_MAX} or make two portraits.`
+  const bigGroupNote = `With ${BEST_LIKENESS_MAX + 1} or more, some faces come out less like the photos. For the best likeness, keep it to ${BEST_LIKENESS_MAX} or make two portraits.`
   const narrowDisabled = personCount >= 3
   const orderedThemes = getOrderedThemes()
   const categories = ["All", ...Array.from(new Set(orderedThemes.map((t) => t.category)))]
@@ -1230,7 +1232,7 @@ export default function FamilyPortraitClient({
           </div>
           {wideRequired || narrowDisabled ? (
             <div className="mt-2 text-[12.5px] leading-[1.45] text-ink-6">
-              {wideRequired ? "Groups of more than 6 need the extra wide shape." : "Groups of 3 or more need a wide shape."}
+              {wideRequired ? `Groups of ${LARGE_GROUP_FROM} or more need the extra wide shape.` : "Groups of 3 or more need a wide shape."}
             </div>
           ) : null}
         </Step>
